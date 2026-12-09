@@ -1,0 +1,2761 @@
+<!doctype html>
+<html lang="ko">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="doan:canvas" content="lestly-concept-5-routine" />
+    <meta name="doan:width" content="2600" />
+    <title>Lestly 시안 5 · 포근한 루틴</title>
+    <link rel="stylesheet" href="../assets/lestly-base.css" />
+    <style>
+      :root {
+        --terra: oklch(0.6 0.13 40);
+        --terra-ink: oklch(0.46 0.12 40);
+        --terra-soft: oklch(0.94 0.035 45);
+        --terra-line: oklch(0.82 0.07 42);
+        --cream: oklch(0.97 0.02 80);
+        --cream-deep: oklch(0.935 0.025 78);
+        --sage: oklch(0.7 0.07 145);
+        --sage-ink: oklch(0.42 0.07 145);
+        --sage-soft: oklch(0.93 0.035 145);
+        --butter: oklch(0.9 0.1 95);
+        --butter-soft: oklch(0.965 0.05 95);
+        --butter-ink: oklch(0.43 0.08 85);
+        --ink: oklch(0.27 0.025 50);
+        --ink-soft: oklch(0.5 0.025 55);
+        --ink-faint: oklch(0.66 0.02 60);
+        --line: oklch(0.9 0.02 75);
+        --paper: oklch(0.995 0.005 80);
+        --on-terra: oklch(0.99 0.005 80);
+
+        --background: var(--cream);
+        --foreground: var(--ink);
+        --primary: var(--terra);
+        --border: var(--line);
+        --muted-foreground: var(--ink-soft);
+
+        --r-lg: 28px;
+        --r-md: 22px;
+        --r-sm: 16px;
+      }
+
+      /* ---------- 공통 조각 ---------- */
+      .rt {
+        color: var(--ink);
+      }
+      .rt h1,
+      .rt h2,
+      .rt h3,
+      .rt h4,
+      .rt p {
+        margin: 0;
+      }
+      .av {
+        --h: 40;
+        --s: 24px;
+        width: var(--s);
+        height: var(--s);
+        flex: none;
+        border-radius: 50%;
+        background: oklch(0.88 0.07 var(--h));
+        color: oklch(0.38 0.09 var(--h));
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        font-size: calc(var(--s) * 0.46);
+        font-weight: 700;
+        line-height: 1;
+        box-shadow: 0 0 0 2px var(--paper);
+      }
+      .av.more {
+        background: var(--cream-deep);
+        color: var(--ink-soft);
+        font-size: calc(var(--s) * 0.4);
+      }
+      .stack {
+        display: inline-flex;
+        align-items: center;
+      }
+      .stack .av + .av {
+        margin-left: calc(var(--s, 24px) * -0.3);
+      }
+      .stack.s20 .av {
+        --s: 20px;
+      }
+      .stack.s32 .av {
+        --s: 32px;
+      }
+      .stack.s36 .av {
+        --s: 36px;
+      }
+      .dots {
+        display: inline-flex;
+        gap: 3px;
+        align-items: center;
+      }
+      .dots i {
+        width: 7px;
+        height: 7px;
+        border-radius: 50%;
+        background: var(--paper);
+        box-shadow: inset 0 0 0 1.5px var(--terra-line);
+      }
+      .dots i.on {
+        background: var(--terra);
+        box-shadow: none;
+      }
+      .dots.lg i {
+        width: 10px;
+        height: 10px;
+      }
+      .dots.lg {
+        gap: 4px;
+      }
+      .cap-row {
+        display: flex;
+        align-items: center;
+        gap: 6px;
+        font-size: 11.5px;
+        color: var(--ink-soft);
+      }
+      .cap-row b {
+        color: var(--ink);
+      }
+      .cdot {
+        --h: 250;
+        width: 8px;
+        height: 8px;
+        border-radius: 50%;
+        background: oklch(0.66 0.11 var(--h));
+        flex: none;
+        display: inline-block;
+      }
+      .st {
+        display: inline-flex;
+        align-items: center;
+        padding: 2px 8px;
+        border-radius: 999px;
+        font-size: 10.5px;
+        font-weight: 700;
+        white-space: nowrap;
+      }
+      .st.plan {
+        background: var(--cream-deep);
+        color: var(--ink-soft);
+      }
+      .st.live {
+        background: var(--terra);
+        color: var(--on-terra);
+      }
+      .st.done {
+        background: var(--sage-soft);
+        color: var(--sage-ink);
+      }
+      .st.check {
+        background: var(--butter);
+        color: var(--butter-ink);
+      }
+      .st.full {
+        background: var(--terra-soft);
+        color: var(--terra-ink);
+      }
+      .btn {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 6px;
+        border-radius: 999px;
+        font-weight: 700;
+        white-space: nowrap;
+      }
+      .btn.primary {
+        background: var(--terra);
+        color: var(--on-terra);
+      }
+      .btn.ghost {
+        background: var(--paper);
+        color: var(--ink);
+        box-shadow: inset 0 0 0 1.5px var(--line);
+      }
+      .ico {
+        width: 18px;
+        height: 18px;
+        flex: none;
+        fill: none;
+        stroke: currentColor;
+        stroke-width: 1.8;
+        stroke-linecap: round;
+        stroke-linejoin: round;
+      }
+      .brand-mark {
+        width: 30px;
+        height: 30px;
+        border-radius: 11px;
+        background: var(--terra);
+        color: var(--on-terra);
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        font-weight: 800;
+        font-size: 15px;
+        flex: none;
+      }
+
+      /* ---------- 개요 ---------- */
+      .ov-top {
+        display: grid;
+        grid-template-columns: 1.25fr 1fr;
+        gap: 24px;
+      }
+      .ov-card {
+        background: var(--paper);
+        border-radius: var(--r-lg);
+        padding: 28px 30px;
+        display: flex;
+        flex-direction: column;
+        gap: 16px;
+      }
+      .ov-card h3 {
+        margin: 0;
+        font-size: 18px;
+        letter-spacing: -0.01em;
+        color: var(--ink);
+      }
+      .ov-lede {
+        font-size: 24px;
+        line-height: 1.45;
+        letter-spacing: -0.015em;
+        font-weight: 700;
+        color: var(--ink);
+        margin: 0;
+      }
+      .ov-ideas {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 12px;
+      }
+      .ov-idea {
+        background: var(--cream);
+        border-radius: 20px;
+        padding: 16px 18px;
+        font-size: 13.5px;
+        line-height: 1.55;
+        color: var(--ink-soft);
+      }
+      .ov-idea b {
+        display: block;
+        color: var(--ink);
+        font-size: 15px;
+        margin-bottom: 4px;
+      }
+      .ov-swatches {
+        display: grid;
+        grid-template-columns: repeat(4, minmax(0, 1fr));
+        gap: 12px;
+      }
+      .ov-sw {
+        border-radius: 20px;
+        overflow: hidden;
+        background: var(--cream);
+      }
+      .ov-sw .chip {
+        height: 96px;
+      }
+      .ov-sw .meta {
+        padding: 10px 12px 12px;
+        font-size: 12px;
+        line-height: 1.5;
+        color: var(--ink-soft);
+      }
+      .ov-sw .meta b {
+        display: block;
+        color: var(--ink);
+        font-size: 13.5px;
+      }
+      .ov-sw code,
+      .ov-tokens code {
+        font-family: ui-monospace, "SF Mono", Menlo, monospace;
+        font-size: 11px;
+      }
+      .ov-tokens {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 8px;
+      }
+      .ov-tokens span {
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        padding: 4px 10px 4px 4px;
+        border-radius: 999px;
+        background: var(--cream);
+        font-size: 12px;
+        color: var(--ink-soft);
+      }
+      .ov-tokens span i {
+        width: 18px;
+        height: 18px;
+        border-radius: 50%;
+        display: block;
+      }
+      .ov-type {
+        display: flex;
+        align-items: baseline;
+        gap: 20px;
+        flex-wrap: wrap;
+        color: var(--ink);
+      }
+      .ov-type .t1 {
+        font-size: 28px;
+        font-weight: 800;
+        letter-spacing: -0.02em;
+      }
+      .ov-type .t2 {
+        font-size: 17px;
+        font-weight: 700;
+      }
+      .ov-type .t3 {
+        font-size: 13px;
+        color: var(--ink-soft);
+      }
+      .ov-comps {
+        display: grid;
+        grid-template-columns: repeat(4, minmax(0, 1fr));
+        gap: 24px;
+      }
+      .ov-comp-label {
+        font-size: 12px;
+        font-weight: 700;
+        color: var(--ink-soft);
+        letter-spacing: 0.02em;
+      }
+      .ov-row {
+        display: flex;
+        align-items: center;
+        gap: 14px;
+        flex-wrap: wrap;
+      }
+      .ov-col {
+        display: flex;
+        flex-direction: column;
+        gap: 10px;
+      }
+      .ov-cap-line {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        font-size: 13px;
+        color: var(--ink-soft);
+      }
+      .ov-cap-line b {
+        color: var(--ink);
+        min-width: 32px;
+      }
+      .ov-bottom {
+        display: grid;
+        grid-template-columns: 1.4fr 1fr;
+        gap: 24px;
+      }
+      .ov-map {
+        width: 100%;
+        border-collapse: collapse;
+        font-size: 14px;
+      }
+      .ov-map th,
+      .ov-map td {
+        text-align: left;
+        vertical-align: top;
+        padding: 12px 12px;
+        border-bottom: 1px solid var(--line);
+      }
+      .ov-map thead th {
+        font-size: 12px;
+        color: var(--ink-soft);
+        font-weight: 600;
+      }
+      .ov-map tbody th {
+        width: 260px;
+        font-weight: 600;
+        color: var(--ink);
+      }
+      .ov-map td {
+        color: var(--ink-soft);
+        line-height: 1.55;
+      }
+      .ov-map td b {
+        color: var(--ink);
+      }
+      .ov-risk {
+        display: flex;
+        flex-direction: column;
+        gap: 10px;
+      }
+      .ov-risk div {
+        border-radius: 18px;
+        padding: 14px 16px;
+        font-size: 13.5px;
+        line-height: 1.55;
+        background: var(--cream);
+        color: var(--ink-soft);
+      }
+      .ov-risk div b {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        color: var(--ink);
+        margin-bottom: 2px;
+      }
+      .ov-risk .hi {
+        background: var(--terra-soft);
+      }
+      .tag-open {
+        display: inline-flex;
+        padding: 1px 8px;
+        border-radius: 999px;
+        background: var(--terra);
+        color: var(--on-terra);
+        font-size: 10.5px;
+        font-weight: 700;
+      }
+
+      /* ---------- 요일 카드(루틴) ---------- */
+      .day {
+        border-radius: 20px;
+        background: var(--paper);
+        box-shadow: inset 0 0 0 1.5px var(--line);
+        padding: 12px 10px;
+        display: flex;
+        flex-direction: column;
+        gap: 6px;
+        min-height: 112px;
+      }
+      .day .dw {
+        font-size: 12px;
+        font-weight: 700;
+        color: var(--ink-soft);
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+      }
+      .day .dd {
+        font-size: 20px;
+        font-weight: 800;
+        letter-spacing: -0.02em;
+      }
+      .day .dx {
+        margin-top: auto;
+        font-size: 11.5px;
+        line-height: 1.35;
+        color: var(--ink-faint);
+      }
+      .day.mine {
+        background: var(--terra);
+        box-shadow: none;
+        color: var(--on-terra);
+      }
+      .day.mine .dw,
+      .day.mine .dx {
+        color: var(--on-terra);
+      }
+      .day.mine .dx b {
+        display: block;
+        font-size: 13px;
+      }
+      .day.today {
+        background: var(--butter);
+        box-shadow: none;
+      }
+      .day.today .dw,
+      .day.today .dx {
+        color: var(--butter-ink);
+      }
+      .day.past {
+        background: transparent;
+      }
+      .day.past .dd {
+        color: var(--ink-faint);
+      }
+      .day.off {
+        background: transparent;
+        box-shadow: inset 0 0 0 1.5px var(--line);
+        background-image: repeating-linear-gradient(
+          135deg,
+          transparent 0 7px,
+          oklch(0.93 0.02 75) 7px 8px
+        );
+      }
+
+      /* ---------- pill ---------- */
+      .pill {
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        padding: 0 16px;
+        height: 40px;
+        border-radius: 999px;
+        background: var(--paper);
+        box-shadow: inset 0 0 0 1.5px var(--line);
+        font-size: 14px;
+        font-weight: 600;
+        white-space: nowrap;
+        color: var(--ink);
+      }
+      .pill.on {
+        background: var(--ink);
+        color: var(--cream);
+        box-shadow: none;
+      }
+      .dpill {
+        width: 52px;
+        height: 64px;
+        border-radius: 999px;
+        flex: none;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        gap: 1px;
+        background: var(--paper);
+        box-shadow: inset 0 0 0 1.5px var(--line);
+        position: relative;
+      }
+      .dpill .w {
+        font-size: 11px;
+        color: var(--ink-soft);
+        font-weight: 600;
+      }
+      .dpill .n {
+        font-size: 17px;
+        font-weight: 800;
+      }
+      .dpill .s {
+        font-size: 9.5px;
+        font-weight: 700;
+        color: var(--ink-faint);
+      }
+      .dpill.today {
+        background: var(--butter-soft);
+        box-shadow: inset 0 0 0 1.5px var(--butter);
+      }
+      .dpill.mine::after {
+        content: "";
+        position: absolute;
+        top: 7px;
+        right: 12px;
+        width: 6px;
+        height: 6px;
+        border-radius: 50%;
+        background: var(--terra);
+      }
+      .dpill.on {
+        background: var(--terra);
+        box-shadow: none;
+      }
+      .dpill.on .w,
+      .dpill.on .n,
+      .dpill.on .s {
+        color: var(--on-terra);
+      }
+      .dpill.off {
+        background: transparent;
+        box-shadow: inset 0 0 0 1.5px var(--line);
+      }
+      .dpill.off .n,
+      .dpill.off .w {
+        color: var(--ink-faint);
+      }
+      .dpill.off .s {
+        color: var(--terra-ink);
+      }
+      .tgrid {
+        display: grid;
+        grid-template-columns: repeat(4, minmax(0, 1fr));
+        gap: 8px;
+      }
+      .tpill {
+        height: 46px;
+        border-radius: 999px;
+        background: var(--paper);
+        box-shadow: inset 0 0 0 1.5px var(--line);
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        line-height: 1.15;
+      }
+      .tpill b {
+        font-size: 14px;
+        font-weight: 800;
+      }
+      .tpill small {
+        font-size: 10.5px;
+        font-weight: 600;
+        color: var(--sage-ink);
+      }
+      .tpill.few small {
+        color: var(--terra-ink);
+      }
+      .tpill.on {
+        background: var(--terra);
+        box-shadow: none;
+      }
+      .tpill.on b,
+      .tpill.on small {
+        color: var(--on-terra);
+      }
+      .tpill.no {
+        background: var(--cream-deep);
+        box-shadow: none;
+      }
+      .tpill.no b {
+        color: var(--ink-faint);
+        text-decoration: line-through;
+        text-decoration-thickness: 1px;
+      }
+      .tpill.no small {
+        color: var(--ink-soft);
+      }
+
+      /* ---------- 큰 출석 타일 ---------- */
+      .att-tile {
+        border-radius: 22px;
+        background: var(--paper);
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        gap: 5px;
+        padding: 12px 8px 10px;
+        box-shadow: inset 0 0 0 1.5px var(--line);
+      }
+      .att-ava {
+        position: relative;
+        border-radius: 50%;
+      }
+      .att-ava .av {
+        box-shadow: none;
+      }
+      .att-ava .badge {
+        position: absolute;
+        right: -2px;
+        bottom: -2px;
+        width: 26px;
+        height: 26px;
+        border-radius: 50%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 13px;
+        font-weight: 800;
+        box-shadow: 0 0 0 3px var(--paper);
+      }
+      .att-tile.present {
+        background: var(--sage-soft);
+        box-shadow: none;
+      }
+      .att-tile.present .att-ava {
+        box-shadow: 0 0 0 4px var(--sage);
+      }
+      .att-tile.present .badge {
+        background: var(--sage);
+        color: var(--paper);
+        box-shadow: 0 0 0 3px var(--sage-soft);
+      }
+      .att-tile.pending {
+        background: var(--butter-soft);
+        box-shadow: inset 0 0 0 2px var(--butter);
+      }
+      .att-tile.pending .att-ava {
+        box-shadow: 0 0 0 3px var(--butter-soft), 0 0 0 5px var(--butter-ink);
+      }
+      .att-tile.pending .badge {
+        background: var(--butter);
+        color: var(--butter-ink);
+        box-shadow: 0 0 0 3px var(--butter-soft);
+      }
+      .att-tile.absent .av {
+        background: var(--cream-deep);
+        color: var(--ink-faint);
+      }
+      .att-tile.absent .badge {
+        background: var(--ink-soft);
+        color: var(--paper);
+      }
+      .att-tile.empty {
+        background: transparent;
+        box-shadow: inset 0 0 0 1.5px var(--line);
+      }
+      .att-tile.empty .hole {
+        border-radius: 50%;
+        border: 2px dashed var(--line);
+      }
+      .att-name {
+        font-size: 14px;
+        font-weight: 700;
+      }
+      .att-st {
+        font-size: 11.5px;
+        font-weight: 700;
+      }
+      .present .att-st {
+        color: var(--sage-ink);
+      }
+      .pending .att-st {
+        color: var(--butter-ink);
+      }
+      .absent .att-st,
+      .empty .att-st {
+        color: var(--ink-faint);
+      }
+
+      /* ---------- 관리자 웹 ---------- */
+      .aw {
+        flex: 1;
+        display: flex;
+        flex-direction: column;
+        min-width: 0;
+      }
+      .aw-top {
+        height: 60px;
+        flex: none;
+        display: flex;
+        align-items: center;
+        gap: 18px;
+        padding: 0 20px;
+        background: var(--paper);
+        border-bottom: 1px solid var(--line);
+      }
+      .aw-org {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        font-weight: 800;
+        font-size: 15px;
+      }
+      .aw-nav {
+        display: flex;
+        gap: 2px;
+        margin-left: 12px;
+      }
+      .aw-nav span {
+        padding: 7px 12px;
+        border-radius: 999px;
+        font-size: 13px;
+        font-weight: 600;
+        color: var(--ink-soft);
+      }
+      .aw-nav span.on {
+        background: var(--ink);
+        color: var(--cream);
+      }
+      .aw-top .right {
+        margin-left: auto;
+        display: flex;
+        align-items: center;
+        gap: 10px;
+      }
+      .icon-btn {
+        width: 36px;
+        height: 36px;
+        border-radius: 50%;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        background: var(--cream);
+        color: var(--ink-soft);
+      }
+      .aw-sub {
+        height: 64px;
+        flex: none;
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        padding: 0 20px;
+      }
+      .aw-sub h1 {
+        font-size: 20px;
+        letter-spacing: -0.02em;
+      }
+      .aw-sub .range {
+        font-size: 13px;
+        color: var(--ink-soft);
+      }
+      .aw-sub .arrows {
+        display: flex;
+        gap: 4px;
+      }
+      .aw-sub .arrows span {
+        width: 30px;
+        height: 30px;
+        border-radius: 50%;
+        background: var(--paper);
+        box-shadow: inset 0 0 0 1.5px var(--line);
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        color: var(--ink-soft);
+      }
+      .aw-sub .arrows .ico {
+        width: 14px;
+        height: 14px;
+      }
+      .aw-kpis {
+        margin-left: auto;
+        display: flex;
+        gap: 8px;
+      }
+      .kpi {
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        height: 34px;
+        padding: 0 14px;
+        border-radius: 999px;
+        background: var(--paper);
+        font-size: 12.5px;
+        color: var(--ink-soft);
+        box-shadow: inset 0 0 0 1.5px var(--line);
+      }
+      .kpi b {
+        color: var(--ink);
+        font-size: 14px;
+      }
+      .kpi.warn {
+        background: var(--butter);
+        box-shadow: none;
+        color: var(--butter-ink);
+      }
+      .kpi.warn b {
+        color: var(--butter-ink);
+      }
+      .aw-main {
+        flex: 1;
+        min-height: 0;
+        display: flex;
+        gap: 16px;
+        padding: 0 20px 20px;
+      }
+      .board7 {
+        flex: 1;
+        min-width: 0;
+        display: grid;
+        grid-template-columns: repeat(7, minmax(0, 1fr));
+        gap: 8px;
+      }
+      .col {
+        border-radius: 24px;
+        background: var(--cream-deep);
+        padding: 8px;
+        display: flex;
+        flex-direction: column;
+        gap: 6px;
+        min-width: 0;
+      }
+      .col-head {
+        display: flex;
+        align-items: baseline;
+        justify-content: space-between;
+        padding: 4px 6px 2px;
+      }
+      .col-head b {
+        white-space: nowrap;
+        font-size: 15px;
+        letter-spacing: -0.01em;
+      }
+      .col-head span {
+        font-size: 11px;
+        color: var(--ink-soft);
+      }
+      .col.today {
+        background: var(--butter);
+      }
+      .col.today .col-head span {
+        color: var(--butter-ink);
+      }
+      .col.off {
+        background: transparent;
+        box-shadow: inset 0 0 0 1.5px var(--line);
+        background-image: repeating-linear-gradient(
+          135deg,
+          transparent 0 9px,
+          oklch(0.93 0.02 75) 9px 10px
+        );
+      }
+      .off-msg {
+        margin-top: 8px;
+        border-radius: 18px;
+        background: var(--paper);
+        padding: 12px 10px;
+        font-size: 11.5px;
+        line-height: 1.5;
+        color: var(--ink-soft);
+        text-align: center;
+      }
+      .off-msg b {
+        display: block;
+        color: var(--terra-ink);
+        font-size: 12.5px;
+        margin-bottom: 2px;
+      }
+      .add-ghost {
+        border-radius: 16px;
+        border: 1.5px dashed var(--terra-line);
+        color: var(--terra-ink);
+        font-size: 12px;
+        font-weight: 700;
+        height: 36px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 4px;
+      }
+      .sc {
+        border-radius: 18px;
+        background: var(--paper);
+        padding: 9px 10px 10px;
+        display: flex;
+        flex-direction: column;
+        gap: 4px;
+        box-shadow: 0 1px 2px oklch(0.4 0.03 60 / 0.08);
+      }
+      .sc .top {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 4px;
+      }
+      .sc .time {
+        font-size: 11.5px;
+        white-space: nowrap;
+        font-weight: 700;
+        color: var(--ink-soft);
+      }
+      .sc .cap-row {
+        gap: 4px;
+      }
+      .sc .dots {
+        gap: 2px;
+      }
+      .sc .dots i {
+        width: 6px;
+        height: 6px;
+      }
+      .sc .name {
+        display: flex;
+        align-items: center;
+        gap: 5px;
+        font-size: 13px;
+        font-weight: 700;
+        white-space: nowrap;
+        overflow: hidden;
+      }
+      .sc .who {
+        font-size: 11px;
+        color: var(--ink-faint);
+        margin-top: -3px;
+        padding-left: 13px;
+      }
+      .sc .tags {
+        display: flex;
+        gap: 4px;
+        flex-wrap: wrap;
+      }
+      .sc .tags .st {
+        font-size: 10px;
+        padding: 1px 7px;
+      }
+      .live-lbl {
+        display: flex;
+        align-items: center;
+        gap: 5px;
+        font-size: 10.5px;
+        font-weight: 800;
+        color: var(--terra-ink);
+      }
+      .live-lbl::before {
+        content: "";
+        width: 7px;
+        height: 7px;
+        border-radius: 50%;
+        background: var(--terra);
+        box-shadow: 0 0 0 3px oklch(0.6 0.13 40 / 0.2);
+      }
+      .today-chip {
+        background: var(--paper);
+        border-radius: 999px;
+        padding: 1px 8px;
+        font-weight: 700;
+      }
+      .sc .att {
+        font-size: 11px;
+        font-weight: 600;
+        color: var(--butter-ink);
+        background: var(--butter-soft);
+        border-radius: 8px;
+        padding: 2px 6px;
+        align-self: flex-start;
+      }
+      .sc.live {
+        background: var(--paper);
+        box-shadow:
+          0 0 0 2px var(--terra),
+          0 0 0 6px oklch(0.6 0.13 40 / 0.18);
+      }
+      .sc.past {
+        background: oklch(0.995 0.005 80 / 0.7);
+      }
+      .now-line {
+        display: flex;
+        align-items: center;
+        gap: 6px;
+        font-size: 10.5px;
+        font-weight: 800;
+        color: var(--terra-ink);
+        padding: 0 2px;
+      }
+      .now-line::after {
+        content: "";
+        flex: 1;
+        height: 2px;
+        border-radius: 1px;
+        background: var(--terra);
+      }
+      .more-chip {
+        border-radius: 14px;
+        background: oklch(0.995 0.005 80 / 0.6);
+        font-size: 11.5px;
+        font-weight: 700;
+        color: var(--ink-soft);
+        padding: 7px 10px;
+        line-height: 1.4;
+      }
+      .more-chip span {
+        display: block;
+        font-weight: 500;
+        color: var(--ink-faint);
+        font-size: 10.5px;
+      }
+      .aw-side {
+        width: 330px;
+        flex: none;
+        border-radius: var(--r-lg);
+        background: var(--paper);
+        padding: 16px 16px 14px;
+        display: flex;
+        flex-direction: column;
+        gap: 10px;
+        box-shadow: inset 0 0 0 1.5px var(--line);
+      }
+      .side-eyebrow {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        font-size: 12px;
+        font-weight: 700;
+        color: var(--terra-ink);
+      }
+      .side-title {
+        font-size: 21px;
+        font-weight: 800;
+        letter-spacing: -0.02em;
+        display: flex;
+        align-items: center;
+        gap: 8px;
+      }
+      .side-meta {
+        font-size: 12.5px;
+        color: var(--ink-soft);
+        margin-top: 2px;
+      }
+      .tally {
+        display: grid;
+        grid-template-columns: repeat(3, 1fr);
+        gap: 6px;
+      }
+      .tally div {
+        border-radius: 16px;
+        padding: 8px 10px;
+        background: var(--cream);
+        font-size: 11.5px;
+        color: var(--ink-soft);
+        font-weight: 600;
+      }
+      .tally div b {
+        display: block;
+        font-size: 20px;
+        color: var(--ink);
+        line-height: 1.1;
+      }
+      .tally .p {
+        background: var(--sage-soft);
+        color: var(--sage-ink);
+      }
+      .tally .u {
+        background: var(--butter);
+        color: var(--butter-ink);
+      }
+      .att-grid {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 10px;
+      }
+      .hint {
+        border-radius: 16px;
+        background: var(--cream);
+        padding: 9px 12px;
+        font-size: 12px;
+        line-height: 1.5;
+        color: var(--ink-soft);
+      }
+      .hint b {
+        color: var(--ink);
+      }
+      .side-actions {
+        display: flex;
+        gap: 8px;
+      }
+      .side-actions .btn {
+        height: 46px;
+        font-size: 14px;
+      }
+      .side-todo {
+        margin-top: auto;
+        border-top: 1px dashed var(--line);
+        padding-top: 12px;
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        font-size: 12.5px;
+      }
+      .side-todo .txt {
+        flex: 1;
+        line-height: 1.4;
+      }
+      .side-todo .txt span {
+        display: block;
+        font-size: 11.5px;
+        color: var(--ink-soft);
+      }
+      .mini-btn {
+        height: 30px;
+        padding: 0 12px;
+        border-radius: 999px;
+        background: var(--butter);
+        color: var(--butter-ink);
+        font-size: 12px;
+        font-weight: 700;
+        display: inline-flex;
+        align-items: center;
+      }
+
+      /* ---------- 모바일 공통 ---------- */
+      .phone.rt .phone-status {
+        color: var(--ink);
+      }
+      .m-body {
+        flex: 1;
+        min-height: 0;
+        padding: 6px 18px 0;
+        display: flex;
+        flex-direction: column;
+        gap: 12px;
+      }
+      .m-head {
+        display: flex;
+        align-items: flex-start;
+        justify-content: space-between;
+        gap: 10px;
+        padding: 2px 2px 0;
+      }
+      .m-head .eb {
+        font-size: 13px;
+        font-weight: 700;
+        color: var(--ink-soft);
+      }
+      .m-head h1 {
+        font-size: 25px;
+        letter-spacing: -0.025em;
+        line-height: 1.25;
+        margin-top: 2px;
+      }
+      .m-head .sub {
+        font-size: 13px;
+        color: var(--ink-soft);
+        margin-top: 4px;
+      }
+      .m-sec {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        font-size: 14px;
+        font-weight: 800;
+        padding: 2px 4px 0;
+      }
+      .m-sec span {
+        font-size: 12px;
+        font-weight: 600;
+        color: var(--ink-soft);
+      }
+      .tabbar {
+        flex: none;
+        height: 84px;
+        background: var(--paper);
+        border-top: 1px solid var(--line);
+        display: grid;
+        grid-template-columns: repeat(var(--n, 5), 1fr);
+        padding: 8px 8px 0;
+      }
+      .tabbar span {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        gap: 4px;
+        font-size: 11px;
+        font-weight: 600;
+        color: var(--ink-faint);
+      }
+      .tabbar span .ico {
+        width: 24px;
+        height: 24px;
+      }
+      .tabbar span.on {
+        color: var(--terra-ink);
+      }
+      .tabbar span.on .ico {
+        background: var(--terra-soft);
+        border-radius: 12px;
+        padding: 2px;
+        width: 44px;
+        height: 28px;
+      }
+      .m-nav {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        height: 44px;
+        font-size: 15px;
+        font-weight: 700;
+      }
+      .m-nav .back {
+        width: 40px;
+        height: 40px;
+        border-radius: 50%;
+        background: var(--paper);
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        box-shadow: inset 0 0 0 1.5px var(--line);
+      }
+      .m-nav .r {
+        margin-left: auto;
+        font-size: 13px;
+        font-weight: 600;
+        color: var(--ink-soft);
+      }
+      .m-dock {
+        flex: none;
+        padding: 12px 18px 30px;
+        background: var(--paper);
+        border-top: 1px solid var(--line);
+        border-radius: 28px 28px 0 0;
+        display: flex;
+        flex-direction: column;
+        gap: 10px;
+      }
+      .m-dock .sum {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        font-size: 13px;
+        color: var(--ink-soft);
+      }
+      .m-dock .sum b {
+        color: var(--ink);
+        font-size: 15px;
+      }
+      .m-dock .btn {
+        height: 58px;
+        font-size: 17px;
+      }
+
+      /* 관리자 모바일 ① */
+      .live-card {
+        border-radius: 28px;
+        background: var(--terra);
+        color: var(--on-terra);
+        padding: 18px 18px 16px;
+        display: flex;
+        flex-direction: column;
+        gap: 10px;
+      }
+      .live-card .top {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        font-size: 12.5px;
+        font-weight: 700;
+      }
+      .live-card .pulse {
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+      }
+      .live-card .pulse::before {
+        content: "";
+        width: 8px;
+        height: 8px;
+        border-radius: 50%;
+        background: var(--butter);
+        box-shadow: 0 0 0 4px oklch(0.9 0.1 95 / 0.35);
+      }
+      .live-card h2 {
+        font-size: 24px;
+        letter-spacing: -0.02em;
+      }
+      .live-card .meta {
+        font-size: 13px;
+        opacity: 0.92;
+        margin-top: -6px;
+      }
+      .live-card .row {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+      }
+      .live-card .dots i {
+        background: oklch(0.99 0.005 80 / 0.25);
+        box-shadow: none;
+      }
+      .live-card .dots i.on {
+        background: var(--butter);
+      }
+      .live-card .stack .av {
+        box-shadow: 0 0 0 2px var(--terra);
+      }
+      .live-card .att-sum {
+        font-size: 12.5px;
+        font-weight: 700;
+      }
+      .live-card .btn {
+        height: 52px;
+        background: var(--paper);
+        color: var(--terra-ink);
+        font-size: 16px;
+      }
+      .m-card {
+        border-radius: 22px;
+        background: var(--paper);
+        padding: 12px 14px;
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        box-shadow: inset 0 0 0 1.5px var(--line);
+      }
+      .m-card .tm {
+        width: 70px;
+        flex: none;
+        font-size: 16px;
+        font-weight: 800;
+        line-height: 1.2;
+      }
+      .m-card .tm span {
+        display: block;
+        font-size: 11px;
+        font-weight: 600;
+        color: var(--ink-faint);
+      }
+      .m-card .mid {
+        flex: 1;
+        min-width: 0;
+        display: flex;
+        flex-direction: column;
+        gap: 4px;
+      }
+      .m-card .mid .nm {
+        font-size: 15px;
+        font-weight: 700;
+        display: flex;
+        align-items: center;
+        gap: 6px;
+      }
+      .m-card .mid .sm {
+        font-size: 12px;
+        color: var(--ink-soft);
+      }
+      .m-card .end {
+        display: flex;
+        flex-direction: column;
+        align-items: flex-end;
+        gap: 6px;
+      }
+      .m-card.pastcard {
+        background: var(--sage-soft);
+        box-shadow: none;
+      }
+
+      /* 관리자 모바일 ② */
+      .sess-head {
+        border-radius: 24px;
+        background: var(--paper);
+        padding: 14px 16px;
+        display: flex;
+        flex-direction: column;
+        gap: 10px;
+        box-shadow: inset 0 0 0 1.5px var(--line);
+      }
+      .sess-head .t {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+      }
+      .sess-head h2 {
+        font-size: 19px;
+        letter-spacing: -0.02em;
+        display: flex;
+        align-items: center;
+        gap: 8px;
+      }
+      .sess-head .meta {
+        font-size: 12.5px;
+        color: var(--ink-soft);
+        margin-top: -6px;
+      }
+      .lock {
+        border-radius: 20px;
+        background: var(--cream-deep);
+        padding: 12px 14px;
+        display: flex;
+        gap: 10px;
+        align-items: flex-start;
+        font-size: 12.5px;
+        line-height: 1.5;
+        color: var(--ink-soft);
+      }
+      .lock b {
+        color: var(--ink);
+        display: block;
+      }
+      .lock .ico {
+        width: 20px;
+        height: 20px;
+        color: var(--ink-soft);
+        margin-top: 1px;
+      }
+
+      /* ---------- 수강생 웹 ---------- */
+      .sw-top {
+        height: 64px;
+        flex: none;
+        display: flex;
+        align-items: center;
+        gap: 20px;
+        padding: 0 28px;
+      }
+      .sw-tabs {
+        display: flex;
+        gap: 4px;
+        margin: 0 auto;
+        background: var(--paper);
+        border-radius: 999px;
+        padding: 4px;
+        box-shadow: inset 0 0 0 1.5px var(--line);
+      }
+      .sw-tabs span {
+        padding: 8px 18px;
+        border-radius: 999px;
+        font-size: 13.5px;
+        font-weight: 700;
+        color: var(--ink-soft);
+      }
+      .sw-tabs span.on {
+        background: var(--terra);
+        color: var(--on-terra);
+      }
+      .sw-main {
+        flex: 1;
+        min-height: 0;
+        display: grid;
+        grid-template-columns: minmax(0, 1fr) 452px;
+        gap: 24px;
+        padding: 4px 28px 24px;
+      }
+      .sw-left {
+        display: flex;
+        flex-direction: column;
+        gap: 18px;
+        min-width: 0;
+      }
+      .sw-hello h1 {
+        font-size: 30px;
+        letter-spacing: -0.03em;
+      }
+      .sw-hello p {
+        font-size: 14px;
+        color: var(--ink-soft);
+        margin-top: 4px;
+      }
+      .sec-title {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        font-size: 15px;
+        font-weight: 800;
+        margin-bottom: 10px;
+      }
+      .sec-title span.r {
+        margin-left: auto;
+        font-size: 12.5px;
+        font-weight: 600;
+        color: var(--ink-soft);
+      }
+      .week7 {
+        display: grid;
+        grid-template-columns: repeat(7, minmax(0, 1fr));
+        gap: 8px;
+      }
+      .sw-row {
+        display: grid;
+        grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr);
+        gap: 18px;
+        flex: 1;
+        min-height: 0;
+      }
+      .next-card {
+        border-radius: var(--r-lg);
+        background: var(--paper);
+        padding: 20px 22px;
+        display: flex;
+        flex-direction: column;
+        gap: 12px;
+        box-shadow: inset 0 0 0 1.5px var(--line);
+      }
+      .next-card .lbl {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        font-size: 12.5px;
+        font-weight: 700;
+        color: var(--terra-ink);
+      }
+      .next-card .when {
+        font-size: 15px;
+        font-weight: 700;
+        color: var(--ink-soft);
+      }
+      .next-card .big {
+        font-size: 30px;
+        font-weight: 800;
+        letter-spacing: -0.03em;
+        line-height: 1.1;
+      }
+      .next-card .cls {
+        font-size: 15px;
+        font-weight: 700;
+        display: flex;
+        align-items: center;
+        gap: 8px;
+      }
+      .together {
+        border-radius: 20px;
+        background: var(--cream);
+        padding: 12px 14px;
+        display: flex;
+        align-items: center;
+        gap: 12px;
+      }
+      .together .txt {
+        font-size: 13px;
+        font-weight: 700;
+        line-height: 1.4;
+      }
+      .together .txt span.new-tag {
+        display: inline-flex;
+        font-size: 10.5px;
+        font-weight: 600;
+        color: oklch(0.42 0.1 70);
+      }
+      .together .txt span:not(.new-tag) {
+        display: block;
+        font-weight: 500;
+        font-size: 11.5px;
+        color: var(--ink-soft);
+      }
+      .then {
+        border-radius: 16px;
+        background: var(--terra-soft);
+        color: var(--terra-ink);
+        font-size: 12.5px;
+        font-weight: 600;
+        padding: 9px 12px;
+      }
+      .cancel-line {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        font-size: 12.5px;
+        color: var(--ink-soft);
+        margin-top: auto;
+      }
+      .cancel-line .btn {
+        height: 36px;
+        padding: 0 14px;
+        font-size: 13px;
+      }
+      .foot-card {
+        border-radius: var(--r-lg);
+        background: var(--sage-soft);
+        padding: 20px 22px;
+        display: flex;
+        flex-direction: column;
+        gap: 12px;
+      }
+      .foot-card .head {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        font-size: 15px;
+        font-weight: 800;
+        color: var(--sage-ink);
+      }
+      .foot-card .num {
+        font-size: 13px;
+        color: var(--sage-ink);
+        font-weight: 600;
+      }
+      .foot-card .num b {
+        font-size: 30px;
+        color: var(--ink);
+        letter-spacing: -0.02em;
+        margin-right: 2px;
+      }
+      .stamps {
+        display: grid;
+        grid-template-columns: repeat(4, minmax(0, 1fr));
+        gap: 10px;
+      }
+      .stamp {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        gap: 3px;
+        font-size: 10.5px;
+        font-weight: 600;
+        color: var(--sage-ink);
+      }
+      .stamp i {
+        width: 46px;
+        height: 46px;
+        border-radius: 50%;
+        background: var(--sage);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        color: var(--paper);
+      }
+      .stamp i .ico {
+        width: 24px;
+        height: 24px;
+        fill: currentColor;
+        stroke: none;
+      }
+      .stamp.soon i {
+        background: transparent;
+        border: 2px dashed var(--sage);
+        color: var(--sage);
+      }
+      .stamp.soon {
+        color: var(--ink-soft);
+      }
+      .foot-card .total {
+        margin-top: auto;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        border-top: 1px dashed var(--sage);
+        padding-top: 10px;
+        font-size: 12.5px;
+        color: var(--sage-ink);
+      }
+      .foot-card .total b {
+        font-size: 18px;
+        color: var(--ink);
+      }
+      .book {
+        border-radius: var(--r-lg);
+        background: var(--paper);
+        padding: 20px 20px 18px;
+        display: flex;
+        flex-direction: column;
+        gap: 12px;
+        box-shadow: 0 1px 2px oklch(0.4 0.03 60 / 0.06), 0 18px 40px -24px oklch(0.4 0.05 50 / 0.35);
+      }
+      .book h2 {
+        font-size: 19px;
+        letter-spacing: -0.02em;
+      }
+      .book .lead {
+        font-size: 12.5px;
+        color: var(--ink-soft);
+        margin-top: -8px;
+      }
+      .step-lbl {
+        font-size: 12px;
+        font-weight: 700;
+        color: var(--ink-soft);
+        margin-bottom: 6px;
+        display: flex;
+        align-items: center;
+        gap: 6px;
+      }
+      .step-lbl span {
+        margin-left: auto;
+        font-weight: 600;
+        color: var(--ink-faint);
+      }
+      .prow {
+        display: flex;
+        gap: 6px;
+        overflow: hidden;
+        position: relative;
+      }
+      .prow.fade::after {
+        content: "";
+        position: absolute;
+        right: 0;
+        top: 0;
+        bottom: 0;
+        width: 40px;
+        background: linear-gradient(90deg, oklch(0.97 0.02 80 / 0), var(--fade, var(--paper)));
+      }
+      .legend {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 6px 12px;
+        font-size: 11px;
+        color: var(--ink-soft);
+      }
+      .legend span {
+        display: inline-flex;
+        align-items: center;
+        gap: 5px;
+      }
+      .legend i {
+        width: 10px;
+        height: 10px;
+        border-radius: 50%;
+        display: inline-block;
+      }
+      .book-foot {
+        border-radius: 22px;
+        background: var(--cream);
+        padding: 10px 10px 10px 16px;
+        display: flex;
+        align-items: center;
+        gap: 12px;
+      }
+      .book-foot .txt {
+        flex: 1;
+        font-size: 12px;
+        color: var(--ink-soft);
+        line-height: 1.45;
+      }
+      .book-foot .txt b {
+        display: block;
+        font-size: 14px;
+        color: var(--ink);
+      }
+      .book-foot .btn {
+        height: 50px;
+        padding: 0 24px;
+        font-size: 15px;
+      }
+
+      /* 수강생 모바일 */
+      .m-next {
+        border-radius: 28px;
+        background: var(--paper);
+        padding: 16px 18px;
+        display: flex;
+        flex-direction: column;
+        gap: 10px;
+        box-shadow: inset 0 0 0 1.5px var(--line);
+      }
+      .m-next .lbl {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        font-size: 12px;
+        font-weight: 700;
+        color: var(--terra-ink);
+      }
+      .m-next .big {
+        font-size: 26px;
+        font-weight: 800;
+        letter-spacing: -0.03em;
+        line-height: 1.1;
+      }
+      .m-next .cls {
+        font-size: 14px;
+        font-weight: 700;
+        display: flex;
+        align-items: center;
+        gap: 6px;
+        margin-top: -4px;
+      }
+      .m-next .together {
+        padding: 10px 12px;
+      }
+      .m-week {
+        display: grid;
+        grid-template-columns: repeat(7, minmax(0, 1fr));
+        gap: 5px;
+      }
+      .m-week .day {
+        min-height: 78px;
+        padding: 8px 4px;
+        border-radius: 18px;
+        align-items: center;
+        gap: 2px;
+      }
+      .m-week .day .dw {
+        font-size: 11px;
+      }
+      .m-week .day .dd {
+        font-size: 17px;
+      }
+      .m-week .day .dx {
+        font-size: 10px;
+        text-align: center;
+      }
+      .m-foot {
+        border-radius: 24px;
+        background: var(--sage-soft);
+        padding: 14px 16px;
+        display: flex;
+        flex-direction: column;
+        gap: 10px;
+      }
+      .m-foot .row {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        font-size: 14px;
+        font-weight: 800;
+        color: var(--sage-ink);
+      }
+      .m-foot .row span {
+        font-size: 12px;
+        font-weight: 600;
+      }
+      .m-foot .stamps {
+        grid-template-columns: repeat(8, minmax(0, 1fr));
+        gap: 4px;
+      }
+      .m-foot .stamp i {
+        width: 34px;
+        height: 34px;
+      }
+      .m-foot .stamp i .ico {
+        width: 18px;
+        height: 18px;
+      }
+      .m-book {
+        --fade: var(--cream);
+      }
+      .m-book .prow .pill {
+        height: 44px;
+      }
+      .m-book .tpill {
+        height: 50px;
+      }
+    </style>
+  </head>
+  <body>
+    <main class="board">
+      <!-- ============ 1. 개요 ============ -->
+      <section class="frame" data-doan-frame="overview" data-doan-title="시안 5 · 포근한 루틴 개요">
+        <header class="frame-head">
+          <div>
+            <div class="eyebrow">Concept 5 · lestly-concept-5-routine</div>
+            <h2>포근한 루틴</h2>
+            <p>
+              요일 카드와 이니셜 아바타로 '서로 아는 사람들의 작은 모임'을 보여주는 커뮤니티형 시안입니다.
+              모바일 한 손 사용을 먼저 설계하고, 웹은 같은 카드와 pill을 넓게 펼칩니다.
+            </p>
+          </div>
+        </header>
+
+        <div class="ov-top">
+          <div class="ov-card" data-doan-id="ov-concept">
+            <p class="ov-lede">
+              "이번 주에도 목요일 10시, 그 사람들과." — 수업을 시간표 칸이 아니라 매주 돌아오는 요일 카드와 함께하는 얼굴로 보여줍니다.
+            </p>
+            <div class="ov-ideas">
+              <div class="ov-idea" data-doan-id="ov-idea-board">
+                <b>요일 카드 보드</b>
+                관리자는 월~일 7열 칸반에서 회차 카드를 봅니다. 카드 한 장 = 같은 클래스·시작·종료 예약을 묶은 회차, n/정원은 점으로.
+              </div>
+              <div class="ov-idea" data-doan-id="ov-idea-avatar">
+                <b>얼굴로 세는 정원</b>
+                이름 첫 글자 원형 아바타를 겹쳐 쌓고(+n), 정원은 ●●●○ 점으로 표시합니다. 사진은 쓰지 않습니다.
+              </div>
+              <div class="ov-idea" data-doan-id="ov-idea-tap">
+                <b>큰 출석 체크</b>
+                아바타를 크게 두고 탭하면 출석, 길게 누르면 결석. 시작 전 회차는 잠가서 실수로 입력하지 않게 합니다.
+              </div>
+              <div class="ov-idea" data-doan-id="ov-idea-pill">
+                <b>한 손 pill 예약</b>
+                클래스 → 날짜 → 시간을 pill로 고르고, 시간 pill 안에 남은 자리나 못 고르는 이유를 늘 보여줍니다. 버튼은 엄지 영역에.
+              </div>
+            </div>
+          </div>
+
+          <div class="ov-card" data-doan-id="ov-palette">
+            <h3>팔레트 · 관리자와 수강생이 같은 토큰을 씁니다</h3>
+            <div class="ov-swatches">
+              <div class="ov-sw" data-doan-id="sw-terra">
+                <div class="chip" style="background: var(--terra)"></div>
+                <div class="meta"><b>테라코타</b><code>--terra</code><br /><code>oklch(0.6 0.13 40)</code><br />주 액션 · 진행 중</div>
+              </div>
+              <div class="ov-sw" data-doan-id="sw-cream">
+                <div class="chip" style="background: var(--cream); box-shadow: inset 0 0 0 1.5px var(--line)"></div>
+                <div class="meta"><b>크림</b><code>--cream</code><br /><code>oklch(0.97 0.02 80)</code><br />배경</div>
+              </div>
+              <div class="ov-sw" data-doan-id="sw-sage">
+                <div class="chip" style="background: var(--sage)"></div>
+                <div class="meta"><b>세이지</b><code>--sage</code><br /><code>oklch(0.7 0.07 145)</code><br />출석 · 완료</div>
+              </div>
+              <div class="ov-sw" data-doan-id="sw-butter">
+                <div class="chip" style="background: var(--butter)"></div>
+                <div class="meta"><b>버터</b><code>--butter</code><br /><code>oklch(0.9 0.1 95)</code><br />오늘 · 확인 필요</div>
+              </div>
+            </div>
+            <div class="ov-tokens" data-doan-id="ov-support-tokens">
+              <span><i style="background: var(--terra-soft)"></i><code>--terra-soft</code></span>
+              <span><i style="background: var(--sage-soft)"></i><code>--sage-soft</code></span>
+              <span><i style="background: var(--butter-soft)"></i><code>--butter-soft</code></span>
+              <span><i style="background: var(--cream-deep)"></i><code>--cream-deep</code></span>
+              <span><i style="background: var(--ink)"></i><code>--ink</code></span>
+              <span>모서리 <code>20 · 22 · 28px</code>, pill <code>999px</code></span>
+            </div>
+            <div class="ov-type" data-doan-id="ov-type">
+              <span class="t1">서연님, 목요일에 만나요</span>
+              <span class="t2">수채화 기초 · 10:00</span>
+              <span class="t3">본문 13–15px · 숫자는 tabular</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="ov-card" data-doan-id="ov-components">
+          <h3>컴포넌트 샘플</h3>
+          <div class="ov-comps">
+            <div class="ov-col" data-doan-id="cmp-avatar">
+              <div class="ov-comp-label">아바타 스택 · 이니셜(성) + 파스텔</div>
+              <div class="ov-row">
+                <span class="stack s36"><span class="av" style="--h: 250">이</span><span class="av" style="--h: 320">최</span><span class="av" style="--h: 80">한</span><span class="av" style="--h: 350">임</span></span>
+                <span class="stack"><span class="av" style="--h: 150">정</span><span class="av" style="--h: 320">최</span><span class="av" style="--h: 80">한</span><span class="av more tnum">+3</span></span>
+                <span class="stack s20"><span class="av" style="--h: 280">강</span><span class="av" style="--h: 50">문</span></span>
+              </div>
+              <div class="ov-comp-label">회차 카드</div>
+              <div class="sc live" style="width: 150px">
+                <div class="time tnum">13:30–15:00</div>
+                <div class="name"><i class="cdot" style="--h: 310"></i>드로잉 클래스</div>
+                <div class="stack s20"><span class="av" style="--h: 280">강</span><span class="av" style="--h: 170">서</span><span class="av" style="--h: 50">문</span></div>
+                <div class="cap-row"><span class="dots"><i class="on"></i><i class="on"></i><i class="on"></i><i></i></span><b class="tnum">3/4</b><span class="st live">진행 중</span></div>
+              </div>
+            </div>
+            <div class="ov-col" data-doan-id="cmp-dots">
+              <div class="ov-comp-label">점 정원 표시 · 클래스 정원 그대로</div>
+              <div class="ov-cap-line"><b class="tnum">6/6</b><span class="dots lg"><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i></span><span class="st full">정원 마감</span></div>
+              <div class="ov-cap-line"><b class="tnum">7/8</b><span class="dots lg"><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i></i></span></div>
+              <div class="ov-cap-line"><b class="tnum">2/5</b><span class="dots lg"><i class="on"></i><i class="on"></i><i></i><i></i><i></i></span></div>
+              <div class="ov-comp-label" style="margin-top: 6px">상태 배지</div>
+              <div class="ov-row">
+                <span class="st plan">예정</span><span class="st live">진행 중</span><span class="st done">종료</span><span class="st check">미확인 1</span><span class="st full">정원 마감</span>
+              </div>
+              <div class="ov-comp-label" style="margin-top: 6px">출결 타일 · 3상태만</div>
+              <div class="ov-row" style="gap: 8px">
+                <div class="att-tile present" style="width: 78px; padding: 10px 4px"><div class="att-ava"><span class="av" style="--s: 40px; --h: 280">강</span><span class="badge" style="width: 20px; height: 20px; font-size: 11px">✓</span></div><span class="att-st">출석</span></div>
+                <div class="att-tile pending" style="width: 78px; padding: 10px 4px"><div class="att-ava"><span class="av" style="--s: 40px; --h: 50">문</span><span class="badge" style="width: 20px; height: 20px; font-size: 11px">?</span></div><span class="att-st">미확인</span></div>
+                <div class="att-tile absent" style="width: 78px; padding: 10px 4px"><div class="att-ava"><span class="av" style="--s: 40px; --h: 170">서</span><span class="badge" style="width: 20px; height: 20px; font-size: 11px">×</span></div><span class="att-st">결석</span></div>
+              </div>
+            </div>
+            <div class="ov-col" data-doan-id="cmp-daycards">
+              <div class="ov-comp-label">요일 카드 · 지난 날 / 오늘 / 내 수업 / 휴무</div>
+              <div class="week7" style="grid-template-columns: repeat(4, 1fr)">
+                <div class="day past"><div class="dw">월</div><div class="dd tnum">16</div><div class="dx">지난 날</div></div>
+                <div class="day today"><div class="dw">화</div><div class="dd tnum">17</div><div class="dx">오늘</div></div>
+                <div class="day mine"><div class="dw">목</div><div class="dd tnum">19</div><div class="dx"><b class="tnum">10:00</b>수채화</div></div>
+                <div class="day off"><div class="dw">일</div><div class="dd tnum">22</div><div class="dx">휴무</div></div>
+              </div>
+              <div class="ov-comp-label" style="margin-top: 6px">발자국 스탬프 · 출석 처리된 수업만</div>
+              <div class="ov-row" style="gap: 10px">
+                <div class="stamp"><i><svg class="ico" viewBox="0 0 24 24"><ellipse cx="9" cy="14" rx="3.2" ry="4.6" /><ellipse cx="15.5" cy="10" rx="3" ry="4.2" /><circle cx="6.5" cy="7.5" r="1.4" /><circle cx="13" cy="3.6" r="1.3" /><circle cx="19" cy="4.8" r="1.2" /></svg></i><span class="tnum">11/14</span></div>
+                <div class="stamp soon"><i><svg class="ico" viewBox="0 0 24 24"><ellipse cx="9" cy="14" rx="3.2" ry="4.6" /><ellipse cx="15.5" cy="10" rx="3" ry="4.2" /></svg></i><span class="tnum">11/19 예정</span></div>
+              </div>
+            </div>
+            <div class="ov-col" data-doan-id="cmp-pills">
+              <div class="ov-comp-label">pill · 클래스 / 날짜</div>
+              <div class="ov-row" style="gap: 6px">
+                <span class="pill"><i class="cdot" style="--h: 250"></i>수채화 기초</span>
+                <span class="pill on"><i class="cdot" style="--h: 310"></i>드로잉 클래스</span>
+              </div>
+              <div class="ov-row" style="gap: 6px">
+                <div class="dpill today"><span class="w">화</span><span class="n tnum">17</span><span class="s">오늘</span></div>
+                <div class="dpill mine"><span class="w">목</span><span class="n tnum">19</span><span class="s">내 수업</span></div>
+                <div class="dpill on"><span class="w">금</span><span class="n tnum">20</span><span class="s">선택</span></div>
+                <div class="dpill off"><span class="w">일</span><span class="n tnum">22</span><span class="s">휴무</span></div>
+              </div>
+              <div class="ov-comp-label">시간 pill · 남은 자리 또는 사유</div>
+              <div class="tgrid">
+                <div class="tpill"><b class="tnum">19:00</b><small>4자리</small></div>
+                <div class="tpill few"><b class="tnum">12:00</b><small>2자리</small></div>
+                <div class="tpill on"><b class="tnum">13:00</b><small>2자리 · 선택</small></div>
+                <div class="tpill no"><b class="tnum">10:00</b><small>정원 마감</small></div>
+                <div class="tpill no"><b class="tnum">15:30</b><small>접수 마감</small></div>
+                <div class="tpill no"><b class="tnum">10:00</b><small>다른 예약과 겹침</small></div>
+                <div class="tpill no"><b class="tnum">11:00</b><small>휴무일</small></div>
+                <div class="tpill no"><b class="tnum">13:00</b><small>지난 시간</small></div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="ov-bottom">
+          <div class="ov-card" data-doan-id="ov-review-map">
+            <h3>검토 지적(1~6)을 어떻게 해결하나</h3>
+            <table class="ov-map">
+              <thead>
+                <tr><th>검토 지적</th><th>이 시안의 답</th></tr>
+              </thead>
+              <tbody>
+                <tr data-doan-id="map-1">
+                  <th><span class="pin">1</span> 캘린더가 예약 한 건을 그림</th>
+                  <td><b>회차 카드 한 장</b>에 아바타 스택과 점 정원(●●●○)을 함께 둡니다. 6명 예약이 블록 6개가 아니라 카드 1장 + 얼굴 6개가 됩니다.</td>
+                </tr>
+                <tr data-doan-id="map-2">
+                  <th><span class="pin">2</span> 관리자·수강생 브랜드가 다름</th>
+                  <td>테라코타·크림·세이지·버터 <b>한 토큰 세트</b>를 두 화면이 같이 씁니다. 관리자는 보드 밀도, 수강생은 카드 여백으로만 구분합니다.</td>
+                </tr>
+                <tr data-doan-id="map-3">
+                  <th><span class="pin">3</span> 수강생 일정이 두 번째 탭</th>
+                  <td>첫 탭 <b>홈 = 다음 수업 + 이번 주 루틴 + 예약 진입</b>. 탭은 홈 / 예약 / 기록 / 내 정보로 정리합니다.</td>
+                </tr>
+                <tr data-doan-id="map-4">
+                  <th><span class="pin">4</span> 관리자 홈에서 일정이 밀림</th>
+                  <td>웹은 주간 보드의 <b>오늘 열을 버터로 강조</b>, 모바일 첫 화면은 진행 중 회차 큰 카드부터 시작합니다. 지표는 한 줄 칩으로 줄입니다.</td>
+                </tr>
+                <tr data-doan-id="map-5">
+                  <th><span class="pin">5</span> 모바일 탭에 '등록' 동작</th>
+                  <td>탭은 오늘 / 주간 / 출결 / 수강생 / 더보기 화면 이동만. 등록은 <b>상단 '+ 일정' 버튼</b>으로 옮깁니다.</td>
+                </tr>
+                <tr data-doan-id="map-6">
+                  <th><span class="pin">6</span> 예약 불가 사유가 툴팁뿐</th>
+                  <td>시간 pill 안에 <b>남은 자리 또는 사유</b>(정원 마감·접수 마감·휴무일·다른 예약과 겹침·지난 시간)를 글자로 늘 표시합니다.</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+          <div class="ov-card" data-doan-id="ov-risks">
+            <h3>리스크와 결정이 필요한 것</h3>
+            <div class="ov-risk">
+              <div class="hi" data-doan-id="risk-privacy">
+                <b><span class="tag-open">미확정</span>다른 수강생 얼굴·이름 노출</b>
+                수강생 화면의 '함께하는 사람'은 같은 회차 다른 수강생의 존재(이니셜)를 보여줍니다. 공개 범위(숫자만 / 이니셜 / 이름)와 본인 동의·조직 설정 여부는 개인정보 정책 결정이 필요합니다. 결정 전에는 숫자만 보여주는 방식으로 대체할 수 있습니다.
+              </div>
+              <div class="hi" data-doan-id="risk-ia">
+                <b>홈·탭 구조 변경 규모가 큼</b>
+                수강생 4탭과 관리자 사이드바(→ 상단 바)를 모두 바꿉니다. 검토 캔버스 비교에서도 '바꿀 양: 큼'인 시안입니다.
+              </div>
+              <div data-doan-id="risk-busy-day">
+                <b>회차가 많은 날</b>
+                요일 열은 카드 3장까지 보이고 나머지는 '+n개 더'로 접습니다. 강사 간 시간 겹침은 이 보드에서 잘 보이지 않습니다.
+              </div>
+              <div data-doan-id="risk-longpress">
+                <b>길게 누르기는 발견하기 어려움</b>
+                결석은 길게 누르기 외에 타일 메뉴(⋯)로도 고를 수 있어야 하고, 스크린리더용 버튼 라벨이 필요합니다.
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ============ 2. 관리자 ============ -->
+      <section class="frame" data-doan-frame="admin" data-doan-title="시안 5 · 관리자">
+        <header class="frame-head">
+          <div>
+            <div class="eyebrow">Admin · 2026-11-17(화) 14:20 KST · 오후의 작업실</div>
+            <h2>관리자 — 요일 보드와 큰 출석 체크</h2>
+            <p>웹은 이번 주 요일 칸반과 진행 중 회차의 출석 패널을 한 화면에, 모바일은 오늘 카드 스택과 큰 출석 체크 화면으로 나눴습니다.</p>
+          </div>
+        </header>
+
+        <div class="devices">
+          <!-- 관리자 웹 -->
+          <div>
+            <div class="device-label">관리자 웹 · 일정 보드 (1280×800)</div>
+            <div class="web rt" data-doan-id="admin-web">
+              <div class="web-bar"><i></i><i></i><i></i><div class="url">lestly.app/admin/schedules</div></div>
+              <div class="web-body">
+                <div class="aw">
+                  <div class="aw-top" data-doan-id="admin-web-topbar">
+                    <div class="aw-org"><span class="brand-mark">오</span>오후의 작업실</div>
+                    <nav class="aw-nav">
+                      <span>홈화면</span><span class="on">일정 관리</span><span>출결 관리</span><span>수강생 관리</span><span>클래스 관리</span><span>강사 관리</span><span>알림 관리</span><span>설정</span>
+                    </nav>
+                    <div class="right">
+                      <span class="icon-btn"><svg class="ico" viewBox="0 0 24 24"><path d="M6 16V11a6 6 0 0 1 12 0v5l1.5 2h-15z" /><path d="M10 20a2 2 0 0 0 4 0" /></svg></span>
+                      <span class="btn primary" style="height: 38px; padding: 0 16px; font-size: 13.5px" data-doan-id="admin-web-add">
+                        <svg class="ico" viewBox="0 0 24 24" style="width: 16px; height: 16px"><path d="M12 5v14M5 12h14" /></svg>일정 등록
+                      </span>
+                      <span class="av" style="--s: 34px; --h: 40">김</span>
+                    </div>
+                  </div>
+
+                  <div class="aw-sub" data-doan-id="admin-web-weekbar">
+                    <h1>11월 셋째 주</h1>
+                    <span class="range tnum">11/16(월) – 11/22(일)</span>
+                    <span class="arrows">
+                      <span><svg class="ico" viewBox="0 0 24 24"><path d="M15 6l-6 6 6 6" /></svg></span>
+                      <span><svg class="ico" viewBox="0 0 24 24"><path d="M9 6l6 6-6 6" /></svg></span>
+                    </span>
+                    <span class="pill" style="height: 30px; font-size: 12.5px; padding: 0 12px">오늘</span>
+                    <div class="aw-kpis" data-doan-id="admin-web-kpis">
+                      <span class="kpi">평균 채움률 <b class="tnum">78%</b></span>
+                      <span class="kpi">이번 주 신규 예약 <b class="tnum">23</b></span>
+                      <span class="kpi warn">오늘 미확인 출결 <b class="tnum">2</b></span>
+                    </div>
+                  </div>
+
+                  <div class="aw-main">
+                    <div class="board7" data-doan-id="admin-week-board">
+                      <!-- 월 -->
+                      <div class="col" data-doan-id="board-col-mon">
+                        <div class="col-head"><b>월 <span class="tnum" style="font-size: 15px; color: inherit">16</span></b><span class="tnum">2회차</span></div>
+                        <div class="sc past">
+                          <div class="time tnum">10:00–12:00</div>
+                          <div class="name"><i class="cdot" style="--h: 250"></i>수채화 기초</div>
+                          <div class="stack s20"><span class="av" style="--h: 150">정</span><span class="av" style="--h: 320">최</span><span class="av" style="--h: 80">한</span><span class="av more tnum">+2</span></div>
+                          <div class="cap-row"><span class="dots"><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i></i></span><b class="tnum">5/6</b></div>
+                          <div class="tags"><span class="st done">종료</span></div>
+                        </div>
+                        <div class="sc past">
+                          <div class="time tnum">19:00–20:00</div>
+                          <div class="name"><i class="cdot" style="--h: 185"></i>캘리그라피</div>
+                          <div class="stack s20"><span class="av" style="--h: 280">강</span><span class="av" style="--h: 50">문</span><span class="av" style="--h: 110">배</span><span class="av more tnum">+1</span></div>
+                          <div class="cap-row"><span class="dots"><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i></i></span><b class="tnum">4/5</b></div>
+                          <div class="tags"><span class="st done">종료</span></div>
+                        </div>
+                      </div>
+                      <!-- 화 (오늘) -->
+                      <div class="col today" data-doan-id="board-col-today">
+                        <div class="col-head"><b>화 <span class="tnum" style="font-size: 15px; color: inherit">17</span></b><span class="today-chip">오늘</span></div>
+                        <div class="sc past" data-doan-id="board-card-watercolor-today">
+                          <div class="time tnum">10:00–12:00</div>
+                          <div class="name"><i class="cdot" style="--h: 250"></i>수채화 기초</div>
+                          <div class="stack s20"><span class="av" style="--h: 150">정</span><span class="av" style="--h: 320">최</span><span class="av" style="--h: 80">한</span><span class="av more tnum">+3</span></div>
+                          <div class="cap-row"><span class="dots"><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i></span><b class="tnum">6/6</b></div>
+                          <div class="tags"><span class="st done">종료</span><span class="st check tnum">미확인 1</span></div>
+                        </div>
+                        <div class="now-line tnum">지금 14:20</div>
+                        <div class="sc live" data-doan-id="board-card-drawing-live">
+                          <div class="live-lbl">진행 중</div>
+                          <div class="time tnum">13:30–15:00</div>
+                          <div class="name"><i class="cdot" style="--h: 310"></i>드로잉 클래스</div>
+                          <div class="stack s20"><span class="av" style="--h: 280">강</span><span class="av" style="--h: 170">서</span><span class="av" style="--h: 50">문</span></div>
+                          <div class="cap-row"><span class="dots"><i class="on"></i><i class="on"></i><i class="on"></i><i></i></span><b class="tnum">3/4</b></div>
+                          <div class="tags"><span class="st check tnum">미확인 1</span></div>
+                        </div>
+                        <div class="sc">
+                          <div class="time tnum">16:00–18:00</div>
+                          <div class="name"><i class="cdot" style="--h: 65"></i>도자기 원데이</div>
+                          <div class="stack s20"><span class="av" style="--h: 110">배</span><span class="av" style="--h: 230">장</span><span class="av" style="--h: 20">오</span><span class="av more tnum">+4</span></div>
+                          <div class="cap-row"><span class="dots"><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i></i></span><b class="tnum">7/8</b></div>
+                        </div>
+                        <div class="sc">
+                          <div class="time tnum">19:00–20:00</div>
+                          <div class="name"><i class="cdot" style="--h: 185"></i>캘리그라피</div>
+                          <div class="stack s20"><span class="av" style="--h: 280">강</span><span class="av" style="--h: 50">문</span></div>
+                          <div class="cap-row"><span class="dots"><i class="on"></i><i class="on"></i><i></i><i></i><i></i></span><b class="tnum">2/5</b></div>
+                        </div>
+                      </div>
+                      <!-- 수 -->
+                      <div class="col" data-doan-id="board-col-wed">
+                        <div class="col-head"><b>수 <span class="tnum" style="font-size: 15px; color: inherit">18</span></b><span class="tnum">3회차</span></div>
+                        <div class="sc">
+                          <div class="time tnum">10:00–11:30</div>
+                          <div class="name"><i class="cdot" style="--h: 310"></i>드로잉 클래스</div>
+                          <div class="stack s20"><span class="av" style="--h: 20">오</span><span class="av" style="--h: 200">윤</span><span class="av" style="--h: 350">임</span><span class="av more tnum">+1</span></div>
+                          <div class="cap-row"><span class="dots"><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i></span><b class="tnum">4/4</b></div>
+                        </div>
+                        <div class="sc">
+                          <div class="time tnum">14:00–16:00</div>
+                          <div class="name"><i class="cdot" style="--h: 65"></i>도자기 원데이</div>
+                          <div class="stack s20"><span class="av" style="--h: 110">배</span><span class="av" style="--h: 170">서</span><span class="av" style="--h: 230">장</span></div>
+                          <div class="cap-row"><span class="dots"><i class="on"></i><i class="on"></i><i class="on"></i><i></i><i></i><i></i><i></i><i></i></span><b class="tnum">3/8</b></div>
+                        </div>
+                        <div class="sc">
+                          <div class="time tnum">19:00–20:00</div>
+                          <div class="name"><i class="cdot" style="--h: 185"></i>캘리그라피</div>
+                          <div class="stack s20"><span class="av" style="--h: 280">강</span><span class="av" style="--h: 50">문</span><span class="av" style="--h: 110">배</span><span class="av more tnum">+2</span></div>
+                          <div class="cap-row"><span class="dots"><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i></span><b class="tnum">5/5</b></div>
+                        </div>
+                      </div>
+                      <!-- 목 -->
+                      <div class="col" data-doan-id="board-col-thu">
+                        <div class="col-head"><b>목 <span class="tnum" style="font-size: 15px; color: inherit">19</span></b><span class="tnum">2회차</span></div>
+                        <div class="sc">
+                          <div class="time tnum">10:00–12:00</div>
+                          <div class="name"><i class="cdot" style="--h: 250"></i>수채화 기초</div>
+                          <div class="stack s20"><span class="av" style="--h: 250">이</span><span class="av" style="--h: 320">최</span><span class="av" style="--h: 80">한</span><span class="av" style="--h: 350">임</span></div>
+                          <div class="cap-row"><span class="dots"><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i></i><i></i></span><b class="tnum">4/6</b></div>
+                        </div>
+                        <div class="sc">
+                          <div class="time tnum">15:00–16:30</div>
+                          <div class="name"><i class="cdot" style="--h: 310"></i>드로잉 클래스</div>
+                          <div class="stack s20"><span class="av" style="--h: 230">장</span></div>
+                          <div class="cap-row"><span class="dots"><i class="on"></i><i></i><i></i><i></i></span><b class="tnum">1/4</b></div>
+                        </div>
+                      </div>
+                      <!-- 금 -->
+                      <div class="col" data-doan-id="board-col-fri">
+                        <div class="col-head"><b>금 <span class="tnum" style="font-size: 15px; color: inherit">20</span></b><span class="tnum">6회차</span></div>
+                        <div class="sc">
+                          <div class="time tnum">10:00–12:00</div>
+                          <div class="name"><i class="cdot" style="--h: 250"></i>수채화 기초</div>
+                          <div class="stack s20"><span class="av" style="--h: 150">정</span><span class="av" style="--h: 80">한</span><span class="av" style="--h: 20">오</span><span class="av more tnum">+3</span></div>
+                          <div class="cap-row"><span class="dots"><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i></span><b class="tnum">6/6</b></div>
+                        </div>
+                        <div class="sc">
+                          <div class="time tnum">10:00–11:30</div>
+                          <div class="name"><i class="cdot" style="--h: 310"></i>드로잉 클래스</div>
+                          <div class="stack s20"><span class="av" style="--h: 280">강</span><span class="av" style="--h: 200">윤</span><span class="av" style="--h: 110">배</span><span class="av more tnum">+1</span></div>
+                          <div class="cap-row"><span class="dots"><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i></span><b class="tnum">4/4</b></div>
+                        </div>
+                        <div class="sc">
+                          <div class="time tnum">13:00–14:30</div>
+                          <div class="name"><i class="cdot" style="--h: 310"></i>드로잉 클래스</div>
+                          <div class="stack s20"><span class="av" style="--h: 170">서</span><span class="av" style="--h: 50">문</span></div>
+                          <div class="cap-row"><span class="dots"><i class="on"></i><i class="on"></i><i></i><i></i></span><b class="tnum">2/4</b></div>
+                        </div>
+                        <div class="more-chip" data-doan-id="board-fri-more">
+                          +3개 더 <span class="new-tag">신규</span>
+                          <span class="tnum">15:00 드로잉 1/4<br />16:00 도자기 8/8<br />19:00 캘리 3/5</span>
+                        </div>
+                      </div>
+                      <!-- 토 -->
+                      <div class="col" data-doan-id="board-col-sat">
+                        <div class="col-head"><b>토 <span class="tnum" style="font-size: 15px; color: inherit">21</span></b><span class="tnum">2회차</span></div>
+                        <div class="sc">
+                          <div class="time tnum">11:00–13:00</div>
+                          <div class="name"><i class="cdot" style="--h: 65"></i>도자기 원데이</div>
+                          <div class="stack s20"><span class="av" style="--h: 320">최</span><span class="av" style="--h: 200">윤</span><span class="av" style="--h: 230">장</span><span class="av more tnum">+2</span></div>
+                          <div class="cap-row"><span class="dots"><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i></i><i></i><i></i></span><b class="tnum">5/8</b></div>
+                        </div>
+                        <div class="sc">
+                          <div class="time tnum">14:00–16:00</div>
+                          <div class="name"><i class="cdot" style="--h: 250"></i>수채화 기초</div>
+                          <div class="stack s20"><span class="av" style="--h: 250">이</span><span class="av" style="--h: 150">정</span></div>
+                          <div class="cap-row"><span class="dots"><i class="on"></i><i class="on"></i><i></i><i></i><i></i><i></i></span><b class="tnum">2/6</b></div>
+                        </div>
+                      </div>
+                      <!-- 일 -->
+                      <div class="col off" data-doan-id="board-col-sun">
+                        <div class="col-head"><b>일 <span class="tnum" style="font-size: 15px; color: inherit">22</span></b><span>0회차</span></div>
+                        <div class="off-msg" data-doan-id="board-sun-closed"><b>학생 신청 휴무</b>수강생은 이날 예약할 수 없어요. 관리자는 일정을 등록할 수 있어요.</div>
+                        <div class="add-ghost"><svg class="ico" viewBox="0 0 24 24" style="width: 14px; height: 14px"><path d="M12 5v14M5 12h14" /></svg>일정 추가</div>
+                      </div>
+                    </div>
+
+                    <!-- 큰 출석 체크 패널 -->
+                    <aside class="aw-side" data-doan-id="admin-web-attendance-panel">
+                      <div class="side-eyebrow"><span>큰 출석 체크 <span class="new-tag">신규</span></span><span class="st live">진행 중</span></div>
+                      <div>
+                        <div class="side-title"><i class="cdot" style="--h: 310; width: 10px; height: 10px"></i>드로잉 클래스</div>
+                        <div class="side-meta tnum">11/17(화) 13:30–15:00 · 박도윤 · 40분 남음</div>
+                      </div>
+                      <div class="tally tnum" data-doan-id="admin-web-tally">
+                        <div class="p"><b>2</b>출석</div>
+                        <div class="u"><b>1</b>미확인</div>
+                        <div><b>0</b>결석</div>
+                      </div>
+                      <div class="att-grid" data-doan-id="admin-web-att-grid">
+                        <div class="att-tile present">
+                          <div class="att-ava"><span class="av" style="--s: 54px; --h: 280">강</span><span class="badge">✓</span></div>
+                          <span class="att-name">강하늘</span><span class="att-st">출석</span>
+                        </div>
+                        <div class="att-tile present">
+                          <div class="att-ava"><span class="av" style="--s: 54px; --h: 170">서</span><span class="badge">✓</span></div>
+                          <span class="att-name">서지민</span><span class="att-st">출석</span>
+                        </div>
+                        <div class="att-tile pending" data-doan-id="admin-web-att-pending">
+                          <div class="att-ava"><span class="av" style="--s: 54px; --h: 50">문</span><span class="badge">?</span></div>
+                          <span class="att-name">문가은</span><span class="att-st">미확인 · 탭해서 확인</span>
+                        </div>
+                        <div class="att-tile empty">
+                          <div class="hole" style="width: 54px; height: 54px"></div>
+                          <span class="att-name" style="color: var(--ink-faint)">빈 자리</span><span class="att-st tnum">3/4</span>
+                        </div>
+                      </div>
+                      <div class="hint"><b>탭</b>하면 출석, <b>길게 누르면</b> 결석이에요. 결석으로 바꾸면 자리가 비고 정원에서 빠져요.</div>
+                      <div class="side-actions">
+                        <span class="btn ghost" style="flex: 1">모두 출석</span>
+                        <span class="btn primary" style="flex: 1.3" data-doan-id="admin-web-att-save">출결 저장</span>
+                      </div>
+                      <div class="side-todo" data-doan-id="admin-web-todo">
+                        <span class="av" style="--s: 32px; --h: 200">윤</span>
+                        <div class="txt">오늘 10:00 수채화 기초<span>윤채원 출결이 아직 미확인이에요</span></div>
+                        <span class="mini-btn">확인</span>
+                      </div>
+                    </aside>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- 관리자 모바일 ① -->
+          <div>
+            <div class="device-label">관리자 모바일 ① · 오늘 카드 스택</div>
+            <div class="phone rt" data-doan-id="admin-mobile-today">
+              <div class="phone-status"><span class="tnum">14:20</span><span class="island"></span><span class="sys"><b></b></span></div>
+              <div class="phone-body">
+                <div class="m-body">
+                  <div class="m-head">
+                    <div>
+                      <div class="eb tnum">11월 17일 화요일</div>
+                      <h1>오늘 수업 4개 <span class="new-tag">신규 · 카드 스택</span></h1>
+                      <div class="sub tnum">미확인 출결 2 · 이번 주 신규 예약 23</div>
+                    </div>
+                    <span class="btn primary" style="height: 40px; padding: 0 14px; font-size: 13.5px; margin-top: 4px" data-doan-id="admin-mobile-add">
+                      <svg class="ico" viewBox="0 0 24 24" style="width: 16px; height: 16px"><path d="M12 5v14M5 12h14" /></svg>일정
+                    </span>
+                  </div>
+
+                  <div class="live-card" data-doan-id="admin-mobile-live-card">
+                    <div class="top"><span class="pulse">진행 중 · 40분 남음</span><span class="tnum">13:30–15:00</span></div>
+                    <h2>드로잉 클래스</h2>
+                    <div class="meta">박도윤 · 정원 4명</div>
+                    <div class="row">
+                      <span class="stack s36"><span class="av" style="--h: 280">강</span><span class="av" style="--h: 170">서</span><span class="av" style="--h: 50">문</span></span>
+                      <span style="display: flex; flex-direction: column; align-items: flex-end; gap: 6px">
+                        <span class="dots lg"><i class="on"></i><i class="on"></i><i class="on"></i><i></i></span>
+                        <span class="att-sum tnum">3/4 · 출석 2 · 미확인 1</span>
+                      </span>
+                    </div>
+                    <span class="btn" data-doan-id="admin-mobile-live-cta">큰 출석 체크 열기</span>
+                  </div>
+
+                  <div class="m-sec">다음 수업<span>2개</span></div>
+                  <div class="m-card">
+                    <div class="tm tnum">16:00<span>1시간 40분 후</span></div>
+                    <div class="mid">
+                      <div class="nm"><i class="cdot" style="--h: 65"></i>도자기 원데이</div>
+                      <div class="sm">이수아 · 16:00–18:00</div>
+                    </div>
+                    <div class="end">
+                      <span class="stack s20"><span class="av" style="--h: 110">배</span><span class="av" style="--h: 230">장</span><span class="av more tnum">+5</span></span>
+                      <span class="cap-row"><b class="tnum">7/8</b></span>
+                    </div>
+                  </div>
+                  <div class="m-card">
+                    <div class="tm tnum">19:00<span>4시간 40분 후</span></div>
+                    <div class="mid">
+                      <div class="nm"><i class="cdot" style="--h: 185"></i>캘리그라피</div>
+                      <div class="sm">김하린 · 19:00–20:00</div>
+                    </div>
+                    <div class="end">
+                      <span class="stack s20"><span class="av" style="--h: 280">강</span><span class="av" style="--h: 50">문</span></span>
+                      <span class="cap-row"><b class="tnum">2/5</b></span>
+                    </div>
+                  </div>
+
+                  <div class="m-sec">끝난 수업<span>확인 필요 1</span></div>
+                  <div class="m-card pastcard" data-doan-id="admin-mobile-ended">
+                    <div class="tm tnum">10:00<span>종료</span></div>
+                    <div class="mid">
+                      <div class="nm"><i class="cdot" style="--h: 250"></i>수채화 기초</div>
+                      <div class="sm tnum">6/6 · 출석 5 · 미확인 1 (윤채원)</div>
+                    </div>
+                    <span class="mini-btn">확인</span>
+                  </div>
+                </div>
+                <nav class="tabbar" style="--n: 5" data-doan-id="admin-mobile-tabbar">
+                  <span class="on"><svg class="ico" viewBox="0 0 24 24"><circle cx="12" cy="12" r="7" /><path d="M12 8v4l2.5 2" /></svg>오늘</span>
+                  <span><svg class="ico" viewBox="0 0 24 24"><rect x="4" y="5" width="16" height="15" rx="3" /><path d="M9 5v15M15 5v15" /></svg>주간 보드</span>
+                  <span><svg class="ico" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8" /><path d="M8.5 12.5l2.5 2.5 4.5-5" /></svg>출결</span>
+                  <span><svg class="ico" viewBox="0 0 24 24"><circle cx="9" cy="9" r="3" /><circle cx="16" cy="10" r="2.5" /><path d="M3.5 19a5.5 5.5 0 0 1 11 0M14 19a4 4 0 0 1 7 0" /></svg>수강생</span>
+                  <span><svg class="ico" viewBox="0 0 24 24"><circle cx="6" cy="12" r="1.3" /><circle cx="12" cy="12" r="1.3" /><circle cx="18" cy="12" r="1.3" /></svg>더보기</span>
+                </nav>
+              </div>
+              <div class="home-indicator"></div>
+            </div>
+          </div>
+
+          <!-- 관리자 모바일 ② -->
+          <div>
+            <div class="device-label">관리자 모바일 ② · 큰 출석 체크</div>
+            <div class="phone rt" data-doan-id="admin-mobile-attendance">
+              <div class="phone-status"><span class="tnum">14:20</span><span class="island"></span><span class="sys"><b></b></span></div>
+              <div class="phone-body">
+                <div class="m-body" style="gap: 12px">
+                  <div class="m-nav">
+                    <span class="back"><svg class="ico" viewBox="0 0 24 24"><path d="M15 6l-6 6 6 6" /></svg></span>
+                    출석 체크 <span class="new-tag">신규</span>
+                    <span class="r tnum">11/17(화)</span>
+                  </div>
+
+                  <div class="sess-head" data-doan-id="admin-mobile-att-head">
+                    <div class="t">
+                      <h2><i class="cdot" style="--h: 310; width: 10px; height: 10px"></i>드로잉 클래스</h2>
+                      <span class="st live">진행 중</span>
+                    </div>
+                    <div class="meta tnum">13:30–15:00 · 박도윤 · 3/4명</div>
+                    <div class="tally tnum">
+                      <div class="p"><b>2</b>출석</div>
+                      <div class="u"><b>1</b>미확인</div>
+                      <div><b>0</b>결석</div>
+                    </div>
+                  </div>
+
+                  <div class="att-grid" style="gap: 10px" data-doan-id="admin-mobile-att-grid">
+                    <div class="att-tile present" style="padding: 16px 8px 14px">
+                      <div class="att-ava"><span class="av" style="--s: 78px; --h: 280">강</span><span class="badge" style="width: 30px; height: 30px; font-size: 15px">✓</span></div>
+                      <span class="att-name" style="font-size: 15px">강하늘</span><span class="att-st">출석</span>
+                    </div>
+                    <div class="att-tile present" style="padding: 16px 8px 14px">
+                      <div class="att-ava"><span class="av" style="--s: 78px; --h: 170">서</span><span class="badge" style="width: 30px; height: 30px; font-size: 15px">✓</span></div>
+                      <span class="att-name" style="font-size: 15px">서지민</span><span class="att-st">출석</span>
+                    </div>
+                    <div class="att-tile pending" style="padding: 16px 8px 14px" data-doan-id="admin-mobile-att-pending">
+                      <div class="att-ava"><span class="av" style="--s: 78px; --h: 50">문</span><span class="badge" style="width: 30px; height: 30px; font-size: 15px">?</span></div>
+                      <span class="att-name" style="font-size: 15px">문가은</span><span class="att-st">미확인 1</span>
+                    </div>
+                    <div class="att-tile empty" style="padding: 16px 8px 14px">
+                      <div class="hole" style="width: 78px; height: 78px"></div>
+                      <span class="att-name" style="font-size: 15px; color: var(--ink-faint)">빈 자리</span><span class="att-st">출결 대상 아님</span>
+                    </div>
+                  </div>
+
+                  <div class="hint" style="text-align: center"><b>탭</b> 출석 · 한 번 더 탭하면 미확인 · <b>길게 누르기</b> 결석</div>
+
+                  <div class="lock" data-doan-id="admin-mobile-att-lock">
+                    <svg class="ico" viewBox="0 0 24 24"><rect x="5" y="11" width="14" height="9" rx="2.5" /><path d="M8.5 11V8a3.5 3.5 0 0 1 7 0v3" /></svg>
+                    <div><b class="tnum">16:00 도자기 원데이 · 시작 전</b>수업이 시작되면 출결을 입력할 수 있어요.</div>
+                  </div>
+                </div>
+                <div class="m-dock" data-doan-id="admin-mobile-att-dock">
+                  <div class="sum"><span>미확인 <b class="tnum">1명</b>이 남았어요</span><span class="tnum">출석 2 · 결석 0</span></div>
+                  <span class="btn primary" data-doan-id="admin-mobile-att-save">저장</span>
+                </div>
+              </div>
+              <div class="home-indicator"></div>
+            </div>
+          </div>
+        </div>
+
+        <div class="notes">
+          <div class="note" data-doan-id="note-admin-board">
+            <strong>요일 보드 = 회차 카드</strong>
+            카드 한 장은 같은 클래스·시작·종료 예약을 화면에서 묶은 회차다. 점 개수는 클래스 정원(CAT-002)이고, 결석은 점유에서 빠지므로 점이 비워진다. 오늘 열은 버터, 진행 중 카드는 테라코타 테두리. 일요일은 학생 신청만 막히고 관리자 등록(반복 일정 포함)은 열려 있다. 열당 카드 3장을 넘으면 '+n개 더'로 접는다(금요일 6회차 예시). 좁은 열 때문에 카드에서 강사명은 빼고 출석 패널·상세에서 보여준다.
+          </div>
+          <div class="note" data-doan-id="note-admin-attendance">
+            <strong>큰 출석 체크</strong>
+            출결은 미확인·출석·결석 3상태만 쓴다. 탭은 출석↔미확인, 길게 누르기는 결석이며 타일 메뉴로도 같은 동작을 제공해야 한다. 시작 전 회차는 잠금 카드로 막는다. 저장 전까지는 화면 상태만 바뀌고, '모두 출석'은 미확인 수강생에게만 적용한다.
+          </div>
+          <div class="note" data-doan-id="note-admin-new">
+            <strong>앱에 없는 것</strong>
+            <ul>
+              <li>사이드바 대신 상단 바 내비, 주간 요일 칸반 보드, '+n개 더' 접기</li>
+              <li>아바타 스택·점 정원 표시, 진행 중 카드 강조와 '지금' 라인</li>
+              <li>아바타 타일 출석 체크(탭/길게), 시작 전 잠금 카드, '모두 출석'</li>
+              <li>모바일 오늘 카드 스택, 하단 탭에서 '등록' 제거 → 상단 '+ 일정'</li>
+            </ul>
+          </div>
+        </div>
+      </section>
+
+      <!-- ============ 3. 수강생 ============ -->
+      <section class="frame" data-doan-frame="student" data-doan-title="시안 5 · 수강생">
+        <header class="frame-head">
+          <div>
+            <div class="eyebrow">Student · 이서연 · 수채화 기초 · 드로잉 클래스</div>
+            <h2>수강생 — 이번 주 내 루틴과 pill 예약</h2>
+            <p>첫 화면을 '다음 수업 + 이번 주 루틴'으로 바꾸고, 예약은 클래스 → 날짜 → 시간 pill을 한 손으로 고르는 흐름으로 만들었습니다.</p>
+          </div>
+        </header>
+
+        <div class="devices">
+          <!-- 수강생 웹 -->
+          <div>
+            <div class="device-label">수강생 웹 · 홈 (1280×800)</div>
+            <div class="web rt" data-doan-id="student-web">
+              <div class="web-bar"><i></i><i></i><i></i><div class="url">lestly.app/dashboard</div></div>
+              <div class="web-body" style="flex-direction: column">
+                <div class="sw-top" data-doan-id="student-web-topbar">
+                  <div class="aw-org"><span class="brand-mark">오</span>오후의 작업실</div>
+                  <nav class="sw-tabs"><span class="on">홈</span><span>예약</span><span>기록</span><span>내 정보</span></nav>
+                  <span class="av" style="--s: 36px; --h: 250">이</span>
+                </div>
+                <div class="sw-main">
+                  <div class="sw-left">
+                    <div class="sw-hello" data-doan-id="student-web-hello">
+                      <h1>서연님, 목요일에 만나요</h1>
+                      <p class="tnum">이번 주 수업 2개 · 수강 기간 2027년 2월 28일까지</p>
+                    </div>
+
+                    <div data-doan-id="student-web-routine">
+                      <div class="sec-title">이번 주 내 루틴 <span class="new-tag">신규</span><span class="r tnum">11/16 – 11/22</span></div>
+                      <div class="week7">
+                        <div class="day past"><div class="dw">월</div><div class="dd tnum">16</div><div class="dx">수업 없음</div></div>
+                        <div class="day today"><div class="dw">화 <span style="font-size: 10.5px">오늘</span></div><div class="dd tnum">17</div><div class="dx">수업 없음</div></div>
+                        <div class="day"><div class="dw">수</div><div class="dd tnum">18</div><div class="dx">취소 마감일</div></div>
+                        <div class="day mine" data-doan-id="routine-thu"><div class="dw">목</div><div class="dd tnum">19</div><div class="dx"><b class="tnum">10:00</b>수채화 기초</div></div>
+                        <div class="day"><div class="dw">금</div><div class="dd tnum">20</div><div class="dx">예약 가능</div></div>
+                        <div class="day mine" data-doan-id="routine-sat"><div class="dw">토</div><div class="dd tnum">21</div><div class="dx"><b class="tnum">14:00</b>수채화 기초</div></div>
+                        <div class="day off"><div class="dw">일</div><div class="dd tnum">22</div><div class="dx">휴무</div></div>
+                      </div>
+                    </div>
+
+                    <div class="sw-row">
+                      <div class="next-card" data-doan-id="student-web-next">
+                        <div class="lbl">다음 수업 · 이틀 뒤</div>
+                        <div>
+                          <div class="when tnum">11월 19일 목요일</div>
+                          <div class="big tnum">10:00 – 12:00</div>
+                        </div>
+                        <div class="cls"><i class="cdot" style="--h: 250"></i>수채화 기초 · 김하린<span class="cap-row" style="margin-left: auto"><span class="dots"><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i></i><i></i></span><b class="tnum">4/6</b></span></div>
+                        <div class="together" data-doan-id="student-web-together">
+                          <span class="stack s32"><span class="av" style="--h: 250">이</span><span class="av" style="--h: 320">최</span><span class="av" style="--h: 80">한</span><span class="av" style="--h: 350">임</span></span>
+                          <div class="txt">함께하는 사람 4명 <span class="new-tag">신규</span><span>나를 포함해 이 회차에 4명이 모여요</span></div>
+                        </div>
+                        <div class="then tnum" data-doan-id="student-web-then">그다음 수업 · 11/21(토) 14:00–16:00 수채화 기초 · 2/6</div>
+                        <div class="cancel-line"><span class="tnum">취소는 11/18(수) 23:59까지 할 수 있어요</span><span class="btn ghost">예약 취소</span></div>
+                      </div>
+
+                      <div class="foot-card" data-doan-id="student-web-footprints">
+                        <div class="head">
+                          <svg class="ico" viewBox="0 0 24 24" style="fill: currentColor; stroke: none"><ellipse cx="9" cy="14" rx="3.2" ry="4.6" /><ellipse cx="15.5" cy="10" rx="3" ry="4.2" /><circle cx="6.5" cy="7.5" r="1.4" /><circle cx="13" cy="3.6" r="1.3" /><circle cx="19" cy="4.8" r="1.2" /></svg>
+                          발자국 <span class="new-tag">신규</span>
+                        </div>
+                        <div class="num tnum"><b>6</b>회 · 11월 출석</div>
+                        <div class="stamps">
+                          <div class="stamp"><i><svg class="ico" viewBox="0 0 24 24"><ellipse cx="9" cy="14" rx="3.2" ry="4.6" /><ellipse cx="15.5" cy="10" rx="3" ry="4.2" /></svg></i><span class="tnum">11/3</span></div>
+                          <div class="stamp"><i><svg class="ico" viewBox="0 0 24 24"><ellipse cx="9" cy="14" rx="3.2" ry="4.6" /><ellipse cx="15.5" cy="10" rx="3" ry="4.2" /></svg></i><span class="tnum">11/5</span></div>
+                          <div class="stamp"><i><svg class="ico" viewBox="0 0 24 24"><ellipse cx="9" cy="14" rx="3.2" ry="4.6" /><ellipse cx="15.5" cy="10" rx="3" ry="4.2" /></svg></i><span class="tnum">11/7</span></div>
+                          <div class="stamp"><i><svg class="ico" viewBox="0 0 24 24"><ellipse cx="9" cy="14" rx="3.2" ry="4.6" /><ellipse cx="15.5" cy="10" rx="3" ry="4.2" /></svg></i><span class="tnum">11/10</span></div>
+                          <div class="stamp"><i><svg class="ico" viewBox="0 0 24 24"><ellipse cx="9" cy="14" rx="3.2" ry="4.6" /><ellipse cx="15.5" cy="10" rx="3" ry="4.2" /></svg></i><span class="tnum">11/12</span></div>
+                          <div class="stamp"><i><svg class="ico" viewBox="0 0 24 24"><ellipse cx="9" cy="14" rx="3.2" ry="4.6" /><ellipse cx="15.5" cy="10" rx="3" ry="4.2" /></svg></i><span class="tnum">11/14</span></div>
+                          <div class="stamp soon"><i><svg class="ico" viewBox="0 0 24 24"><ellipse cx="9" cy="14" rx="3.2" ry="4.6" /><ellipse cx="15.5" cy="10" rx="3" ry="4.2" /></svg></i><span class="tnum">11/19</span></div>
+                          <div class="stamp soon"><i><svg class="ico" viewBox="0 0 24 24"><ellipse cx="9" cy="14" rx="3.2" ry="4.6" /><ellipse cx="15.5" cy="10" rx="3" ry="4.2" /></svg></i><span class="tnum">11/21</span></div>
+                        </div>
+                        <div class="total"><span>9월부터 누적 수업 시간</span><b class="tnum">38시간</b></div>
+                      </div>
+                    </div>
+                  </div>
+
+                  <!-- 예약 패널 -->
+                  <div class="book" data-doan-id="student-web-booking">
+                    <h2>수업 예약</h2>
+                    <p class="lead tnum">오늘부터 14일(11/30까지) 안에서 고를 수 있어요</p>
+                    <div>
+                      <div class="step-lbl">클래스</div>
+                      <div class="prow" data-doan-id="student-web-class-pills">
+                        <span class="pill"><i class="cdot" style="--h: 250"></i>수채화 기초 · 120분</span>
+                        <span class="pill on"><i class="cdot" style="--h: 310"></i>드로잉 클래스 · 90분</span>
+                      </div>
+                    </div>
+                    <div>
+                      <div class="step-lbl">날짜<span>일요일은 휴무예요</span></div>
+                      <div class="prow fade" data-doan-id="student-web-date-pills">
+                        <div class="dpill today"><span class="w">화</span><span class="n tnum">17</span><span class="s">오늘</span></div>
+                        <div class="dpill"><span class="w">수</span><span class="n tnum">18</span></div>
+                        <div class="dpill mine"><span class="w">목</span><span class="n tnum">19</span></div>
+                        <div class="dpill on"><span class="w">금</span><span class="n tnum">20</span></div>
+                        <div class="dpill mine"><span class="w">토</span><span class="n tnum">21</span></div>
+                        <div class="dpill off"><span class="w">일</span><span class="n tnum">22</span><span class="s">휴무</span></div>
+                        <div class="dpill"><span class="w">월</span><span class="n tnum">23</span></div>
+                        <div class="dpill"><span class="w">화</span><span class="n tnum">24</span></div>
+                      </div>
+                    </div>
+                    <div>
+                      <div class="step-lbl">시작 시간 · 11/20(금)<span class="new-tag">신규 · 남은 자리/사유</span></div>
+                      <div class="tgrid" data-doan-id="student-web-time-pills">
+                        <div class="tpill no"><b class="tnum">10:00</b><small>정원 마감</small></div>
+                        <div class="tpill no"><b class="tnum">10:30</b><small>정원 마감</small></div>
+                        <div class="tpill no"><b class="tnum">11:00</b><small>정원 마감</small></div>
+                        <div class="tpill"><b class="tnum">11:30</b><small>4자리</small></div>
+                        <div class="tpill few"><b class="tnum">12:00</b><small>2자리</small></div>
+                        <div class="tpill few"><b class="tnum">12:30</b><small>2자리</small></div>
+                        <div class="tpill on"><b class="tnum">13:00</b><small>2자리 · 선택</small></div>
+                        <div class="tpill few"><b class="tnum">13:30</b><small>2자리</small></div>
+                        <div class="tpill few"><b class="tnum">14:00</b><small>2자리</small></div>
+                        <div class="tpill"><b class="tnum">14:30</b><small>3자리</small></div>
+                        <div class="tpill"><b class="tnum">15:00</b><small>3자리</small></div>
+                        <div class="tpill"><b class="tnum">15:30</b><small>3자리</small></div>
+                        <div class="tpill"><b class="tnum">16:00</b><small>3자리</small></div>
+                        <div class="tpill"><b class="tnum">16:30</b><small>4자리</small></div>
+                        <div class="tpill"><b class="tnum">17:00</b><small>4자리</small></div>
+                        <div class="tpill"><b class="tnum">17:30</b><small>4자리</small></div>
+                        <div class="tpill"><b class="tnum">18:00</b><small>4자리</small></div>
+                        <div class="tpill"><b class="tnum">18:30</b><small>4자리</small></div>
+                        <div class="tpill"><b class="tnum">19:00</b><small>4자리</small></div>
+                      </div>
+                    </div>
+                    <div class="book-foot" data-doan-id="student-web-book-cta">
+                      <div class="txt"><b class="tnum">11/20(금) 13:00–14:30 드로잉</b>취소는 11/19(목) 23:59까지 · 이미 2명이 신청했어요</div>
+                      <span class="btn primary">예약하기</span>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- 수강생 모바일 ① -->
+          <div>
+            <div class="device-label">수강생 모바일 ① · 홈</div>
+            <div class="phone rt" data-doan-id="student-mobile-home">
+              <div class="phone-status"><span class="tnum">14:20</span><span class="island"></span><span class="sys"><b></b></span></div>
+              <div class="phone-body">
+                <div class="m-body" style="gap: 14px">
+                  <div class="m-head">
+                    <div>
+                      <div class="eb">오후의 작업실</div>
+                      <h1>서연님,<br />목요일에 만나요</h1>
+                    </div>
+                    <span class="av" style="--s: 40px; --h: 250; margin-top: 4px">이</span>
+                  </div>
+
+                  <div class="m-next" data-doan-id="student-mobile-next">
+                    <div class="lbl"><span>다음 수업 · 이틀 뒤</span><span class="tnum" style="color: var(--ink-soft)">11/19(목)</span></div>
+                    <div class="big tnum">10:00 – 12:00</div>
+                    <div class="cls"><i class="cdot" style="--h: 250"></i>수채화 기초 · 김하린<span class="cap-row" style="margin-left: auto"><span class="dots"><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i></i><i></i></span><b class="tnum">4/6</b></span></div>
+                    <div class="together" data-doan-id="student-mobile-together">
+                      <span class="stack s32"><span class="av" style="--h: 250">이</span><span class="av" style="--h: 320">최</span><span class="av" style="--h: 80">한</span><span class="av" style="--h: 350">임</span></span>
+                      <div class="txt">함께하는 사람 4명 <span class="new-tag">신규</span><span>나 포함 · 이니셜만 보여요</span></div>
+                    </div>
+                    <div class="cancel-line" style="margin-top: 0"><span class="tnum">취소는 11/18(수) 23:59까지</span><span class="btn ghost" style="height: 34px">일정 보기</span></div>
+                  </div>
+
+                  <div data-doan-id="student-mobile-routine">
+                    <div class="m-sec" style="margin-bottom: 8px">이번 주 루틴<span class="tnum">11/16 – 11/22</span></div>
+                    <div class="m-week">
+                      <div class="day past"><div class="dw">월</div><div class="dd tnum">16</div><div class="dx">&nbsp;</div></div>
+                      <div class="day today"><div class="dw">화</div><div class="dd tnum">17</div><div class="dx">오늘</div></div>
+                      <div class="day"><div class="dw">수</div><div class="dd tnum">18</div><div class="dx">&nbsp;</div></div>
+                      <div class="day mine"><div class="dw">목</div><div class="dd tnum">19</div><div class="dx tnum">10:00</div></div>
+                      <div class="day"><div class="dw">금</div><div class="dd tnum">20</div><div class="dx">&nbsp;</div></div>
+                      <div class="day mine"><div class="dw">토</div><div class="dd tnum">21</div><div class="dx tnum">14:00</div></div>
+                      <div class="day off"><div class="dw">일</div><div class="dd tnum">22</div><div class="dx">휴무</div></div>
+                    </div>
+                  </div>
+
+                  <div class="m-foot" data-doan-id="student-mobile-footprints">
+                    <div class="row">발자국 · 11월 출석 6회<span class="tnum">누적 38시간</span></div>
+                    <div class="stamps">
+                      <div class="stamp"><i><svg class="ico" viewBox="0 0 24 24"><ellipse cx="9" cy="14" rx="3.2" ry="4.6" /><ellipse cx="15.5" cy="10" rx="3" ry="4.2" /></svg></i></div>
+                      <div class="stamp"><i><svg class="ico" viewBox="0 0 24 24"><ellipse cx="9" cy="14" rx="3.2" ry="4.6" /><ellipse cx="15.5" cy="10" rx="3" ry="4.2" /></svg></i></div>
+                      <div class="stamp"><i><svg class="ico" viewBox="0 0 24 24"><ellipse cx="9" cy="14" rx="3.2" ry="4.6" /><ellipse cx="15.5" cy="10" rx="3" ry="4.2" /></svg></i></div>
+                      <div class="stamp"><i><svg class="ico" viewBox="0 0 24 24"><ellipse cx="9" cy="14" rx="3.2" ry="4.6" /><ellipse cx="15.5" cy="10" rx="3" ry="4.2" /></svg></i></div>
+                      <div class="stamp"><i><svg class="ico" viewBox="0 0 24 24"><ellipse cx="9" cy="14" rx="3.2" ry="4.6" /><ellipse cx="15.5" cy="10" rx="3" ry="4.2" /></svg></i></div>
+                      <div class="stamp"><i><svg class="ico" viewBox="0 0 24 24"><ellipse cx="9" cy="14" rx="3.2" ry="4.6" /><ellipse cx="15.5" cy="10" rx="3" ry="4.2" /></svg></i></div>
+                      <div class="stamp soon"><i><svg class="ico" viewBox="0 0 24 24"><ellipse cx="9" cy="14" rx="3.2" ry="4.6" /><ellipse cx="15.5" cy="10" rx="3" ry="4.2" /></svg></i></div>
+                      <div class="stamp soon"><i><svg class="ico" viewBox="0 0 24 24"><ellipse cx="9" cy="14" rx="3.2" ry="4.6" /><ellipse cx="15.5" cy="10" rx="3" ry="4.2" /></svg></i></div>
+                    </div>
+                  </div>
+                </div>
+                <nav class="tabbar" style="--n: 4" data-doan-id="student-mobile-tabbar">
+                  <span class="on"><svg class="ico" viewBox="0 0 24 24"><path d="M4 11l8-6 8 6v8a1 1 0 0 1-1 1h-4v-5h-6v5H5a1 1 0 0 1-1-1z" /></svg>홈</span>
+                  <span><svg class="ico" viewBox="0 0 24 24"><rect x="4" y="5" width="16" height="15" rx="3" /><path d="M4 10h16M9 3v4M15 3v4" /></svg>예약</span>
+                  <span><svg class="ico" viewBox="0 0 24 24"><path d="M6 4h9l3 3v13H6z" /><path d="M9 11h6M9 15h4" /></svg>기록</span>
+                  <span><svg class="ico" viewBox="0 0 24 24"><circle cx="12" cy="9" r="3.5" /><path d="M5 20a7 7 0 0 1 14 0" /></svg>내 정보</span>
+                </nav>
+              </div>
+              <div class="home-indicator"></div>
+            </div>
+          </div>
+
+          <!-- 수강생 모바일 ② -->
+          <div>
+            <div class="device-label">수강생 모바일 ② · pill 예약</div>
+            <div class="phone rt m-book" data-doan-id="student-mobile-booking">
+              <div class="phone-status"><span class="tnum">14:20</span><span class="island"></span><span class="sys"><b></b></span></div>
+              <div class="phone-body">
+                <div class="m-body" style="gap: 14px">
+                  <div class="m-nav">수업 예약<span class="r tnum">11/30까지 예약 가능</span></div>
+                  <div>
+                    <div class="step-lbl">클래스</div>
+                    <div class="prow" data-doan-id="student-mobile-class-pills">
+                      <span class="pill"><i class="cdot" style="--h: 250"></i>수채화 기초</span>
+                      <span class="pill on"><i class="cdot" style="--h: 310"></i>드로잉 클래스</span>
+                    </div>
+                  </div>
+                  <div>
+                    <div class="step-lbl">날짜</div>
+                    <div class="prow fade" data-doan-id="student-mobile-date-pills">
+                      <div class="dpill today"><span class="w">화</span><span class="n tnum">17</span><span class="s">오늘</span></div>
+                      <div class="dpill"><span class="w">수</span><span class="n tnum">18</span></div>
+                      <div class="dpill mine"><span class="w">목</span><span class="n tnum">19</span></div>
+                      <div class="dpill on"><span class="w">금</span><span class="n tnum">20</span></div>
+                      <div class="dpill mine"><span class="w">토</span><span class="n tnum">21</span></div>
+                      <div class="dpill off"><span class="w">일</span><span class="n tnum">22</span><span class="s">휴무</span></div>
+                      <div class="dpill"><span class="w">월</span><span class="n tnum">23</span></div>
+                    </div>
+                  </div>
+                  <div>
+                    <div class="step-lbl">시작 시간 · 90분<span class="new-tag">신규 · 사유 라벨</span></div>
+                    <div class="tgrid" data-doan-id="student-mobile-time-pills">
+                      <div class="tpill no"><b class="tnum">10:00</b><small>정원 마감</small></div>
+                      <div class="tpill no"><b class="tnum">10:30</b><small>정원 마감</small></div>
+                      <div class="tpill no"><b class="tnum">11:00</b><small>정원 마감</small></div>
+                      <div class="tpill"><b class="tnum">11:30</b><small>4자리</small></div>
+                      <div class="tpill few"><b class="tnum">12:00</b><small>2자리</small></div>
+                      <div class="tpill few"><b class="tnum">12:30</b><small>2자리</small></div>
+                      <div class="tpill on"><b class="tnum">13:00</b><small>2자리</small></div>
+                      <div class="tpill few"><b class="tnum">13:30</b><small>2자리</small></div>
+                      <div class="tpill few"><b class="tnum">14:00</b><small>2자리</small></div>
+                      <div class="tpill"><b class="tnum">14:30</b><small>3자리</small></div>
+                      <div class="tpill"><b class="tnum">15:00</b><small>3자리</small></div>
+                      <div class="tpill"><b class="tnum">15:30</b><small>3자리</small></div>
+                      <div class="tpill"><b class="tnum">16:00</b><small>3자리</small></div>
+                      <div class="tpill"><b class="tnum">16:30</b><small>4자리</small></div>
+                      <div class="tpill"><b class="tnum">17:00</b><small>4자리</small></div>
+                      <div class="tpill"><b class="tnum">17:30</b><small>4자리</small></div>
+                      <div class="tpill"><b class="tnum">18:00</b><small>4자리</small></div>
+                      <div class="tpill"><b class="tnum">18:30</b><small>4자리</small></div>
+                      <div class="tpill"><b class="tnum">19:00</b><small>4자리</small></div>
+                    </div>
+                    <div class="legend" style="margin-top: 10px" data-doan-id="student-mobile-legend">
+                      <span><i style="background: var(--terra)"></i>선택</span>
+                      <span><i style="background: var(--cream-deep)"></i>정원 마감 · 접수 마감(시작 3시간 전) · 휴무일 · 다른 예약과 겹침</span>
+                                          </div>
+                  </div>
+                </div>
+                <div class="m-dock" data-doan-id="student-mobile-book-dock">
+                  <div class="sum"><b class="tnum">11/20(금) 13:00–14:30</b><span class="tnum">남은 2자리</span></div>
+                  <div class="sum" style="margin-top: -6px"><span class="tnum">취소는 11/19(목) 23:59까지 · 당일 취소는 안 돼요</span></div>
+                  <span class="btn primary" data-doan-id="student-mobile-book-cta">예약하기</span>
+                </div>
+              </div>
+              <div class="home-indicator"></div>
+            </div>
+          </div>
+        </div>
+
+        <div class="notes">
+          <div class="note" data-doan-id="note-student-home">
+            <strong>홈 = 다음 수업 + 루틴</strong>
+            탭은 홈 / 예약 / 기록 / 내 정보로 정리한다(기존 학습 홈·나의 일정·배움 기록·내 정보 재구성). 요일 카드는 Asia/Seoul 기준 이번 주 월~일이며 일요일은 학생 신청 휴무로 빗금 처리한다. 발자국은 기존 규칙대로 출석 처리된 종료 수업만 세고, 예정 수업은 점선 스탬프로만 보인다.
+          </div>
+          <div class="note" data-doan-id="note-student-privacy">
+            <strong>함께하는 사람 — 정책 미정</strong>
+            같은 회차 다른 수강생을 수강생에게 보여주는 것은 아직 정해지지 않은 개인정보 정책이다. 시안은 이름 대신 이니셜(성)만, 탭해도 이름을 열지 않는 안을 가정했다. 결정 전 대안: 숫자만 표시('함께하는 사람 4명'). 공개 범위·동의·조직 설정 여부를 known-gaps에 올려야 한다.
+          </div>
+          <div class="note" data-doan-id="note-student-booking">
+            <strong>pill 예약과 앱에 없는 것</strong>
+            시간 pill은 [시작, 종료) 구간의 최대 동시 인원으로 남은 자리를 계산한다. 금 10:00–11:30 드로잉이 4/4라 10:00~11:00은 정원 마감, 11:30 시작은 겹치지 않아 열린다. 오늘 슬롯은 시작 3시간 전이 지나면 '접수 마감'(예: 15:30). 앱에 없는 것: 루틴 요일 카드, 함께하는 사람 아바타, 발자국 스탬프, pill 안 남은 자리·사유 라벨, 하단 고정 예약 버튼.
+          </div>
+        </div>
+      </section>
+    </main>
+  </body>
+</html>

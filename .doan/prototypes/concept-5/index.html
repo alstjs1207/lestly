@@ -1,0 +1,1069 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Lestly 시안 5 · 클릭 프로토타입</title>
+<style>
+  :root {
+    --terra: oklch(0.6 0.13 40);
+    --terra-ink: oklch(0.46 0.12 40);
+    --terra-soft: oklch(0.94 0.035 45);
+    --terra-line: oklch(0.82 0.07 42);
+    --cream: oklch(0.97 0.02 80);
+    --cream-deep: oklch(0.935 0.025 78);
+    --sage-ink: oklch(0.42 0.07 145);
+    --sage-soft: oklch(0.93 0.035 145);
+    --butter: oklch(0.9 0.1 95);
+    --butter-soft: oklch(0.965 0.05 95);
+    --butter-ink: oklch(0.43 0.08 85);
+    --ink: oklch(0.27 0.025 50);
+    --ink-soft: oklch(0.5 0.025 55);
+    --ink-faint: oklch(0.66 0.02 60);
+    --line: oklch(0.9 0.02 75);
+    --paper: oklch(0.995 0.005 80);
+    --on-terra: oklch(0.99 0.005 80);
+    --r-lg: 28px;
+    --r-md: 22px;
+    --font: "Geist", "Pretendard", -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", "Noto Sans KR", system-ui, sans-serif;
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; background: var(--cream); color: var(--ink); font-family: var(--font); font-size: 14px; line-height: 1.45; -webkit-font-smoothing: antialiased; word-break: keep-all; }
+  h1, h2, h3, p { margin: 0; }
+  button { font: inherit; color: inherit; border: 0; background: none; cursor: pointer; padding: 0; }
+  input { font: inherit; color: inherit; }
+  .tnum { font-variant-numeric: tabular-nums; }
+  .ico { width: 18px; height: 18px; flex: none; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+
+  /* top bar */
+  .top { position: sticky; top: 0; z-index: 20; height: 60px; display: flex; align-items: center; gap: 18px; padding: 0 24px; background: var(--paper); border-bottom: 1px solid var(--line); }
+  .org { display: flex; align-items: center; gap: 10px; font-weight: 800; font-size: 15px; }
+  .mark { width: 30px; height: 30px; border-radius: 11px; background: var(--terra); color: var(--on-terra); display: inline-flex; align-items: center; justify-content: center; font-weight: 800; }
+  .nav { display: flex; gap: 2px; margin-left: 12px; }
+  .nav button { padding: 7px 12px; border-radius: 999px; font-size: 13px; font-weight: 600; color: var(--ink-soft); }
+  .nav button:hover { background: var(--cream); }
+  .nav button.on { background: var(--ink); color: var(--cream); }
+  .top .right { margin-left: auto; display: flex; align-items: center; gap: 10px; }
+  .av { width: 34px; height: 34px; border-radius: 50%; background: oklch(0.88 0.07 40); color: oklch(0.38 0.09 40); display: inline-flex; align-items: center; justify-content: center; font-weight: 700; }
+
+  .btn { display: inline-flex; align-items: center; justify-content: center; gap: 6px; border-radius: 999px; font-weight: 700; white-space: nowrap; height: 38px; padding: 0 16px; font-size: 13.5px; transition: filter .12s, background .12s; }
+  .btn .ico { width: 16px; height: 16px; }
+  .btn.primary { background: var(--terra); color: var(--on-terra); }
+  .btn.primary:hover { filter: brightness(1.05); }
+  .btn.primary:disabled { background: var(--cream-deep); color: var(--ink-faint); cursor: not-allowed; filter: none; }
+  .btn.ghost { background: var(--paper); box-shadow: inset 0 0 0 1.5px var(--line); }
+  .btn.ghost:hover { background: var(--cream); }
+  .mini { display: inline-flex; align-items: center; gap: 4px; height: 28px; padding: 0 10px; border-radius: 999px; background: var(--terra-soft); color: var(--terra-ink); font-size: 12px; font-weight: 700; white-space: nowrap; }
+  .mini:hover { filter: brightness(0.97); }
+  .mini .ico { width: 13px; height: 13px; }
+  .new { display: inline-flex; padding: 1px 7px; border-radius: 999px; border: 1px dashed oklch(0.55 0.12 75); color: oklch(0.42 0.1 70); background: oklch(0.97 0.05 95); font-size: 10.5px; font-weight: 600; }
+
+  main { max-width: 1320px; margin: 0 auto; padding: 22px 24px 120px; }
+  .page-h { display: flex; align-items: center; gap: 12px; margin-bottom: 18px; flex-wrap: wrap; }
+  .page-h h1 { font-size: 24px; letter-spacing: -0.025em; }
+  .page-h .sub { font-size: 13px; color: var(--ink-soft); }
+  .round { width: 32px; height: 32px; border-radius: 50%; background: var(--paper); box-shadow: inset 0 0 0 1.5px var(--line); display: inline-flex; align-items: center; justify-content: center; color: var(--ink-soft); }
+  .round:hover { background: var(--cream-deep); }
+  .round .ico { width: 15px; height: 15px; }
+  .pill { height: 32px; padding: 0 12px; border-radius: 999px; background: var(--paper); box-shadow: inset 0 0 0 1.5px var(--line); font-size: 12.5px; font-weight: 600; display: inline-flex; align-items: center; }
+  .pill:hover { background: var(--cream-deep); }
+  .seg { display: inline-flex; padding: 3px; border-radius: 999px; background: var(--cream-deep); gap: 2px; }
+  .seg button { height: 28px; padding: 0 12px; border-radius: 999px; font-size: 12.5px; font-weight: 600; color: var(--ink-soft); white-space: nowrap; }
+  .seg button.on { background: var(--paper); color: var(--ink); box-shadow: 0 1px 2px oklch(0 0 0 / 0.08); }
+
+  .grid2 { display: grid; grid-template-columns: minmax(0, 1fr) 340px; gap: 18px; align-items: start; }
+  .stack { display: flex; flex-direction: column; gap: 16px; min-width: 0; }
+  .card { border-radius: var(--r-md); background: var(--paper); box-shadow: inset 0 0 0 1.5px var(--line); padding: 16px 18px; display: flex; flex-direction: column; gap: 10px; min-width: 0; }
+  .card-h { display: flex; align-items: center; gap: 8px; font-size: 14px; font-weight: 800; }
+  .card-h .r { margin-left: auto; font-size: 12px; font-weight: 600; color: var(--ink-soft); }
+  .link { font-size: 12px; font-weight: 700; color: var(--terra-ink); }
+  .link:hover { text-decoration: underline; }
+
+  /* gauge */
+  .bar { --p: 50%; position: relative; height: 6px; border-radius: 999px; background: var(--cream-deep); overflow: hidden; width: 100%; }
+  .bar::before { content: ""; position: absolute; inset: 0 auto 0 0; width: var(--p); border-radius: inherit; background: var(--terra); transition: width .25s; }
+  .bar.full::before { background: var(--terra-ink); }
+  .bar.done::before { background: var(--ink-faint); }
+  .bar.dark { background: oklch(1 0 0 / 0.28); }
+  .bar.dark::before { background: var(--on-terra); }
+  .bar .add { position: absolute; top: 0; bottom: 0; background: var(--terra-line); transition: left .25s, width .25s; }
+  .meter { display: flex; align-items: center; gap: 8px; }
+  .meter .bar { flex: 1; }
+  .cnt { font-size: 12px; color: var(--ink-faint); font-weight: 600; white-space: nowrap; }
+  .cnt b { color: var(--ink); font-weight: 800; font-size: 1.25em; }
+  .cdot { --h: 240; width: 10px; height: 10px; border-radius: 3px; background: oklch(0.62 0.12 var(--h)); display: inline-block; flex: none; }
+
+  /* today cards */
+  .today { display: grid; gap: 14px; }
+  .tt { border-radius: var(--r-lg); background: var(--paper); box-shadow: inset 0 0 0 1.5px var(--line); padding: 18px 20px; display: flex; flex-direction: column; gap: 10px; text-align: left; }
+  .tt .lbl { display: flex; align-items: center; gap: 8px; font-size: 12.5px; font-weight: 700; color: var(--ink-soft); }
+  .tt .lbl .r { margin-left: auto; font-weight: 600; }
+  .tt .date { display: flex; align-items: center; gap: 6px; font-size: 13px; font-weight: 700; margin-bottom: -4px; }
+  .tt .big { font-size: 30px; font-weight: 800; letter-spacing: -0.03em; line-height: 1.1; }
+  .tt .who { font-size: 13px; color: var(--ink-soft); display: flex; align-items: center; gap: 6px; }
+  .tt .acts { display: flex; gap: 8px; }
+  .tt .acts .btn { height: 34px; font-size: 12.5px; padding: 0 14px; }
+  .tt.live { background: var(--terra); color: var(--on-terra); box-shadow: none; }
+  .tt.live .lbl, .tt.live .who, .tt.live .cnt, .tt.live .cnt b { color: var(--on-terra); }
+  .tt.live .btn.ghost { background: oklch(1 0 0 / 0.16); color: var(--on-terra); box-shadow: none; }
+  .tt.live .btn.primary { background: var(--on-terra); color: var(--terra-ink); }
+  .pulse { width: 8px; height: 8px; border-radius: 50%; background: var(--on-terra); box-shadow: 0 0 0 4px oklch(1 0 0 / 0.25); }
+  .dchip { display: inline-flex; align-items: center; height: 20px; padding: 0 8px; border-radius: 999px; font-size: 11px; font-weight: 800; background: var(--butter); color: var(--butter-ink); }
+  .dchip.tmr { background: var(--sage-soft); color: var(--sage-ink); }
+  .tt.live .dchip { background: var(--on-terra); color: var(--terra-ink); }
+  .who-line { display: flex; align-items: center; gap: 6px; width: 100%; font-size: 12.5px; color: var(--ink-soft); border-radius: 12px; background: var(--cream); padding: 7px 10px; text-align: left; }
+  .who-line:hover { filter: brightness(0.98); }
+  .who-line .names { flex: 1; min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; color: var(--ink); font-weight: 600; }
+  .who-line .names span { color: var(--ink-faint); }
+  .who-line .go { display: inline-flex; align-items: center; gap: 2px; font-size: 12px; font-weight: 700; color: var(--terra-ink); }
+  .who-line .go .ico { width: 14px; height: 14px; }
+  .who-line.dark { background: oklch(1 0 0 / 0.16); }
+  .who-line.dark .names, .who-line.dark .names span, .who-line.dark .go { color: var(--on-terra); }
+
+  /* week table */
+  .wknav { margin-left: auto; display: inline-flex; align-items: center; gap: 6px; font-size: 12.5px; font-weight: 700; white-space: nowrap; }
+  .wknav .round { width: 28px; height: 28px; }
+  .wknav .this { height: 28px; padding: 0 10px; border-radius: 999px; background: var(--cream-deep); font-size: 11.5px; color: var(--ink-soft); font-weight: 700; }
+  .wknav .this:disabled { opacity: .45; cursor: default; }
+  .tb { display: grid; grid-template-columns: 110px repeat(7, minmax(0, 1fr)); gap: 6px; }
+  .dh { border-radius: 12px; padding: 5px 8px; display: flex; align-items: baseline; justify-content: center; gap: 5px; font-size: 12px; font-weight: 700; color: var(--ink-soft); }
+  .dh b { font-size: 15px; color: var(--ink); }
+  .dh.today { background: var(--butter); color: var(--butter-ink); }
+  .dh.past b { color: var(--ink-faint); }
+  .rh { border-radius: 14px; background: var(--cream-deep); padding: 8px 12px; display: flex; flex-direction: column; justify-content: center; gap: 2px; }
+  .rh b { font-size: 13.5px; display: flex; align-items: center; gap: 5px; white-space: nowrap; }
+  .rh span { font-size: 11.5px; color: var(--ink-soft); }
+  .cellwrap { display: flex; flex-direction: column; gap: 4px; min-width: 0; }
+  .tc { border-radius: 14px; background: var(--paper); box-shadow: inset 0 0 0 1.5px var(--line); padding: 8px 10px; display: flex; flex-direction: column; gap: 5px; min-width: 0; text-align: left; position: relative; transition: transform .08s; }
+  .tc:hover { transform: translateY(-1px); box-shadow: inset 0 0 0 1.5px var(--terra-line); }
+  .tc .tm { font-size: 10.5px; font-weight: 700; color: var(--ink-faint); }
+  .tc .n { font-size: 16px; font-weight: 800; letter-spacing: -0.02em; line-height: 1; }
+  .tc .n small { font-size: 11px; color: var(--ink-faint); font-weight: 600; }
+  .tc .em { font-size: 11px; font-weight: 600; color: var(--ink-soft); }
+  .tc.live { background: var(--terra); box-shadow: none; color: var(--on-terra); }
+  .tc.live .n small, .tc.live .tm, .tc.live .em { color: var(--on-terra); }
+  .tc.past { background: transparent; }
+  .tc.past .n { color: var(--ink-faint); }
+  .tc.empty { background: transparent; box-shadow: none; outline: 1.5px dashed var(--terra-line); outline-offset: -1.5px; }
+  .tc.empty .n { color: var(--ink-faint); }
+  .tc.sel { box-shadow: inset 0 0 0 1.5px var(--line), 0 0 0 2.5px var(--ink); }
+  .tc.live.sel { box-shadow: 0 0 0 2.5px var(--ink); }
+  .offc { border-radius: 14px; box-shadow: inset 0 0 0 1.5px var(--line); background-image: repeating-linear-gradient(135deg, transparent 0 7px, oklch(0.93 0.02 75) 7px 8px); display: flex; align-items: center; justify-content: center; font-size: 11.5px; color: var(--ink-faint); font-weight: 700; min-height: 54px; }
+  .nonec { border-radius: 14px; box-shadow: inset 0 0 0 1.5px var(--line); opacity: .45; min-height: 54px; }
+  .board .tc { min-height: 120px; padding: 12px; gap: 7px; }
+  .board .tc .n { font-size: 22px; }
+  .board .offc, .board .nonec { min-height: 120px; }
+  .board .tc .sp { flex: 1; }
+
+  /* side panel */
+  .side { position: sticky; top: 80px; border-radius: var(--r-lg); background: var(--paper); box-shadow: inset 0 0 0 1.5px var(--line); padding: 18px; display: flex; flex-direction: column; gap: 12px; }
+  .side .eb { font-size: 12px; font-weight: 700; color: var(--ink-soft); }
+  .side .t { font-size: 22px; font-weight: 800; letter-spacing: -0.025em; }
+  .side .meta { font-size: 12.5px; color: var(--ink-soft); display: flex; align-items: center; gap: 6px; }
+  .roster { border-top: 1px solid var(--line); display: flex; flex-direction: column; max-height: 360px; overflow: auto; }
+  .roster div { display: flex; align-items: center; gap: 8px; padding: 8px 2px; border-bottom: 1px solid var(--line); font-size: 13px; }
+  .roster i { font-style: normal; width: 18px; font-size: 11px; color: var(--ink-faint); }
+  .roster span { margin-left: auto; font-size: 11.5px; color: var(--ink-faint); }
+  .roster .none { color: var(--ink-faint); justify-content: center; padding: 18px 0; border: 0; }
+  .side-empty { color: var(--ink-faint); font-size: 13px; padding: 30px 0; text-align: center; }
+
+  /* todo */
+  .todo-g { display: flex; flex-direction: column; gap: 2px; }
+  .todo-g + .todo-g { border-top: 1px solid var(--line); padding-top: 12px; margin-top: 2px; }
+  .todo-h { display: flex; align-items: center; gap: 7px; font-size: 13px; font-weight: 800; margin-bottom: 4px; }
+  .todo-h b { color: var(--terra-ink); }
+  .todo-h > span:last-child { margin-left: auto; font-size: 11.5px; font-weight: 600; color: var(--ink-faint); }
+  .todo-ic { width: 22px; height: 22px; border-radius: 8px; display: inline-flex; align-items: center; justify-content: center; flex: none; }
+  .todo-ic .ico { width: 14px; height: 14px; }
+  .todo-ic.end { background: var(--terra-soft); color: var(--terra-ink); }
+  .todo-ic.att { background: var(--butter-soft); color: var(--butter-ink); }
+  .todo-r { display: flex; align-items: center; gap: 10px; padding: 7px 0; font-size: 13px; }
+  .todo-r > div { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 1px; }
+  .todo-r small { font-size: 11.5px; color: var(--ink-faint); }
+  .todo-none { font-size: 13px; color: var(--ink-faint); padding: 6px 0; }
+
+  /* register */
+  .reg { display: grid; grid-template-columns: minmax(0, 1fr) 420px; gap: 18px; align-items: start; }
+  .fs { display: grid; grid-template-columns: 26px 1fr; gap: 10px; margin-bottom: 18px; }
+  .fs .no { width: 24px; height: 24px; border-radius: 50%; background: var(--ink); color: var(--cream); font-size: 12px; font-weight: 800; display: flex; align-items: center; justify-content: center; }
+  .fs .no.done { background: var(--sage-soft); color: var(--sage-ink); }
+  .fs-b { display: flex; flex-direction: column; gap: 8px; min-width: 0; }
+  .fs-l { font-size: 13.5px; font-weight: 800; display: flex; align-items: center; gap: 8px; min-height: 24px; }
+  .fs-l span { font-size: 12px; font-weight: 600; color: var(--ink-faint); }
+  .fixed { display: flex; align-items: center; gap: 10px; border-radius: 16px; background: var(--cream-deep); padding: 10px 14px; font-size: 13px; }
+  .fixed span { color: var(--ink-soft); }
+  .fixed em { margin-left: auto; font-style: normal; font-size: 11.5px; color: var(--ink-faint); }
+  .copts { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
+  .copt { border-radius: 16px; background: var(--paper); box-shadow: inset 0 0 0 1.5px var(--line); padding: 10px 12px; display: flex; flex-direction: column; gap: 3px; font-size: 12px; color: var(--ink-soft); text-align: left; }
+  .copt b { display: flex; align-items: center; gap: 6px; font-size: 13.5px; color: var(--ink); }
+  .copt.on { box-shadow: 0 0 0 2.5px var(--ink); }
+  .dps { display: flex; gap: 6px; flex-wrap: wrap; }
+  .dp { width: 52px; height: 64px; border-radius: 999px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 1px; background: var(--paper); box-shadow: inset 0 0 0 1.5px var(--line); }
+  .dp .w { font-size: 11px; color: var(--ink-soft); font-weight: 600; }
+  .dp .n { font-size: 17px; font-weight: 800; }
+  .dp .s { font-size: 9.5px; font-weight: 700; color: var(--ink-faint); }
+  .dp.today { background: var(--butter-soft); box-shadow: inset 0 0 0 1.5px var(--butter); }
+  .dp.on { background: var(--terra); box-shadow: none; }
+  .dp.on .w, .dp.on .n, .dp.on .s { color: var(--on-terra); }
+  .dp:disabled { background: transparent; cursor: not-allowed; }
+  .dp:disabled .n, .dp:disabled .w { color: var(--ink-faint); }
+  .slots { display: flex; gap: 8px; flex-wrap: wrap; }
+  .slot { width: 180px; border-radius: 18px; background: var(--paper); box-shadow: inset 0 0 0 1.5px var(--line); padding: 10px 12px; display: flex; flex-direction: column; gap: 6px; text-align: left; }
+  .slot b { font-size: 16px; }
+  .slot .st { font-size: 11.5px; font-weight: 600; color: var(--ink-soft); }
+  .slot.on { background: var(--terra); color: var(--on-terra); box-shadow: none; }
+  .slot.on .cnt, .slot.on .cnt b, .slot.on .st { color: var(--on-terra); }
+  .slot:disabled { background: var(--cream-deep); box-shadow: none; color: var(--ink-faint); cursor: not-allowed; }
+  .slot.custom { background: transparent; box-shadow: none; outline: 1.5px dashed var(--terra-line); outline-offset: -1.5px; justify-content: center; color: var(--ink-soft); font-size: 12.5px; font-weight: 700; }
+  .slot.custom b { font-size: 13.5px; color: var(--ink); }
+  .none-slot { font-size: 13px; color: var(--ink-faint); padding: 10px 0; }
+  .picked { display: flex; flex-wrap: wrap; gap: 6px; min-height: 32px; }
+  .pk { display: inline-flex; align-items: center; gap: 6px; height: 32px; padding: 0 8px 0 12px; border-radius: 999px; background: var(--ink); color: var(--cream); font-size: 12.5px; font-weight: 700; }
+  .pk .x { width: 18px; height: 18px; border-radius: 50%; background: oklch(1 0 0 / 0.16); display: inline-flex; align-items: center; justify-content: center; font-size: 11px; }
+  .hint { font-size: 12.5px; color: var(--ink-faint); }
+
+  .rr { position: sticky; top: 80px; border-radius: var(--r-lg); background: var(--paper); box-shadow: inset 0 0 0 1.5px var(--line); padding: 16px 18px; display: flex; flex-direction: column; gap: 10px; }
+  .rr-sec { font-size: 11.5px; font-weight: 700; color: var(--ink-soft); display: flex; align-items: center; gap: 6px; }
+  .rr-sec span { margin-left: auto; font-weight: 600; color: var(--ink-faint); }
+  .rr-cap { display: flex; align-items: center; gap: 10px; }
+  .rr-cap .bar { flex: 1; height: 8px; }
+  .rr-cap .cnt { font-size: 13px; }
+  .rr-tools { display: flex; align-items: center; gap: 8px; }
+  .search { flex: 1; height: 34px; border-radius: 999px; background: var(--paper); box-shadow: inset 0 0 0 1.5px var(--line); display: flex; align-items: center; gap: 8px; padding: 0 12px; }
+  .search input { border: 0; outline: 0; background: transparent; flex: 1; min-width: 0; font-size: 12.5px; }
+  .search .ico { width: 15px; height: 15px; color: var(--ink-faint); }
+  .rr .seg button { height: 26px; font-size: 12px; padding: 0 10px; }
+  .pick3 { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; max-height: 330px; overflow: auto; padding: 2px; }
+  .pc { display: flex; align-items: center; gap: 8px; min-width: 0; height: 46px; padding: 0 10px; border-radius: 14px; box-shadow: inset 0 0 0 1.5px var(--line); font-size: 13px; text-align: left; }
+  .pc:hover:not(:disabled) { box-shadow: inset 0 0 0 1.5px var(--terra-line); }
+  .pc > span:last-child { display: flex; flex-direction: column; min-width: 0; line-height: 1.2; }
+  .pc b { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .pc small { font-size: 10.5px; color: var(--ink-faint); white-space: nowrap; }
+  .pc.on { background: var(--terra-soft); box-shadow: inset 0 0 0 1.5px var(--terra-line); }
+  .pc.dim { color: var(--ink-faint); }
+  .pc.dim b { font-weight: 600; }
+  .pc:disabled { cursor: not-allowed; }
+  .pc.off { color: var(--ink-faint); background: var(--cream); box-shadow: none; }
+  .pc.off small { color: var(--terra-ink); }
+  .cb { width: 18px; height: 18px; border-radius: 6px; box-shadow: inset 0 0 0 1.5px var(--line); background: var(--paper); flex: none; display: inline-flex; align-items: center; justify-content: center; color: var(--on-terra); }
+  .cb .ico { width: 13px; height: 13px; stroke-width: 2.6; }
+  .pc.on .cb { background: var(--terra); box-shadow: none; }
+  .pc.off .cb { background: var(--cream-deep); box-shadow: none; }
+  .rr-hint { font-size: 12px; color: var(--butter-ink); background: var(--butter-soft); border-radius: 12px; padding: 7px 10px; }
+
+  .regfoot { position: fixed; left: 50%; bottom: 18px; translate: -50% 0; z-index: 15; width: min(1272px, calc(100% - 48px)); border-radius: 22px; background: var(--paper); box-shadow: 0 0 0 1.5px var(--line), 0 18px 40px -16px oklch(0.3 0.03 50 / 0.3); padding: 10px 10px 10px 18px; display: flex; align-items: center; gap: 12px; }
+  .regfoot .txt { display: flex; flex-direction: column; font-size: 12.5px; color: var(--ink-soft); }
+  .regfoot .txt b { font-size: 14.5px; color: var(--ink); }
+  .regfoot .sp { flex: 1; }
+  .regfoot .btn { height: 44px; padding: 0 22px; }
+
+  /* modal & toast */
+  .scrim { position: fixed; inset: 0; z-index: 40; background: oklch(0.2 0.02 50 / 0.35); display: flex; align-items: center; justify-content: center; padding: 24px; }
+  .modal { width: min(460px, 100%); max-height: calc(100% - 48px); overflow: auto; border-radius: var(--r-lg); background: var(--paper); padding: 20px; display: flex; flex-direction: column; gap: 12px; box-shadow: 0 30px 60px -20px oklch(0 0 0 / 0.35); }
+  .modal h3 { font-size: 18px; }
+  .modal .acts { display: flex; gap: 8px; justify-content: flex-end; margin-top: 4px; }
+  .res { border-radius: 14px; padding: 10px 12px; font-size: 13px; background: var(--sage-soft); color: var(--sage-ink); }
+  .res.bad { background: var(--terra-soft); color: var(--terra-ink); }
+  .toast { position: fixed; left: 50%; top: 76px; translate: -50% 0; z-index: 50; background: var(--ink); color: var(--cream); padding: 10px 16px; border-radius: 999px; font-size: 13px; font-weight: 600; box-shadow: 0 12px 30px -10px oklch(0 0 0 / 0.4); animation: tin .18s ease-out; }
+  @keyframes tin { from { opacity: 0; translate: -50% -6px; } }
+
+  /* demo dock */
+  .demo { position: fixed; left: 18px; bottom: 18px; z-index: 30; display: flex; align-items: center; gap: 10px; background: var(--ink); color: var(--cream); border-radius: 999px; padding: 6px 6px 6px 14px; font-size: 12px; box-shadow: 0 12px 30px -10px oklch(0 0 0 / 0.4); }
+  .demo .seg { background: oklch(1 0 0 / 0.12); }
+  .demo .seg button { color: oklch(0.85 0.02 80); }
+  .demo .seg button.on { background: var(--cream); color: var(--ink); }
+  .demo .reset { height: 28px; padding: 0 10px; border-radius: 999px; background: oklch(1 0 0 / 0.12); font-size: 12px; font-weight: 600; color: var(--cream); }
+  body.reg-page .demo { bottom: 96px; }
+  /* ---------------- 모바일 ---------------- */
+  #mobile { display: none; }
+  body.mobile { background: oklch(0.93 0.004 75); min-height: 100vh; }
+  html:has(body.mobile) { background: oklch(0.93 0.004 75); }
+  body.mobile .top, body.mobile main, body.mobile #foot { display: none; }
+  body.mobile #mobile { display: flex; justify-content: center; padding: 28px 0 40px; }
+  .phone { width: 390px; height: min(844px, calc(100vh - 56px)); border-radius: 48px; outline: 10px solid oklch(0.18 0.005 60); background: var(--cream); overflow: hidden; display: flex; flex-direction: column; position: relative; box-shadow: 0 30px 60px -20px oklch(0 0 0 / 0.35); }
+  .ph-status { height: 46px; flex: none; display: flex; align-items: center; justify-content: space-between; padding: 0 28px 0 34px; font-size: 15px; font-weight: 600; }
+  .ph-status .island { width: 112px; height: 32px; border-radius: 20px; background: oklch(0.12 0 0); }
+  .ph-status .bat { width: 24px; height: 11px; border-radius: 3px; border: 1.5px solid currentColor; }
+  .m-scroll { flex: 1; min-height: 0; overflow-y: auto; padding: 4px 16px 20px; display: flex; flex-direction: column; gap: 12px; }
+  .m-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 10px; padding: 2px 2px 0; }
+  .m-head .eb { font-size: 13px; font-weight: 700; color: var(--ink-soft); }
+  .m-head h1 { font-size: 25px; letter-spacing: -0.025em; line-height: 1.25; margin-top: 2px; }
+  .m-head .sub { font-size: 13px; color: var(--ink-soft); margin-top: 3px; }
+  .m-plus { display: inline-flex; align-items: center; gap: 4px; height: 38px; padding: 0 14px 0 10px; border-radius: 999px; background: var(--terra); color: var(--on-terra); font-size: 13.5px; font-weight: 700; flex: none; margin-top: 4px; }
+  .m-plus .ico { width: 16px; height: 16px; }
+  .m-nav { display: flex; align-items: center; gap: 8px; min-height: 44px; font-size: 16px; font-weight: 800; }
+  .m-nav .r { margin-left: auto; font-size: 12.5px; font-weight: 600; color: var(--ink-soft); }
+  .m-nav .round { width: 38px; height: 38px; }
+  .m-sec { display: flex; align-items: center; gap: 8px; font-size: 14px; font-weight: 800; padding: 4px 2px 0; }
+  .m-sec .wknav { font-size: 12px; }
+  .m-sec .wknav .round { width: 26px; height: 26px; }
+  .m-live { border-radius: 26px; background: var(--terra); color: var(--on-terra); padding: 16px 18px; display: flex; flex-direction: column; gap: 8px; }
+  .m-live .m-top { display: flex; align-items: center; gap: 8px; font-size: 12.5px; font-weight: 700; }
+  .m-live .m-top .r { margin-left: auto; font-weight: 600; }
+  .m-live .big { font-size: 30px; font-weight: 800; letter-spacing: -0.03em; line-height: 1.1; }
+  .m-live .cnt, .m-live .cnt b { color: var(--on-terra); }
+  .m-live .dchip { background: var(--on-terra); color: var(--terra-ink); }
+  .m-row { border-radius: 22px; background: var(--paper); box-shadow: inset 0 0 0 1.5px var(--line); padding: 12px 14px; display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; }
+  .m-row .tm { font-size: 15px; font-weight: 800; width: 54px; line-height: 1.2; flex: none; }
+  .m-row .tm span { display: block; font-size: 11px; font-weight: 600; color: var(--ink-faint); }
+  .m-row .mid { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 5px; font-size: 13px; }
+  .m-row .nm { display: flex; align-items: center; gap: 6px; font-weight: 700; }
+  .m-row .nm span { font-weight: 600; color: var(--ink-faint); font-size: 12px; }
+  .m-row .who-line { flex: 1 0 100%; }
+  .m-row.live { box-shadow: 0 0 0 2px var(--terra); }
+  .m-row.past { opacity: .6; }
+  .mtb { display: grid; grid-template-columns: 50px repeat(7, minmax(0, 1fr)); gap: 4px; }
+  .mtb .dh { flex-direction: column; align-items: center; gap: 0; padding: 3px 0; line-height: 1.15; font-size: 11px; }
+  .mtb .dh b { font-size: 13px; }
+  .mtb .rh { padding: 6px; border-radius: 12px; }
+  .mtb .rh b { font-size: 11px; }
+  .mtb .tc { padding: 6px 4px; gap: 4px; align-items: center; border-radius: 12px; }
+  .mtb .tc .n { font-size: 14px; }
+  .mtb .tc .bar { height: 4px; }
+  .mtb .offc, .mtb .nonec { min-height: 44px; border-radius: 12px; font-size: 10px; }
+  .dstrip { display: grid; grid-template-columns: repeat(7, 1fr); gap: 4px; }
+  .dstrip button { border-radius: 16px; padding: 6px 0; display: flex; flex-direction: column; align-items: center; gap: 1px; background: var(--paper); box-shadow: inset 0 0 0 1.5px var(--line); }
+  .dstrip .w { font-size: 11px; color: var(--ink-soft); font-weight: 600; }
+  .dstrip .n { font-size: 16px; font-weight: 800; }
+  .dstrip .c { font-size: 9.5px; color: var(--ink-faint); font-weight: 700; }
+  .dstrip .today { background: var(--butter-soft); box-shadow: inset 0 0 0 1.5px var(--butter); }
+  .dstrip .on { background: var(--terra); box-shadow: none; }
+  .dstrip .on .w, .dstrip .on .n, .dstrip .on .c { color: var(--on-terra); }
+  .dstrip .off { background: transparent; }
+  .m-empty { text-align: center; color: var(--ink-faint); font-size: 13px; padding: 40px 0; }
+  .m-sh { border-radius: 24px; background: var(--paper); box-shadow: inset 0 0 0 1.5px var(--line); padding: 14px 16px; display: flex; flex-direction: column; gap: 6px; }
+  .m-sh .eb { display: flex; align-items: center; gap: 6px; font-size: 12px; font-weight: 700; color: var(--ink-soft); }
+  .m-sh .big { font-size: 24px; font-weight: 800; letter-spacing: -0.025em; }
+  .m-sh .cl { display: flex; align-items: center; gap: 6px; font-size: 13px; color: var(--ink-soft); }
+  .stl { display: inline-flex; padding: 2px 8px; border-radius: 999px; font-size: 10.5px; font-weight: 700; margin-left: auto; background: var(--cream-deep); color: var(--ink-soft); }
+  .stl.live { background: var(--terra); color: var(--on-terra); }
+  .m-switch { display: flex; gap: 6px; padding: 4px; border-radius: 18px; background: var(--butter-soft); box-shadow: inset 0 0 0 1.5px var(--butter); }
+  .m-switch button { flex: 1; border-radius: 14px; padding: 7px 10px; display: flex; align-items: center; gap: 6px; font-size: 12.5px; font-weight: 700; color: var(--ink-soft); }
+  .m-switch button small { margin-left: auto; font-weight: 600; }
+  .m-switch button.on { background: var(--paper); color: var(--ink); box-shadow: 0 1px 2px oklch(0 0 0 / 0.08); }
+  .mr { border-radius: 22px; background: var(--paper); box-shadow: inset 0 0 0 1.5px var(--line); padding: 2px 14px; }
+  .mr div { display: flex; align-items: center; gap: 10px; height: 46px; border-bottom: 1px solid var(--line); font-size: 13.5px; }
+  .mr div:last-child { border-bottom: 0; }
+  .mr i { font-style: normal; width: 16px; font-size: 11px; color: var(--ink-faint); }
+  .mr small { margin-left: auto; font-size: 11.5px; color: var(--ink-faint); }
+  .m-dock { flex: none; padding: 12px 16px 26px; background: var(--paper); border-top: 1px solid var(--line); border-radius: 24px 24px 0 0; display: flex; flex-direction: column; gap: 8px; }
+  .m-dock .row { display: flex; gap: 8px; }
+  .m-dock .row .btn { flex: 1; height: 50px; font-size: 15px; }
+  .m-dock .sum { display: flex; justify-content: space-between; align-items: center; font-size: 12.5px; color: var(--ink-soft); }
+  .m-dock .sum b { font-size: 15px; color: var(--ink); }
+  .m-tab { flex: none; height: 80px; background: var(--paper); border-top: 1px solid var(--line); display: grid; grid-template-columns: repeat(5, 1fr); padding: 8px 6px 0; }
+  .m-tab button { display: flex; flex-direction: column; align-items: center; gap: 4px; font-size: 11px; font-weight: 600; color: var(--ink-faint); }
+  .m-tab button .ico { width: 24px; height: 24px; }
+  .m-tab button.on { color: var(--terra-ink); }
+  .m-tab button.on .ico { background: var(--terra-soft); border-radius: 12px; padding: 2px; width: 44px; height: 28px; }
+  .hscroll { display: flex; gap: 6px; overflow-x: auto; padding-bottom: 2px; scrollbar-width: none; }
+  .hscroll::-webkit-scrollbar { display: none; }
+  .hscroll .dp { flex: none; }
+  .mchip { flex: none; display: inline-flex; align-items: center; gap: 6px; height: 38px; padding: 0 14px; border-radius: 999px; background: var(--paper); box-shadow: inset 0 0 0 1.5px var(--line); font-size: 13px; font-weight: 600; white-space: nowrap; }
+  .mchip.on { background: var(--ink); color: var(--cream); box-shadow: none; }
+  .m-slots { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+  .m-slots .slot { width: auto; }
+  .m-pick { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
+  .m-step { font-size: 12px; font-weight: 700; color: var(--ink-soft); margin-bottom: 6px; display: flex; align-items: center; gap: 6px; }
+  .m-step span { margin-left: auto; font-weight: 600; color: var(--ink-faint); }
+  .demo .seg + .seg { margin-left: -4px; }
+  body.mobile .demo { flex-direction: column; align-items: flex-start; border-radius: 20px; padding: 12px; top: 18px; bottom: auto; gap: 8px; }
+  @media (max-width: 520px) {
+    .demo > span:first-child { display: none; }
+    body.mobile .demo { flex-direction: row; padding: 5px; top: 6px; border-radius: 999px; }
+    body.mobile #mobile { padding: 0; }
+    .phone { width: 100%; height: 100dvh; border-radius: 0; outline: 0; box-shadow: none; }
+    .ph-status { display: none; }
+    .demo { top: 6px; bottom: auto !important; left: 6px; transform: scale(0.8); transform-origin: left top; }
+    .m-scroll { padding-top: 52px; }
+  }
+</style>
+</head>
+<body>
+<header class="top">
+  <div class="org"><span class="mark">오</span>오후의 작업실</div>
+  <nav class="nav" id="nav"></nav>
+  <div class="right">
+    <button class="btn primary" data-go="register"><svg class="ico" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg>일정 등록</button>
+    <span class="av">김</span>
+  </div>
+</header>
+<main id="app"></main>
+<div id="foot"></div>
+<div id="mobile"></div>
+<div class="demo">
+  <span>시연 · 11/17(화) 16:20 고정</span>
+  <span class="seg" id="viewSeg"><button data-view="web">웹</button><button data-view="mobile">모바일</button></span>
+  <span class="seg" id="caseSeg"><button data-case="1">케이스 1 · 단일 강사</button><button data-case="2">케이스 2 · 여러 강사</button></span>
+  <button class="reset" id="reset">초기화</button>
+</div>
+<div id="layer"></div>
+
+<script>
+'use strict';
+/* ------------------------------------------------------------------ 날짜 */
+const TODAY = '2026-11-17';
+const NOW_MIN = 16 * 60 + 20;
+const WD = ['일', '월', '화', '수', '목', '금', '토'];
+const toD = (s) => { const [y, m, d] = s.split('-').map(Number); return new Date(Date.UTC(y, m - 1, d)); };
+const toS = (d) => d.toISOString().slice(0, 10);
+const addDays = (s, n) => { const d = toD(s); d.setUTCDate(d.getUTCDate() + n); return toS(d); };
+const dow = (s) => toD(s).getUTCDay();
+const md = (s) => { const d = toD(s); return `${d.getUTCMonth() + 1}/${d.getUTCDate()}`; };
+const mdw = (s) => `${md(s)}(${WD[dow(s)]})`;
+const longDate = (s) => { const d = toD(s); return `${d.getUTCMonth() + 1}월 ${d.getUTCDate()}일 ${WD[dow(s)]}요일`; };
+const weekStart = (s) => { const w = dow(s); return addDays(s, w === 0 ? -6 : 1 - w); };
+const diffDays = (a, b) => Math.round((toD(b) - toD(a)) / 86400000);
+const hh = (h) => `${String(h).padStart(2, '0')}:00`;
+
+/* ------------------------------------------------------------------ 아이콘 */
+const I = {
+  left: '<path d="M15 6l-6 6 6 6"/>', right: '<path d="M9 6l6 6-6 6"/>', plus: '<path d="M12 5v14M5 12h14"/>',
+  search: '<circle cx="11" cy="11" r="6"/><path d="M20 20l-4.5-4.5"/>', check: '<path d="M6 12.5l4 4 8-9"/>',
+  cal: '<rect x="4" y="5" width="16" height="15" rx="3"/><path d="M4 10h16M9 3v4M15 3v4"/>',
+  att: '<rect x="4" y="4" width="16" height="16" rx="4"/><path d="M8.5 12.5l2.5 2.5 4.5-5"/>',
+  clock: '<circle cx="12" cy="12" r="8"/><path d="M12 8v4l3 2"/>',
+};
+const ico = (n, st = '') => `<svg class="ico" viewBox="0 0 24 24"${st ? ` style="${st}"` : ''}>${I[n]}</svg>`;
+const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+
+/* ------------------------------------------------------------------ 데이터 */
+const CASES = {
+  1: {
+    classes: [{ id: 'wc', name: '수채화 정규반', short: '수채화', t: '김하린', h: 240, dur: 180, cap: 10 }],
+    sched: { 1: [['wc', 15, 18], ['wc', 18, 21]], 2: [['wc', 15, 18], ['wc', 18, 21]], 3: [['wc', 15, 18], ['wc', 18, 21]], 4: [['wc', 15, 18], ['wc', 18, 21]], 5: [['wc', 15, 18], ['wc', 18, 21]], 6: [['wc', 15, 18], ['wc', 18, 21]], 0: [] },
+    seedWeek: { '2026-11-16|wc|15': 9, '2026-11-16|wc|18': 10, '2026-11-17|wc|15': 8, '2026-11-17|wc|18': 10, '2026-11-18|wc|15': 7, '2026-11-18|wc|18': 9, '2026-11-19|wc|15': 10, '2026-11-19|wc|18': 6, '2026-11-20|wc|15': 5, '2026-11-20|wc|18': 0, '2026-11-21|wc|15': 10, '2026-11-21|wc|18': 4 },
+    att: [{ sid: '2026-11-16|wc|18', miss: 3 }],
+  },
+  2: {
+    classes: [
+      { id: 'wc', name: '수채화 정규반', short: '수채화', t: '김하린', h: 240, dur: 180, cap: 10 },
+      { id: 'dr', name: '드로잉 기초', short: '드로잉', t: '박도윤', h: 150, dur: 120, cap: 10 },
+      { id: 'oil', name: '유화 클래스', short: '유화', t: '이정우', h: 330, dur: 180, cap: 10 },
+    ],
+    sched: {
+      1: [['wc', 10, 13], ['dr', 11, 13], ['oil', 18, 21]], 2: [['wc', 15, 18], ['dr', 16, 18], ['oil', 18, 21]],
+      3: [['wc', 10, 13], ['oil', 14, 17], ['dr', 19, 21]], 4: [['wc', 15, 18], ['dr', 15, 17], ['oil', 16, 19]],
+      5: [['wc', 10, 13], ['dr', 19, 21]], 6: [['wc', 10, 13], ['dr', 10, 12], ['oil', 13, 16]], 0: [],
+    },
+    seedWeek: {
+      '2026-11-16|wc|10': 9, '2026-11-16|dr|11': 6, '2026-11-16|oil|18': 8, '2026-11-17|wc|15': 8, '2026-11-17|dr|16': 7, '2026-11-17|oil|18': 10,
+      '2026-11-18|wc|10': 7, '2026-11-18|oil|14': 5, '2026-11-18|dr|19': 4, '2026-11-19|wc|15': 10, '2026-11-19|dr|15': 6, '2026-11-19|oil|16': 9,
+      '2026-11-20|wc|10': 6, '2026-11-20|dr|19': 8, '2026-11-21|wc|10': 10, '2026-11-21|dr|10': 9, '2026-11-21|oil|13': 3,
+    },
+    att: [{ sid: '2026-11-16|oil|18', miss: 2 }, { sid: '2026-11-16|dr|11', miss: 1 }],
+    force: { '2026-11-19|wc|15': ['정우진'] },
+  },
+};
+const POOL_RAW = [
+  ['이서연', '12-23'], ['박지호', '01-06'], ['최민아', '12-30'], ['정하늘', '02-24'], ['강유진', '12-16'], ['윤태오', '01-20'], ['한소리', '12-09'],
+  ['김나래', '12-22'], ['송민재', '12-29'], ['이도현', '01-05'], ['백수아', '12-22'], ['장하윤', '02-23'], ['노은채', '12-15'], ['임지안', '01-26'],
+  ['오다은', '12-23'], ['문가은', '01-12'], ['하승우', '12-29'], ['서지민', '02-09'], ['안도윤', '01-31'], ['천소율', '12-31'], ['탁민서', '02-14'],
+  ['변하린', '01-19'], ['설지호', '12-26'], ['남궁별', '01-12'], ['조하람', '12-22'], ['신유나', '02-09'], ['배준서', '12-22'], ['류다인', '12-31'],
+  ['홍채원', '01-19'], ['차윤서', '12-30'], ['엄지후', '01-13'], ['길예린', '12-23'], ['석하진', '02-24'], ['문지우', '12-23'], ['서하준', '12-30'],
+  ['정우진', '01-31'], ['류하은', '11-20'], ['진우솔', '11-22'], ['도예린', '11-24'], ['유채린', null],
+];
+const mkEnd = (m) => (m ? (m.startsWith('11') || m.startsWith('12') ? `2026-${m}` : `2027-${m}`) : null);
+
+let S; // 전체 상태
+function rng(seed) { let x = 0; for (const c of seed) x = (x * 31 + c.charCodeAt(0)) >>> 0; return () => { x = (x * 1664525 + 1013904223) >>> 0; return x / 4294967296; }; }
+
+function sessionsOn(cs, date) {
+  const c = CASES[cs];
+  return (c.sched[dow(date)] || []).map(([cls, s, e]) => ({ id: `${date}|${cls}|${s}`, date, cls, s, e }));
+}
+const clsOf = (cs, id) => CASES[cs].classes.find((c) => c.id === id);
+const overlaps = (a, b) => a.s < b.e && b.s < a.e;
+function stu(name) { return S.students.find((x) => x.name === name); }
+function inPeriod(st, date) { return st.end && date >= '2026-09-01' && date <= st.end; }
+
+function seedCase(cs) {
+  const book = {};
+  const c = CASES[cs];
+  const start = addDays(weekStart(TODAY), -14);
+  for (let i = 0; i < 7 * 9; i++) {
+    const date = addDays(start, i);
+    const ses = sessionsOn(cs, date);
+    for (const se of ses) {
+      let n;
+      if (se.id in c.seedWeek) n = c.seedWeek[se.id];
+      else {
+        const r = rng(se.id + cs)();
+        const wk = Math.floor(diffDays(weekStart(TODAY), weekStart(date)) / 7);
+        n = wk < 0 ? 6 + Math.floor(r * 5) : wk === 1 ? 3 + Math.floor(r * 5) : wk === 2 ? 1 + Math.floor(r * 4) : Math.floor(r * 3);
+      }
+      const picked = [...((c.force || {})[se.id] || [])];
+      const order = S.students.filter((x) => x.end).map((x) => x.name).sort((a, b) => rng(se.id + a)() - rng(se.id + b)());
+      for (const name of order) {
+        if (picked.length >= n) break;
+        if (picked.includes(name)) continue;
+        if (['오다은', '문지우', '서하준'].includes(name)) continue; // 등록 시연용 후보로 남김
+        if (!inPeriod(stu(name), date)) continue;
+        const clash = ses.some((o) => o.id !== se.id && overlaps(o, se) && (book[o.id] || []).includes(name));
+        if (clash) continue;
+        picked.push(name);
+      }
+      book[se.id] = picked;
+    }
+  }
+  return book;
+}
+
+function initState() {
+  const view = S ? S.view : (window.innerWidth < 700 ? 'mobile' : 'web');
+  S = {
+    view, m: { route: 'home', stack: [], day: TODAY, sid: null, keepScroll: false },
+    cs: 1, route: 'home', weekOf: weekStart(TODAY), sel: null,
+    students: POOL_RAW.map(([name, m]) => ({ name, end: mkEnd(m) })),
+    book: {}, attDone: { 1: [], 2: [] },
+    reg: null,
+  };
+  S.book[1] = seedCase(1);
+  S.book[2] = seedCase(2);
+}
+
+/* ------------------------------------------------------------------ 계산 */
+const B = () => S.book[S.cs];
+const people = (sid) => B()[sid] || [];
+function state(se) {
+  if (se.date < TODAY) return 'past';
+  if (se.date > TODAY) return 'plan';
+  if (se.e * 60 <= NOW_MIN) return 'past';
+  if (se.s * 60 <= NOW_MIN) return 'live';
+  return 'plan';
+}
+function parseSid(sid) { const [date, cls, s] = sid.split('|'); const se = sessionsOn(S.cs, date).find((x) => x.id === sid); return se || { id: sid, date, cls, s: +s, e: +s + 3 }; }
+function upcoming(limit = 40) {
+  const out = [];
+  for (let i = 0; i < 21 && out.length < limit; i++) {
+    const date = addDays(TODAY, i);
+    for (const se of sessionsOn(S.cs, date).sort((a, b) => a.s - b.s)) { if (state(se) !== 'past') out.push(se); }
+  }
+  return out;
+}
+
+/* ------------------------------------------------------------------ 공통 조각 */
+const gauge = (n, cap, extra = '') => `<span class="bar ${n >= cap ? 'full' : ''} ${extra}" style="--p:${Math.round((n / cap) * 100)}%"></span>`;
+const cnt = (n, cap) => `<span class="cnt tnum"><b>${n}</b>/${cap}</span>`;
+function whoLine(sid, dark) {
+  const ps = people(sid);
+  if (!ps.length) return `<button class="who-line ${dark ? 'dark' : ''}" data-roster="${sid}"><span class="names">아직 신청 없음</span><span class="go">명단${ico('right')}</span></button>`;
+  const more = ps.length > 3 ? ` <span>외 ${ps.length - 3}명</span>` : '';
+  return `<button class="who-line ${dark ? 'dark' : ''}" data-roster="${sid}"><span class="names">${ps.slice(0, 3).join(' · ')}${more}</span><span class="go">명단 ${ps.length}${ico('right')}</span></button>`;
+}
+function wkNav() {
+  const ws = S.weekOf;
+  return `<span class="wknav"><button class="round" data-week="-1">${ico('left')}</button><span class="tnum">${md(ws)} – ${md(addDays(ws, 6))}</span><button class="round" data-week="1">${ico('right')}</button><button class="this" data-week="0" ${ws === weekStart(TODAY) ? 'disabled' : ''}>이번 주</button></span>`;
+}
+function rowsDef() {
+  const c = CASES[S.cs];
+  if (c.classes.length === 1) {
+    const times = [...new Set(Object.values(c.sched).flat().map((x) => x[1]))].sort((a, b) => a - b);
+    return times.map((t) => ({ key: `t${t}`, head: `<b class="tnum">${hh(t)}–${hh(t + 3)}</b>`, match: (se) => se.s === t }));
+  }
+  return c.classes.map((k) => ({ key: k.id, head: `<b><i class="cdot" style="--h:${k.h}"></i>${k.short}</b><span>${k.t}</span>`, match: (se) => se.cls === k.id }));
+}
+function weekTable(big) {
+  const ws = S.weekOf;
+  const days = [...Array(7)].map((_, i) => addDays(ws, i));
+  const multi = CASES[S.cs].classes.length > 1;
+  let h = `<div class="tb ${big ? 'board' : ''}"><div></div>`;
+  for (const d of days) {
+    const cls = d === TODAY ? 'today' : d < TODAY ? 'past' : '';
+    h += `<div class="dh ${cls}"><span>${WD[dow(d)]}</span>${d === TODAY ? '<span>오늘</span>' : ''}<b class="tnum">${toD(d).getUTCDate()}</b></div>`;
+  }
+  for (const row of rowsDef()) {
+    h += `<div class="rh">${row.head}</div>`;
+    for (const d of days) {
+      if (dow(d) === 0) { h += `<div class="offc">휴무</div>`; continue; }
+      const ses = sessionsOn(S.cs, d).filter(row.match);
+      if (!ses.length) { h += `<div class="nonec"></div>`; continue; }
+      h += `<div class="cellwrap">${ses.map((se) => cell(se, big, multi)).join('')}</div>`;
+    }
+  }
+  return h + '</div>';
+}
+function cell(se, big, multi) {
+  const k = clsOf(S.cs, se.cls);
+  const n = people(se.id).length;
+  const st = state(se);
+  const sel = S.sel === se.id && S.route === 'board' ? 'sel' : '';
+  const tm = multi ? `<span class="tm tnum">${se.s}–${se.e}</span>` : '';
+  if (n === 0 && st !== 'past' && st !== 'live') {
+    return `<button class="tc empty ${sel}" data-cell="${se.id}">${tm}<span class="n tnum">0<small>/${k.cap}</small></span>${big ? `<span class="em">아직 신청 없음</span><span class="sp"></span><span class="mini">${ico('plus')}등록</span>` : ''}</button>`;
+  }
+  const g = gauge(n, k.cap, st === 'past' ? 'done' : st === 'live' ? 'dark' : '');
+  const em = big ? (st === 'live' ? '<span class="em">진행 중</span>' : st === 'past' ? '<span class="em">종료</span>' : '') : '';
+  return `<button class="tc ${st} ${sel}" data-cell="${se.id}">${tm}<span class="n tnum">${n}<small>/${k.cap}</small></span>${big ? '<span class="sp"></span>' : ''}${g}${em}</button>`;
+}
+
+/* ------------------------------------------------------------------ 화면: 홈 */
+function viewHome() {
+  const todays = sessionsOn(S.cs, TODAY);
+  const coming = todays.reduce((a, se) => a + people(se.id).length, 0);
+  const up = upcoming();
+  const live = up.filter((x) => state(x) === 'live');
+  const next = up.filter((x) => state(x) !== 'live');
+  const pri = live.length ? [...live, next[0]].slice(0, 3) : next.slice(0, 2);
+  const cards = pri.map((se) => {
+    const k = clsOf(S.cs, se.cls);
+    const st = state(se);
+    const n = people(se.id).length;
+    const isLive = st === 'live';
+    const dd = diffDays(TODAY, se.date);
+    const chip = dd === 0 ? '<span class="dchip">오늘</span>' : dd === 1 ? '<span class="dchip tmr">내일</span>' : '';
+    const startIn = se.s * 60 - NOW_MIN + dd * 1440;
+    const rel = isLive ? `${fmtMin(se.e * 60 - NOW_MIN)} 남음` : `${fmtMin(startIn)} 뒤 시작`;
+    return `<div class="tt ${isLive ? 'live' : ''}">
+      <div class="lbl">${isLive ? '<span class="pulse"></span>지금 진행 중' : '다음 타임'}<span class="r tnum">${rel}</span></div>
+      <div class="date tnum">${chip}${longDate(se.date)}</div>
+      <div class="big tnum">${hh(se.s)} – ${hh(se.e)}</div>
+      <div class="who"><i class="cdot" style="--h:${k.h};${isLive ? 'background:var(--on-terra)' : ''}"></i>${k.name} · ${k.t}</div>
+      <div class="meter">${gauge(n, k.cap, isLive ? 'dark' : '')}${cnt(n, k.cap)}</div>
+      ${whoLine(se.id, isLive)}
+      <div class="acts"><button class="btn ${isLive ? 'primary' : 'ghost'}" data-toast="출결 화면은 이번 시연 범위 밖이에요">명단 · 출결</button><button class="btn ghost" data-reg="${se.id}">${ico('plus')}이 타임에 등록</button></div>
+    </div>`;
+  }).join('');
+  return `
+  <div class="page-h"><div><p class="sub tnum">${longDate(TODAY)} · 16:20</p><h1>오늘 타임 ${todays.length}개, ${coming}명이 와요</h1></div></div>
+  <div class="grid2">
+    <div class="stack">
+      <div class="today" style="grid-template-columns: repeat(${pri.length}, minmax(0, 1fr))">${cards}</div>
+      <div class="card"><div class="card-h">주간 타임 <span class="new">신규</span>${wkNav()}<button class="link" data-go="board">주간 보드 →</button></div>${weekTable(false)}</div>
+    </div>
+    ${todoCard()}
+  </div>`;
+}
+function fmtMin(m) { const h = Math.floor(m / 60), r = m % 60; return h ? `${h}시간${r ? ` ${r}분` : ''}` : `${r}분`; }
+function todoCard() {
+  const ending = S.students.filter((s) => s.end && s.end >= TODAY && diffDays(TODAY, s.end) <= 7).sort((a, b) => a.end.localeCompare(b.end));
+  const att = CASES[S.cs].att.filter((a) => !S.attDone[S.cs].includes(a.sid));
+  const eh = ending.length ? `<div class="todo-g"><div class="todo-h"><span class="todo-ic end">${ico('cal')}</span>수강 종료 임박<b class="tnum">${ending.length}명</b><span>7일 안</span></div>
+    ${ending.map((s) => `<div class="todo-r"><div><b>${s.name}</b><small class="tnum">${mdw(s.end)} 종료 · ${diffDays(TODAY, s.end)}일 남음</small></div><button class="mini" data-extend="${s.name}">기간 연장</button></div>`).join('')}</div>` : '';
+  const ah = att.length ? `<div class="todo-g"><div class="todo-h"><span class="todo-ic att">${ico('att')}</span>출결 미입력<b class="tnum">${att.length}개 타임</b><span>지난 타임</span></div>
+    ${att.map((a) => { const se = parseSid(a.sid); const k = clsOf(S.cs, se.cls); const n = people(a.sid).length; return `<div class="todo-r"><div><b class="tnum">${mdw(se.date)} ${hh(se.s)}${CASES[S.cs].classes.length > 1 ? ' ' + k.short : ''}</b><small class="tnum">${n}명 중 ${a.miss}명 미입력</small></div><button class="mini" data-att="${a.sid}">출결 입력</button></div>`; }).join('')}</div>` : '';
+  return `<div class="card" style="position:sticky;top:80px"><div class="card-h">챙길 일 <span class="new">신규</span><span class="r tnum">${mdw(TODAY)} 기준</span></div>${eh}${ah}${!eh && !ah ? '<div class="todo-none">오늘 챙길 일이 없어요</div>' : ''}</div>`;
+}
+
+/* ------------------------------------------------------------------ 화면: 주간 보드 */
+function viewBoard() {
+  const ws = S.weekOf;
+  const wkNo = Math.ceil(toD(ws).getUTCDate() / 7);
+  if (S.sel && (S.sel.split('|')[0] < ws || S.sel.split('|')[0] > addDays(ws, 6))) S.sel = null;
+  return `
+  <div class="page-h"><h1>${toD(ws).getUTCMonth() + 1}월 ${['첫', '둘', '셋', '넷', '다섯'][wkNo - 1] || ''}째 주</h1><span class="sub tnum">${mdw(ws)} – ${mdw(addDays(ws, 6))}</span>
+    <button class="round" data-week="-1">${ico('left')}</button><button class="round" data-week="1">${ico('right')}</button><button class="pill" data-week="0">오늘</button></div>
+  <div class="grid2" style="grid-template-columns: minmax(0,1fr) 310px">
+    <div>${weekTable(true)}</div>
+    ${sidePanel()}
+  </div>`;
+}
+function sidePanel() {
+  if (!S.sel) return `<div class="side"><div class="side-empty">칸을 누르면 그 타임의<br/>참여자 명단이 여기에 열려요</div></div>`;
+  const se = parseSid(S.sel);
+  const k = clsOf(S.cs, se.cls);
+  const ps = people(se.id);
+  const dd = diffDays(TODAY, se.date);
+  const rel = dd === 0 ? '오늘' : dd === 1 ? '내일' : dd === -1 ? '어제' : '';
+  const st = state(se);
+  return `<div class="side">
+    <div class="eb tnum">${mdw(se.date)}${rel ? ' · ' + rel : ''}${st === 'live' ? ' · 진행 중' : st === 'past' ? ' · 종료' : ''}</div>
+    <div class="t tnum">${hh(se.s)} – ${hh(se.e)}</div>
+    <div class="meta"><i class="cdot" style="--h:${k.h}"></i>${k.name} · ${k.t} · ${(se.e - se.s) * 60}분</div>
+    <div class="meter">${gauge(ps.length, k.cap)}${cnt(ps.length, k.cap)}</div>
+    <div class="roster">${ps.length ? ps.map((n, i) => `<div><i class="tnum">${i + 1}</i><b>${n}</b><span class="tnum">수강 ~${md(stu(n).end)}</span></div>`).join('') : '<div class="none">아직 신청 없음</div>'}</div>
+    ${st === 'past' ? '' : `<button class="btn primary" data-reg="${se.id}">${ico('plus')}이 타임에 수강생 등록</button>`}
+  </div>`;
+}
+
+/* ------------------------------------------------------------------ 화면: 일정 등록 */
+function regDefaults(sid) {
+  if (sid) { const se = parseSid(sid); return { cls: se.cls, date: se.date, s: se.s, repeat: false, picked: [], q: '', filter: 'ok' }; }
+  const c = CASES[S.cs];
+  const first = upcoming().find((x) => state(x) === 'plan');
+  return { cls: first ? first.cls : c.classes[0].id, date: first ? first.date : TODAY, s: first ? first.s : null, repeat: false, picked: [], q: '', filter: 'ok' };
+}
+function regSession() { const R = S.reg; if (R.s == null) return null; return sessionsOn(S.cs, R.date).find((x) => x.cls === R.cls && x.s === R.s) || null; }
+function studentStatus(name, se) {
+  const st = stu(name);
+  if (!st.end) return { ok: false, why: '수강 기간 없음' };
+  if (people(se.id).includes(name)) return { ok: false, why: '이미 등록됨', hide: true };
+  if (se.date > st.end) return { ok: false, why: `수강 종료 ${md(st.end)}` };
+  const clash = sessionsOn(S.cs, se.date).find((o) => o.id !== se.id && overlaps(o, se) && people(o.id).includes(name));
+  if (clash) return { ok: false, why: `${clsOf(S.cs, clash.cls).short} ${clash.s}–${clash.e}와 겹침` };
+  return { ok: true, why: `수강 ~${md(st.end)}` };
+}
+function viewRegister() {
+  const R = S.reg;
+  const c = CASES[S.cs];
+  const k = clsOf(S.cs, R.cls);
+  const se = regSession();
+  const multi = c.classes.length > 1;
+  const clsStep = multi
+    ? `<div class="copts">${c.classes.map((x) => `<button class="copt ${x.id === R.cls ? 'on' : ''}" data-rcls="${x.id}"><b><i class="cdot" style="--h:${x.h}"></i>${x.name}</b>${x.t} · ${x.dur}분 · ${x.cap}명</button>`).join('')}</div>`
+    : `<div class="fixed"><i class="cdot" style="--h:${k.h}"></i><b>${k.name}</b><span>${k.t} · ${k.dur}분 · 정원 ${k.cap}명</span><em>클래스가 1개라 자동 선택</em></div>`;
+  const dates = [...Array(14)].map((_, i) => addDays(TODAY, i));
+  const dp = dates.map((d) => {
+    const off = !sessionsOn(S.cs, d).some((x) => x.cls === R.cls);
+    const cls = d === R.date ? 'on' : d === TODAY ? 'today' : '';
+    const s = d === R.date ? '선택' : d === TODAY ? '오늘' : off ? (dow(d) === 0 ? '휴무' : '수업 없음') : '';
+    return `<button class="dp ${cls}" data-rdate="${d}" ${off ? 'disabled' : ''}><span class="w">${WD[dow(d)]}</span><span class="n tnum">${toD(d).getUTCDate()}</span><span class="s">${s}</span></button>`;
+  }).join('');
+  const daySes = sessionsOn(S.cs, R.date).filter((x) => x.cls === R.cls);
+  const slots = daySes.length ? daySes.map((x) => {
+    const n = people(x.id).length; const past = state(x) === 'past'; const on = R.s === x.s;
+    return `<button class="slot ${on ? 'on' : ''}" data-rslot="${x.s}" ${past ? 'disabled' : ''}><b class="tnum">${hh(x.s)} – ${hh(x.e)}</b><div class="meter">${gauge(n, k.cap, on ? 'dark' : '')}${cnt(n, k.cap)}</div><span class="st">${past ? '지난 타임' : on ? '선택' : state(x) === 'live' ? '진행 중' : ''}</span></button>`;
+  }).join('') : '<div class="none-slot">이 날은 열린 타임이 없어요</div>';
+  const others = multi && se ? sessionsOn(S.cs, R.date).filter((o) => o.cls !== R.cls && overlaps(o, se)) : [];
+  const ctx = others.length ? `<div class="hint">같은 시간 다른 클래스: ${others.map((o) => `${clsOf(S.cs, o.cls).short} ${o.s}–${o.e} · ${clsOf(S.cs, o.cls).t}`).join(', ')}</div>` : '';
+
+  // 오른쪽 명단
+  let right = '';
+  if (se) {
+    const ps = people(se.id);
+    const total = ps.length + R.picked.length;
+    const full = total >= k.cap;
+    const list = S.students.map((x) => ({ name: x.name, ...studentStatus(x.name, se) })).filter((x) => !x.hide && x.name.includes(R.q.trim()));
+    const shown = R.filter === 'ok' ? list.filter((x) => x.ok) : list;
+    const okCount = list.filter((x) => x.ok).length;
+    const grid = shown.map((x) => {
+      const on = R.picked.includes(x.name);
+      if (!x.ok) return `<button class="pc off" disabled><span class="cb"></span><span><b>${x.name}</b><small>${x.why}</small></span></button>`;
+      const dim = !on && full;
+      return `<button class="pc ${on ? 'on' : ''} ${dim ? 'dim' : ''}" data-pick="${x.name}" ${dim ? 'disabled' : ''}><span class="cb">${on ? ico('check') : ''}</span><span><b>${x.name}</b><small class="tnum">${x.why}</small></span></button>`;
+    }).join('') || '<div class="hint" style="grid-column:1/-1;padding:10px 2px">맞는 수강생이 없어요</div>';
+    const base = Math.round((ps.length / k.cap) * 100);
+    const add = Math.round((R.picked.length / k.cap) * 100);
+    const more = ps.length > 3 ? ` <span>외 ${ps.length - 3}명</span>` : '';
+    right = `<div class="rr">
+      <div class="card-h">수강생 명단 <span class="new">신규</span><span class="r tnum">수강 중 ${S.students.filter((x) => x.end && x.end >= TODAY).length}명</span></div>
+      <div class="rr-sec tnum">${mdw(se.date)} ${hh(se.s)} 타임에 이미 있는 사람<span>${ps.length}명</span></div>
+      <button class="who-line" data-roster="${se.id}"><span class="names">${ps.length ? ps.slice(0, 3).join(' · ') + more : '아직 없음'}</span><span class="go">모두 보기${ico('right')}</span></button>
+      <div class="rr-cap tnum"><span class="bar ${total >= k.cap ? 'full' : ''}" style="--p:${base}%"><i class="add" style="left:${base}%;width:${add}%"></i></span>${cnt(total, k.cap)}</div>
+      <div class="rr-tools"><label class="search">${ico('search')}<input id="q" placeholder="이름 검색" value="${esc(R.q)}" autocomplete="off"/></label><span class="seg"><button class="${R.filter === 'ok' ? 'on' : ''}" data-rfilter="ok">등록 가능 ${okCount}</button><button class="${R.filter === 'all' ? 'on' : ''}" data-rfilter="all">전체 ${list.length}</button></span></div>
+      <div class="pick3">${grid}</div>
+      ${full ? '<div class="rr-hint">정원이 차서 더 고를 수 없어요.</div>' : ''}
+    </div>`;
+  } else {
+    right = `<div class="rr"><div class="card-h">수강생 명단 <span class="new">신규</span></div><div class="side-empty">타임을 고르면 명단이 열려요</div></div>`;
+  }
+  return `
+  <div class="page-h"><button class="round" data-go="back">${ico('left')}</button><h1>일정 등록</h1><span class="sub">${multi ? '클래스를 고르면 담당 강사와 그 클래스의 타임이 따라와요' : '클래스가 1개라 클래스 선택을 건너뛰어요'}</span></div>
+  <div class="reg">
+    <div>
+      <div class="fs"><span class="no done">1</span><div class="fs-b"><div class="fs-l">${multi ? '클래스 · 강사' : '클래스'}</div>${clsStep}</div></div>
+      <div class="fs"><span class="no done">2</span><div class="fs-b"><div class="fs-l">날짜<span>관리자 등록은 학생 휴무·접수 기간 제한을 받지 않아요</span></div><div class="dps">${dp}</div></div></div>
+      <div class="fs"><span class="no ${se ? 'done' : ''}">3</span><div class="fs-b"><div class="fs-l">타임<span>${mdw(R.date)}에 열린 회차</span></div><div class="slots">${slots}<button class="slot custom" data-toast="직접 입력은 이번 시연 범위 밖이에요"><b>${ico('clock', 'width:15px;height:15px;vertical-align:-3px')} 다른 시간</b>시작 시간·길이 직접 입력</button></div>${ctx}</div></div>
+      <div class="fs"><span class="no">4</span><div class="fs-b"><div class="fs-l">반복</div><span class="seg" style="align-self:flex-start"><button class="${R.repeat ? '' : 'on'}" data-rrep="0">한 번만</button><button class="${R.repeat ? 'on' : ''}" data-rrep="1">매주 ${WD[dow(R.date)]}요일</button></span>${R.repeat ? '<div class="hint">각 수강생의 수강 종료일까지 매주 같은 타임에 등록돼요</div>' : ''}</div></div>
+      <div class="fs"><span class="no">5</span><div class="fs-b"><div class="fs-l">수강생<span>오른쪽 명단에서 체크 →</span></div><div class="picked">${R.picked.length ? R.picked.map((n) => `<span class="pk">${n}<button class="x" data-pick="${n}">×</button></span>`).join('') : '<span class="hint">아직 고른 사람이 없어요</span>'}</div></div></div>
+    </div>
+    ${right}
+  </div>`;
+}
+function regFoot() {
+  const R = S.reg; const se = regSession();
+  const txt = se ? `${R.picked.length}명 · ${R.repeat ? `매주 ${WD[dow(R.date)]}` : mdw(R.date)} ${hh(se.s)}–${hh(se.e)}` : '타임을 골라 주세요';
+  return `<div class="regfoot"><div class="txt"><b class="tnum">${txt}</b><span>${R.repeat ? '각자 수강 종료일까지' : '한 번만 등록'}</span></div><span class="sp"></span><button class="btn ghost" data-go="back">취소</button><button class="btn primary" id="submit" ${se && R.picked.length ? '' : 'disabled'}>${R.picked.length ? R.picked.length + '명 ' : ''}등록하기</button></div>`;
+}
+function submitReg() {
+  const R = S.reg; const se = regSession(); const k = clsOf(S.cs, R.cls);
+  const results = [];
+  const pending = {}; // sid -> 이번 배치에서 추가된 수
+  for (const name of R.picked) {
+    const st = stu(name);
+    const dates = [];
+    if (R.repeat) { for (let d = se.date; d <= st.end; d = addDays(d, 7)) dates.push(d); } else dates.push(se.date);
+    let fail = null;
+    const sids = [];
+    for (const d of dates) {
+      const x = sessionsOn(S.cs, d).find((y) => y.cls === R.cls && y.s === se.s);
+      if (!x) continue;
+      const cur = people(x.id).length + (pending[x.id] || 0);
+      if (people(x.id).includes(name)) continue;
+      if (cur >= k.cap) { fail = `${mdw(d)} 정원이 차 있어요`; break; }
+      const clash = sessionsOn(S.cs, d).find((o) => o.id !== x.id && overlaps(o, x) && people(o.id).includes(name));
+      if (clash) { fail = `${mdw(d)} ${clsOf(S.cs, clash.cls).short} 수업과 시간이 겹쳐요`; break; }
+      sids.push(x.id);
+    }
+    if (fail) { results.push({ name, ok: false, why: fail }); continue; }
+    for (const sid of sids) { pending[sid] = (pending[sid] || 0) + 1; }
+    results.push({ name, ok: true, sids });
+  }
+  for (const r of results) if (r.ok) for (const sid of r.sids) { (B()[sid] = B()[sid] || []).push(r.name); }
+  const okN = results.filter((r) => r.ok);
+  modal(`<h3>등록 결과</h3>
+    ${okN.length ? `<div class="res">${okN.map((r) => `${r.name} · ${r.sids.length}회`).join('<br/>')}</div>` : ''}
+    ${results.filter((r) => !r.ok).map((r) => `<div class="res bad"><b>${r.name}</b> 등록 안 됨 — ${r.why}<br/><small>학생별로 저장돼서 이 학생만 다시 시도하면 돼요.</small></div>`).join('')}
+    <div class="acts"><button class="btn ghost" data-close>계속 등록</button><button class="btn primary" data-close data-goboard="${se.id}">주간 보드에서 보기</button></div>`);
+  R.picked = R.picked.filter((n) => !okN.some((r) => r.name === n));
+  render();
+}
+
+/* ------------------------------------------------------------------ 모달 · 토스트 */
+function modal(html) { document.getElementById('layer').innerHTML = `<div class="scrim" data-close-bg><div class="modal">${html}</div></div>`; }
+function closeModal() { document.getElementById('layer').innerHTML = ''; }
+let tt;
+function toast(msg) { document.querySelectorAll('.toast').forEach((x) => x.remove()); const d = document.createElement('div'); d.className = 'toast'; d.textContent = msg; document.body.appendChild(d); clearTimeout(tt); tt = setTimeout(() => d.remove(), 2200); }
+function rosterModal(sid) {
+  const se = parseSid(sid); const k = clsOf(S.cs, se.cls); const ps = people(sid);
+  modal(`<h3 class="tnum">${mdw(se.date)} ${hh(se.s)} – ${hh(se.e)}</h3>
+    <div class="meta" style="font-size:13px;color:var(--ink-soft);display:flex;gap:6px;align-items:center"><i class="cdot" style="--h:${k.h}"></i>${k.name} · ${k.t}</div>
+    <div class="meter">${gauge(ps.length, k.cap)}${cnt(ps.length, k.cap)}</div>
+    <div class="roster">${ps.length ? ps.map((n, i) => `<div><i class="tnum">${i + 1}</i><b>${n}</b><span class="tnum">수강 ~${md(stu(n).end)}</span></div>`).join('') : '<div class="none">아직 신청 없음</div>'}</div>
+    <div class="acts"><button class="btn ghost" data-close>닫기</button>${state(se) === 'past' ? '' : `<button class="btn primary" data-close data-reg="${sid}">${ico('plus')}이 타임에 등록</button>`}</div>`);
+}
+
+/* ------------------------------------------------------------------ 모바일 */
+Object.assign(I, {
+  home: '<path d="M4 11l8-6 8 6v8a1 1 0 0 1-1 1h-4v-5h-6v5H5a1 1 0 0 1-1-1z"/>',
+  user: '<circle cx="12" cy="9" r="3.5"/><path d="M5 20a7 7 0 0 1 14 0"/>',
+  more: '<circle cx="6" cy="12" r="1.3"/><circle cx="12" cy="12" r="1.3"/><circle cx="18" cy="12" r="1.3"/>',
+});
+function priSessions() {
+  const up = upcoming();
+  const live = up.filter((x) => state(x) === 'live');
+  const next = up.filter((x) => state(x) !== 'live');
+  return live.length ? [...live, next[0]].filter(Boolean).slice(0, 3) : next.slice(0, 2);
+}
+function relText(se) {
+  const dd = diffDays(TODAY, se.date);
+  if (state(se) === 'live') return `${fmtMin(se.e * 60 - NOW_MIN)} 남음`;
+  const m = se.s * 60 - NOW_MIN + dd * 1440;
+  return m < 24 * 60 ? `${fmtMin(m)} 뒤` : `${dd}일 뒤`;
+}
+function dayChip(date) { const dd = diffDays(TODAY, date); return dd === 0 ? '<span class="dchip">오늘</span>' : dd === 1 ? '<span class="dchip tmr">내일</span>' : ''; }
+function mTab(on) {
+  const items = [['home', '홈', 'home'], ['week', '주간', 'cal'], ['x', '출결', 'att'], ['x', '수강생', 'user'], ['x', '더보기', 'more']];
+  return `<nav class="m-tab">${items.map(([r, t, i]) => `<button class="${r === on ? 'on' : ''}" ${r === 'x' ? `data-toast="${t} 화면은 이번 시연 범위 밖이에요"` : `data-mgo="${r}"`}>${ico(i)}${t}</button>`).join('')}</nav>`;
+}
+function mSessRow(se) {
+  const k = clsOf(S.cs, se.cls); const n = people(se.id).length; const st = state(se);
+  const multi = CASES[S.cs].classes.length > 1;
+  return `<div class="m-row ${st}">
+    <div class="tm tnum">${hh(se.s)}<span>~${hh(se.e)}</span></div>
+    <div class="mid"><div class="nm"><i class="cdot" style="--h:${k.h}"></i>${multi ? k.name : (se.s < 18 ? '오후 타임' : '저녁 타임')}<span>${multi ? k.t : ''}</span></div><div class="meter">${gauge(n, k.cap, st === 'past' ? 'done' : '')}${cnt(n, k.cap)}</div></div>
+    ${st === 'live' ? '<span class="stl live">진행 중</span>' : st === 'past' ? '<span class="stl">종료</span>' : `<button class="mini" data-reg="${se.id}">${ico('plus')}등록</button>`}
+    ${whoLine(se.id, false)}
+  </div>`;
+}
+function mMiniTable() {
+  const ws = S.weekOf; const days = [...Array(7)].map((_, i) => addDays(ws, i));
+  const c = CASES[S.cs]; const single = c.classes.length === 1;
+  let h = '<div class="mtb"><div></div>';
+  for (const d of days) h += `<div class="dh ${d === TODAY ? 'today' : d < TODAY ? 'past' : ''}"><span>${WD[dow(d)]}</span><b class="tnum">${toD(d).getUTCDate()}</b></div>`;
+  const rows = single
+    ? [...new Set(Object.values(c.sched).flat().map((x) => x[1]))].sort((a, b) => a - b).map((t) => ({ head: `<b class="tnum">${hh(t)}</b>`, m: (se) => se.s === t }))
+    : c.classes.map((k) => ({ head: `<b><i class="cdot" style="--h:${k.h};width:8px;height:8px"></i>${k.short}</b>`, m: (se) => se.cls === k.id }));
+  for (const r of rows) {
+    h += `<div class="rh">${r.head}</div>`;
+    for (const d of days) {
+      if (dow(d) === 0) { h += '<div class="offc">휴무</div>'; continue; }
+      const se = sessionsOn(S.cs, d).find(r.m);
+      if (!se) { h += '<div class="nonec"></div>'; continue; }
+      const n = people(se.id).length; const st = state(se); const k = clsOf(S.cs, se.cls);
+      if (n === 0 && st === 'plan') { h += `<button class="tc empty" data-cell="${se.id}"><span class="n tnum">0</span></button>`; continue; }
+      h += `<button class="tc ${st}" data-cell="${se.id}"><span class="n tnum">${n}</span>${gauge(n, k.cap, st === 'past' ? 'done' : st === 'live' ? 'dark' : '')}</button>`;
+    }
+  }
+  return h + '</div>';
+}
+function mHome() {
+  const todays = sessionsOn(S.cs, TODAY);
+  const coming = todays.reduce((a, se) => a + people(se.id).length, 0);
+  const pri = priSessions();
+  const cards = pri.map((se, i) => {
+    const k = clsOf(S.cs, se.cls); const n = people(se.id).length;
+    if (state(se) === 'live') {
+      return `<div class="m-live"><div class="m-top"><span class="pulse"></span>지금 진행 중<span class="r tnum">${relText(se)}</span></div>
+        <div style="display:flex;align-items:center;gap:6px;font-size:13px;font-weight:700" class="tnum">${dayChip(se.date)}${longDate(se.date)}</div>
+        <div class="big tnum">${hh(se.s)} – ${hh(se.e)}</div><div style="font-size:13px">${k.name} · ${k.t}</div>
+        <div class="meter">${gauge(n, k.cap, 'dark')}${cnt(n, k.cap)}</div>${whoLine(se.id, true)}</div>`;
+    }
+    return `<div class="m-row"><div class="tm tnum">${hh(se.s)}<span>${dayChip(se.date) ? (diffDays(TODAY, se.date) === 0 ? '오늘' : '내일') : mdw(se.date)}</span></div>
+      <div class="mid"><div class="nm"><i class="cdot" style="--h:${k.h}"></i>${k.name}<span>${k.t}</span><span style="margin-left:auto" class="tnum">${relText(se)}</span></div><div class="meter">${gauge(n, k.cap)}${cnt(n, k.cap)}</div></div>${whoLine(se.id, false)}</div>`;
+  }).join('');
+  const todo = todoCard().replace('style="position:sticky;top:80px"', '');
+  return `<div class="m-scroll">
+    <div class="m-head"><div><div class="eb">오후의 작업실</div><h1>오늘 타임 ${todays.length}개</h1><div class="sub tnum">${longDate(TODAY)} · ${coming}명</div></div><button class="m-plus" data-reg="">${ico('plus')}일정</button></div>
+    ${cards}
+    <div class="m-sec">주간 타임 ${wkNav().replace(/<button class="this"[^>]*>이번 주<\/button>/, '')}</div>
+    ${mMiniTable()}
+    ${todo}
+  </div>${mTab('home')}`;
+}
+function mWeek() {
+  const ws = S.weekOf; const days = [...Array(7)].map((_, i) => addDays(ws, i));
+  if (S.m.day < ws || S.m.day > addDays(ws, 6)) S.m.day = days.includes(TODAY) ? TODAY : days[0];
+  const strip = days.map((d) => {
+    const n = sessionsOn(S.cs, d).length;
+    const cls = d === S.m.day ? 'on' : d === TODAY ? 'today' : dow(d) === 0 ? 'off' : '';
+    return `<button class="${cls}" data-mday="${d}"><span class="w">${WD[dow(d)]}</span><span class="n tnum">${toD(d).getUTCDate()}</span><span class="c">${dow(d) === 0 ? '휴무' : n + '개'}</span></button>`;
+  }).join('');
+  const ses = sessionsOn(S.cs, S.m.day).sort((a, b) => a.s - b.s);
+  return `<div class="m-scroll">
+    <div class="m-nav">주간 일정 ${wkNav()}</div>
+    <div class="dstrip">${strip}</div>
+    <div class="m-sec tnum">${longDate(S.m.day)}${S.m.day === TODAY ? ' <span class="dchip">오늘</span>' : ''}</div>
+    ${ses.length ? ses.map(mSessRow).join('') : `<div class="m-empty">${dow(S.m.day) === 0 ? '휴무일이에요' : '열린 타임이 없어요'}</div>`}
+  </div>${mTab('week')}`;
+}
+function mRoster() {
+  const se = parseSid(S.m.sid); const k = clsOf(S.cs, se.cls); const ps = people(se.id); const st = state(se);
+  const same = CASES[S.cs].classes.length > 1 ? sessionsOn(S.cs, se.date).filter((o) => o.id === se.id || overlaps(o, se)) : [];
+  const sw = same.length > 1 ? `<div class="m-switch">${same.map((o) => `<button class="${o.id === se.id ? 'on' : ''}" data-msid="${o.id}"><i class="cdot" style="--h:${clsOf(S.cs, o.cls).h}"></i>${clsOf(S.cs, o.cls).short}<small class="tnum">${people(o.id).length}명</small></button>`).join('')}</div>` : '';
+  return `<div class="m-scroll">
+    <div class="m-nav"><button class="round" data-mback>${ico('left')}</button>참여자 명단<span class="r tnum">${mdw(se.date)}</span></div>
+    ${sw}
+    <div class="m-sh"><div class="eb">${CASES[S.cs].classes.length > 1 ? k.t + ' 강사' : se.s < 18 ? '오후 타임' : '저녁 타임'}${st === 'live' ? '<span class="stl live">진행 중</span>' : st === 'past' ? '<span class="stl">종료</span>' : ''}</div>
+      <div class="big tnum">${hh(se.s)} – ${hh(se.e)}</div><div class="cl"><i class="cdot" style="--h:${k.h}"></i>${k.name} · ${(se.e - se.s) * 60}분</div>
+      <div class="meter">${gauge(ps.length, k.cap)}${cnt(ps.length, k.cap)}</div></div>
+    <div class="mr">${ps.length ? ps.map((n, i) => `<div><i class="tnum">${i + 1}</i><b>${n}</b><small class="tnum">종료 ${md(stu(n).end)}</small></div>`).join('') : '<div style="justify-content:center;color:var(--ink-faint)">아직 신청 없음</div>'}</div>
+  </div>
+  <div class="m-dock"><div class="row"><button class="btn ghost" data-toast="출결 화면은 이번 시연 범위 밖이에요">출결 입력</button>${st === 'past' ? '' : `<button class="btn primary" data-reg="${se.id}" style="flex:1.6">${ico('plus')}이 타임에 등록</button>`}</div></div>`;
+}
+function mRegister() {
+  const R = S.reg; const c = CASES[S.cs]; const k = clsOf(S.cs, R.cls); const se = regSession(); const multi = c.classes.length > 1;
+  const clsRow = multi
+    ? `<div class="hscroll">${c.classes.map((x) => `<button class="mchip ${x.id === R.cls ? 'on' : ''}" data-rcls="${x.id}"><i class="cdot" style="--h:${x.h}"></i>${x.short} · ${x.t}</button>`).join('')}</div>`
+    : `<div class="fixed" style="border-radius:18px"><i class="cdot" style="--h:${k.h}"></i><b>${k.name}</b><span>${k.dur}분 · ${k.cap}명</span></div>`;
+  const dates = [...Array(14)].map((_, i) => addDays(TODAY, i));
+  const dp = dates.map((d) => {
+    const off = !sessionsOn(S.cs, d).some((x) => x.cls === R.cls);
+    const cls = d === R.date ? 'on' : d === TODAY ? 'today' : '';
+    return `<button class="dp ${cls}" data-rdate="${d}" ${off ? 'disabled' : ''}><span class="w">${WD[dow(d)]}</span><span class="n tnum">${toD(d).getUTCDate()}</span><span class="s">${d === R.date ? '선택' : d === TODAY ? '오늘' : off ? '휴무' : ''}</span></button>`;
+  }).join('');
+  const daySes = sessionsOn(S.cs, R.date).filter((x) => x.cls === R.cls);
+  const slots = daySes.map((x) => { const n = people(x.id).length; const past = state(x) === 'past'; const on = R.s === x.s;
+    return `<button class="slot ${on ? 'on' : ''}" data-rslot="${x.s}" ${past ? 'disabled' : ''}><b class="tnum">${hh(x.s)}–${hh(x.e)}</b><div class="meter">${gauge(n, k.cap, on ? 'dark' : '')}${cnt(n, k.cap)}</div><span class="st">${past ? '지난 타임' : ''}</span></button>`; }).join('');
+  let students = '';
+  if (se) {
+    const ps = people(se.id); const total = ps.length + R.picked.length; const full = total >= k.cap;
+    const list = S.students.map((x) => ({ name: x.name, ...studentStatus(x.name, se) })).filter((x) => !x.hide && x.name.includes(R.q.trim()));
+    const shown = R.filter === 'ok' ? list.filter((x) => x.ok) : list;
+    const base = Math.round((ps.length / k.cap) * 100); const add = Math.round((R.picked.length / k.cap) * 100);
+    students = `<div>
+      <div class="m-step">수강생<span class="tnum">이미 ${ps.length}명</span></div>
+      <div class="rr-cap tnum" style="margin-bottom:8px"><span class="bar ${full ? 'full' : ''}" style="--p:${base}%"><i class="add" style="left:${base}%;width:${add}%"></i></span>${cnt(total, k.cap)}</div>
+      <div class="rr-tools" style="margin-bottom:8px"><label class="search">${ico('search')}<input id="q" placeholder="이름 검색" value="${esc(R.q)}" autocomplete="off"/></label><span class="seg"><button class="${R.filter === 'ok' ? 'on' : ''}" data-rfilter="ok">가능</button><button class="${R.filter === 'all' ? 'on' : ''}" data-rfilter="all">전체</button></span></div>
+      <div class="m-pick">${shown.map((x) => {
+        const on = R.picked.includes(x.name);
+        if (!x.ok) return `<button class="pc off" disabled><span class="cb"></span><span><b>${x.name}</b><small>${x.why}</small></span></button>`;
+        const dim = !on && full;
+        return `<button class="pc ${on ? 'on' : ''} ${dim ? 'dim' : ''}" data-pick="${x.name}" ${dim ? 'disabled' : ''}><span class="cb">${on ? ico('check') : ''}</span><span><b>${x.name}</b><small class="tnum">${x.why}</small></span></button>`;
+      }).join('') || '<div class="hint">맞는 수강생이 없어요</div>'}</div>
+      ${full ? '<div class="rr-hint" style="margin-top:8px">정원이 차서 더 고를 수 없어요.</div>' : ''}
+    </div>`;
+  }
+  return `<div class="m-scroll">
+    <div class="m-nav"><button class="round" data-mback>${ico('left')}</button>일정 등록</div>
+    <div><div class="m-step">${multi ? '클래스 · 강사' : '클래스'}</div>${clsRow}</div>
+    <div><div class="m-step">날짜</div><div class="hscroll">${dp}</div></div>
+    <div><div class="m-step">타임<span class="tnum">${mdw(R.date)}</span></div>${daySes.length ? `<div class="m-slots">${slots}</div>` : '<div class="hint">열린 타임이 없어요</div>'}</div>
+    <div><div class="m-step">반복</div><span class="seg"><button class="${R.repeat ? '' : 'on'}" data-rrep="0">한 번만</button><button class="${R.repeat ? 'on' : ''}" data-rrep="1">매주 ${WD[dow(R.date)]}요일</button></span></div>
+    ${students}
+  </div>
+  <div class="m-dock"><div class="sum"><b class="tnum">${se ? `${R.picked.length}명 · ${R.repeat ? '매주 ' + WD[dow(R.date)] : mdw(R.date)} ${hh(se.s)}` : '타임을 골라 주세요'}</b><span>${R.repeat ? '수강 종료일까지' : '한 번만'}</span></div>
+    <button class="btn primary" id="submit" style="height:52px;font-size:16px" ${se && R.picked.length ? '' : 'disabled'}>${R.picked.length ? R.picked.length + '명 ' : ''}등록하기</button></div>`;
+}
+function renderMobile() {
+  const v = S.m.route === 'week' ? mWeek() : S.m.route === 'roster' ? mRoster() : S.m.route === 'register' ? mRegister() : mHome();
+  const el = document.getElementById('mobile');
+  const keep = el.querySelector('.m-scroll');
+  const top = keep && S.m.keepScroll ? keep.scrollTop : 0;
+  el.innerHTML = `<div class="phone"><div class="ph-status"><span class="tnum">16:20</span><span class="island"></span><span class="bat"></span></div>${v}</div>`;
+  const sc = el.querySelector('.m-scroll'); if (sc) sc.scrollTop = top;
+  S.m.keepScroll = true;
+}
+function mGo(route, extra = {}) {
+  if (route !== S.m.route) S.m.stack.push(S.m.route);
+  Object.assign(S.m, extra, { route, keepScroll: false });
+  render();
+}
+function mBack() { S.m.route = S.m.stack.pop() || 'home'; if (S.m.route === 'register' || S.m.route === 'roster') S.m.route = S.m.stack.pop() || 'home'; S.m.keepScroll = false; render(); }
+
+/* ------------------------------------------------------------------ 라우팅 · 렌더 */
+const NAV = [['home', '홈'], ['board', '일정'], ['x', '출결'], ['x', '수강생'], ['x', '클래스'], ['x', '강사'], ['x', '설정']];
+let prevRoute = 'home';
+function go(route, opts = {}) {
+  if (route === 'back') { route = prevRoute === 'register' ? 'home' : prevRoute; }
+  if (route === 'register') { S.reg = regDefaults(opts.sid); }
+  if (S.route !== route) prevRoute = S.route;
+  S.route = route;
+  location.hash = route;
+  render();
+  window.scrollTo(0, 0);
+}
+function render() {
+  document.body.classList.toggle('mobile', S.view === 'mobile');
+  document.querySelectorAll('#viewSeg button').forEach((b) => b.classList.toggle('on', b.dataset.view === S.view));
+  if (S.view === 'mobile') {
+    document.querySelectorAll('#caseSeg button').forEach((b) => b.classList.toggle('on', +b.dataset.case === S.cs));
+    const q = document.activeElement && document.activeElement.id === 'q' ? document.activeElement.selectionStart : null;
+    renderMobile();
+    if (q !== null) { const el = document.getElementById('q'); if (el) { el.focus(); el.setSelectionRange(q, q); } }
+    return;
+  }
+  document.getElementById('nav').innerHTML = NAV.map(([r, t]) => `<button class="${(S.route === r || (S.route === 'register' && r === 'board')) ? 'on' : ''}" ${r === 'x' ? `data-toast="${t} 화면은 이번 시연 범위 밖이에요"` : `data-go="${r}"`}>${t}</button>`).join('');
+  document.querySelectorAll('#caseSeg button').forEach((b) => b.classList.toggle('on', +b.dataset.case === S.cs));
+  const app = document.getElementById('app');
+  const q = document.activeElement && document.activeElement.id === 'q' ? document.activeElement.selectionStart : null;
+  app.innerHTML = S.route === 'board' ? viewBoard() : S.route === 'register' ? viewRegister() : viewHome();
+  document.getElementById('foot').innerHTML = S.route === 'register' ? regFoot() : '';
+  document.body.classList.toggle('reg-page', S.route === 'register');
+  if (q !== null) { const el = document.getElementById('q'); if (el) { el.focus(); el.setSelectionRange(q, q); } }
+}
+
+document.addEventListener('click', (e) => {
+  const t = e.target.closest('button, [data-close-bg]');
+  if (!t) return;
+  const d = t.dataset;
+  if ('closeBg' in d && e.target === t) { closeModal(); return; }
+  if ('close' in d) closeModal();
+  if (d.view) { S.view = d.view; render(); return; }
+  if (S.view === 'mobile') {
+    if (d.goboard) { S.weekOf = weekStart(d.goboard.split('|')[0]); S.m.stack = []; mGo('week', { day: d.goboard.split('|')[0] }); return; }
+    if (d.mgo) { S.m.stack = []; S.m.route = d.mgo; S.m.keepScroll = false; if (d.mgo === 'week' && !S.m.day) S.m.day = TODAY; render(); return; }
+    if (d.mback !== undefined) { mBack(); return; }
+    if (d.mday) { S.m.day = d.mday; render(); return; }
+    if (d.msid) { S.m.sid = d.msid; render(); return; }
+    if (d.roster) { if (S.m.route === 'register') { rosterModal(d.roster); return; } mGo('roster', { sid: d.roster }); return; }
+    if (d.cell) { mGo('roster', { sid: d.cell }); return; }
+    if (d.reg !== undefined) { S.reg = regDefaults(d.reg || undefined); mGo('register'); return; }
+    if (d.week !== undefined) { S.weekOf = d.week === '0' ? weekStart(TODAY) : addDays(S.weekOf, 7 * +d.week); S.m.day = d.week === '0' ? TODAY : addDays(S.m.day, 7 * +d.week); render(); return; }
+    if (d.case) { S.cs = +d.case; S.weekOf = weekStart(TODAY); S.m = { route: 'home', stack: [], day: TODAY, sid: null }; render(); toast(S.cs === 1 ? '케이스 1 · 강사 1명, 클래스 1개, 하루 두 타임' : '케이스 2 · 강사 3명, 클래스 3개, 시간 겹침 있음'); return; }
+  }
+  if (d.goboard) { S.sel = d.goboard; S.weekOf = weekStart(d.goboard.split('|')[0]); go('board'); return; }
+  if (d.go) { go(d.go); return; }
+  if (d.case) { S.cs = +d.case; S.sel = null; S.weekOf = weekStart(TODAY); if (S.route === 'register') S.reg = regDefaults(); render(); toast(S.cs === 1 ? '케이스 1 · 강사 1명, 클래스 1개, 하루 두 타임' : '케이스 2 · 강사 3명, 클래스 3개, 시간 겹침 있음'); return; }
+  if (d.toast) { toast(d.toast); return; }
+  if (d.week !== undefined) { S.weekOf = d.week === '0' ? weekStart(TODAY) : addDays(S.weekOf, 7 * +d.week); if (d.week === '0') S.sel = null; render(); return; }
+  if (d.cell) {
+    if (S.route === 'board') { S.sel = d.cell; render(); }
+    else { S.sel = d.cell; go('board'); }
+    return;
+  }
+  if (d.roster) { rosterModal(d.roster); return; }
+  if (d.reg) { go('register', { sid: d.reg }); return; }
+  if (d.extend) { const st = stu(d.extend); const nd = toD(st.end); nd.setUTCMonth(nd.getUTCMonth() + 1); st.end = toS(nd); toast(`${d.extend} 수강 종료일을 ${mdw(st.end)}로 연장했어요 (시연)`); render(); return; }
+  if (d.att) { S.attDone[S.cs].push(d.att); toast('출결 입력 완료로 표시했어요 (시연)'); render(); return; }
+  if (d.rcls) { S.reg.cls = d.rcls; const f = [...Array(14)].map((_, i) => addDays(TODAY, i)).find((dt) => sessionsOn(S.cs, dt).some((x) => x.cls === d.rcls && state(x) !== 'past')); S.reg.date = f; S.reg.s = sessionsOn(S.cs, f).find((x) => x.cls === d.rcls && state(x) !== 'past').s; S.reg.picked = []; render(); return; }
+  if (d.rdate) { S.reg.date = d.rdate; const ses = sessionsOn(S.cs, d.rdate).filter((x) => x.cls === S.reg.cls && state(x) !== 'past'); S.reg.s = ses.some((x) => x.s === S.reg.s) ? S.reg.s : ses[0] ? ses[0].s : null; S.reg.picked = []; render(); return; }
+  if (d.rslot) { S.reg.s = +d.rslot; S.reg.picked = []; render(); return; }
+  if (d.rrep) { S.reg.repeat = d.rrep === '1'; render(); return; }
+  if (d.rfilter) { S.reg.filter = d.rfilter; render(); return; }
+  if (d.pick) { const p = S.reg.picked; const i = p.indexOf(d.pick); if (i >= 0) p.splice(i, 1); else p.push(d.pick); render(); return; }
+  if (t.id === 'submit') { submitReg(); return; }
+  if (t.id === 'reset') { initState(); closeModal(); go('home'); toast('처음 상태로 되돌렸어요'); }
+});
+document.addEventListener('input', (e) => { if (e.target.id === 'q') { S.reg.q = e.target.value; render(); } });
+document.addEventListener('keydown', (e) => { if (e.key === 'Escape') closeModal(); });
+window.addEventListener('hashchange', () => { const r = location.hash.slice(1); if (r && r !== S.route && ['home', 'board', 'register'].includes(r)) { if (r === 'register' && !S.reg) S.reg = regDefaults(); S.route = r; render(); } });
+
+initState();
+const start = location.hash.slice(1);
+if (start === 'register') S.reg = regDefaults();
+if (['home', 'board', 'register'].includes(start)) S.route = start;
+render();
+</script>
+</body>
+</html>
