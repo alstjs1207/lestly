@@ -73,7 +73,7 @@ export function WeekBoard({
   }
   return (
     <div className={"six-week " + (compact ? "mini" : "wk-v2")}>
-      <div className={"tb tnum " + (compact ? "compact" : "")}>
+      <div className={"tb tnum " + (compact ? "compact" : "calendar-grid")}>
         <div />
         {dates.map((d, i) => (
           <div

@@ -1434,31 +1434,31 @@ body:has(.concept-admin) {
     height: 26px;
     border-radius: 8px;
   }
-  .concept-admin .tb.compact {
+  .concept-admin .tb:is(.compact, .calendar-grid) {
     grid-template-columns: 44px repeat(7, minmax(0, 1fr));
     gap: 4px;
   }
-  .concept-admin .tb.compact .tb-dh {
+  .concept-admin .tb:is(.compact, .calendar-grid) .tb-dh {
     padding: 0 0 2px;
     font-size: 10.5px;
   }
-  .concept-admin .tb.compact .tb-dh b {
+  .concept-admin .tb:is(.compact, .calendar-grid) .tb-dh b {
     font-size: 13px;
   }
-  .concept-admin .tb.compact .tb-dh.today b {
+  .concept-admin .tb:is(.compact, .calendar-grid) .tb-dh.today b {
     width: 22px;
     height: 22px;
     font-size: 12px;
   }
-  .concept-admin .tb.compact .tb-rh {
+  .concept-admin .tb:is(.compact, .calendar-grid) .tb-rh {
     padding: 4px 4px;
     border-radius: 8px;
     align-items: center;
   }
-  .concept-admin .tb.compact .tb-rh b {
+  .concept-admin .tb:is(.compact, .calendar-grid) .tb-rh b {
     font-size: 11px;
   }
-  .concept-admin .tb.compact .tc {
+  .concept-admin .tb:is(.compact, .calendar-grid) .tc {
     min-height: 40px;
     padding: 5px 4px;
     gap: 4px;
@@ -1466,14 +1466,14 @@ body:has(.concept-admin) {
     align-items: center;
     justify-content: center;
   }
-  .concept-admin .tb.compact .tc .n {
+  .concept-admin .tb:is(.compact, .calendar-grid) .tc .n {
     font-size: 13px;
   }
-  .concept-admin .tb.compact .tc .bar {
+  .concept-admin .tb:is(.compact, .calendar-grid) .tc .bar {
     width: 100%;
   }
-  .concept-admin .tb.compact .tc.off,
-  .concept-admin .tb.compact .tc.none {
+  .concept-admin .tb:is(.compact, .calendar-grid) .tc.off,
+  .concept-admin .tb:is(.compact, .calendar-grid) .tc.none {
     font-size: 10px;
     font-weight: 500;
   }
@@ -1663,7 +1663,7 @@ body:has(.concept-admin) {
   .concept-admin .m-live {
     box-shadow: inset 0 0 0 1px var(--primary-edge);
   }
-  .concept-admin .tb.compact .tc.live,
+  .concept-admin .tb:is(.compact, .calendar-grid) .tc.live,
   .concept-admin .tc.live {
     border-color: var(--primary-edge);
   }
@@ -1999,7 +1999,7 @@ body:has(.concept-admin) {
   }
   .concept-admin .six-week:not(.mini) .tb {
     min-width: 0;
-    grid-template-columns: 48px repeat(7, minmax(0, 1fr));
+    grid-template-columns: 52px repeat(7, minmax(0, 1fr));
     gap: 3px;
   }
   .concept-admin .six-week .tc {
@@ -2456,5 +2456,55 @@ body:has(.concept-admin) {
 @media (max-width: 767px) {
   body:has(.concept-admin) [data-sonner-toaster][data-y-position="bottom"] {
     bottom: calc(88px + env(safe-area-inset-bottom, 0px));
+  }
+}
+
+@media (max-width: 767px) {
+  .concept-admin .calendar-grid .tc .lab,
+  .concept-admin .calendar-grid .tc .n small {
+    display: none;
+  }
+  .concept-admin .calendar-grid .tb-rh small {
+    font-size: 9px;
+  }
+}
+@media (min-width: 768px) {
+  .concept-admin .calendar-grid {
+    grid-template-columns: 150px repeat(7, minmax(0, 1fr));
+    gap: 0;
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    overflow: hidden;
+    background: var(--card);
+  }
+  .concept-admin .calendar-grid > * {
+    border: 0;
+    border-top: 1px solid var(--border);
+    border-left: 1px solid var(--border);
+    border-radius: 0;
+  }
+  .concept-admin .calendar-grid > :nth-child(8n + 1) {
+    border-left: 0;
+  }
+  .concept-admin .calendar-grid > :nth-child(-n + 8) {
+    border-top: 0;
+    background: var(--secondary);
+  }
+  .concept-admin .calendar-grid .tb-dh.today {
+    background: var(--accent);
+  }
+  .concept-admin .calendar-grid .tc {
+    min-height: 58px;
+    justify-content: space-between;
+    padding: 8px;
+    gap: 4px;
+    text-align: left;
+  }
+  .concept-admin .calendar-grid .tc .n {
+    font-size: 14px;
+  }
+  .concept-admin .calendar-grid .tc.off,
+  .concept-admin .calendar-grid .tc.none {
+    justify-content: center;
   }
 }
