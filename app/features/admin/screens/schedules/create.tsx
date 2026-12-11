@@ -44,7 +44,7 @@ export default function ScheduleCreateScreen({
 
   return (
     <div className="space-y-6">
-      <div className="flex items-center gap-4">
+      <header className="schedule-create-heading flex min-h-11 items-center gap-2.5 md:gap-4">
         <Button variant="ghost" size="icon" asChild>
           <Link to="/admin/schedules" aria-label="일정 관리로 돌아가기">
             <ChevronLeftIcon className="h-4 w-4" />
@@ -52,11 +52,11 @@ export default function ScheduleCreateScreen({
         </Button>
         <div>
           <h1 className="text-xl font-bold md:text-2xl">일정 등록</h1>
-          <p className="text-muted-foreground">
+          <p className="text-muted-foreground hidden md:block">
             새로운 수업 일정을 등록합니다.
           </p>
         </div>
-      </div>
+      </header>
 
       <Card>
         <CardHeader>

@@ -10,7 +10,8 @@ import {
   Users,
   X,
 } from "lucide-react";
-import { Link, NavLink, useLocation } from "react-router";
+import { useLayoutEffect, useRef } from "react";
+import { Link, NavLink, useLocation, useNavigation } from "react-router";
 
 import LogoutMenuItem from "~/core/components/logout-menu-item";
 import {
@@ -36,6 +37,90 @@ const entries = [
   { to: "/admin/notifications", label: "알림 관리", Icon: Bell },
   { to: "/admin/settings", label: "설정", Icon: Settings },
 ];
+const mainTabs = entries.slice(0, 4);
+
+function MobileAdminMenu({ menu }: { menu: typeof entries }) {
+  const { pathname } = useLocation();
+  const navigation = useNavigation();
+  const path = navigation.location?.pathname ?? pathname;
+  const primaryIndex = mainTabs.findIndex(
+    ({ to }) => path === to || (to !== "/admin" && path.startsWith(to + "/")),
+  );
+  const activeIndex = primaryIndex < 0 ? mainTabs.length : primaryIndex;
+  const barRef = useRef<HTMLElement>(null);
+
+  useLayoutEffect(() => {
+    const bar = barRef.current;
+    if (!bar) return;
+    const tabs = bar.querySelectorAll<HTMLElement>(".tab-button");
+    const selected = tabs[activeIndex];
+    function positionHighlight() {
+      if (!bar || !selected.offsetWidth) return;
+      bar.style.setProperty("--tab-x", selected.offsetLeft + "px");
+      bar.style.setProperty("--tab-width", selected.offsetWidth + "px");
+      bar.dataset.positioned = "true";
+    }
+    positionHighlight();
+    // Labels resize independently while opening and closing, moving the selected tab.
+    const observer = new ResizeObserver(positionHighlight);
+    tabs.forEach((tab) => observer.observe(tab));
+    observer.observe(bar);
+    return () => observer.disconnect();
+  }, [activeIndex]);
+
+  return (
+    <nav ref={barRef} className="tabbar six-ui" aria-label="관리자 주요 메뉴">
+      {mainTabs.map(({ to, short, Icon }, index) => (
+        <NavLink
+          key={to}
+          end={to === "/admin"}
+          to={to}
+          className="tab-button"
+          aria-label={short}
+          data-selected={index === activeIndex}
+        >
+          <Icon className="ic" />
+          <span className="tab-label" aria-hidden="true">
+            <span>{short}</span>
+          </span>
+        </NavLink>
+      ))}
+      <DropdownMenu>
+        <DropdownMenuTrigger
+          aria-label="더보기"
+          className="tab-button more-toggle"
+          data-selected={activeIndex === mainTabs.length}
+        >
+          <Ellipsis className="ic closed-icon" />
+          <X className="ic open-icon" />
+          <span className="tab-label" aria-hidden="true">
+            <span>더보기</span>
+          </span>
+        </DropdownMenuTrigger>
+        <DropdownMenuContent
+          className="six-more"
+          side="top"
+          align="end"
+          sideOffset={14}
+        >
+          {menu.slice(4).map(({ to, label, Icon }) => (
+            <DropdownMenuItem key={to} asChild>
+              <Link to={to}>
+                <Icon />
+                {label}
+              </Link>
+            </DropdownMenuItem>
+          ))}
+          <DropdownMenuItem asChild>
+            <Link to="/admin/account">계정 설정</Link>
+          </DropdownMenuItem>
+          <LogoutMenuItem>로그아웃</LogoutMenuItem>
+        </DropdownMenuContent>
+      </DropdownMenu>
+    </nav>
+  );
+}
+
 export function AdminNavigation({
   org,
   name,
@@ -49,7 +134,6 @@ export function AdminNavigation({
   notifications: boolean;
   pending: number;
 }) {
-  const { pathname } = useLocation();
   const menu = entries.filter((e) => notifications || e.Icon !== Bell);
   const account = (
     <DropdownMenu>
@@ -104,50 +188,7 @@ export function AdminNavigation({
           )}
         </div>
       </aside>
-      <nav className="tabbar six-ui" aria-label="관리자 주요 메뉴">
-        {menu.slice(0, 4).map(({ to, short, Icon }) => (
-          <NavLink aria-label={short} key={to} end={to === "/admin"} to={to}>
-            {({ isActive }) => (
-              <span className={isActive ? "on" : ""}>
-                <Icon className="ic" />
-                {short}
-              </span>
-            )}
-          </NavLink>
-        ))}
-        <DropdownMenu>
-          <DropdownMenuTrigger aria-label="더보기" className="more-toggle">
-            <span
-              className={
-                menu.slice(4).some((e) => pathname.startsWith(e.to)) ? "on" : ""
-              }
-            >
-              <Ellipsis className="ic closed-icon" />
-              <X className="ic open-icon" />
-              더보기
-            </span>
-          </DropdownMenuTrigger>
-          <DropdownMenuContent
-            className="six-more"
-            side="top"
-            align="end"
-            sideOffset={14}
-          >
-            {menu.slice(4).map(({ to, label, Icon }) => (
-              <DropdownMenuItem key={to} asChild>
-                <Link to={to}>
-                  <Icon />
-                  {label}
-                </Link>
-              </DropdownMenuItem>
-            ))}
-            <DropdownMenuItem asChild>
-              <Link to="/admin/account">계정 설정</Link>
-            </DropdownMenuItem>
-            <LogoutMenuItem>로그아웃</LogoutMenuItem>
-          </DropdownMenuContent>
-        </DropdownMenu>
-      </nav>
+      <MobileAdminMenu menu={menu} />
     </>
   );
 }
