@@ -245,7 +245,9 @@ export function SessionRoster({
           >
             {c.name}
             <small>
-              {selected.includes(c.id) ? "추가 예정" : c.reason || c.type}
+              {!mobile && selected.includes(c.id)
+                ? "추가 예정"
+                : c.reason || c.type}
             </small>
           </button>
         ))}
