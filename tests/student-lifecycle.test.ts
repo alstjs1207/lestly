@@ -204,6 +204,42 @@ for (const [route, state] of [
     };
     const client = {
       from: (table: string) => {
+        if (table === "schedules") {
+          const upcoming = {
+            select: (c: string) => {
+              assert.equal(c, "start_time");
+              return upcoming;
+            },
+            eq: (k: string, v: string) => {
+              assert.equal(
+                v,
+                k === "organization_id" ? "trusted-org" : "student",
+              );
+              return upcoming;
+            },
+            is: (k: string, v: null) => {
+              assert.deepEqual([k, v], ["cancelled_at", null]);
+              return upcoming;
+            },
+            gt: (k: string, v: string) => {
+              assert.equal(k, "start_time");
+              assert.ok(Number.isFinite(Date.parse(v)));
+              return upcoming;
+            },
+            order: (k: string) => {
+              assert.equal(k, "start_time");
+              return upcoming;
+            },
+            limit: async (n: number) => {
+              assert.equal(n, 12);
+              return {
+                data: [{ start_time: "2026-12-22T01:00:00Z" }],
+                error: null,
+              };
+            },
+          };
+          return upcoming;
+        }
         assert.equal(table, "organization_members");
         return query;
       },
@@ -245,7 +281,10 @@ for (const [route, state] of [
       request: new Request("https://lestly.test/impact"),
       params: { studentId: "student" },
     });
-    assert.deepEqual(result.body.impact, confirmation);
+    assert.deepEqual(result.body.impact, {
+      ...confirmation,
+      dates: ["2026-12-22T01:00:00Z"],
+    });
     assert.equal(result.init.headers.get("Cache-Control"), "private, no-store");
     assert.equal(rpcCalls, 1);
     assert.deepEqual(filters, [

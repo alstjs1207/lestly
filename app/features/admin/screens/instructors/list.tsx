@@ -23,6 +23,7 @@ import {
 } from "~/core/components/ui/table";
 import makeServerClient from "~/core/lib/supa-client.server";
 import { getInstructors } from "~/features/instructors/queries";
+import { getInstructorPushAccounts } from "~/features/notifications/push/store.server";
 
 import { requireAdminRole } from "../../guards.server";
 
@@ -30,9 +31,31 @@ export async function loader({ request }: Route.LoaderArgs) {
   const [client] = makeServerClient(request);
   const { organizationId } = await requireAdminRole(client);
 
-  const instructors = await getInstructors(client, { organizationId });
+  const [instructors, programs, accounts] = await Promise.all([
+    getInstructors(client, { organizationId }),
+    client
+      .from("programs")
+      .select(
+        "instructor_id,title,schedules!schedules_program_id_programs_program_id_fk(count)",
+      )
+      .eq("organization_id", organizationId)
+      .order("title"),
+    getInstructorPushAccounts(organizationId),
+  ]);
+  if (programs.error) throw programs.error;
 
-  return { instructors };
+  return {
+    instructors: instructors.map((i) => ({
+      ...i,
+      hasSchedules: programs.data.some(
+        (p) => p.instructor_id === i.instructor_id && p.schedules[0]?.count > 0,
+      ),
+      classes: programs.data
+        .filter((p) => p.instructor_id === i.instructor_id)
+        .map((p) => p.title),
+      account: accounts.find((a) => a.profile_id === i.push_profile_id)?.name,
+    })),
+  };
 }
 
 export default function InstructorListScreen({
@@ -62,12 +85,29 @@ export default function InstructorListScreen({
         </Button>
       </div>
 
-      <div className="overflow-x-auto rounded-md border">
+      <div className="six-mobile-list">
+        {instructors.map((i) => (
+          <Link
+            key={i.instructor_id}
+            to={"/admin/instructors/" + i.instructor_id}
+          >
+            <span className="six-student-avatar">{i.name.slice(0, 1)}</span>
+            <span>
+              <b>{i.name}</b>
+              <small>{i.classes.join(" · ") || "담당 클래스 없음"}</small>
+            </span>
+            <b>›</b>
+          </Link>
+        ))}
+        {!instructors.length && <p>등록된 강사가 없습니다.</p>}
+      </div>
+      <div className="hidden overflow-x-auto rounded-md border md:block">
         <Table>
           <TableHeader>
             <TableRow>
               <TableHead>강사명</TableHead>
-              <TableHead className="hidden md:table-cell">소개</TableHead>
+              <TableHead>예약·취소 알림 계정</TableHead>
+              <TableHead>담당 클래스</TableHead>
               <TableHead className="hidden w-32 md:table-cell">
                 등록일
               </TableHead>
@@ -77,7 +117,7 @@ export default function InstructorListScreen({
           <TableBody>
             {instructors.length === 0 ? (
               <TableRow>
-                <TableCell colSpan={4} className="py-8 text-center">
+                <TableCell colSpan={5} className="py-8 text-center">
                   등록된 강사가 없습니다.
                 </TableCell>
               </TableRow>
@@ -93,11 +133,19 @@ export default function InstructorListScreen({
                           className="h-10 w-10 rounded-full object-cover"
                         />
                       )}
-                      <span className="font-medium">{instructor.name}</span>
+                      <Link
+                        className="font-medium"
+                        to={"/admin/instructors/" + instructor.instructor_id}
+                      >
+                        {instructor.name}
+                      </Link>
                     </div>
                   </TableCell>
                   <TableCell className="hidden max-w-md truncate md:table-cell">
-                    {instructor.info || "-"}
+                    {instructor.account || "미지정"}
+                  </TableCell>
+                  <TableCell>
+                    {instructor.classes.join(", ") || "없음"}
                   </TableCell>
                   <TableCell className="hidden md:table-cell">
                     {new Date(instructor.created_at).toLocaleDateString(
@@ -116,6 +164,8 @@ export default function InstructorListScreen({
                       <Button
                         variant="ghost"
                         size="sm"
+                        disabled={instructor.hasSchedules}
+                        aria-label={instructor.name + " 삭제"}
                         onClick={() =>
                           setDeleteTarget({
                             id: instructor.instructor_id,

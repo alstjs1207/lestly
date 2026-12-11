@@ -123,6 +123,7 @@ function AttendanceEditor({
     }));
   function changeParams(values: Record<string, string | null>) {
     const next = new URLSearchParams(params);
+    if ("date" in values || "view" in values) next.delete("session");
     Object.entries(values).forEach(([k, v]) =>
       v === null ? next.delete(k) : next.set(k, v),
     );
@@ -136,9 +137,10 @@ function AttendanceEditor({
       page: null,
       view: null,
     });
+  const weekday = (new Date(date + "T12:00:00Z").getUTCDay() + 6) % 7;
   const groups = new Map<string, Lesson[]>();
   schedules.forEach((s) => {
-    const group = `${toKSTDateString(new Date(s.start_time))} ${formatLearningTime(s.start_time)}`;
+    const group = `${s.program_id}|${s.start_time}|${s.end_time}`;
     groups.set(group, [...(groups.get(group) ?? []), s]);
   });
   const summary = changes.reduce(
@@ -228,6 +230,39 @@ function AttendanceEditor({
           지난 미확인 모아보기
         </Button>
       </div>
+      {!pendingOnly && (
+        <div className="six-att-week" aria-label="이번 주 날짜 선택">
+          {Array.from("월화수목금토일", (day, i) => {
+            const d = toKSTDateString(
+              new Date(
+                Date.parse(date + "T00:00:00+09:00") + (i - weekday) * 86400000,
+              ),
+            );
+            return (
+              <button
+                key={day}
+                type="button"
+                aria-label={d}
+                aria-pressed={d === date}
+                onClick={() =>
+                  changeParams({ date: d, page: null, view: null })
+                }
+              >
+                <small>{day}</small>
+                <b>{+d.slice(-2)}</b>
+              </button>
+            );
+          })}
+        </div>
+      )}
+      {params.has("session") && (
+        <button
+          className="btn"
+          onClick={() => changeParams({ session: null, page: null })}
+        >
+          이 날짜의 전체 회차
+        </button>
+      )}
       <div className="space-y-2 border-y py-3">
         <div
           className="flex flex-wrap gap-x-6 gap-y-2 text-sm"
@@ -273,13 +308,44 @@ function AttendanceEditor({
               className="space-y-2"
             >
               <h2 className="text-sm font-semibold">
+                {lessons[0].program?.title ?? "클래스 미지정"} ·{" "}
                 {formatLearningDate(lessons[0].start_time, true)} ·{" "}
                 {formatLearningTime(lessons[0].start_time)}{" "}
                 <span className="text-muted-foreground font-normal">
                   {lessons.length}건
                 </span>
+                {lessons.some((s) => started(s) && status(s) === "PENDING") && (
+                  <button
+                    type="button"
+                    className="six-session-all"
+                    onClick={() => {
+                      setDraft((prev) => ({
+                        ...prev,
+                        ...Object.fromEntries(
+                          lessons
+                            .filter(
+                              (s) => started(s) && status(s) === "PENDING",
+                            )
+                            .map((s) => [
+                              s.schedule_id,
+                              {
+                                status: "PRESENT" as const,
+                                version:
+                                  prev[s.schedule_id]?.version ??
+                                  s.attendance_version,
+                              },
+                            ]),
+                        ),
+                      }));
+                    }}
+                  >
+                    {totalPages > 1
+                      ? "이 페이지의 회차 미확인 모두 출석"
+                      : "이 회차 미확인 모두 출석"}
+                  </button>
+                )}
               </h2>
-              <div className="bg-card divide-y rounded-xl border">
+              <div className="six-att-grid">
                 {lessons.map((s) => {
                   const current = status(s),
                     editable = started(s),
@@ -289,7 +355,7 @@ function AttendanceEditor({
                   return (
                     <div
                       key={s.schedule_id}
-                      className={`space-y-3 p-4 ${current === "ABSENT" ? "bg-destructive/5" : ""}`}
+                      className={`six-att-card ${changed ? "changed" : ""} ${!editable ? "locked" : ""}`}
                     >
                       <div className="flex flex-wrap items-start justify-between gap-3">
                         <div className="min-w-0">

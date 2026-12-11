@@ -76,6 +76,24 @@ function StudentStateConfirmation({ studentId, studentName, kind }: Props) {
           예정 예약 {impact.cancel_count}건이 자동 취소됩니다.
         </p>
       )}
+      {!!impact?.dates?.length && (
+        <ul className="max-h-40 overflow-y-auto text-sm">
+          {impact.dates.map((d, i) => (
+            <li key={i}>
+              {new Intl.DateTimeFormat("ko-KR", {
+                timeZone: "Asia/Seoul",
+                month: "long",
+                day: "numeric",
+                hour: "2-digit",
+                minute: "2-digit",
+              }).format(new Date(d))}
+            </li>
+          ))}
+          {impact.cancel_count > impact.dates.length && (
+            <li>외 {impact.cancel_count - impact.dates.length}건</li>
+          )}
+        </ul>
+      )}
       {error && (
         <p className="text-destructive text-sm" role="alert">
           {error}

@@ -6,7 +6,9 @@ import {
   Undo2Icon,
   UsersIcon,
 } from "lucide-react";
+import { Building2 } from "lucide-react";
 import { useState } from "react";
+import { useFetcher } from "react-router";
 
 import {
   Tabs,
@@ -29,6 +31,7 @@ import { SettingsSection } from "./settings-section";
 import { StudentTypeSettings } from "./student-type-settings";
 
 export interface SettingsValues {
+  organization?: { name: string; description: string | null } | null;
   now: string;
   bookingPolicy: BookingPolicy;
   maxConcurrentStudents: number;
@@ -45,13 +48,15 @@ export function SettingsView({ loaderData }: { loaderData: SettingsValues }) {
     disabledBookingDays,
   } = loaderData;
   const isMobile = useIsMobile();
-  const [activeSection, setActiveSection] = useState("class-defaults");
+  const [activeSection, setActiveSection] = useState("organization");
+  const orgSave = useFetcher<{ success?: boolean; error?: string }>();
   const navigation = [
+    { id: "organization", label: "조직 정보", icon: Building2 },
     { id: "class-defaults", label: "클래스 기본값", icon: Layers3Icon },
     { id: "booking-window", label: "예약 기간", icon: CalendarRangeIcon },
-    { id: "booking-times", label: "예약 시간", icon: Clock3Icon },
+    { id: "booking-times", label: "예약 규칙", icon: Clock3Icon },
     { id: "booking-days", label: "휴무 요일", icon: CalendarOffIcon },
-    { id: "cancellation-policy", label: "취소 기한", icon: Undo2Icon },
+
     { id: "student-types", label: "수강생 유형", icon: UsersIcon },
   ];
   return (
@@ -81,6 +86,7 @@ export function SettingsView({ loaderData }: { loaderData: SettingsValues }) {
             <a
               key={id}
               href={`#${id}`}
+              aria-current={activeSection === id ? "location" : undefined}
               onClick={() => setActiveSection(id)}
               className="bg-card text-muted-foreground hover:text-foreground hover:border-primary/40 focus-visible:ring-ring inline-flex min-h-10 items-center gap-2 rounded-lg border px-3 py-2 text-sm transition-colors focus-visible:ring-2 focus-visible:outline-none"
             >
@@ -92,7 +98,7 @@ export function SettingsView({ loaderData }: { loaderData: SettingsValues }) {
       </header>
       <TabsList
         aria-label="설정 영역 선택"
-        className="bg-muted/40 grid h-auto w-full grid-cols-3 gap-1.5 rounded-xl border p-1.5 md:hidden"
+        className="six-settings-tabs md:hidden"
       >
         {navigation.map(({ id, label, icon: Icon }) => (
           <TabsTrigger
@@ -106,6 +112,51 @@ export function SettingsView({ loaderData }: { loaderData: SettingsValues }) {
         ))}
       </TabsList>
       <div className="space-y-5 md:space-y-8">
+        <TabsContent
+          value="organization"
+          forceMount
+          className="mt-0 data-[state=inactive]:hidden md:data-[state=inactive]:block"
+        >
+          <section id="organization" className="card panel">
+            <orgSave.Form
+              method="post"
+              action="/api/admin/organization"
+              className="six-form"
+            >
+              <input type="hidden" name="inline" value="1" />
+              <div className="panel-head">
+                <h3>조직 정보</h3>
+                <button
+                  className="btn primary"
+                  disabled={orgSave.state !== "idle"}
+                >
+                  조직 정보 저장
+                </button>
+              </div>
+              <div className="six-org-fields">
+                <label>
+                  조직 이름 *
+                  <input
+                    name="name"
+                    defaultValue={loaderData.organization?.name}
+                    required
+                  />
+                </label>
+                <label>
+                  조직 설명
+                  <textarea
+                    name="description"
+                    defaultValue={loaderData.organization?.description ?? ""}
+                  />
+                </label>
+              </div>
+              {orgSave.data?.error && <p role="alert">{orgSave.data.error}</p>}
+              {orgSave.data?.success && (
+                <p role="status">조직 정보를 저장했습니다.</p>
+              )}
+            </orgSave.Form>
+          </section>
+        </TabsContent>
         <TabsContent
           value="class-defaults"
           forceMount
@@ -197,6 +248,24 @@ export function SettingsView({ loaderData }: { loaderData: SettingsValues }) {
               busy={false}
             />
           </SettingsSection>
+          <div data-settings-panel="cancellation-policy">
+            {" "}
+            <SettingsSection
+              id="cancellation-policy"
+              section="cancellation_policy"
+              title="예약 취소 기한"
+              description="새로 등록하는 예약에 적용할 취소 기한을 정합니다."
+              scope="새 예약부터 적용"
+              saveLabel="취소 기한 저장"
+              icon={Undo2Icon}
+            >
+              <CancellationPolicyFields
+                key={JSON.stringify(policy.cancellationPolicy)}
+                policy={policy.cancellationPolicy}
+                busy={false}
+              />
+            </SettingsSection>
+          </div>
         </TabsContent>
         <TabsContent
           value="booking-days"
@@ -221,29 +290,7 @@ export function SettingsView({ loaderData }: { loaderData: SettingsValues }) {
             />
           </SettingsSection>
         </TabsContent>
-        <TabsContent
-          value="cancellation-policy"
-          forceMount
-          role={isMobile ? "tabpanel" : "region"}
-          data-settings-panel="cancellation-policy"
-          className="mt-0 data-[state=inactive]:hidden md:data-[state=inactive]:block"
-        >
-          <SettingsSection
-            id="cancellation-policy"
-            section="cancellation_policy"
-            title="예약 취소 기한"
-            description="새로 등록하는 예약에 적용할 취소 기한을 정합니다."
-            scope="새 예약부터 적용"
-            saveLabel="취소 기한 저장"
-            icon={Undo2Icon}
-          >
-            <CancellationPolicyFields
-              key={JSON.stringify(policy.cancellationPolicy)}
-              policy={policy.cancellationPolicy}
-              busy={false}
-            />
-          </SettingsSection>
-        </TabsContent>
+
         <TabsContent
           value="student-types"
           forceMount

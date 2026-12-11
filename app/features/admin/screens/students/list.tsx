@@ -1,13 +1,9 @@
 import type { Route } from "./+types/list";
 
 import {
-  CalendarPlusIcon,
   ChevronRightIcon,
-  Clock3Icon,
   LinkIcon,
   ListFilterIcon,
-  MoreHorizontalIcon,
-  PhoneIcon,
   RotateCcwIcon,
   SearchIcon,
   UserPlusIcon,
@@ -40,13 +36,6 @@ import {
   SelectTrigger,
   SelectValue,
 } from "~/core/components/ui/select";
-import {
-  Sheet,
-  SheetContent,
-  SheetDescription,
-  SheetHeader,
-  SheetTitle,
-} from "~/core/components/ui/sheet";
 import {
   Table,
   TableBody,
@@ -86,6 +75,7 @@ export async function loader({ request }: Route.LoaderArgs) {
     organizationId,
     page,
     pageSize: 20,
+    endingMonth: url.searchParams.get("ending") ?? undefined,
     search,
     stateFilter: state === "all" ? undefined : stateFilter || "NORMAL",
     typeFilter: typeFilter || undefined,
@@ -104,6 +94,9 @@ export async function loader({ request }: Route.LoaderArgs) {
   return data(
     {
       ...result,
+      today: new Intl.DateTimeFormat("sv-SE", {
+        timeZone: "Asia/Seoul",
+      }).format(new Date()),
       studentTypes,
       totalHours,
     },
@@ -153,13 +146,6 @@ export default function StudentListScreen({
   const [inviteStudent, setInviteStudent] = useState<{
     id: string;
     name: string;
-  } | null>(null);
-  const [quickStudent, setQuickStudent] = useState<{
-    id: string;
-    name: string;
-    phone: string | null;
-    canInvite: boolean;
-    canSchedule: boolean;
   } | null>(null);
   const navigate = useNavigate();
   const activeFilterCount = [
@@ -222,7 +208,7 @@ export default function StudentListScreen({
         <div className="flex items-center gap-2">
           <Button
             variant="outline"
-            className="min-h-11 shrink-0 rounded-full px-4"
+            className="hidden min-h-11 shrink-0 rounded-full px-4 md:inline-flex"
             asChild
           >
             <Link to="/admin/students/bulk">일괄 등록</Link>
@@ -387,72 +373,51 @@ export default function StudentListScreen({
           </div>
         ) : (
           students.map((student) => (
-            <article
-              key={student.profile_id}
-              className="bg-card overflow-hidden rounded-xl border shadow-sm"
-            >
-              <button
-                type="button"
-                className="group block w-full p-4 text-left"
-                onClick={() =>
-                  setQuickStudent({
-                    id: student.profile_id,
-                    name: student.name,
-                    phone: student.phone,
-                    canSchedule: student.state === "NORMAL",
-                    canInvite:
-                      student.state === "NORMAL" && !student.auth_user_id,
-                  })
-                }
-                aria-label={`${student.name} 빠른 작업 열기`}
-              >
-                <div className="flex items-start gap-3">
-                  <span
-                    className="ring-background mt-1 size-3 shrink-0 rounded-full ring-2"
-                    style={{ backgroundColor: student.color || "#EA580C" }}
-                  />
-                  <div className="min-w-0 flex-1">
-                    <div className="flex flex-wrap items-center gap-2">
-                      <h2 className="truncate font-semibold">{student.name}</h2>
-                      <Badge
-                        variant={
-                          stateLabels[student.state]?.variant || "secondary"
-                        }
-                      >
-                        {stateLabels[student.state]?.label || student.state}
-                      </Badge>
-                      {student.type && (
-                        <Badge variant="info">
-                          {typeLabels[student.type] || student.type}
-                        </Badge>
-                      )}
-                    </div>
-                    <div className="text-muted-foreground mt-2 flex items-center gap-1.5 text-sm">
-                      <PhoneIcon className="size-3.5" aria-hidden="true" />
-                      <span>{formatPhoneNumber(student.phone)}</span>
-                    </div>
-                    <div className="text-muted-foreground mt-1 flex items-center gap-1.5 text-xs">
-                      <Clock3Icon className="size-3.5" aria-hidden="true" />
-                      <span>
-                        누적{" "}
-                        <StudentTotalHours
-                          totals={totalHours}
-                          studentId={student.profile_id}
-                        />
-                      </span>
-                      {student.contact_email && (
-                        <span className="truncate">
-                          · {student.contact_email}
-                        </span>
-                      )}
-                    </div>
-                  </div>
-                  <MoreHorizontalIcon className="text-muted-foreground mt-2 size-5 shrink-0" />
-                </div>
-                <span className="text-muted-foreground mt-3 block border-t pt-2 text-right text-xs">
-                  눌러서 빠른 작업
+            <article className="six-student-row" key={student.profile_id}>
+              <Link to={"/admin/students/" + student.profile_id}>
+                <span className="six-student-avatar">
+                  {student.name.slice(0, 1)}
                 </span>
-              </button>
+                <span>
+                  <b>{student.name}</b>
+                  {student.state === "NORMAL" &&
+                    student.class_end_date &&
+                    student.class_end_date >= loaderData.today &&
+                    Date.parse(student.class_end_date) -
+                      Date.parse(loaderData.today) <=
+                      30 * 86400000 && <em>곧 종료</em>}
+                  <small>
+                    {student.type
+                      ? typeLabels[student.type] || student.type
+                      : "유형 미지정"}{" "}
+                    ·{" "}
+                    {student.class_start_date &&
+                    student.class_start_date > loaderData.today
+                      ? student.class_start_date.slice(5) + " 시작"
+                      : student.class_end_date
+                        ? "수강 ~" + student.class_end_date.slice(5)
+                        : stateLabels[student.state]?.label}
+                  </small>
+                </span>
+              </Link>
+              {student.state === "NORMAL" && !student.auth_user_id ? (
+                <button
+                  type="button"
+                  className="btn"
+                  aria-label={student.name + " 초대 링크"}
+                  onClick={() =>
+                    setInviteStudent({
+                      id: student.profile_id,
+                      name: student.name,
+                    })
+                  }
+                >
+                  <LinkIcon size={14} />
+                  초대
+                </button>
+              ) : (
+                <ChevronRightIcon aria-hidden="true" size={15} />
+              )}
             </article>
           ))
         )}
@@ -462,25 +427,23 @@ export default function StudentListScreen({
         <Table>
           <TableHeader>
             <TableRow>
-              <TableHead className="hidden w-20 md:table-cell">ID</TableHead>
-              <TableHead className="w-24">상태</TableHead>
-              <TableHead className="w-24">유형</TableHead>
-              <TableHead>이름</TableHead>
-              <TableHead className="hidden md:table-cell">전화번호</TableHead>
-              <TableHead className="hidden md:table-cell">이메일</TableHead>
-              <TableHead className="hidden w-28 md:table-cell">
-                총 수강시간
-              </TableHead>
-              <TableHead className="hidden w-32 md:table-cell">
-                등록일
-              </TableHead>
+              {[
+                "이름",
+                "상태",
+                "유형",
+                "전화번호",
+                "등록일",
+                "총 수강시간",
+              ].map((t) => (
+                <TableHead key={t}>{t}</TableHead>
+              ))}
               <TableHead className="w-20"></TableHead>
             </TableRow>
           </TableHeader>
           <TableBody>
             {students.length === 0 ? (
               <TableRow>
-                <TableCell colSpan={9} className="p-0">
+                <TableCell colSpan={7} className="p-0">
                   <EmptyState
                     icon={hasSearchOrFilters ? SearchIcon : UserPlusIcon}
                     title={
@@ -506,8 +469,10 @@ export default function StudentListScreen({
                     navigate(`/admin/students/${student.profile_id}`)
                   }
                 >
-                  <TableCell className="hidden font-mono text-xs md:table-cell">
-                    {student.profile_id.slice(0, 8)}...
+                  <TableCell className="font-medium">
+                    <Link to={"/admin/students/" + student.profile_id}>
+                      {student.name}
+                    </Link>
                   </TableCell>
                   <TableCell>
                     <Badge
@@ -521,7 +486,6 @@ export default function StudentListScreen({
                       ? typeLabels[student.type] || student.type
                       : "-"}
                   </TableCell>
-                  <TableCell className="font-medium">{student.name}</TableCell>
                   <TableCell className="hidden text-sm md:table-cell">
                     {student.phone ? (
                       <a
@@ -535,17 +499,14 @@ export default function StudentListScreen({
                       "-"
                     )}
                   </TableCell>
-                  <TableCell className="hidden text-sm md:table-cell">
-                    {student.contact_email || "-"}
-                  </TableCell>
+                  <TableCell className="hidden md:table-cell">
+                    {new Date(student.created_at).toLocaleDateString("ko-KR")}
+                  </TableCell>{" "}
                   <TableCell className="hidden md:table-cell">
                     <StudentTotalHours
                       totals={totalHours}
                       studentId={student.profile_id}
                     />
-                  </TableCell>
-                  <TableCell className="hidden md:table-cell">
-                    {new Date(student.created_at).toLocaleDateString("ko-KR")}
                   </TableCell>
                   <TableCell>
                     <div className="flex gap-1">
@@ -625,80 +586,6 @@ export default function StudentListScreen({
           onClose={() => setInviteStudent(null)}
         />
       )}
-
-      <Sheet
-        open={!!quickStudent}
-        onOpenChange={(open) => !open && setQuickStudent(null)}
-      >
-        <SheetContent
-          side="bottom"
-          className="rounded-t-2xl pb-[max(1rem,env(safe-area-inset-bottom))] md:hidden"
-        >
-          <SheetHeader className="text-left">
-            <SheetTitle>{quickStudent?.name}</SheetTitle>
-            <SheetDescription>
-              필요한 작업을 바로 선택할 수 있습니다.
-            </SheetDescription>
-          </SheetHeader>
-          {quickStudent && (
-            <div className="grid gap-2 px-4 pb-2">
-              {quickStudent.phone && (
-                <Button
-                  variant="outline"
-                  className="min-h-12 justify-start"
-                  asChild
-                >
-                  <a href={`tel:${quickStudent.phone.replace(/\D/g, "")}`}>
-                    <PhoneIcon className="size-4" aria-hidden="true" />
-                    {formatPhoneNumber(quickStudent.phone)} 전화하기
-                  </a>
-                </Button>
-              )}
-              {quickStudent.canSchedule && (
-                <Button className="min-h-12 justify-start" asChild>
-                  <Link
-                    to={`/admin/schedules/new?studentId=${quickStudent.id}`}
-                    onClick={() => setQuickStudent(null)}
-                  >
-                    <CalendarPlusIcon className="size-4" aria-hidden="true" />
-                    일정 등록
-                  </Link>
-                </Button>
-              )}
-              {quickStudent.canInvite && (
-                <Button
-                  type="button"
-                  variant="outline"
-                  className="min-h-12 justify-start"
-                  onClick={() => {
-                    setInviteStudent({
-                      id: quickStudent.id,
-                      name: quickStudent.name,
-                    });
-                    setQuickStudent(null);
-                  }}
-                >
-                  <LinkIcon className="size-4" aria-hidden="true" />
-                  초대 링크 만들기
-                </Button>
-              )}
-              <Button
-                variant="ghost"
-                className="min-h-12 justify-between"
-                asChild
-              >
-                <Link
-                  to={`/admin/students/${quickStudent.id}`}
-                  onClick={() => setQuickStudent(null)}
-                >
-                  상세 정보 보기
-                  <ChevronRightIcon className="size-4" aria-hidden="true" />
-                </Link>
-              </Button>
-            </div>
-          )}
-        </SheetContent>
-      </Sheet>
     </div>
   );
 }

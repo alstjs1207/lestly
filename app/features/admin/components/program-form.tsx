@@ -14,6 +14,7 @@ import {
 } from "~/core/components/ui/select";
 import { Textarea } from "~/core/components/ui/textarea";
 
+import { ClassTimeGroups } from "./class-time-groups";
 import InlineInstructorDialog from "./inline-instructor-dialog";
 
 interface CurriculumItem {
@@ -82,15 +83,7 @@ export default function ProgramForm({
     String(defaultValues?.duration_minutes ?? 180),
   );
   const [useTimetable, setUseTimetable] = useState(
-    defaultValues?.weekly_starts != null,
-  );
-  const [dayTimes, setDayTimes] = useState(() =>
-    Array.from({ length: 7 }, (_, day) =>
-      (defaultValues?.weekly_starts ?? [])
-        .filter((t) => t.startsWith(day + "@"))
-        .map((t) => t.slice(2))
-        .join(", "),
-    ),
+    mode === "create" || defaultValues?.weekly_starts != null,
   );
   const [extraDurations, setExtraDurations] = useState(
     (defaultValues?.booking_duration_minutes ?? [])
@@ -463,46 +456,18 @@ export default function ProgramForm({
                 />{" "}
                 요일별 시작 시각 사용
               </label>
-              <input
-                type="hidden"
-                name="weekly_starts"
-                value={JSON.stringify(
-                  useTimetable
-                    ? dayTimes.flatMap((v, i) =>
-                        v
-                          .trim()
-                          .split(/[,\s]+/)
-                          .filter(Boolean)
-                          .map((t) => i + "@" + t),
-                      )
-                    : null,
-                )}
-              />
-              {useTimetable ? (
+              <div hidden={!useTimetable}>
+                <fieldset disabled={!useTimetable}>
+                  <ClassTimeGroups
+                    entries={defaultValues?.weekly_starts ?? []}
+                  />
+                </fieldset>
+              </div>
+              {!useTimetable && (
                 <>
-                  <p>
-                    시작 시각을 쉼표로 구분하세요. 비운 요일에는 정규 타임을
-                    열지 않습니다.
-                  </p>
-                  {["일", "월", "화", "수", "목", "금", "토"].map((day, i) => (
-                    <label key={day} className="block">
-                      {day}요일
-                      <Input
-                        value={dayTimes[i]}
-                        placeholder="09:00, 14:30"
-                        onChange={(e) =>
-                          setDayTimes(
-                            dayTimes.map((v, j) =>
-                              i === j ? e.target.value : v,
-                            ),
-                          )
-                        }
-                      />
-                    </label>
-                  ))}
+                  <input type="hidden" name="weekly_starts" value="null" />
+                  <p>조직 공통 예약 시간을 사용합니다.</p>
                 </>
-              ) : (
-                <p>조직 공통 예약 시간을 사용합니다.</p>
               )}
             </fieldset>
             {!useTimetable && (

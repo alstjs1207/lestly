@@ -60,5 +60,6 @@ export async function action({ request, params }: Route.ActionArgs) {
     );
   }
 
+  if (formData.get("inline") === "1") return data({ success: true });
   return redirect("/admin/schedules");
 }

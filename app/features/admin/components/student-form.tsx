@@ -156,32 +156,23 @@ export default function StudentForm({
             type="tel"
             required
             defaultValue={defaultValues?.phone}
+            onChange={(e) => {
+              const raw = e.currentTarget.value.replace(/\D/g, "").slice(0, 11);
+              const prefix = raw.startsWith("02") ? 2 : 3;
+              const tail = raw.slice(prefix);
+              e.currentTarget.value = [
+                raw.slice(0, prefix),
+                tail.length > 4 ? tail.slice(0, -4) : tail,
+                tail.length > 4 ? tail.slice(-4) : "",
+              ]
+                .filter(Boolean)
+                .join("-");
+            }}
             placeholder="010-1234-5678"
             autoComplete="tel"
             aria-invalid={Boolean(fetcher.data?.fieldErrors?.phone?.length)}
           />
           <FieldError errors={fetcher.data?.fieldErrors?.phone} />
-        </div>
-
-        <div className="space-y-2">
-          <Label htmlFor="email">
-            이메일 <span className="text-muted-foreground text-xs">(선택)</span>
-          </Label>
-          <Input
-            id="email"
-            name="email"
-            type="email"
-            defaultValue={defaultValues?.email}
-            placeholder="student@example.com"
-            aria-invalid={Boolean(fetcher.data?.fieldErrors?.email?.length)}
-          />
-          <FieldError errors={fetcher.data?.fieldErrors?.email} />
-          <p className="text-muted-foreground text-xs">
-            선택 연락처입니다. 이메일 없이 등록할 수 있으며, 등록 후 초대 링크를
-            복사해 카카오톡으로 전달하면 카카오 계정이 연결됩니다. 첫 연결 시
-            카카오에서 인증된 이메일을 제공하면 빈 이메일 항목을 자동으로
-            채웁니다.
-          </p>
         </div>
 
         <div className="space-y-2">
@@ -208,32 +199,6 @@ export default function StudentForm({
           <FieldError errors={fetcher.data?.fieldErrors?.type} />
         </div>
 
-        <div className="space-y-2">
-          <Label htmlFor="region">지역</Label>
-          <Input
-            id="region"
-            name="region"
-            defaultValue={defaultValues?.region}
-            placeholder="서울, 경기 등"
-            aria-invalid={Boolean(fetcher.data?.fieldErrors?.region?.length)}
-          />
-          <FieldError errors={fetcher.data?.fieldErrors?.region} />
-        </div>
-
-        <div className="space-y-2">
-          <Label htmlFor="birth_date">생년월일</Label>
-          <Input
-            id="birth_date"
-            name="birth_date"
-            type="date"
-            defaultValue={defaultValues?.birth_date}
-            aria-invalid={Boolean(
-              fetcher.data?.fieldErrors?.birth_date?.length,
-            )}
-          />
-          <FieldError errors={fetcher.data?.fieldErrors?.birth_date} />
-        </div>
-
         <StudentCourseDates
           creating={mode === "create"}
           startDate={defaultValues?.class_start_date}
@@ -241,6 +206,66 @@ export default function StudentForm({
           errors={fetcher.data?.fieldErrors}
         />
 
+        <details
+          className="six-optional md:col-span-2"
+          open={Boolean(
+            fetcher.data?.fieldErrors?.email ||
+              fetcher.data?.fieldErrors?.region ||
+              fetcher.data?.fieldErrors?.birth_date,
+          )}
+        >
+          <summary>추가 정보 (선택)</summary>
+          <div className="grid gap-4 md:grid-cols-2">
+            {" "}
+            <div className="space-y-2">
+              <Label htmlFor="email">
+                이메일{" "}
+                <span className="text-muted-foreground text-xs">(선택)</span>
+              </Label>
+              <Input
+                id="email"
+                name="email"
+                type="email"
+                defaultValue={defaultValues?.email}
+                placeholder="student@example.com"
+                aria-invalid={Boolean(fetcher.data?.fieldErrors?.email?.length)}
+              />
+              <FieldError errors={fetcher.data?.fieldErrors?.email} />
+              <p className="text-muted-foreground text-xs">
+                선택 연락처입니다. 이메일 없이 등록할 수 있으며, 등록 후 초대
+                링크를 복사해 카카오톡으로 전달하면 카카오 계정이 연결됩니다. 첫
+                연결 시 카카오에서 인증된 이메일을 제공하면 빈 이메일 항목을
+                자동으로 채웁니다.
+              </p>
+            </div>
+            <div className="space-y-2">
+              <Label htmlFor="region">지역</Label>
+              <Input
+                id="region"
+                name="region"
+                defaultValue={defaultValues?.region}
+                placeholder="서울, 경기 등"
+                aria-invalid={Boolean(
+                  fetcher.data?.fieldErrors?.region?.length,
+                )}
+              />
+              <FieldError errors={fetcher.data?.fieldErrors?.region} />
+            </div>
+            <div className="space-y-2">
+              <Label htmlFor="birth_date">생년월일</Label>
+              <Input
+                id="birth_date"
+                name="birth_date"
+                type="date"
+                defaultValue={defaultValues?.birth_date}
+                aria-invalid={Boolean(
+                  fetcher.data?.fieldErrors?.birth_date?.length,
+                )}
+              />
+              <FieldError errors={fetcher.data?.fieldErrors?.birth_date} />
+            </div>
+          </div>
+        </details>
         <details
           className="rounded-lg border p-4 md:col-span-2"
           open={Boolean(

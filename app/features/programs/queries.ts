@@ -51,10 +51,12 @@ export async function getPrograms(
 export async function getActivePrograms(
   client: SupabaseClient<Database>,
   { organizationId }: { organizationId: string },
-): Promise<Program[]> {
+) {
   const { data, error } = await client
     .from("programs")
-    .select("*")
+    .select(
+      "*,instructor:instructors!programs_instructor_id_instructors_instructor_id_fk(name)",
+    )
     .eq("organization_id", organizationId)
     .eq("status", "ACTIVE")
     .order("title", { ascending: true });

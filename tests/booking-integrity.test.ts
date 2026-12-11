@@ -230,6 +230,9 @@ for (const [path, names] of Object.entries({
       dom(k === "Button" ? "button" : k === "Input" ? "input" : "div"),
     ]),
   );
+deps["../utils/session-board"] = await import(
+  "../app/features/admin/utils/session-board.ts"
+);
 const ScheduleForm = loadMockedModule<any>(
   new URL("app/features/admin/components/schedule-form.tsx", base),
   deps,

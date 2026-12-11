@@ -610,6 +610,13 @@
       ]
     },
     {
+      "path": "app/features/admin/components/admin-navigation.tsx",
+      "domains": [
+        "platform",
+        "student-management"
+      ]
+    },
+    {
       "path": "app/features/admin/components/admin-setup-checklist.tsx",
       "domains": [
         "platform",
@@ -651,6 +658,20 @@
       "path": "app/features/admin/components/cancellation-policy-fields.tsx",
       "domains": [
         "organization-settings"
+      ]
+    },
+    {
+      "path": "app/features/admin/components/class-time-groups.tsx",
+      "domains": [
+        "catalog",
+        "recurring-schedules"
+      ]
+    },
+    {
+      "path": "app/features/admin/components/home-roster.tsx",
+      "domains": [
+        "attendance",
+        "recurring-schedules"
       ]
     },
     {
@@ -733,6 +754,13 @@
       ]
     },
     {
+      "path": "app/features/admin/components/week-board.tsx",
+      "domains": [
+        "attendance",
+        "recurring-schedules"
+      ]
+    },
+    {
       "path": "app/features/admin/guards.server.ts",
       "domains": [
         "access-control"
@@ -740,6 +768,12 @@
     },
     {
       "path": "app/features/admin/layouts/admin.layout.tsx",
+      "domains": [
+        "access-control"
+      ]
+    },
+    {
+      "path": "app/features/admin/layouts/concept-six.css",
       "domains": [
         "access-control"
       ]
@@ -839,6 +873,12 @@
     },
     {
       "path": "app/features/admin/screens/instructors/create.tsx",
+      "domains": [
+        "catalog"
+      ]
+    },
+    {
+      "path": "app/features/admin/screens/instructors/detail.tsx",
       "domains": [
         "catalog"
       ]
@@ -969,6 +1009,20 @@
       "domains": [
         "platform",
         "student-management"
+      ]
+    },
+    {
+      "path": "app/features/admin/utils/session-board.server.ts",
+      "domains": [
+        "attendance",
+        "recurring-schedules"
+      ]
+    },
+    {
+      "path": "app/features/admin/utils/session-board.ts",
+      "domains": [
+        "attendance",
+        "recurring-schedules"
       ]
     },
     {
@@ -3204,6 +3258,13 @@
       "domains": [
         "access-control",
         "notifications"
+      ]
+    },
+    {
+      "path": "tests/admin-session-board.test.ts",
+      "domains": [
+        "attendance",
+        "recurring-schedules"
       ]
     },
     {

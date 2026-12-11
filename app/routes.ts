@@ -181,6 +181,10 @@ export default [
         ]),
         ...prefix("/instructors", [
           index("features/admin/screens/instructors/list.tsx"),
+          route(
+            "/:instructorId",
+            "features/admin/screens/instructors/detail.tsx",
+          ),
           route("/new", "features/admin/screens/instructors/create.tsx"),
           route(
             "/:instructorId/edit",

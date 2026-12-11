@@ -79,6 +79,10 @@ function topicDomains(name) {
   if (/class-session-foundation|class_session_foundation/.test(name)) {
     for (const d of ["booking", "catalog", "recurring-schedules"]) found.add(d);
   }
+  if (name.includes("admin-session-board")) {
+    found.add("recurring-schedules");
+    found.add("attendance");
+  }
   if (/attendance/.test(name)) found.add("attendance");
   if (
     /student-(?:management|form|bulk|types|metadata|lifecycle|invite|course-dates)|student-type/.test(
@@ -153,6 +157,10 @@ export function classify(file) {
           : "learning",
       ];
     if (rest.startsWith("admin/")) {
+      if (/session-board|week-board|home-roster/.test(rest))
+        return ["recurring-schedules", "attendance"];
+      if (/class-time-groups/.test(rest))
+        return ["catalog", "recurring-schedules"];
       if (/\/guards\.server\.ts$|\/layouts\//.test(rest))
         return ["access-control"];
       if (/\/schedules\/|\/schedule-form\.tsx$/.test(rest))

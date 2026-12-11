@@ -12,7 +12,6 @@ import {
 } from "~/core/components/ui/dialog";
 import { Input } from "~/core/components/ui/input";
 import { Label } from "~/core/components/ui/label";
-import { Textarea } from "~/core/components/ui/textarea";
 
 type CreatedInstructor = { instructor_id: number; name: string };
 type InstructorResult =
@@ -86,15 +85,6 @@ export default function InlineInstructorDialog({
                 name="name"
                 required
                 placeholder="강사 이름"
-              />
-            </div>
-            <div className="space-y-2">
-              <Label htmlFor="inline-instructor-info">소개 (선택)</Label>
-              <Textarea
-                id="inline-instructor-info"
-                name="info"
-                rows={3}
-                placeholder="강사 소개"
               />
             </div>
           </fieldset>

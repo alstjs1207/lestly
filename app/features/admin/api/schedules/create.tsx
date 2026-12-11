@@ -124,5 +124,6 @@ export async function action({ request }: Route.ActionArgs) {
       { status: reason ? 400 : 500 },
     );
   }
+  if (formData.get("inline") === "1") return data({ success: true });
   return redirect("/admin/schedules");
 }

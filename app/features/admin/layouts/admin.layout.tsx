@@ -1,25 +1,19 @@
+import "./concept-six.css";
+
 import type { ShouldRevalidateFunctionArgs } from "react-router";
 
 import type { Route } from "./+types/admin.layout";
 
 import { Outlet, redirect } from "react-router";
 
-import LangSwitcher from "~/core/components/lang-switcher";
-import ThemeSwitcher from "~/core/components/theme-switcher";
-import {
-  SidebarInset,
-  SidebarProvider,
-  SidebarTrigger,
-} from "~/core/components/ui/sidebar";
 import { getAuthenticatedProfile } from "~/core/lib/authenticated-profile.server";
 import adminClient from "~/core/lib/supa-admin-client.server";
 import makeServerClient from "~/core/lib/supa-client.server";
 import { getNotificationsEnabled } from "~/features/app-settings/queries";
-import { NotificationBell } from "~/features/notifications/components/notification-bell";
 import { getOrganization } from "~/features/organizations/queries";
+import { toKSTDateString } from "~/features/schedules/utils/kst";
 
-import AdminMobileNav from "../components/admin-mobile-nav";
-import AdminSidebar from "../components/admin-sidebar";
+import { AdminNavigation } from "../components/admin-navigation";
 import { requireAdminRole } from "../guards.server";
 
 export async function loader({ request }: Route.LoaderArgs) {
@@ -29,13 +23,22 @@ export async function loader({ request }: Route.LoaderArgs) {
   const adminUser = await requireAdminRole(client);
 
   // Get profile, organization, and notifications setting in parallel
-  const [profile, organization, notificationsEnabled] = await Promise.all([
-    getAuthenticatedProfile(client, adminUser.user.id),
-    getOrganization(client, { organizationId: adminUser.organizationId }),
-    getNotificationsEnabled(adminClient, {
-      organizationId: adminUser.organizationId,
-    }),
-  ]);
+  const now = new Date();
+  const [profile, organization, notificationsEnabled, pending] =
+    await Promise.all([
+      getAuthenticatedProfile(client, adminUser.user.id),
+      getOrganization(client, { organizationId: adminUser.organizationId }),
+      getNotificationsEnabled(adminClient, {
+        organizationId: adminUser.organizationId,
+      }),
+      client
+        .from("schedules")
+        .select("schedule_id", { count: "exact", head: true })
+        .eq("organization_id", adminUser.organizationId)
+        .eq("attendance_status", "PENDING")
+        .gte("start_time", toKSTDateString(now) + "T00:00:00+09:00")
+        .lte("start_time", now.toISOString()),
+    ]);
 
   return {
     user: {
@@ -48,6 +51,7 @@ export async function loader({ request }: Route.LoaderArgs) {
     organizationId: adminUser.organizationId,
     organizationName: organization?.name ?? "조직",
     notificationsEnabled,
+    pending: pending.count ?? 0,
   };
 }
 
@@ -61,7 +65,11 @@ export function shouldRevalidate({
     currentUrl.pathname.startsWith("/admin") &&
     nextUrl.pathname.startsWith("/admin");
 
-  if (isAdminNavigation && (!formMethod || formMethod === "GET")) {
+  if (
+    isAdminNavigation &&
+    currentUrl.href !== nextUrl.href &&
+    (!formMethod || formMethod === "GET")
+  ) {
     return false;
   }
 
@@ -69,36 +77,18 @@ export function shouldRevalidate({
 }
 
 export default function AdminLayout({ loaderData }: Route.ComponentProps) {
-  const { user } = loaderData;
-
   return (
-    <SidebarProvider>
-      <AdminSidebar
-        user={user}
-        notificationsEnabled={loaderData.notificationsEnabled}
+    <div className="concept-admin">
+      <AdminNavigation
+        organizationId={loaderData.organizationId}
+        org={loaderData.organizationName}
+        name={loaderData.user.name}
+        notifications={loaderData.notificationsEnabled}
+        pending={loaderData.pending}
       />
-      <SidebarInset>
-        <header className="bg-background/90 supports-[backdrop-filter]:bg-background/80 sticky top-0 z-30 flex h-16 shrink-0 items-center gap-2 border-b backdrop-blur-md transition-[width,height] ease-linear group-has-[[data-collapsible=icon]]/sidebar-wrapper:h-12">
-          <div className="flex items-center gap-2 px-4">
-            <SidebarTrigger className="-ml-1 size-11 md:size-7" />
-            <span className="text-muted-foreground text-sm font-medium">
-              {loaderData.organizationName}
-            </span>
-          </div>
-          <div className="ml-auto flex items-center gap-2 px-4">
-            <NotificationBell
-              organizationId={loaderData.organizationId}
-              notificationsEnabled={loaderData.notificationsEnabled}
-            />
-            <ThemeSwitcher />
-            <LangSwitcher disabled />
-          </div>
-        </header>
-        <main className="bg-muted/20 flex-1 overflow-auto p-4 pb-[calc(6rem+env(safe-area-inset-bottom,0px))] md:p-6">
-          <Outlet />
-        </main>
-      </SidebarInset>
-      <AdminMobileNav />
-    </SidebarProvider>
+      <main className="six-main">
+        <Outlet context={{ organization: loaderData.organizationName }} />
+      </main>
+    </div>
   );
 }

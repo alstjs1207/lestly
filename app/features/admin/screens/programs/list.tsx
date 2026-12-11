@@ -119,7 +119,23 @@ export default function ProgramListScreen({
         </Select>
       </div>
 
-      <div className="overflow-x-auto rounded-md border">
+      <div className="six-mobile-list">
+        {programs.map((c) => (
+          <Link key={c.program_id} to={"/admin/programs/" + c.program_id}>
+            <i className="dot water" />
+            <span>
+              <b>{c.title}</b>
+              <small>
+                {c.instructor?.name || "강사 미지정"} · {c.duration_minutes}분 ·
+                정원 {c.max_capacity}명
+              </small>
+            </span>
+            <span className="six-tag">{statusLabels[c.status]?.label}</span>
+          </Link>
+        ))}
+        {!programs.length && <p>등록된 클래스가 없습니다.</p>}
+      </div>
+      <div className="hidden overflow-x-auto rounded-md border md:block">
         <Table>
           <TableHeader>
             <TableRow>
@@ -149,7 +165,13 @@ export default function ProgramListScreen({
                 <TableRow key={program.program_id}>
                   <TableCell>
                     <div>
-                      <div className="font-medium">{program.title}</div>
+                      <Link
+                        className="font-medium"
+                        to={"/admin/programs/" + program.program_id}
+                      >
+                        <i className="dot water mr-2" />
+                        {program.title}
+                      </Link>
                       {program.subtitle && (
                         <div className="text-muted-foreground text-sm">
                           {program.subtitle}

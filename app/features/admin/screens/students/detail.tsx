@@ -161,7 +161,7 @@ export default function StudentDetailScreen({
           <Button variant="outline" asChild>
             <Link to={`/admin/students/${student.profile_id}/edit`}>
               <EditIcon className="h-4 w-4 md:mr-2" />
-              <span className="hidden md:inline">수정</span>
+              <span>수정</span>
             </Link>
           </Button>
           {student.state === "NORMAL" && (

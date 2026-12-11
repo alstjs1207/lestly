@@ -2,6 +2,7 @@ import type { SupabaseClient } from "@supabase/supabase-js";
 import type { Database } from "database.types";
 
 export type StudentChangeImpact = {
+  dates?: string[];
   cancel_count: number;
   in_progress: boolean;
   requires_confirmation: boolean;
@@ -103,5 +104,16 @@ export async function getStudentStateChangeImpact(
   if (error) throw error;
   const parsed = parseStudentChangeImpact(impact);
   if (!parsed) throw new Error("invalid_student_change_impact");
-  return parsed;
+  if (!parsed.cancel_count) return parsed;
+  const { data: dates, error: dateError } = await client
+    .from("schedules")
+    .select("start_time")
+    .eq("organization_id", organizationId)
+    .eq("student_id", studentId)
+    .is("cancelled_at", null)
+    .gt("start_time", new Date().toISOString())
+    .order("start_time")
+    .limit(12);
+  if (dateError) throw dateError;
+  return { ...parsed, dates: dates.map((s) => s.start_time) };
 }

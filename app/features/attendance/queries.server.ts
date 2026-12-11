@@ -11,12 +11,14 @@ export async function getAttendanceSchedules(
     date,
     pendingOnly,
     page,
+    session,
     now = new Date(),
   }: {
     organizationId: string;
     date: string;
     pendingOnly: boolean;
     page: number;
+    session?: { program: number; start: string; end: string };
     now?: Date;
   },
 ) {
@@ -47,6 +49,11 @@ export async function getAttendanceSchedules(
     query = query
       .gte("start_time", start.toISOString())
       .lt("start_time", end.toISOString());
+  if (session)
+    query = query
+      .eq("program_id", session.program)
+      .eq("start_time", session.start)
+      .eq("end_time", session.end);
   const { data, error, count } = await query.range(
     (page - 1) * 50,
     page * 50 - 1,

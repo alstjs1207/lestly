@@ -11,6 +11,7 @@ import {
 } from "~/features/app-settings/booking-times";
 import { getAllSettings } from "~/features/app-settings/queries";
 import { DEFAULT_SETTINGS, SETTING_KEYS } from "~/features/app-settings/schema";
+import { getOrganization } from "~/features/organizations/queries";
 
 import {
   BOOKING_POLICY_KEY,
@@ -35,9 +36,10 @@ export async function loader({ request }: Route.LoaderArgs) {
   const [client] = makeServerClient(request);
   const { organizationId } = await requireAdminRole(client);
 
-  const [settings, studentTypes] = await Promise.all([
+  const [settings, studentTypes, organization] = await Promise.all([
     getAllSettings(client, { organizationId }),
     getStudentTypes(client, organizationId),
+    getOrganization(client, { organizationId }),
   ]);
 
   // Convert to a map for easy access
@@ -66,6 +68,9 @@ export async function loader({ request }: Route.LoaderArgs) {
       )
     : [];
   return {
+    organization: organization
+      ? { name: organization.name, description: organization.description }
+      : null,
     now: new Date().toISOString(),
     bookingPolicy: {
       ...(settings.some((s) => s.setting_key === BOOKING_POLICY_KEY)

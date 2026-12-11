@@ -33,6 +33,7 @@ export async function getStudentsPaginated(
     stateFilter,
     typeFilter,
     search,
+    endingMonth,
   }: {
     organizationId: string;
     page?: number;
@@ -40,6 +41,7 @@ export async function getStudentsPaginated(
     stateFilter?: UserState;
     typeFilter?: UserType;
     search?: string;
+    endingMonth?: string;
   },
 ) {
   const pagination = normalizePagination(page, pageSize);
@@ -80,6 +82,14 @@ export async function getStudentsPaginated(
     .order("profile_id", { ascending: true })
     .range(pagination.from, pagination.to);
 
+  if (endingMonth && /^\d{4}-(0[1-9]|1[0-2])$/.test(endingMonth)) {
+    const start = endingMonth + "-01";
+    const until = new Date(start + "T12:00:00Z");
+    until.setUTCMonth(until.getUTCMonth() + 1);
+    query = query
+      .gte("profiles.class_end_date", start)
+      .lt("profiles.class_end_date", until.toISOString().slice(0, 10));
+  }
   if (stateFilter) {
     query = query.eq("state", stateFilter);
   }

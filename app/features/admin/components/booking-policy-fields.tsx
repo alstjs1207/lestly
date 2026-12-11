@@ -38,7 +38,8 @@ export function ClassDefaultsFields({
     <fieldset className="min-w-0 space-y-4">
       <legend className="sr-only">새 클래스 기본값</legend>
       <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-        <div className="space-y-2">
+        <details className="order-last space-y-2">
+          <summary>허용 수업 길이 설정</summary>
           <Label htmlFor="durationMinutes">허용 수업 길이 (분)</Label>
           <Input
             id="durationMinutes"
@@ -51,7 +52,7 @@ export function ClassDefaultsFields({
           <p className="text-muted-foreground text-xs">
             1~1440분, 최대 24개를 쉼표로 구분합니다.
           </p>
-        </div>
+        </details>
         <div className="space-y-2">
           <Label htmlFor="defaultDurationMinutes">기본 수업 길이 (분)</Label>
           <Input
@@ -64,6 +65,26 @@ export function ClassDefaultsFields({
             value={defaultMinutes}
             onChange={(e) => setDefaultMinutes(e.target.value)}
           />
+          <div className="six-chips">
+            {[-30, 30, 60].map((step) => (
+              <button
+                type="button"
+                key={step}
+                onClick={() => {
+                  const n = Math.min(
+                    1440,
+                    Math.max(1, Number(defaultMinutes) + step),
+                  );
+                  setDefaultMinutes(String(n));
+                  const values = lengths.split(/[\s,]+/).filter(Boolean);
+                  if (!values.includes(String(n)))
+                    setLengths([...values, String(n)].join(", "));
+                }}
+              >
+                {step === 60 ? "+1시간" : step > 0 ? "+30분" : "−30분"}
+              </button>
+            ))}
+          </div>
           <p className="text-muted-foreground text-xs">
             허용 수업 길이 중에서 선택합니다.
           </p>

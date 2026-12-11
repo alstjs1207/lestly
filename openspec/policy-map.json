@@ -414,6 +414,7 @@
         {
           "id": "CAT-004",
           "sources": [
+            "app/features/admin/screens/instructors/detail.tsx",
             "app/features/admin/lib/catalog-form.server.ts",
             "app/features/schedules/utils/learning-records.ts",
             "app/features/class/components/class-location.tsx",
@@ -682,10 +683,14 @@
         {
           "id": "SER-005",
           "sources": [
+            "app/features/admin/utils/session-board.server.ts",
+            "app/features/admin/utils/session-board.ts",
+            "app/features/admin/screens/schedules/calendar.tsx",
             "sql/migrations/0047_class_session_foundation.sql",
             "app/features/admin/screens/schedules/sessions.tsx"
           ],
-          "tests": ["sql/checks/class-session-foundation.mjs"],
+          "tests": [
+            "tests/admin-session-board.test.ts","sql/checks/class-session-foundation.mjs"],
           "verification": "automated",
           "anchors": [
             {

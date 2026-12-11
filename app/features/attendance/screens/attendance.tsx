@@ -40,10 +40,19 @@ export async function loader({ request }: Route.LoaderArgs) {
       : 1;
   const pendingOnly = params.get("view") === "pending";
   const now = new Date();
+  const [id, start, end] = (params.get("session") ?? "").split("|");
+  const session =
+    Number.isSafeInteger(+id) &&
+    +id > 0 &&
+    Number.isFinite(Date.parse(start)) &&
+    Number.isFinite(Date.parse(end))
+      ? { program: +id, start, end }
+      : undefined;
   const result = await getAttendanceSchedules(client, {
     organizationId,
     date,
     pendingOnly,
+    session,
     page,
     now,
   });
