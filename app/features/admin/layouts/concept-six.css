@@ -2563,3 +2563,1238 @@ body:has(.concept-admin) {
     justify-content: center;
   }
 }
+
+/* Calendar and roster dimensions from the administrator canvases. */
+.concept-admin .ngrid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 6px;
+}
+.concept-admin .ngrid > button {
+  height: 46px;
+  border-radius: 12px;
+  border: 1px solid var(--border);
+  background: var(--card);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 1px;
+  font-size: 13.5px;
+  font-weight: 600;
+  position: relative;
+}
+.concept-admin .ngrid > button.on {
+  background: var(--accent);
+  border-color: var(--pine-edge);
+  box-shadow: inset 0 0 0 1px var(--pine-edge);
+}
+.concept-admin .ngrid > button.dis {
+  background: var(--muted);
+  border-color: transparent;
+  color: var(--muted-foreground);
+}
+.concept-admin .ngrid > button small {
+  font-size: 10.5px;
+  font-weight: 600;
+}
+.concept-admin .mcal {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+.concept-admin .mcal-w,
+.concept-admin .mcal-g {
+  display: grid;
+  grid-template-columns: repeat(7, 1fr);
+  gap: 3px;
+}
+.concept-admin .mcal-w span {
+  text-align: center;
+  font-size: 11px;
+  color: var(--muted-foreground);
+  font-weight: 600;
+}
+.concept-admin .mc {
+  position: relative;
+  height: 42px;
+  border-radius: 10px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: flex-start;
+  padding-top: 5px;
+  gap: 3px;
+  background: var(--card);
+  border: 1px solid var(--border);
+}
+.concept-admin .mc b {
+  font-size: 13px;
+}
+.concept-admin .mc em {
+  display: flex;
+  gap: 2px;
+  font-style: normal;
+}
+.concept-admin .mc em .dot {
+  width: 5px;
+  height: 5px;
+}
+.concept-admin .mc small {
+  font-size: 9px;
+  color: var(--muted-foreground);
+  font-weight: 600;
+}
+.concept-admin .mc.out {
+  background: transparent;
+  border-color: transparent;
+  color: var(--muted-foreground);
+  opacity: 0.5;
+}
+.concept-admin .mc.past {
+  background: var(--muted);
+  border-color: transparent;
+  color: var(--muted-foreground);
+}
+.concept-admin .mc.past em {
+  opacity: 0.5;
+}
+.concept-admin .mc.off {
+  background: repeating-linear-gradient(
+    -45deg,
+    var(--muted) 0 6px,
+    transparent 6px 12px
+  );
+  border-color: transparent;
+}
+.concept-admin .mc.today {
+  border-color: var(--pine-edge);
+  box-shadow: inset 0 0 0 1px var(--pine-edge);
+}
+.concept-admin .mc.sel {
+  background: var(--primary);
+  border-color: var(--primary-edge);
+}
+.concept-admin .ngrid > button.free {
+  border-color: #cfcdc5;
+  background: transparent;
+}
+.concept-admin .ngrid > button.free.on {
+  border-style: solid;
+  background: var(--accent);
+  border-color: var(--pine-edge);
+  box-shadow: none;
+}
+.concept-admin .ngrid > button.free.dis {
+  opacity: 1;
+  background: var(--muted);
+  border-color: transparent;
+  color: var(--muted-foreground);
+}
+.concept-admin .ngrid > button small {
+  color: var(--muted-foreground);
+}
+.concept-admin .mc small {
+  font-size: 8.5px;
+  white-space: nowrap;
+}
+.concept-admin .mc .mfull {
+  position: absolute;
+  left: 22%;
+  right: 22%;
+  bottom: 6px;
+  height: 3px;
+  border-radius: 2px;
+  background: var(--full);
+}
+.concept-admin .hint .mfull {
+  height: 3px;
+  border-radius: 2px;
+  background: var(--full);
+}
+.concept-admin .wk-roster {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding-top: 8px;
+  border-top: 1px solid var(--border);
+}
+.concept-admin .wr-head {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.concept-admin .wr-head .dot {
+  width: 10px;
+  height: 10px;
+}
+.concept-admin .wr-head .mid {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+}
+.concept-admin .wr-head .mid > b {
+  font-size: 13.5px;
+}
+.concept-admin .wr-head small {
+  font-size: 11.5px;
+  color: var(--muted-foreground);
+}
+.concept-admin .wr-head small b {
+  color: var(--foreground);
+}
+.concept-admin .wk-roster .ngrid > button {
+  height: 38px;
+}
+.concept-admin .wk-roster .ngrid > button.new {
+  background: var(--accent);
+  border-color: var(--pine-edge);
+}
+.concept-admin .mcal.sm {
+  gap: 3px;
+}
+.concept-admin .mcal.sm .mcal-g {
+  gap: 3px;
+}
+.concept-admin .mcal.sm .mc {
+  height: 28px;
+  padding-top: 0;
+  justify-content: center;
+  border-radius: 8px;
+}
+.concept-admin .mcal.sm .mc b {
+  font-size: 12px;
+}
+.concept-admin .mcal.sm .mc .mfull {
+  bottom: 3px;
+  height: 2px;
+}
+.concept-admin .mcal.sm .mc.past {
+  opacity: 0.55;
+}
+.concept-admin .mc.from {
+  background: transparent;
+  border: 1.5px dashed var(--foreground);
+}
+.concept-admin .mobile-schedule {
+  display: none;
+}
+.concept-admin .schedule-register {
+  order: 2;
+}
+.concept-admin .six-calendar .seg2 button.on {
+  background: var(--foreground);
+  color: var(--background);
+}
+.concept-admin .schedule-class {
+  margin-left: auto;
+  max-width: 44%;
+  padding: 6px 12px;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  background: var(--card);
+}
+.concept-admin .schedule-panel {
+  width: min(32%, 360px);
+  min-width: 250px;
+  align-self: flex-start;
+  padding: 16px;
+  border: 1px solid var(--border);
+  border-radius: 16px;
+  background: var(--card);
+}
+.concept-admin .schedule-roster {
+  border: 0;
+  padding: 0;
+  gap: 8px;
+}
+.concept-admin .schedule-roster .stu-group {
+  margin: 4px 0 0;
+  font-size: 12px;
+  font-weight: 650;
+}
+.concept-admin .roster-search {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 10px;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  background: var(--background);
+}
+.concept-admin .roster-search input {
+  width: 100%;
+  min-width: 0;
+}
+.concept-admin .ngrid > button {
+  min-width: 0;
+  line-height: 1.2;
+  overflow-wrap: anywhere;
+}
+.concept-admin .ngrid > button:disabled:not(.dis) {
+  opacity: 1;
+}
+.concept-admin .roster-dock {
+  padding: 10px;
+  background: var(--card);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  display: grid;
+  gap: 8px;
+}
+.concept-admin .roster-dock > div {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+}
+.concept-admin .mo .month-cell {
+  display: flex;
+  min-height: 68px;
+  flex-direction: column;
+  justify-content: flex-start;
+  gap: 3px;
+  text-align: left;
+  padding: 6px;
+  min-width: 0;
+  border-top: 1px solid var(--border);
+  border-left: 1px solid var(--border);
+}
+.concept-admin .month-cell .ln {
+  max-width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  display: block;
+}
+.concept-admin .month-cell .dot {
+  display: inline-block;
+  margin-right: 4px;
+}
+.concept-admin .day-sessions {
+  display: grid;
+  gap: 8px;
+}
+.concept-admin .day-sessions h3 {
+  font-size: 13px;
+}
+.concept-admin .day-session {
+  width: 100%;
+  border: 1px solid var(--border);
+  background: var(--card);
+  border-radius: 12px;
+  padding: 10px 12px;
+  display: flex;
+  align-items: center;
+  text-align: left;
+  gap: 10px;
+}
+.concept-admin .day-session > span {
+  flex: 1;
+  min-width: 0;
+}
+.concept-admin .day-session small {
+  display: block;
+  color: var(--muted-foreground);
+}
+.concept-admin .day-session .dot {
+  display: inline-block;
+  margin-right: 5px;
+}
+.concept-admin .six-week .tb-rh small .dot {
+  width: 5px;
+  height: 5px;
+  display: inline-block;
+  margin-right: 3px;
+}
+.concept-admin .sc-wrap {
+  flex-wrap: nowrap;
+}
+@media (max-width: 767px) {
+  .concept-admin .mobile-schedule {
+    display: flex;
+  }
+  .concept-admin .web-schedule,
+  .concept-admin .six-calendar .roster-search.web-schedule {
+    display: none;
+  }
+  .concept-admin .schedule-register {
+    order: 0;
+    height: 28px;
+    border-radius: 8px;
+    padding: 0 10px;
+    font-size: 12px;
+  }
+  .concept-admin .six-calendar .pg-head {
+    align-items: center;
+  }
+  .concept-admin .six-calendar .actions {
+    gap: 8px;
+  }
+  .concept-admin .six-calendar .seg2 {
+    padding: 2px;
+    border: 0;
+    background: var(--muted);
+    border-radius: 9px;
+  }
+  .concept-admin .six-calendar .seg2 button {
+    height: 26px;
+    font-size: 12px;
+    padding: 0 10px;
+    color: var(--muted-foreground);
+  }
+  .concept-admin .six-calendar .seg2 button.on {
+    background: var(--card);
+    color: var(--foreground);
+    box-shadow: 0 1px 2px rgb(0 0 0 /0.12);
+  }
+  .concept-admin .six-calendar .sc-bar {
+    gap: 8px;
+  }
+  .concept-admin .six-calendar .today-filter {
+    margin-left: auto;
+    height: 30px;
+    padding: 0 12px;
+    border-radius: 999px;
+    font-size: 12px;
+  }
+  .concept-admin .schedule-panel {
+    width: 100%;
+    min-width: 0;
+    padding: 0;
+    background: transparent;
+    border: 0;
+  }
+  .concept-admin .schedule-roster {
+    border-top: 1px solid var(--border);
+    padding-top: 8px;
+    gap: 6px;
+  }
+  .concept-admin .full-roster :is(.pg-head, .sc-bar, .six-board) {
+    display: none;
+  }
+  .concept-admin .full-roster .schedule-roster {
+    border: 0;
+    padding-top: 0;
+  }
+  .concept-admin .schedule-roster .m-nav {
+    align-items: center;
+    gap: 10px;
+    min-height: 44px;
+    font-weight: 700;
+  }
+  .concept-admin .roster-dock {
+    position: sticky;
+    bottom: env(safe-area-inset-bottom, 0px);
+    z-index: 36;
+  }
+  .concept-admin:has(.roster-dock) .tabbar,
+  .concept-admin:has(.full-roster) .tabbar {
+    display: none;
+  }
+  .concept-admin .six-calendar .hint {
+    font-size: 11px;
+    color: var(--muted-foreground);
+  }
+  .concept-admin .mcal .hint .mfull {
+    width: 14px;
+    display: inline-block;
+    margin-right: 5px;
+  }
+}
+
+@media (max-width: 767px) {
+  html.dark body:has(.concept-admin) {
+    color-scheme: dark;
+    --background: #171413;
+    --card: #211d1c;
+    --foreground: #f1efe8;
+    --primary: #e3e37c;
+    --primary-edge: #c9c95c;
+    --primary-foreground: #231e1e;
+    --secondary: #2b2725;
+    --secondary-foreground: #e6e3dc;
+    --muted: #2b2725;
+    --muted-foreground: #a8a29b;
+    --accent: #33331d;
+    --accent-foreground: #eeeeb4;
+    --border: #37322f;
+    --sidebar: #1c1918;
+
+    --pine: #e3e37c;
+    --pine-edge: #b9b950;
+    --pine-2: #cdcd62;
+    --pine-ink: #231e1e;
+    --pine-faint: #4d4a2a;
+    --mint: #231e1e;
+    --now: #f37b7b;
+    --now-soft: rgb(243 123 123 / 0.16);
+    --cls-water: #a9b4ee;
+    --cls-water-soft: #262b44;
+    --cls-draw: #bdb6af;
+    --cls-draw-soft: #2f2a28;
+    --destructive: #e5534b;
+    --destructive-muted: #3a201f;
+    --destructive-muted-foreground: #f4a19b;
+    --success: #3f9a5e;
+    --success-muted: #1f3326;
+    --success-muted-foreground: #8fd3a4;
+    --warning: #d9a53a;
+    --warning-muted: #3a2f17;
+    --warning-muted-foreground: #f0cd7d;
+    --info: #6f8ff0;
+    --info-muted: #1f2840;
+    --info-muted-foreground: #a9bdf6;
+    --track: #37322f;
+    --full: #a08ff2;
+    --scrim: rgb(0 0 0 / 0.6);
+  }
+  html.dark .concept-admin .m-dock {
+    background: rgb(23 20 19 / 0.96);
+  }
+  html.dark .concept-admin .bar.done::after {
+    background: #5c5754;
+  }
+  html.dark .concept-admin .tc.sel {
+    box-shadow: 0 0 0 3px rgb(227 227 124 / 0.22);
+  }
+  html.dark .concept-admin .who-line {
+    border-top-color: rgb(255 255 255 / 0.12);
+  }
+  html.dark .concept-admin .m-live .who-line {
+    border-top-color: rgb(35 30 30 / 0.16);
+  }
+  html.dark .concept-admin .att .badge.dk {
+    box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.14);
+  }
+  html.dark .concept-admin .tabbar {
+    box-shadow:
+      0 0 0 1px rgb(255 255 255 / 0.06),
+      0 10px 24px -10px rgb(0 0 0 / 0.6);
+  }
+  html.dark .concept-admin .cls-pick .on {
+    box-shadow: 0 0 0 2px rgb(255 255 255 / 0.22);
+  }
+  html.dark .concept-admin .m-empty,
+  html.dark .concept-admin .m-none {
+    border-color: rgb(255 255 255 / 0.16);
+  }
+  html.dark .concept-admin .badge.seat {
+    box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.14);
+  }
+  html.dark .concept-admin .ngrid > button.free {
+    border-color: #4a4441;
+  }
+  html.dark .concept-admin .seg .on {
+    box-shadow: 0 1px 2px rgb(0 0 0 / 0.4);
+  }
+  html.dark .concept-admin .toggle::after {
+    background: #f1efe8;
+  }
+  html.dark .concept-admin .pop-menu {
+    box-shadow:
+      0 0 0 1px rgb(255 255 255 / 0.08),
+      0 16px 32px -12px rgb(0 0 0 / 0.7);
+  }
+  html.dark .concept-admin .st.info {
+    color: var(--info-muted-foreground);
+  }
+  html.dark .concept-admin .att-week .pend i {
+    background: var(--warning);
+  }
+  html.dark .concept-admin .tile.on,
+  html.dark .concept-admin .tile.on .lbl {
+    color: var(--accent-foreground);
+  }
+  html.dark .concept-admin .tile.on .rad {
+    border-color: var(--accent-foreground);
+  }
+  html.dark .concept-admin .mc.sel,
+  html.dark .concept-admin .wk-v2 .tc.sel,
+  html.dark .concept-admin .mv-route > div.to,
+  html.dark .concept-admin .badge-today,
+  html.dark .concept-admin .att-week .sel,
+  html.dark .concept-admin .slot-days span:not(.no),
+  html.dark .concept-admin .m-live,
+  html.dark .concept-admin .tc.live,
+  html.dark .concept-admin .m-plus,
+  html.dark .concept-admin .tabbar span.on,
+  html.dark .concept-admin .btn.primary,
+  html.dark .concept-admin .wk-date.next,
+  html.dark .concept-admin .tb-dh.today b {
+    --foreground: #231e1e;
+    --muted-foreground: #5a5634;
+    --track: rgb(35 30 30 / 0.16);
+    color: var(--pine-ink);
+  }
+  html.dark .concept-admin .wk-v2 .tc.live {
+    --foreground: #f1efe8;
+    --muted-foreground: #a8a29b;
+    --track: #37322f;
+    color: var(--foreground);
+  }
+  html.dark .concept-admin .wk-v2 .tb-dh.today b {
+    --foreground: #f1efe8;
+    color: var(--foreground);
+  }
+  html.dark .concept-admin .toggle.on {
+    background: var(--primary);
+  }
+  html.dark .concept-admin .toggle.on::after {
+    background: #231e1e;
+  }
+  html.dark .concept-admin .m-live {
+    --pine-ink: #f1efe8;
+    --pine-faint: #a8a29b;
+    --foreground: #f1efe8;
+    --muted-foreground: #a8a29b;
+    --track: rgb(255 255 255 / 0.14);
+    background: #2a2523;
+    color: var(--foreground);
+    box-shadow: inset 0 0 0 1.5px var(--primary);
+  }
+  html.dark .concept-admin .m-live .top {
+    color: var(--primary);
+  }
+  html.dark .concept-admin .m-live .bar.dark {
+    background: rgb(255 255 255 / 0.14);
+  }
+  html.dark .concept-admin .m-live .bar.dark::after {
+    background: var(--primary);
+  }
+  html.dark .concept-admin .m-live .bar.dark.full::after {
+    background: var(--full);
+  }
+  html.dark .concept-admin .m-live .who-line {
+    border-top-color: rgb(255 255 255 / 0.12);
+  }
+  html.dark .concept-admin .m-live .who-line .go {
+    color: var(--primary);
+  }
+  html.dark .concept-admin .m-plus {
+    --foreground: var(--primary);
+    background: transparent;
+    color: var(--primary);
+    box-shadow: inset 0 0 0 1.5px var(--primary);
+  }
+  html.dark .concept-admin .tab-button[data-selected="true"] {
+    color: var(--primary-foreground);
+  }
+  html.dark
+    .concept-admin
+    :is(
+      .six-class-select button,
+      .six-time-tiles label,
+      .six-settings-tabs [role="tab"]
+    )[aria-pressed="true"],
+  html.dark .concept-admin .six-settings-tabs [role="tab"][data-state="active"],
+  html.dark .concept-admin .six-att-week button[aria-pressed="true"] {
+    color: var(--primary-foreground);
+  }
+  html.dark .concept-admin .six-att-week button[aria-pressed="true"] small {
+    color: inherit;
+  }
+  html.dark .concept-admin .six-class-select button[aria-pressed="true"] {
+    background: var(--accent);
+    color: var(--accent-foreground);
+  }
+  html.dark .concept-admin .six-time-tiles label:has(:checked) {
+    color: var(--accent-foreground);
+  }
+  html.dark .concept-admin .m-live .bar::after {
+    background: var(--primary);
+  }
+  html.dark .concept-admin .m-live .bar.full::after {
+    background: var(--full);
+  }
+  html.dark .concept-admin .m-live .top .pulse {
+    background: var(--now);
+  }
+  html.dark .concept-admin .roster-dock,
+  html.dark .concept-admin .schedule-roster .ngrid button:not(.dis):not(.on) {
+    color: var(--foreground);
+  }
+  html.dark .concept-admin .ngrid > button.on {
+    color: var(--accent-foreground);
+  }
+  html.dark .concept-admin .six-calendar .seg2 button.on {
+    color: var(--foreground);
+  }
+  html.dark .concept-admin .seg button[aria-pressed="true"] {
+    color: var(--primary-foreground);
+  }
+}
+.concept-admin .attendance-heading {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+.concept-admin .attendance-heading > p {
+  width: 100%;
+}
+.concept-admin .attendance-heading > button {
+  margin-left: auto;
+}
+@media (max-width: 767px) {
+  .concept-admin .catalog-filters {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    overflow-x: auto;
+    padding: 2px 0;
+  }
+  .concept-admin .catalog-filters .chipf {
+    height: 30px;
+    flex-shrink: 0;
+    display: inline-flex;
+    align-items: center;
+    padding: 0 12px;
+    border-radius: 999px;
+    border: 1px solid var(--border);
+    background: var(--card);
+    font-size: 12.5px;
+    font-weight: 600;
+  }
+  .concept-admin .catalog-filters .chipf[aria-pressed="true"] {
+    background: var(--accent);
+    border-color: var(--pine-edge);
+    color: var(--accent-foreground);
+  }
+  .concept-admin .catalog-index,
+  .concept-admin .students-index,
+  .concept-admin .attendance-page {
+    --spacing: 0.25rem;
+  }
+  .concept-admin .catalog-index > *,
+  .concept-admin .students-index > *,
+  .concept-admin .attendance-page > * {
+    margin-block-end: 10px;
+  }
+  .concept-admin .catalog-index .min-h-11,
+  .concept-admin .students-index header .min-h-11,
+  .concept-admin .attendance-heading button {
+    min-height: 28px;
+    height: 28px;
+    font-size: 12px;
+  }
+  .concept-admin .catalog-index .six-mobile-list .dot {
+    width: 8px;
+    height: 8px;
+    flex: none;
+  }
+  .concept-admin .students-index > div:first-child > div:first-child {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .concept-admin .students-index .sticky {
+    border: 0;
+    position: static;
+  }
+  .concept-admin .students-index .sticky form > button {
+    position: absolute;
+    clip-path: inset(50%);
+    width: 1px;
+    height: 1px;
+    padding: 0;
+    overflow: hidden;
+  }
+  .concept-admin .students-index .sticky form > button:focus-visible {
+    position: static;
+    clip-path: none;
+    width: auto;
+    height: auto;
+  }
+  .concept-admin .attendance-heading h1 svg,
+  .concept-admin .attendance-heading > p {
+    display: none;
+  }
+  .concept-admin
+    .attendance-page
+    .six-att-card
+    > div:first-child
+    p:first-of-type {
+    display: none;
+  }
+  .concept-admin .attendance-page .six-att-card [role="group"] {
+    display: flex;
+    flex-wrap: nowrap;
+    gap: 1px;
+    padding: 2px;
+    background: var(--muted);
+    border-radius: 8px;
+  }
+  .concept-admin .attendance-page .six-att-card [role="group"] button {
+    min-height: 24px;
+    height: 24px;
+    border: 0;
+    background: transparent;
+    color: var(--muted-foreground);
+    font-size: 11px;
+  }
+  .concept-admin
+    .attendance-page
+    .six-att-card
+    [role="group"]
+    button[aria-pressed="true"] {
+    background: var(--card);
+    color: var(--foreground);
+  }
+  .concept-admin .attendance-page .six-att-card.locked {
+    background: var(--muted);
+  }
+  .concept-admin .attendance-save[data-changed="true"] {
+    position: sticky;
+    bottom: env(safe-area-inset-bottom, 0px);
+    z-index: 36;
+  }
+  .concept-admin:has(.attendance-save[data-changed="true"]) .tabbar {
+    display: none;
+  }
+  .concept-admin .schedule-create-page > [data-slot="card"] {
+    border: 0;
+    background: transparent;
+    padding: 0;
+  }
+  .concept-admin .schedule-create-page [data-slot="card-content"] {
+    padding: 0;
+  }
+  .concept-admin .schedule-create-page [data-slot="card-header"],
+  .concept-admin .schedule-create-page form > p:not([role]) {
+    display: none;
+  }
+  .concept-admin .registration-week {
+    display: grid;
+    grid-template-columns: repeat(7, minmax(0, 1fr));
+    gap: 4px;
+  }
+  .concept-admin .registration-week button {
+    display: grid;
+    justify-items: center;
+    border: 1px solid var(--border);
+    background: var(--card);
+    border-radius: 9px;
+    padding: 4px;
+  }
+  .concept-admin .registration-week button[aria-pressed="true"] {
+    border-color: var(--pine-edge);
+    background: var(--accent);
+    color: var(--accent-foreground);
+  }
+  .concept-admin .registration-week small {
+    font-size: 10px;
+  }
+  .concept-admin .schedule-create-page form .six-slot-grid label {
+    display: flex;
+    align-items: flex-start;
+    flex-direction: column;
+  }
+  .concept-admin .six-slot-grid label input {
+    position: absolute;
+    opacity: 0;
+  }
+  .concept-admin .six-slot-grid label:focus-within {
+    outline: 2px solid var(--ring);
+  }
+  .concept-admin .schedule-create-page .six-slot-grid label:has(:checked) {
+    background: var(--accent);
+    color: var(--accent-foreground);
+    border-color: var(--pine-edge);
+  }
+}
+body:has(.concept-admin) .scope-options {
+  display: grid;
+  gap: 8px;
+}
+body:has(.concept-admin) .scope-options label {
+  border: 1px solid var(--border);
+  background: var(--card);
+  border-radius: 9px;
+  padding: 10px;
+  display: flex;
+  gap: 6px;
+}
+@media (min-width: 768px) {
+  .concept-admin .six-calendar .six-board {
+    flex: 1 1 0;
+    min-width: 0;
+  }
+  .concept-admin .schedule-panel {
+    flex: 0 0 clamp(240px, 28%, 360px);
+  }
+  .concept-admin .six-calendar .schedule-register {
+    order: 2;
+  }
+  .concept-admin .schedule-roster .ngrid {
+    grid-template-columns: repeat(auto-fit, minmax(70px, 1fr));
+  }
+  .concept-admin .schedule-roster .ngrid > button.free {
+    border-style: dashed;
+  }
+  .concept-admin .month-cell:nth-child(7n + 1) {
+    border-left: 0;
+  }
+}
+@media (max-width: 767px) {
+  body:has(.concept-admin) :is(.schedule-sheet, .admin-sheet) {
+    max-height: 90dvh;
+    overflow-y: auto;
+    top: auto;
+    bottom: 0;
+    left: 0;
+    transform: none;
+    translate: none;
+    max-width: none;
+    width: 100%;
+    border-radius: 20px 20px 0 0;
+    padding-bottom: calc(18px + env(safe-area-inset-bottom, 0px));
+  }
+}
+.concept-admin .web-roster-head h3 {
+  font-size: 15px;
+}
+.concept-admin .web-roster-head p {
+  font-size: 12px;
+  color: var(--muted-foreground);
+}
+.concept-admin .seat-total {
+  margin-top: 8px;
+  display: flex;
+  align-items: baseline;
+  gap: 3px;
+  font-size: 12px;
+}
+.concept-admin .seat-total b {
+  font-size: 20px;
+}
+.concept-admin .seat-total strong {
+  margin-left: auto;
+}
+.concept-admin .seat-track {
+  display: flex;
+  gap: 2px;
+}
+.concept-admin .seat-track i {
+  height: 5px;
+  flex: 1;
+  background: var(--track);
+  border-radius: 4px;
+}
+.concept-admin .seat-track i.occupied {
+  background: var(--foreground);
+}
+@media (min-width: 768px) {
+  .concept-admin .schedule-roster .wr-head {
+    display: none;
+  }
+  .concept-admin .schedule-panel {
+    flex-basis: min(36%, 340px);
+  }
+  .concept-admin .schedule-roster .ngrid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+  .concept-admin .schedule-roster .ngrid button {
+    padding: 6px 4px;
+    min-height: 42px;
+  }
+  .concept-admin .six-calendar .month-cell {
+    min-height: 88px;
+  }
+  .concept-admin .six-calendar .calendar-grid .tc.sel {
+    background: var(--accent);
+    box-shadow: inset 0 0 0 2px var(--foreground);
+  }
+  .concept-admin .six-calendar .calendar-grid .tc.none {
+    background: repeating-linear-gradient(
+      135deg,
+      transparent 0 6px,
+      rgb(35 30 30 /0.035) 6px 12px
+    );
+    font-size: 0;
+  }
+  .concept-admin .six-calendar .calendar-grid > div:first-child {
+    padding: 6px 8px;
+    font-size: 12px;
+  }
+  .concept-admin .six-att-grid {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+}
+.concept-admin .settings-card {
+  position: relative;
+}
+.concept-admin .settings-card [data-slot="card-header"] {
+  background: var(--card);
+  border: 0;
+  padding: 14px 112px 0 16px;
+}
+.concept-admin .settings-card [data-slot="card-header"] > div:first-child {
+  margin: 0;
+}
+.concept-admin .settings-card [data-slot="card-header"] span:has(svg) {
+  display: none;
+}
+.concept-admin .settings-card form button[type="submit"] {
+  position: absolute;
+  right: 14px;
+  top: 14px;
+  min-width: 0;
+  min-height: 28px;
+  height: 28px;
+  font-size: 12px;
+}
+.concept-admin .settings-card form > fieldset {
+  padding: 12px 16px;
+}
+.concept-admin .admin-settings nav a[aria-current="location"] {
+  background: var(--accent);
+  border-color: var(--pine-edge);
+  color: var(--accent-foreground);
+}
+.concept-admin .booking-day-picker > label {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  margin-top: 6px;
+  padding: 8px;
+  background: var(--card);
+}
+.concept-admin .booking-day-picker select {
+  width: 64px;
+  text-align: center;
+  color: var(--foreground);
+  background: var(--card);
+  font-variant-numeric: tabular-nums;
+}
+.concept-admin .booking-day-picker option:checked {
+  background: var(--accent);
+  color: var(--accent-foreground);
+}
+@media (max-width: 767px) {
+  .concept-admin .admin-settings header p {
+    display: none;
+  }
+  .concept-admin .settings-card [data-slot="card-header"] {
+    padding-right: 92px;
+  }
+  .concept-admin .settings-card [data-slot="card-description"] {
+    font-size: 11px;
+  }
+  .concept-admin .settings-card [data-slot="card-header"] span.rounded-full {
+    display: none;
+  }
+  .concept-admin .student-facts {
+    gap: 10px;
+  }
+  .concept-admin .student-facts > :last-child {
+    order: -1;
+  }
+  .concept-admin
+    :is(.student-facts, .class-detail)
+    [data-slot="card-content"]
+    .grid:not(:has([data-slot="button"])) {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 0;
+  }
+  .concept-admin
+    :is(.student-facts, .class-detail)
+    [data-slot="card-content"]
+    .grid
+    > div {
+    display: grid;
+    grid-template-columns: 88px minmax(0, 1fr);
+    border-bottom: 1px solid var(--border);
+    padding: 6px 0;
+    gap: 6px;
+    font-size: 12px;
+  }
+  .concept-admin :is(.student-detail, .class-detail) [data-slot="card"] {
+    gap: 8px;
+    padding: 12px;
+  }
+  .concept-admin
+    :is(.student-detail, .class-detail)
+    :is([data-slot="card-header"], [data-slot="card-content"]) {
+    padding: 0;
+  }
+}
+
+.concept-admin .registration-teacher,
+.concept-admin .registration-picked {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  flex-wrap: wrap;
+}
+.concept-admin .registration-teacher {
+  margin-top: 10px;
+  font-size: 13px;
+}
+.concept-admin .registration-teacher small {
+  color: var(--muted-foreground);
+}
+.concept-admin .registration-picked button,
+.concept-admin .registration-picker summary {
+  width: fit-content;
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  padding: 5px 12px;
+  font-size: 13px;
+  cursor: pointer;
+}
+.concept-admin .registration-picked button {
+  background: var(--accent);
+}
+.concept-admin .registration-picker summary {
+  display: block;
+  list-style: none;
+}
+.concept-admin .registration-picker[open] summary {
+  margin-bottom: 8px;
+}
+
+.concept-admin .registration-repeat {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+}
+@media (max-width: 767px) {
+  .concept-admin .schedule-create-page .registration-dock {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+  }
+  .concept-admin .schedule-create-page .registration-dock > div {
+    margin-bottom: 0;
+  }
+  .concept-admin .schedule-create-page .registration-dock > div:last-child {
+    display: flex;
+  }
+  .concept-admin
+    .schedule-create-page
+    .registration-dock
+    button[type="button"] {
+    display: none;
+  }
+}
+
+.concept-admin .web-member-actions {
+  margin-top: 12px;
+  border-top: 1px solid var(--border);
+  padding-top: 12px;
+  display: grid;
+  gap: 10px;
+}
+.concept-admin .web-member-actions > div:first-child {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+.concept-admin .web-member-actions button,
+.concept-admin .web-member-actions label {
+  font-size: 13px;
+}
+.concept-admin .ngrid button[aria-pressed="true"]:not(.free) {
+  border-color: var(--pine-edge);
+  background: var(--accent);
+}
+.concept-admin .seat-track i.pending {
+  background: var(--pine-edge);
+}
+.concept-admin .seat-total em {
+  color: var(--accent-foreground);
+  font-size: 13px;
+}
+
+@media (max-width: 767px) {
+  .concept-admin .admin-record-form {
+    padding-bottom: 70px;
+  }
+  .concept-admin .admin-record-form > div:first-child {
+    gap: 10px;
+  }
+  .concept-admin .admin-record-form > div:first-child h1 {
+    font-size: 19px;
+  }
+  .concept-admin .admin-record-form > [data-slot="card"] {
+    padding: 0;
+    border: 0;
+    box-shadow: none;
+    background: transparent;
+  }
+  .concept-admin
+    .admin-record-form
+    > [data-slot="card"]
+    > [data-slot="card-header"] {
+    display: none;
+  }
+  .concept-admin
+    .admin-record-form
+    > [data-slot="card"]
+    > [data-slot="card-content"] {
+    padding: 0;
+  }
+  .concept-admin .admin-record-form form > .grid {
+    gap: 14px;
+  }
+  .concept-admin
+    .admin-record-form
+    :is(
+      input:not(
+          [type="checkbox"],
+          [type="radio"],
+          [type="hidden"],
+          [type="color"],
+          [type="file"]
+        ),
+      textarea,
+      [data-slot="select-trigger"]
+    ) {
+    border-radius: 9px;
+    background: var(--card);
+    border-color: var(--border);
+  }
+  .concept-admin
+    .admin-record-form
+    form
+    > div:last-child:has(> button[type="submit"]) {
+    position: fixed;
+    z-index: 30;
+    bottom: 0;
+    left: 0;
+    right: 0;
+    border-top: 1px solid var(--border);
+    background: var(--card);
+    padding: 10px 16px calc(10px + env(safe-area-inset-bottom, 0px));
+    display: flex;
+    gap: 8px;
+  }
+  .concept-admin
+    .admin-record-form
+    form
+    > div:last-child
+    > button[type="submit"] {
+    min-height: 40px;
+    flex: 1;
+  }
+  .concept-admin:has(.admin-record-form) .tabbar {
+    display: none;
+  }
+  body:has(.concept-admin) :is(.schedule-sheet, .admin-sheet)::before {
+    content: "";
+    display: block;
+    width: 36px;
+    height: 4px;
+    border-radius: 4px;
+    background: var(--border);
+    margin: 0 auto;
+  }
+}

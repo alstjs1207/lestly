@@ -10,6 +10,7 @@ import { Building2 } from "lucide-react";
 import { useState } from "react";
 import { useFetcher } from "react-router";
 
+import ThemeSwitcher from "~/core/components/theme-switcher";
 import {
   Tabs,
   TabsContent,
@@ -63,11 +64,14 @@ export function SettingsView({ loaderData }: { loaderData: SettingsValues }) {
     <Tabs
       value={activeSection}
       onValueChange={setActiveSection}
-      className="mx-auto w-full max-w-5xl space-y-6 pb-6 md:space-y-8"
+      className="admin-settings mx-auto w-full max-w-5xl space-y-6 pb-6 md:space-y-8"
     >
       <header className="space-y-4">
         <div>
-          <h1 className="text-2xl font-bold">설정</h1>
+          <div className="flex items-center justify-between">
+            <h1 className="text-2xl font-bold">설정</h1>
+            <span className="md:hidden">{isMobile && <ThemeSwitcher />}</span>
+          </div>
           <p className="text-muted-foreground mt-2 text-sm leading-relaxed">
             <span className="md:hidden">
               메뉴를 선택해 설정을 전환하세요. 입력 중인 내용은 유지됩니다.

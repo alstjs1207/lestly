@@ -37,7 +37,7 @@ export default function StudentEditScreen({
   const { student } = loaderData;
 
   return (
-    <div className="space-y-6">
+    <div className="admin-record-form space-y-6">
       <div className="flex items-center gap-4">
         <Button variant="ghost" size="icon" asChild>
           <Link to={`/admin/students/${student.profile_id}`}>

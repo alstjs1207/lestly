@@ -110,6 +110,7 @@ export async function readSessionBoard(
       name: b.student?.name ?? "수강생",
       status: b.attendance_status,
       version: b.attendance_version,
+      cancelled: Boolean(b.cancelled_at),
       recurring: !!(b.rrule || b.parent_schedule_id),
     });
   }
@@ -130,6 +131,77 @@ export async function readSessionBoard(
         a.end.localeCompare(b.end),
     ),
     daysOff,
-    programs: programs.map((p) => ({ id: p.program_id, title: p.title })),
+    programs: programs.map((p) => ({
+      id: p.program_id,
+      title: p.title,
+      active: p.status === "ACTIVE",
+    })),
   };
+}
+
+/** The reservation RPC decides eligibility even when a conflict is in another organization. */
+export async function readSessionStudents(
+  client: SupabaseClient<Database>,
+  org: string,
+  session: AdminSession,
+  now: string,
+  active: boolean,
+) {
+  const [members, eligibility] = await Promise.all([
+    fetchAllRows((a, b) =>
+      client
+        .from("organization_members")
+        .select(
+          "profile_id,student_phone,profiles!inner(name,phone,class_start_date,class_end_date),category:organization_student_types!organization_members_student_type_fk(label)",
+        )
+        .eq("organization_id", org)
+        .eq("role", "STUDENT")
+        .eq("state", "NORMAL")
+        .order("profile_id")
+        .range(a, b),
+    ),
+    client.rpc("admin_class_sessions", {
+      p_org: org,
+      p_date: session.date,
+      p_program: session.program,
+      p_start: session.start,
+      p_end: session.end,
+    }),
+  ]);
+  if (eligibility.error) throw eligibility.error;
+  const eligible = new Set(
+    ((eligibility.data?.[0]?.candidates ?? []) as { id: string }[]).map(
+      (s) => s.id,
+    ),
+  );
+  const booked = new Set(
+    session.members.filter((m) => !m.cancelled).map((m) => m.studentId),
+  );
+  return members
+    .filter(
+      ({ profile_id, profiles: p }) =>
+        booked.has(profile_id) ||
+        (p.class_start_date &&
+          p.class_end_date &&
+          p.class_start_date <= session.date &&
+          p.class_end_date >= session.date),
+    )
+    .map((m) => ({
+      id: m.profile_id,
+      name: m.profiles.name,
+      phone: m.student_phone ?? m.profiles.phone ?? "",
+      type: m.category?.label ?? "수강생",
+      reason: eligible.has(m.profile_id)
+        ? ""
+        : !active
+          ? "보관 클래스"
+          : session.start <= now
+            ? "접수 종료"
+            : !session.remaining
+              ? "정원 마감"
+              : "시간 겹침",
+    }))
+    .sort(
+      (a, b) => a.name.localeCompare(b.name, "ko") || a.id.localeCompare(b.id),
+    );
 }

@@ -34,7 +34,7 @@ function RestoreConfirmation({ studentId, studentName, withdrawn }: Props) {
   const fetcher = useFetcher<{ error?: string }>();
   const busy = fetcher.state !== "idle";
   return (
-    <DialogContent>
+    <DialogContent className="admin-sheet">
       <DialogHeader>
         <DialogTitle>수강 재개</DialogTitle>
         <DialogDescription>

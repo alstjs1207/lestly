@@ -69,7 +69,7 @@ export default function InstructorListScreen({
   const deleteFetcher = useFetcher<{ success: false; error?: string }>();
 
   return (
-    <div className="space-y-6">
+    <div className="catalog-index space-y-6">
       <div className="flex flex-col gap-4 md:flex-row md:items-center md:justify-between">
         <div>
           <h1 className="text-xl font-bold md:text-2xl">강사 관리</h1>
@@ -80,7 +80,9 @@ export default function InstructorListScreen({
         <Button className="min-h-11" asChild>
           <Link to="/admin/instructors/new">
             <UserPlusIcon className="mr-2 h-4 w-4" />
-            <span>강사 등록</span>
+            <span>
+              <span className="hidden md:inline">강사 </span>등록
+            </span>
           </Link>
         </Button>
       </div>
@@ -94,7 +96,12 @@ export default function InstructorListScreen({
             <span className="six-student-avatar">{i.name.slice(0, 1)}</span>
             <span>
               <b>{i.name}</b>
-              <small>{i.classes.join(" · ") || "담당 클래스 없음"}</small>
+              <small>
+                {i.classes[0] ?? "담당 클래스 없음"}
+                {i.classes.length > 1 &&
+                  " 외 " + (i.classes.length - 1) + "개"}{" "}
+                · {i.account ? "알림 " + i.account : "알림 연결 안 함"}
+              </small>
             </span>
             <b>›</b>
           </Link>
@@ -188,7 +195,7 @@ export default function InstructorListScreen({
         open={!!deleteTarget}
         onOpenChange={(open) => !open && setDeleteTarget(null)}
       >
-        <DialogContent>
+        <DialogContent className="admin-sheet">
           <DialogHeader>
             <DialogTitle>강사 삭제</DialogTitle>
             <DialogDescription>

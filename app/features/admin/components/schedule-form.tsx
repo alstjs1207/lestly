@@ -3,7 +3,6 @@ import { useEffect, useMemo, useState } from "react";
 import { useFetcher } from "react-router";
 
 import { Button } from "~/core/components/ui/button";
-import { Checkbox } from "~/core/components/ui/checkbox";
 import {
   Dialog,
   DialogContent,
@@ -27,13 +26,15 @@ import {
   DEFAULT_BOOKING_POLICY,
   bookingDurationOptions,
   bookingStartTimes,
+  clockMinutes,
   formatDuration,
+  minuteClock,
 } from "../../app-settings/booking-policy";
 import {
   type ProgramBookingFields,
   resolveProgramBookingPolicy,
 } from "../../programs/booking-policy";
-import { clock } from "../utils/session-board";
+import { addDays, clock, monday } from "../utils/session-board";
 
 interface Student {
   profile_id: string;
@@ -251,7 +252,7 @@ export default function ScheduleForm({
               " 활성 클래스를 준비한 뒤 다시 수정할 수 있습니다."}
           </p>
         )}
-        {selectedProgram && (
+        {selectedProgram && mode === "edit" && (
           <p className="text-muted-foreground text-sm">
             {selectedProgram.title} · 같은 시간대 최대{" "}
             {selectedProgram.max_capacity}명
@@ -279,13 +280,17 @@ export default function ScheduleForm({
                     }}
                   >
                     <b>{p.title}</b>
-                    <small>
-                      {p.instructor?.name ?? "강사 미지정"} ·{" "}
-                      {p.duration_minutes}분 · 정원 {p.max_capacity}명
-                    </small>
+                    <small>정원 {p.max_capacity}명</small>
                   </button>
                 ))}
               </div>
+              {selectedProgram && (
+                <p className="registration-teacher">
+                  <span>강사</span>
+                  <b>{selectedProgram.instructor?.name ?? "강사 미지정"}</b>
+                  <small>클래스 담당</small>
+                </p>
+              )}
             </div>
           ) : programs.length > 1 || existingProgramInactive ? (
             <div className="space-y-2">
@@ -332,6 +337,28 @@ export default function ScheduleForm({
 
           <div className="space-y-2">
             <Label htmlFor="date">날짜 *</Label>
+            {mode === "create" && selectedDate && (
+              <div className="registration-week md:hidden">
+                {Array.from("월화수목금토일", (w, i) => {
+                  const date = addDays(monday(selectedDate), i);
+                  return (
+                    <button
+                      key={date}
+                      type="button"
+                      aria-pressed={date === selectedDate}
+                      aria-label={date}
+                      onClick={() => {
+                        setSelectedDate(date);
+                        setExtraTimes([]);
+                      }}
+                    >
+                      <small>{w}</small>
+                      <b>{Number(date.slice(-2))}</b>
+                    </button>
+                  );
+                })}
+              </div>
+            )}
             <Input
               id="date"
               name="date"
@@ -412,7 +439,13 @@ export default function ScheduleForm({
                               )
                             }
                           />{" "}
-                          <b>{value}</b>
+                          <b>
+                            {value}–
+                            {minuteClock(
+                              (clockMinutes(value) + Number(selectedDuration)) %
+                                1440,
+                            )}
+                          </b>
                           {seat && (
                             <small>
                               {seat.booked}/{seat.capacity}명 ·{" "}
@@ -544,54 +577,75 @@ export default function ScheduleForm({
                   </span>
                 )}
               </Label>
-              <Input
-                type="search"
-                value={studentQuery}
-                onChange={(event) => setStudentQuery(event.target.value)}
-                placeholder="수강생 이름 또는 전화번호 검색"
-                className="h-11 md:max-w-72"
-              />
-              <div className="flex flex-wrap gap-2">
-                <Button
-                  type="button"
-                  variant={allSelected ? "default" : "outline"}
-                  size="sm"
-                  onClick={toggleAll}
-                  className="min-h-11 md:min-h-8"
-                >
-                  전체 선택
-                </Button>
-                {visibleStudents.map((student) => (
-                  <Button
-                    key={student.profile_id}
-                    type="button"
-                    variant={
-                      selectedStudents.has(student.profile_id)
-                        ? "default"
-                        : "outline"
-                    }
-                    size="sm"
-                    onClick={() => toggleStudent(student.profile_id)}
-                    className="flex min-h-11 items-center gap-1.5 md:min-h-8"
-                  >
-                    <div
-                      className="h-2.5 w-2.5 rounded-full ring-1 ring-black/15 dark:ring-white/30"
-                      style={{ backgroundColor: student.color || "#3B82F6" }}
-                    />
-                    <span>{student.name}</span>
-                    {student.phone && (
-                      <span className="text-muted-foreground text-xs font-normal">
-                        {student.phone}
-                      </span>
-                    )}
-                  </Button>
-                ))}
-              </div>
-              {visibleStudents.length === 0 && (
-                <p className="text-muted-foreground text-sm">
-                  검색 결과가 없습니다.
-                </p>
+              {selectedStudents.size > 0 && (
+                <div className="registration-picked">
+                  {students
+                    .filter((student) =>
+                      selectedStudents.has(student.profile_id),
+                    )
+                    .map((student) => (
+                      <button
+                        key={student.profile_id}
+                        type="button"
+                        aria-label={student.name + " 선택 해제"}
+                        onClick={() => toggleStudent(student.profile_id)}
+                      >
+                        {student.name} ×
+                      </button>
+                    ))}
+                </div>
               )}
+              <details className="registration-picker">
+                <summary>＋ 추가</summary>
+                <Input
+                  type="search"
+                  value={studentQuery}
+                  onChange={(event) => setStudentQuery(event.target.value)}
+                  placeholder="수강생 이름 또는 전화번호 검색"
+                  className="h-11 md:max-w-72"
+                />
+                <div className="flex flex-wrap gap-2">
+                  <Button
+                    type="button"
+                    variant={allSelected ? "default" : "outline"}
+                    size="sm"
+                    onClick={toggleAll}
+                    className="min-h-11 md:min-h-8"
+                  >
+                    전체 선택
+                  </Button>
+                  {visibleStudents.map((student) => (
+                    <Button
+                      key={student.profile_id}
+                      type="button"
+                      variant={
+                        selectedStudents.has(student.profile_id)
+                          ? "default"
+                          : "outline"
+                      }
+                      size="sm"
+                      onClick={() => toggleStudent(student.profile_id)}
+                      className="flex min-h-11 items-center gap-1.5 md:min-h-8"
+                    >
+                      <div
+                        className="h-2.5 w-2.5 rounded-full ring-1 ring-black/15 dark:ring-white/30"
+                        style={{ backgroundColor: student.color || "#3B82F6" }}
+                      />
+                      <span>{student.name}</span>
+                      {student.phone && (
+                        <span className="text-muted-foreground text-xs font-normal">
+                          {student.phone}
+                        </span>
+                      )}
+                    </Button>
+                  ))}
+                </div>
+                {visibleStudents.length === 0 && (
+                  <p className="text-muted-foreground text-sm">
+                    검색 결과가 없습니다.
+                  </p>
+                )}
+              </details>
               {selectedStudents.size === 0 && (
                 <p
                   className={
@@ -649,21 +703,28 @@ export default function ScheduleForm({
 
           {mode === "create" ? (
             <div className="space-y-2">
-              <Label>반복 옵션</Label>
-              <div className="flex min-h-11 items-center space-x-3 rounded-md border px-3">
-                <Checkbox
-                  id="is_recurring"
-                  checked={isRecurring}
-                  onCheckedChange={(checked) =>
-                    setIsRecurring(checked as boolean)
-                  }
-                />
-                <label
-                  htmlFor="is_recurring"
-                  className="text-sm leading-none font-medium peer-disabled:cursor-not-allowed peer-disabled:opacity-70"
-                >
-                  매주 반복 등록
-                </label>
+              <div className="registration-repeat">
+                <b>반복</b>
+                <span className="seg">
+                  {[false, true].map((repeat) => (
+                    <button
+                      type="button"
+                      key={String(repeat)}
+                      aria-pressed={isRecurring === repeat}
+                      onClick={() => setIsRecurring(repeat)}
+                    >
+                      {repeat
+                        ? selectedDate
+                          ? "매주 " +
+                            "일월화수목금토"[
+                              new Date(selectedDate + "T12:00:00Z").getUTCDay()
+                            ] +
+                            "요일"
+                          : "매주 반복"
+                        : "한 번만"}
+                    </button>
+                  ))}
+                </span>
               </div>
               {isRecurring && (
                 <p className="text-muted-foreground text-xs">
@@ -717,7 +778,7 @@ export default function ScheduleForm({
           </div>
         )}
 
-        <div className="bg-card/95 fixed inset-x-0 bottom-16 z-30 border-t px-4 py-3 backdrop-blur md:static md:flex md:justify-end md:gap-3 md:border-0 md:bg-transparent md:p-0">
+        <div className="registration-dock bg-card/95 fixed inset-x-0 bottom-16 z-30 border-t px-4 py-3 backdrop-blur md:static md:flex md:justify-end md:gap-3 md:border-0 md:bg-transparent md:p-0">
           <div className="mb-3 min-w-0 md:hidden">
             <div className="text-muted-foreground flex items-center gap-3 text-xs">
               <span className="flex min-w-0 items-center gap-1">

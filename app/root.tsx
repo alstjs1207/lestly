@@ -134,9 +134,11 @@ export const handle = {
  */
 export function Layout({ children }: { children: React.ReactNode }) {
   const data = useRouteLoaderData("root");
+  const adminTheme = useLocation().pathname.split("/")[1] === "admin";
   return (
     <ThemeProvider
-      specifiedTheme={data?.theme ?? "dark"} // Default to dark theme if none is specified
+      key={adminTheme ? "admin" : "public"}
+      specifiedTheme={data?.theme ?? (adminTheme ? null : "dark")}
       themeAction="/api/settings/theme" // API endpoint for changing theme
     >
       <InnerLayout>{children}</InnerLayout>

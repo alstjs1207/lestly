@@ -687,6 +687,13 @@
       ]
     },
     {
+      "path": "app/features/admin/components/month-board.tsx",
+      "domains": [
+        "platform",
+        "student-management"
+      ]
+    },
+    {
       "path": "app/features/admin/components/program-form.tsx",
       "domains": [
         "catalog"
@@ -697,6 +704,13 @@
       "domains": [
         "booking",
         "recurring-schedules"
+      ]
+    },
+    {
+      "path": "app/features/admin/components/session-roster.tsx",
+      "domains": [
+        "platform",
+        "student-management"
       ]
     },
     {

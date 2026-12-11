@@ -686,11 +686,17 @@
             "app/features/admin/utils/session-board.server.ts",
             "app/features/admin/utils/session-board.ts",
             "app/features/admin/screens/schedules/calendar.tsx",
+            "app/features/admin/components/week-board.tsx",
+            "app/features/admin/components/month-board.tsx",
+            "app/features/admin/components/session-roster.tsx",
             "sql/migrations/0047_class_session_foundation.sql",
             "app/features/admin/screens/schedules/sessions.tsx"
           ],
           "tests": [
-            "tests/admin-session-board.test.ts","sql/checks/class-session-foundation.mjs"],
+            "tests/admin-session-board.test.ts",
+            "tests/booking-policy-ssr.mjs",
+            "sql/checks/class-session-foundation.mjs"
+          ],
           "verification": "automated",
           "anchors": [
             {

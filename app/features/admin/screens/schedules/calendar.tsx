@@ -16,19 +16,23 @@ import {
 import makeServerClient from "~/core/lib/supa-client.server";
 import { toKSTDateString } from "~/features/schedules/utils/kst";
 
-import { Meter, WeekBoard } from "../../components/week-board";
+import { DaySessions, MonthBoard } from "../../components/month-board";
+import { SessionRoster } from "../../components/session-roster";
+import { WeekBoard } from "../../components/week-board";
 import { requireAdminRole } from "../../guards.server";
 import {
   type AdminSession,
   type BoardMember,
   addDays,
-  attHref,
   clock,
   monday,
   sessionKey,
   validDay,
 } from "../../utils/session-board";
-import { readSessionBoard } from "../../utils/session-board.server";
+import {
+  readSessionBoard,
+  readSessionStudents,
+} from "../../utils/session-board.server";
 
 function monthStart(day: string, offset: number) {
   const d = new Date(day.slice(0, 7) + "-01T12:00:00Z");
@@ -62,18 +66,15 @@ export async function loader({ request }: Route.LoaderArgs) {
   const selected = board.sessions.find(
     (s) => sessionKey(s) === params.get("session"),
   );
-  let candidates: { id: string; name: string }[] = [];
-  if (selected && selected.start > now.toISOString() && selected.remaining) {
-    const r = await client.rpc("admin_class_sessions", {
-      p_org: organizationId,
-      p_date: selected.date,
-      p_program: selected.program,
-      p_start: selected.start,
-      p_end: selected.end,
-    });
-    if (r.error) throw r.error;
-    candidates = (r.data?.[0]?.candidates ?? []) as typeof candidates;
-  }
+  const candidates = selected
+    ? await readSessionStudents(
+        client,
+        organizationId,
+        selected,
+        now.toISOString(),
+        board.programs.some((p) => p.id === selected.program && p.active),
+      )
+    : [];
   headers.set("Cache-Control", "private, no-store");
   return data(
     {
@@ -92,15 +93,14 @@ export async function loader({ request }: Route.LoaderArgs) {
 }
 type Mode = {
   kind: "move" | "cancel";
+  scope: "single" | "future";
   source: AdminSession;
   member: BoardMember;
 };
 export default function Calendar({ loaderData: d }: Route.ComponentProps) {
   const [p, set] = useSearchParams(),
     [mode, setMode] = useState<Mode | null>(null),
-    [target, setTarget] = useState<AdminSession | null>(null),
-    [marked, setMarked] = useState<string[]>([]),
-    [adding, setAdding] = useState(false);
+    [target, setTarget] = useState<AdminSession | null>(null);
   const [message, setMessage] = useState("");
   const f = useFetcher<{ success: boolean; error?: string }>(),
     busy = f.state !== "idle";
@@ -109,25 +109,32 @@ export default function Calendar({ loaderData: d }: Route.ComponentProps) {
     if (f.state === "idle" && f.data && f.data !== done) {
       setDone(f.data);
       if (f.data.success) {
-        setMessage("저장했습니다.");
+        if (target && mode?.kind === "move") {
+          go({
+            view: d.monthly ? "month" : "week",
+            date: target.date,
+            session: sessionKey(target),
+            roster: d.monthly ? "full" : null,
+          });
+        }
+        setMessage(
+          mode?.kind === "move" ? "회차를 옮겼습니다." : "예약을 취소했습니다.",
+        );
         setMode(null);
         setTarget(null);
-        setAdding(false);
-        setMarked([]);
       }
     }
   }, [f.state, f.data, done]);
   function go(values: Record<string, string | null>) {
     const next = new URLSearchParams(p);
+    next.delete("roster");
     next.delete("year");
     next.delete("month");
     for (const [k, v] of Object.entries(values)) {
       if (v) next.set(k, v);
       else next.delete(k);
     }
-    set(next, { preventScrollReset: true });
-    setAdding(false);
-    setMarked([]);
+    set(next, { preventScrollReset: values.roster !== "full" });
     setMessage("");
   }
   const program = p.get("class") ?? "",
@@ -142,7 +149,7 @@ export default function Calendar({ loaderData: d }: Route.ComponentProps) {
     mode.kind !== "move" ||
     (s.start > d.now &&
       s.remaining > 0 &&
-      mode.source.program === s.program &&
+      d.programs.some((p) => p.id === s.program && p.active) &&
       sessionKey(mode.source) !== sessionKey(s));
   function choose(s: AdminSession) {
     if (!possible(s)) return;
@@ -179,33 +186,63 @@ export default function Calendar({ loaderData: d }: Route.ComponentProps) {
       />
     </>
   );
+  const full = !!selected && p.get("roster") === "full" && !mode;
+  const monthNumber = Number(d.day.slice(5, 7));
+  const weekThursday = addDays(d.first, 3);
+  const weekNumber = Math.ceil(Number(weekThursday.slice(8)) / 7);
+  const weekMonth = Number(weekThursday.slice(5, 7));
+  const range =
+    Number(d.first.slice(5, 7)) +
+    "/" +
+    Number(d.first.slice(8)) +
+    "–" +
+    (d.last.slice(0, 7) === d.first.slice(0, 7)
+      ? ""
+      : Number(d.last.slice(5, 7)) + "/") +
+    Number(d.last.slice(8));
+  const dayRows = rows.filter((s) => s.date === d.day);
+  function openDay(day: string, sessions: AdminSession[], mobile: boolean) {
+    if (mobile && sessions.length === 1 && !mode)
+      go({ date: day, session: sessionKey(sessions[0]), roster: "full" });
+    else go({ date: day, session: null });
+  }
   return (
-    <div className="six-ui pg six-calendar">
-      <div className="pg-head">
-        <h1>일정 관리</h1>
+    <div
+      className={
+        "six-ui pg six-calendar" +
+        (full ? " full-roster" : "") +
+        (d.monthly ? " month-view" : "")
+      }
+    >
+      <header className="pg-head">
+        <h1>
+          일정<span className="web-schedule"> 관리</span>
+        </h1>
         <div className="actions">
+          <Link
+            className="btn schedule-register"
+            to={"/admin/schedules/new?date=" + d.day}
+          >
+            <Plus className="ic sm" />
+            일정 등록
+          </Link>
           <span className="seg2">
-            {[false, true].map((m) => (
+            {[false, true].map((month) => (
               <button
-                key={String(m)}
-                className={m === d.monthly ? "on" : ""}
+                type="button"
+                key={String(month)}
+                aria-pressed={month === d.monthly}
+                className={month === d.monthly ? "on" : ""}
                 onClick={() =>
-                  go({ view: m ? "month" : "week", session: null })
+                  go({ view: month ? "month" : "week", session: null })
                 }
               >
-                {m ? "월" : "주"}
+                {month ? "월" : "주"}
               </button>
             ))}
           </span>
-          <Link
-            className="btn primary"
-            to={"/admin/schedules/new?date=" + d.day}
-          >
-            <Plus className="ic" />
-            일정 등록
-          </Link>
         </div>
-      </div>
+      </header>
       <div className="sc-bar">
         <button
           className="ab"
@@ -216,8 +253,8 @@ export default function Calendar({ loaderData: d }: Route.ComponentProps) {
         </button>
         <b>
           {d.monthly
-            ? d.day.slice(0, 7)
-            : d.first.slice(5) + " – " + d.last.slice(5)}
+            ? Number(d.day.slice(0, 4)) + "년 " + monthNumber + "월"
+            : weekMonth + "월 " + weekNumber + "주 · " + range}
         </b>
         <button
           className="ab"
@@ -227,32 +264,34 @@ export default function Calendar({ loaderData: d }: Route.ComponentProps) {
           <ChevronRight className="ic" />
         </button>
         <button
-          className="btn"
+          className="btn today-filter"
           onClick={() => go({ date: d.today, session: null })}
         >
           오늘
         </button>
-        <Link className="link ml-auto" to="/admin/schedules/list">
-          목록 보기
-        </Link>
-      </div>
-      <div
-        className={
-          "six-chips six-class-filter " + (program ? "has-filter" : "")
-        }
-        aria-label="클래스 필터"
-      >
-        {[{ id: 0, title: "전체" }, ...d.programs].map((c) => (
+        <select
+          className={
+            "schedule-class " + (mode?.kind === "move" ? "" : "web-schedule")
+          }
+          aria-label="클래스 필터"
+          value={program}
+          onChange={(e) => go({ class: e.target.value || null, session: null })}
+        >
+          <option value="">전체 클래스</option>
+          {d.programs.map((c) => (
+            <option key={c.id} value={c.id}>
+              {c.title}
+            </option>
+          ))}
+        </select>
+        {program && !mode && (
           <button
-            key={c.id}
-            aria-pressed={Number(program) === c.id}
-            onClick={() =>
-              go({ class: c.id ? String(c.id) : null, session: null })
-            }
+            className="btn sm mobile-schedule"
+            onClick={() => go({ class: null, session: null })}
           >
-            {c.title}
+            필터 해제
           </button>
-        ))}
+        )}
       </div>
       {mode?.kind === "move" && (
         <div className="six-notice">
@@ -265,89 +304,14 @@ export default function Calendar({ loaderData: d }: Route.ComponentProps) {
       <div className="sc-wrap">
         <div className="six-board">
           {d.monthly ? (
-            <>
-              <div className="mo">
-                {Array.from("월화수목금토일", (x) => (
-                  <div className="h" key={x}>
-                    {x}
-                  </div>
-                ))}
-                {dates.map((day) => {
-                  const sessions = rows.filter((s) => s.date === day);
-                  return (
-                    <div
-                      key={day}
-                      className={
-                        (day === d.today ? "today " : "") +
-                        (day === d.day ? "sel" : "") +
-                        (day >= d.today &&
-                        sessions.length > 0 &&
-                        sessions.every((s) => s.remaining === 0)
-                          ? "all-full"
-                          : "") +
-                        (day.slice(0, 7) !== d.day.slice(0, 7) ? "out" : "")
-                      }
-                    >
-                      <button
-                        className="d"
-                        aria-label={day + " 회차"}
-                        onClick={() =>
-                          go({
-                            date: day,
-                            session:
-                              sessions.length === 1 && !mode
-                                ? sessionKey(sessions[0])
-                                : null,
-                          })
-                        }
-                      >
-                        {+day.slice(-2)}
-                      </button>
-                      {sessions.slice(0, 3).map((s) => (
-                        <button
-                          className="ln"
-                          disabled={!possible(s)}
-                          key={sessionKey(s)}
-                          onClick={() => choose(s)}
-                        >
-                          <i className="dot water" />
-                          {clock(s.start)} {s.title}
-                        </button>
-                      ))}
-                      {!!sessions.length && (
-                        <small className="month-count">
-                          {sessions.length}회
-                        </small>
-                      )}
-                      {sessions.length > 3 && (
-                        <button
-                          className="link month-more"
-                          onClick={() => go({ date: day, session: null })}
-                        >
-                          +{sessions.length - 3}
-                        </button>
-                      )}
-                    </div>
-                  );
-                })}
-              </div>
-              <div className="six-day-list">
-                {rows
-                  .filter((s) => s.date === d.day)
-                  .map((s) => (
-                    <button
-                      className="rrow"
-                      key={sessionKey(s)}
-                      disabled={!possible(s)}
-                      onClick={() => choose(s)}
-                    >
-                      <b>{clock(s.start)}</b>
-                      <span className="nm">{s.title}</span>
-                      {s.booked}/{s.capacity}명 ›
-                    </button>
-                  ))}
-              </div>
-            </>
+            <MonthBoard
+              dates={dates}
+              sessions={rows}
+              day={d.day}
+              today={d.today}
+              daysOff={d.daysOff}
+              onDay={openDay}
+            />
           ) : (
             <WeekBoard
               first={d.first}
@@ -361,148 +325,63 @@ export default function Calendar({ loaderData: d }: Route.ComponentProps) {
             />
           )}
         </div>
-        <aside className="card panel six-roster">
-          <div className="panel-head">
-            <div>
-              <h3>{selected?.title ?? "회차 명단"}</h3>
-              <p>
-                {selected
-                  ? selected.date +
-                    " · " +
-                    clock(selected.start) +
-                    "–" +
-                    clock(selected.end) +
-                    " · " +
-                    selected.teacher
-                  : "보드에서 회차를 선택하세요."}
+        <aside
+          className={
+            "schedule-panel" + (!selected && !d.monthly ? " no-selection" : "")
+          }
+        >
+          {d.monthly && !selected && (
+            <DaySessions
+              date={d.day}
+              rows={dayRows}
+              possible={possible}
+              select={(s) => {
+                if (mode?.kind === "move") {
+                  choose(s);
+                  return;
+                }
+                const mobile = window.matchMedia("(max-width:767px)").matches;
+                go({
+                  date: s.date,
+                  session: sessionKey(s),
+                  view: mobile ? "month" : "week",
+                  roster: mobile ? "full" : null,
+                });
+              }}
+            />
+          )}
+          {selected ? (
+            <SessionRoster
+              key={sessionKey(selected)}
+              session={selected}
+              students={d.candidates}
+              full={full}
+              now={d.now}
+              fields={fields(selected)}
+              moving={!!mode}
+              onFull={() => go({ roster: "full" })}
+              onBack={() =>
+                go({ session: d.monthly ? null : sessionKey(selected) })
+              }
+              onAction={(kind, member, scope) => {
+                setMode({ kind, source: selected, member, scope });
+                setTarget(null);
+                if (kind === "move") {
+                  go({
+                    view: d.monthly ? "month" : "week",
+                    date: selected.date,
+                    session: d.monthly ? null : sessionKey(selected),
+                    class: d.monthly ? String(selected.program) : program,
+                  });
+                }
+              }}
+            />
+          ) : (
+            !d.monthly && (
+              <p className="hint">
+                칸을 누르면 그 회차 명단이 열려요 · 빈 칸(–)은 타임이 없는 날
               </p>
-            </div>
-          </div>
-          {selected && (
-            <>
-              <div className="six-cap">
-                <Meter session={selected} />
-                <b>
-                  {selected.booked}/{selected.capacity}명
-                </b>
-              </div>
-              <div className="six-names">
-                {selected.members.map((m) => (
-                  <div className="rrow" key={m.id}>
-                    <span className="avatar">{m.name.slice(0, 1)}</span>
-                    <span className="nm">{m.name}</span>
-                    {selected.start > d.now ? (
-                      <>
-                        <button
-                          className="link"
-                          onClick={() =>
-                            setMode({
-                              kind: "move",
-                              source: selected,
-                              member: m,
-                            })
-                          }
-                        >
-                          이동
-                        </button>
-                        <button
-                          className="link"
-                          onClick={() =>
-                            setMode({
-                              kind: "cancel",
-                              source: selected,
-                              member: m,
-                            })
-                          }
-                        >
-                          취소
-                        </button>
-                      </>
-                    ) : (
-                      <small>
-                        {m.status === "ABSENT"
-                          ? "결석"
-                          : m.status === "PRESENT"
-                            ? "출석"
-                            : "미확인"}
-                      </small>
-                    )}
-                  </div>
-                ))}
-              </div>
-              {!selected.members.length && (
-                <p className="six-empty">예약한 수강생이 없습니다.</p>
-              )}
-              {selected.start > d.now && !mode ? (
-                <button
-                  className="btn primary"
-                  disabled={!selected.remaining}
-                  onClick={() => setAdding(!adding)}
-                >
-                  {adding
-                    ? "닫기"
-                    : selected.remaining
-                      ? "수강생 추가"
-                      : "마감"}
-                </button>
-              ) : (
-                selected.start <= d.now && (
-                  <Link className="btn" to={attHref(selected)}>
-                    출결 처리
-                  </Link>
-                )
-              )}
-              {adding && (
-                <f.Form
-                  key={sessionKey(selected)}
-                  method="post"
-                  action="/api/admin/schedules/create"
-                  className="six-form"
-                  onSubmit={() => setMessage("")}
-                >
-                  {fields(selected)}
-                  <input type="hidden" name="inline" value="1" />
-                  <h4>추가 가능한 수강생</h4>
-                  <div className="six-chips">
-                    {d.candidates.map((c) => (
-                      <label key={c.id}>
-                        <input
-                          type="checkbox"
-                          name="student_ids"
-                          value={c.id}
-                          checked={marked.includes(c.id)}
-                          disabled={
-                            !marked.includes(c.id) &&
-                            marked.length >= selected.remaining
-                          }
-                          onChange={(e) =>
-                            setMarked(
-                              e.target.checked
-                                ? [...marked, c.id]
-                                : marked.filter((id) => id !== c.id),
-                            )
-                          }
-                        />
-                        {c.name}
-                      </label>
-                    ))}
-                  </div>
-                  {!d.candidates.length && (
-                    <p>추가 가능한 수강생이 없습니다.</p>
-                  )}
-                  <label>
-                    <input type="checkbox" name="is_recurring" value="true" />{" "}
-                    매주 반복
-                  </label>
-                  <button
-                    className="btn primary"
-                    disabled={!marked.length || busy}
-                  >
-                    {marked.length}명 예약 저장
-                  </button>
-                </f.Form>
-              )}
-            </>
+            )
           )}
         </aside>
       </div>
@@ -517,7 +396,7 @@ export default function Calendar({ loaderData: d }: Route.ComponentProps) {
           }
         }}
       >
-        <DialogContent>
+        <DialogContent className="schedule-sheet">
           <DialogHeader>
             <DialogTitle>
               {mode?.kind === "move" ? "예약 이동" : "예약 취소"} 확인
@@ -545,17 +424,14 @@ export default function Calendar({ loaderData: d }: Route.ComponentProps) {
                 value={mode.member.studentId}
               />
               {target && fields(target)}
-              <label>
-                적용 범위{" "}
-                <select
-                  name={mode.kind === "move" ? "update_scope" : "delete_scope"}
-                >
-                  <option value="single">이 회차만</option>
-                  {mode.member.recurring && (
-                    <option value="future">이 회차와 이후 반복 일정</option>
-                  )}
-                </select>
-              </label>
+              <input
+                type="hidden"
+                name={mode.kind === "move" ? "update_scope" : "delete_scope"}
+                value={mode.scope}
+              />
+              <p>
+                {mode.scope === "future" ? "이 회차와 이후 회차" : "이 회차만"}
+              </p>
               {f.data?.error && <p role="alert">{f.data.error}</p>}
               <DialogFooter>
                 <Button

@@ -50,7 +50,7 @@ export default function StudentInviteDialog({
 
   return (
     <Dialog open onOpenChange={(open) => !open && onClose()}>
-      <DialogContent>
+      <DialogContent className="admin-sheet">
         <DialogHeader>
           <DialogTitle>수강생 초대 링크</DialogTitle>
           <DialogDescription>

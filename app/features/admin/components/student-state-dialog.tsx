@@ -60,7 +60,7 @@ function StudentStateConfirmation({ studentId, studentName, kind }: Props) {
   const busy = lookup.state !== "idle" || mutation.state !== "idle";
   const error = mutation.data?.error ?? lookup.data?.error;
   return (
-    <DialogContent>
+    <DialogContent className="admin-sheet">
       <DialogHeader>
         <DialogTitle>수강생 {label} 처리</DialogTitle>
         <DialogDescription>

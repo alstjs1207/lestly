@@ -19,7 +19,7 @@ const policy = {
   leadMinutes: 60,
   bookingWindow: { mode: "monthly", openingDay: 25 },
 };
-async function render(id, path, fixture) {
+async function render(id, path, fixture, search = "") {
   const route = build.routes[id];
   assert.equal(typeof route?.module.default, "function", id);
   const handler = createStaticHandler([
@@ -31,7 +31,7 @@ async function render(id, path, fixture) {
     },
   ]);
   const context = await handler.query(
-    new Request(`https://lestly.test${path}`),
+    new Request(`https://lestly.test${path}${search}`),
   );
   assert.ok(!(context instanceof Response));
   assert.equal(context.errors, null);
@@ -233,6 +233,67 @@ const newClass = await render(
 assert.match(newClass, /name="duration_minutes"[^>]*value="50"/);
 assert.match(newClass, /name="max_capacity"[^>]*value="7"/);
 assert.match(newClass, /기존 클래스는 유지/);
+const date = "2026-12-12";
+const session = {
+  program: 1,
+  title: "토요 정규반",
+  teacher: "담당 강사",
+  date,
+  start: date + "T01:00:00Z",
+  end: date + "T02:00:00Z",
+  regular: true,
+  capacity: 5,
+  booked: 1,
+  remaining: 4,
+  members: [
+    { id: 1, studentId: "a", name: "예약 회원", recurring: true },
+    { id: 2, studentId: "b", name: "취소 기록", cancelled: true },
+  ],
+};
+const calendarData = {
+  now: date + "T00:00:00Z",
+  day: date,
+  today: date,
+  first: "2026-12-07",
+  last: "2026-12-13",
+  sessions: [session],
+  selected: session,
+  monthly: false,
+  daysOff: [0],
+  programs: [{ id: 1, title: session.title, active: true }],
+  candidates: [
+    {
+      id: "c",
+      name: "미예약 회원",
+      phone: "",
+      type: "성인",
+      reason: "시간 겹침",
+    },
+  ],
+};
+async function calendarMarkup(values, search = "") {
+  const html = await render(
+    "features/admin/screens/schedules/calendar",
+    "/admin/schedules",
+    { ...calendarData, ...values },
+    search,
+  );
+  return html.split("<script")[0];
+}
+const week = await calendarMarkup({});
+assert.match(week, /aria-label="2026-12-12 토요 정규반 명단"/);
+assert.match(week, /예약됨 1명/);
+assert.match(week, /예약 회원<small>매주 토/);
+assert.match(week, /수강 중 · 예약 안 됨/);
+assert.match(week, /disabled=""[^>]*>미예약 회원<small>시간 겹침/);
+assert.doesNotMatch(week, /취소 기록/);
+const month = await calendarMarkup({ monthly: true, selected: undefined });
+assert.match(month, /class="mcal tnum mobile-schedule"/);
+assert.match(month, /class="mo tnum web-schedule"/);
+assert.match(month, /회차 1개 · 수강생 1명/);
+const roster = await calendarMarkup({ monthly: true }, "?roster=full");
+assert.match(roster, /full-roster month-view/);
+assert.match(roster, /aria-label="일정으로 돌아가기"/);
 console.log(
   "Booking policy SSR passed: settings preview, minute bookings, admin create and unchanged legacy duration/start.",
 );

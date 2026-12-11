@@ -81,7 +81,7 @@ export default function ProgramDetailScreen({
   const deleteFetcher = useFetcher<{ success: false; error?: string }>();
 
   return (
-    <div className="space-y-6">
+    <div className="class-detail space-y-6">
       <div className="flex flex-col gap-4 md:flex-row md:items-center md:justify-between">
         <div className="flex items-center gap-4">
           <Button variant="ghost" size="icon" asChild>
@@ -136,7 +136,7 @@ export default function ProgramDetailScreen({
                   <span className="hidden md:inline">삭제</span>
                 </Button>
               </DialogTrigger>
-              <DialogContent>
+              <DialogContent className="admin-sheet">
                 <DialogHeader>
                   <DialogTitle>클래스 삭제</DialogTitle>
                   <DialogDescription>

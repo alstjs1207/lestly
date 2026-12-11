@@ -86,7 +86,7 @@ export default function ProgramListScreen({
   };
 
   return (
-    <div className="space-y-6">
+    <div className="catalog-index space-y-6">
       <div className="flex flex-col gap-4 md:flex-row md:items-center md:justify-between">
         <div>
           <h1 className="text-xl font-bold md:text-2xl">클래스 관리</h1>
@@ -97,12 +97,14 @@ export default function ProgramListScreen({
         <Button className="min-h-11" asChild>
           <Link to="/admin/programs/new">
             <PlusIcon className="mr-2 h-4 w-4" />
-            <span>클래스 등록</span>
+            <span>
+              <span className="hidden md:inline">클래스 </span>등록
+            </span>
           </Link>
         </Button>
       </div>
 
-      <div className="flex items-center gap-4">
+      <div className="hidden items-center gap-4 md:flex">
         <Select
           value={searchParams.get("status") || "all"}
           onValueChange={handleStatusFilter}
@@ -119,18 +121,40 @@ export default function ProgramListScreen({
         </Select>
       </div>
 
+      <div className="catalog-filters md:hidden" aria-label="클래스 상태">
+        {["all", "ACTIVE", "DRAFT", "ARCHIVED"].map((status) => (
+          <button
+            key={status}
+            className="chipf"
+            aria-pressed={(searchParams.get("status") || "all") === status}
+            onClick={() => handleStatusFilter(status)}
+          >
+            {statusLabels[status]?.label ?? "전체"}
+          </button>
+        ))}
+      </div>
       <div className="six-mobile-list">
         {programs.map((c) => (
           <Link key={c.program_id} to={"/admin/programs/" + c.program_id}>
-            <i className="dot water" />
+            <i
+              className={"dot " + (c.status === "ARCHIVED" ? "ended" : "water")}
+            />
             <span>
-              <b>{c.title}</b>
+              <b>{c.title}</b>{" "}
+              <span className="six-tag">{statusLabels[c.status]?.label}</span>
               <small>
-                {c.instructor?.name || "강사 미지정"} · {c.duration_minutes}분 ·
-                정원 {c.max_capacity}명
+                {c.instructor?.name || "강사 미지정"} ·{" "}
+                {c.status === "ARCHIVED"
+                  ? "스케줄 " + (scheduleCounts[c.program_id] || 0)
+                  : (c.weekly_starts
+                      ? "주 " + c.weekly_starts.length + "타임"
+                      : "수업 " + c.duration_minutes + "분") +
+                    " · 정원 " +
+                    c.max_capacity}
+                {c.price ? " · " + c.price.toLocaleString("ko-KR") + "원" : ""}
               </small>
             </span>
-            <span className="six-tag">{statusLabels[c.status]?.label}</span>
+            <span aria-hidden="true">›</span>
           </Link>
         ))}
         {!programs.length && <p>등록된 클래스가 없습니다.</p>}

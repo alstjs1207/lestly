@@ -120,7 +120,7 @@ export default function StudentDetailScreen({
   const [copyError, setCopyError] = useState(false);
 
   return (
-    <div className="space-y-6">
+    <div className="student-detail space-y-6">
       <div className="flex flex-col gap-4 md:flex-row md:items-center md:justify-between">
         <div className="flex items-center gap-4">
           <Button variant="ghost" size="icon" asChild>
@@ -217,7 +217,7 @@ export default function StudentDetailScreen({
           일정을 복사하지 못했습니다. 브라우저의 클립보드 권한을 확인해 주세요.
         </p>
       )}
-      <div className="grid gap-6 md:grid-cols-2">
+      <div className="student-facts grid gap-6 md:grid-cols-2">
         <Card>
           <CardHeader>
             <CardTitle>기본 정보</CardTitle>

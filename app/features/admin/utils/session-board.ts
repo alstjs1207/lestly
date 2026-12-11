@@ -7,6 +7,7 @@ export type BoardMember = {
   status: string;
   version: number;
   recurring: boolean;
+  cancelled?: boolean;
 };
 export type AdminSession = {
   program: number;

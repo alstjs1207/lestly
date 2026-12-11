@@ -43,7 +43,11 @@ export function SettingsSection({
   const result = !busy && fetcher.data !== dismissed ? fetcher.data : undefined;
   const hidePreviousFeedback = () => setDismissed(fetcher.data);
   return (
-    <section id={id} aria-labelledby={`${id}-title`} className="scroll-mt-24">
+    <section
+      id={id}
+      aria-labelledby={`${id}-title`}
+      className="settings-card scroll-mt-24"
+    >
       <Card className="gap-0 overflow-hidden py-0">
         <CardHeader className="bg-muted/25 border-b px-4 py-5 sm:px-6">
           <div className="mb-2 flex flex-wrap items-center justify-between gap-3">

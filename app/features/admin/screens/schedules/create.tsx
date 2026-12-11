@@ -43,7 +43,7 @@ export default function ScheduleCreateScreen({
   const defaultStudentId = searchParams.get("studentId") || undefined;
 
   return (
-    <div className="space-y-6">
+    <div className="schedule-create-page space-y-6">
       <header className="schedule-create-heading flex min-h-11 items-center gap-2.5 md:gap-4">
         <Button variant="ghost" size="icon" asChild>
           <Link to="/admin/schedules" aria-label="일정 관리로 돌아가기">

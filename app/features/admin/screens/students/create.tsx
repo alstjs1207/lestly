@@ -29,7 +29,7 @@ export default function StudentCreateScreen({
   loaderData,
 }: Route.ComponentProps) {
   return (
-    <div className="space-y-6">
+    <div className="admin-record-form space-y-6">
       <div className="flex flex-wrap items-center gap-4">
         <Button variant="ghost" size="icon" asChild>
           <Link to="/admin/students">

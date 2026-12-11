@@ -51,6 +51,7 @@ export default function InlineInstructorDialog({
       }}
     >
       <DialogContent
+        className="admin-sheet"
         onCloseAutoFocus={(event) => {
           event.preventDefault();
           onCloseAutoFocus();

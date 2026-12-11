@@ -138,7 +138,7 @@ export default function InstructorDetail({
         </div>
       </div>
       <Dialog open={open} onOpenChange={setOpen}>
-        <DialogContent>
+        <DialogContent className="admin-sheet">
           <DialogHeader>
             <DialogTitle>강사 삭제</DialogTitle>
             <DialogDescription>

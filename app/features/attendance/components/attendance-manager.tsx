@@ -150,12 +150,35 @@ function AttendanceEditor({
   const totalPages = Math.max(1, Math.ceil(totalCount / 50));
 
   return (
-    <div className="mx-auto max-w-5xl space-y-6">
-      <div>
+    <div className="attendance-page mx-auto max-w-5xl space-y-6">
+      <div className="attendance-heading">
         <h1 className="flex items-center gap-2 text-xl font-bold md:text-2xl">
           <ClipboardCheckIcon className="text-primary size-6" />
-          출결 관리
+          <span className="md:hidden">출결</span>
+          <span className="hidden md:inline">출결 관리</span>
         </h1>
+        <Button
+          variant="outline"
+          className="min-h-11"
+          disabled={busy || pending.length === 0}
+          onClick={() =>
+            setDraft((current) => ({
+              ...current,
+              ...Object.fromEntries(
+                pending.map((s) => [
+                  s.schedule_id,
+                  {
+                    status: "PRESENT",
+                    version:
+                      current[s.schedule_id]?.version ?? s.attendance_version,
+                  },
+                ]),
+              ),
+            }))
+          }
+        >
+          미확인 {pending.length}건 모두 출석
+        </Button>
         <p className="text-muted-foreground mt-1 text-sm">
           지난 수업도 출결을 입력할 수 있습니다. 결석자는 해당 예약만 취소하며
           기록은 남습니다.
@@ -481,33 +504,6 @@ function AttendanceEditor({
           </Button>
         </div>
       )}
-      <div className="flex flex-wrap items-center justify-between gap-3">
-        <Button
-          variant="outline"
-          className="min-h-11"
-          disabled={busy || pending.length === 0}
-          onClick={() =>
-            setDraft((current) => ({
-              ...current,
-              ...Object.fromEntries(
-                pending.map((s) => [
-                  s.schedule_id,
-                  {
-                    status: "PRESENT",
-                    version:
-                      current[s.schedule_id]?.version ?? s.attendance_version,
-                  },
-                ]),
-              ),
-            }))
-          }
-        >
-          미확인 {pending.length}건 모두 출석
-        </Button>
-        <p className="text-muted-foreground text-xs">
-          미확인은 자동 결석 처리되지 않습니다.
-        </p>
-      </div>
       {fetcher.data && !fetcher.data.success && (
         <div
           className="text-destructive border-destructive/30 rounded-lg border p-3"
@@ -528,7 +524,10 @@ function AttendanceEditor({
           </Button>
         </div>
       )}
-      <div className="bg-background flex flex-wrap items-center justify-between gap-3 rounded-xl border p-4 shadow-sm md:sticky md:bottom-3 md:z-20">
+      <div
+        data-changed={changes.length > 0}
+        className="attendance-save bg-background flex flex-wrap items-center justify-between gap-3 rounded-xl border p-4 shadow-sm md:sticky md:bottom-3 md:z-20"
+      >
         <div>
           <p className="text-sm font-medium">
             {changes.length

@@ -19,6 +19,7 @@ export function BookingWindowFields({
   now: string;
   busy: boolean;
 }) {
+  const [pickerOpen, setPickerOpen] = useState(false);
   const [mode, setMode] = useState(window.mode);
   const [openingDay, setOpeningDay] = useState(
     window.mode === "monthly" ? String(window.openingDay) : "25",
@@ -86,8 +87,36 @@ export function BookingWindowFields({
             required
             value={openingDay}
             onChange={(e) => setOpeningDay(e.target.value)}
-            className="max-w-xs"
+            className="hidden max-w-xs md:block"
           />
+          <div className="booking-day-picker md:hidden">
+            <button
+              type="button"
+              className="btn"
+              aria-expanded={pickerOpen}
+              onClick={() => setPickerOpen(!pickerOpen)}
+            >
+              매월 {openingDay}일
+            </button>
+            {pickerOpen && (
+              <label>
+                매월{" "}
+                <select
+                  aria-label="다음 달 예약 오픈일 선택"
+                  size={5}
+                  value={openingDay}
+                  onChange={(e) => setOpeningDay(e.target.value)}
+                >
+                  {Array.from({ length: 31 }, (_, i) => (
+                    <option key={i} value={i + 1}>
+                      {i + 1}
+                    </option>
+                  ))}
+                </select>{" "}
+                일
+              </label>
+            )}
+          </div>
           <p className="text-muted-foreground text-xs">
             매월 지정일 00시(한국 시간)에 열립니다. 해당 날짜가 없는 달에는
             말일에 열립니다. 이번 달의 남은 수업도 신청할 수 있습니다.

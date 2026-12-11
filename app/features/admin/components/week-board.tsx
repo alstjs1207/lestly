@@ -74,25 +74,47 @@ export function WeekBoard({
   return (
     <div className={"six-week " + (compact ? "mini" : "wk-v2")}>
       <div className={"tb tnum " + (compact ? "compact" : "calendar-grid")}>
-        <div />
-        {dates.map((d, i) => (
-          <div
-            key={d}
-            className={
-              "tb-dh " + (d === today ? "today" : d < today ? "past" : "")
-            }
-          >
-            <span>{"월화수목금토일"[i]}</span>
-            <b>{Number(d.slice(-2))}</b>
-          </div>
-        ))}
+        <div>{!compact && <span className="web-schedule">타임</span>}</div>
+        {dates.map((d, i) => {
+          const daySessions = sessions.filter((s) => s.date === d);
+          const single = daySessions.length === 1 ? daySessions[0] : undefined;
+          const className =
+            "tb-dh " + (d === today ? "today" : d < today ? "past" : "");
+          const label = (
+            <>
+              <span>{"월화수목금토일"[i]}</span>
+              <b>{Number(d.slice(-2))}</b>
+            </>
+          );
+          return single && onSelect ? (
+            <button
+              type="button"
+              key={d}
+              className={className}
+              aria-label={d + " " + single.title + " 명단"}
+              disabled={canSelect && !canSelect(single)}
+              onClick={() => onSelect(single)}
+            >
+              {label}
+            </button>
+          ) : (
+            <div key={d} className={className}>
+              {label}
+            </div>
+          );
+        })}
         {[...rows.entries()]
           .sort(([a], [b]) => a.localeCompare(b))
           .map(([k, r]) => (
             <Fragment key={k}>
               <div className="tb-rh">
                 <b>{r.label}</b>
-                {!compact && <small>{r.title}</small>}
+                {!compact && (
+                  <small>
+                    <i className="dot water" />
+                    {r.title}
+                  </small>
+                )}
               </div>
               {dates.map((d, i) => {
                 const s = r.cells.get(d);
@@ -126,7 +148,11 @@ export function WeekBoard({
                     </span>
                     {!compact && (
                       <span className="lab">
-                        {s.remaining ? s.remaining + "자리" : "마감"}
+                        {value === "진행 중"
+                          ? "진행 중"
+                          : s.remaining
+                            ? s.remaining + "자리"
+                            : "마감"}
                       </span>
                     )}
                     <Meter session={s} thin />

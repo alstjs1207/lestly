@@ -3,8 +3,6 @@ import type { Route } from "./+types/list";
 import {
   ChevronRightIcon,
   LinkIcon,
-  ListFilterIcon,
-  RotateCcwIcon,
   SearchIcon,
   UserPlusIcon,
 } from "lucide-react";
@@ -197,12 +195,22 @@ export default function StudentListScreen({
   };
 
   return (
-    <div className="space-y-6">
+    <div className="students-index space-y-6">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div>
-          <h1 className="text-xl font-bold md:text-2xl">수강생 관리</h1>
+          <h1 className="text-xl font-bold md:text-2xl">
+            수강생<span className="hidden md:inline"> 관리</span>
+          </h1>
           <p className="text-muted-foreground mt-0.5 text-sm">
-            총 {totalCount}명의 수강생이 등록되어 있습니다.
+            <span className="md:hidden">
+              {mobileStateFilters.find(
+                (f) => f.value === (searchParams.get("state") || "NORMAL"),
+              )?.label ?? "전체"}{" "}
+              {totalCount}명
+            </span>
+            <span className="hidden md:inline">
+              총 {totalCount}명의 수강생이 등록되어 있습니다.
+            </span>
           </p>
         </div>
         <div className="flex items-center gap-2">
@@ -219,7 +227,9 @@ export default function StudentListScreen({
           >
             <Link to="/admin/students/new">
               <UserPlusIcon className="mr-1.5 h-4 w-4" />
-              <span>수강생 등록</span>
+              <span>
+                <span className="hidden md:inline">수강생 </span>등록
+              </span>
             </Link>
           </Button>
         </div>
@@ -280,69 +290,32 @@ export default function StudentListScreen({
           </Select>
         </div>
 
-        <div className="space-y-2 md:hidden">
-          <div className="flex items-center justify-between">
-            <div className="flex items-center gap-1.5 text-sm font-medium">
-              <ListFilterIcon className="size-4" aria-hidden="true" />
-              필터
-              {activeFilterCount > 0 && (
-                <Badge variant="secondary" className="rounded-full px-1.5">
-                  {activeFilterCount}
-                </Badge>
-              )}
-            </div>
-            {hasSearchOrFilters && (
-              <Button
-                type="button"
-                variant="ghost"
-                size="sm"
-                className="text-muted-foreground min-h-9"
-                onClick={clearSearchAndFilters}
-              >
-                <RotateCcwIcon className="size-3.5" aria-hidden="true" />
-                초기화
-              </Button>
-            )}
-          </div>
-          <div className="-mx-4 flex gap-2 overflow-x-auto px-4 pb-1 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
-            {mobileStateFilters.map((filter) => {
-              const active =
-                (searchParams.get("state") || "NORMAL") === filter.value;
-              return (
-                <Button
-                  key={filter.value}
-                  type="button"
-                  variant={active ? "default" : "outline"}
-                  size="sm"
-                  className="min-h-10 shrink-0 rounded-full"
-                  onClick={() => handleStateFilter(filter.value)}
-                >
-                  {filter.label}
-                </Button>
-              );
-            })}
-            <span className="bg-border my-1 w-px shrink-0" aria-hidden="true" />
-            {mobileTypeFilters.map((filter) => {
-              const active = searchParams.get("type") === filter.value;
-              return (
-                <Button
-                  key={filter.value}
-                  type="button"
-                  variant={active ? "secondary" : "outline"}
-                  size="sm"
-                  className="min-h-10 shrink-0 rounded-full"
-                  onClick={() =>
-                    handleTypeFilter(active ? "all" : filter.value)
-                  }
-                >
-                  {filter.label}
-                </Button>
-              );
-            })}
-          </div>
+        <div className="catalog-filters md:hidden" aria-label="수강생 필터">
+          {mobileStateFilters.map((f) => (
+            <button
+              className="chipf"
+              key={f.value}
+              aria-pressed={(searchParams.get("state") || "NORMAL") === f.value}
+              onClick={() => handleStateFilter(f.value)}
+            >
+              {f.label}
+            </button>
+          ))}
+          <select
+            className="chipf"
+            aria-label="수강생 유형"
+            value={searchParams.get("type") || "all"}
+            onChange={(e) => handleTypeFilter(e.target.value)}
+          >
+            <option value="all">유형</option>
+            {mobileTypeFilters.map((f) => (
+              <option key={f.value} value={f.value}>
+                {f.label}
+              </option>
+            ))}
+          </select>
         </div>
       </div>
-
       <div className="space-y-3 md:hidden">
         {students.length === 0 ? (
           <div className="bg-card rounded-xl border">
