@@ -63,7 +63,9 @@ export async function loader({ request }: Route.LoaderArgs) {
   )
     return data({ key, slots: null, bookingPolicy }, { status: 400, headers });
   const [disabledTimes, disabledDays] = await Promise.all([
-    getDisabledBookingTimes(client, { organizationId }),
+    bookingPolicy.weeklyStarts
+      ? []
+      : getDisabledBookingTimes(client, { organizationId }),
     getDisabledBookingDays(client, { organizationId }),
   ]);
   // Still return the newest policy when a previously open date has closed,

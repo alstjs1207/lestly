@@ -73,8 +73,6 @@ export default function ScheduleForm({
   const fetcher = useFetcher<{
     success: boolean;
     error?: string;
-    partial?: boolean;
-    createdStudentIds?: string[];
   }>();
   const isSubmitting = fetcher.state !== "idle";
   const [isRecurring, setIsRecurring] = useState(
@@ -87,6 +85,8 @@ export default function ScheduleForm({
   const [selectedTime, setSelectedTime] = useState(
     defaultValues?.start_time || "",
   );
+  const [extraTimes, setExtraTimes] = useState<string[]>([]);
+  const [manualTime, setManualTime] = useState(false);
   const [selectedDate, setSelectedDate] = useState(defaultValues?.date || "");
   const [selectedDuration, setSelectedDuration] = useState(
     defaultValues?.duration ||
@@ -160,12 +160,6 @@ export default function ScheduleForm({
   useEffect(() => {
     if (fetcher.data && !fetcher.data.success && fetcher.data.error) {
       setErrorMessage(fetcher.data.error);
-      if (fetcher.data.partial && fetcher.data.createdStudentIds) {
-        const created = new Set(fetcher.data.createdStudentIds);
-        setSelectedStudents(
-          (previous) => new Set([...previous].filter((id) => !created.has(id))),
-        );
-      }
     }
   }, [fetcher.data]);
 
@@ -174,10 +168,12 @@ export default function ScheduleForm({
       ? "/api/admin/schedules/create"
       : `/api/admin/schedules/${defaultValues?.schedule_id}/update`;
 
-  const timeSlots = bookingStartTimes(bookingPolicy).map((value) => ({
-    label: value,
-    value,
-  }));
+  const timeSlots = bookingStartTimes(bookingPolicy, selectedDate).map(
+    (value) => ({
+      label: value,
+      value,
+    }),
+  );
   if (
     defaultValues?.start_time &&
     !timeSlots.some((s) => s.value === defaultValues.start_time)
@@ -364,7 +360,11 @@ export default function ScheduleForm({
               <Select
                 name="program_id"
                 value={selectedProgramId}
-                onValueChange={setSelectedProgramId}
+                onValueChange={(id) => {
+                  setSelectedProgramId(id);
+                  setExtraTimes([]);
+                  setSelectedTime("");
+                }}
                 required
               >
                 <SelectTrigger id="program_id" className="h-11 w-full md:h-9">
@@ -405,20 +405,119 @@ export default function ScheduleForm({
               type="date"
               required
               value={selectedDate}
-              onChange={(event) => setSelectedDate(event.target.value)}
+              onChange={(event) => {
+                setSelectedDate(event.target.value);
+                setExtraTimes([]);
+              }}
               className="h-11"
             />
           </div>
 
           <div className="space-y-2 md:col-span-2">
             <Label>시작 시간 *</Label>
-            <div className="space-y-3 md:hidden">
-              <div>
-                <p className="text-muted-foreground mb-2 text-xs font-medium">
-                  빠른 시간 선택
-                </p>
-                <div className="grid grid-cols-4 gap-2">
-                  {quickTimeSlots.map((slot) => (
+            {mode === "create" ? (
+              <>
+                <label className="block">
+                  <input
+                    type="checkbox"
+                    checked={manualTime}
+                    onChange={(e) => {
+                      setManualTime(e.target.checked);
+                      setSelectedDuration(
+                        String(bookingPolicy.defaultDurationMinutes),
+                      );
+                      setSelectedTime("");
+                      setExtraTimes([]);
+                    }}
+                  />{" "}
+                  타임 외 시간 직접 입력
+                </label>
+                <input
+                  type="hidden"
+                  name="time_mode"
+                  value={
+                    bookingPolicy.weeklyStarts && !manualTime
+                      ? "regular"
+                      : "manual"
+                  }
+                />
+                {manualTime ? (
+                  <Input
+                    type="time"
+                    required
+                    name="start_time"
+                    value={selectedTime}
+                    onChange={(e) => setSelectedTime(e.target.value)}
+                  />
+                ) : (
+                  <div className="flex flex-wrap gap-2">
+                    {timeSlots.map(({ value }) => (
+                      <label key={value} className="rounded border p-2">
+                        <input
+                          type="checkbox"
+                          name="start_time"
+                          value={value}
+                          checked={extraTimes.includes(value)}
+                          onChange={(e) =>
+                            setExtraTimes(
+                              e.target.checked
+                                ? [...extraTimes, value]
+                                : extraTimes.filter((t) => t !== value),
+                            )
+                          }
+                        />{" "}
+                        {value}
+                      </label>
+                    ))}
+                    {timeSlots.length === 0 && (
+                      <p>이 요일에는 정규 타임이 없습니다.</p>
+                    )}
+                  </div>
+                )}
+              </>
+            ) : (
+              <>
+                {" "}
+                <div className="space-y-3 md:hidden">
+                  <div>
+                    <p className="text-muted-foreground mb-2 text-xs font-medium">
+                      빠른 시간 선택
+                    </p>
+                    <div className="grid grid-cols-4 gap-2">
+                      {quickTimeSlots.map((slot) => (
+                        <Button
+                          key={slot.value}
+                          type="button"
+                          variant={
+                            selectedTime === slot.value ? "default" : "outline"
+                          }
+                          size="sm"
+                          onClick={() => setSelectedTime(slot.value)}
+                          className="min-h-11 px-2 tabular-nums"
+                        >
+                          {slot.label}
+                        </Button>
+                      ))}
+                    </div>
+                  </div>
+                  <p className="text-muted-foreground text-center text-xs">
+                    또는
+                  </p>
+                  <Select value={selectedTime} onValueChange={setSelectedTime}>
+                    <SelectTrigger className="h-11 w-full">
+                      <SelectValue placeholder="전체 시작 시간 보기" />
+                    </SelectTrigger>
+                    <SelectContent>
+                      {timeSlots.map((slot) => (
+                        <SelectItem key={slot.value} value={slot.value}>
+                          {slot.label}
+                        </SelectItem>
+                      ))}
+                    </SelectContent>
+                  </Select>
+                </div>
+                <div className="hidden grid-cols-8 gap-2 md:grid">
+                  {timeSlots.map((slot) => (
                     <Button
                       key={slot.value}
                       type="button"
@@ -427,66 +526,53 @@ export default function ScheduleForm({
                       }
                       size="sm"
                       onClick={() => setSelectedTime(slot.value)}
-                      className="min-h-11 px-2 tabular-nums"
                     >
                       {slot.label}
                     </Button>
                   ))}
                 </div>
-              </div>
-              <p className="text-muted-foreground text-center text-xs">또는</p>
-              <Select value={selectedTime} onValueChange={setSelectedTime}>
-                <SelectTrigger className="h-11 w-full">
-                  <SelectValue placeholder="전체 시작 시간 보기" />
-                </SelectTrigger>
-                <SelectContent>
-                  {timeSlots.map((slot) => (
-                    <SelectItem key={slot.value} value={slot.value}>
-                      {slot.label}
-                    </SelectItem>
-                  ))}
-                </SelectContent>
-              </Select>
-            </div>
-            <div className="hidden grid-cols-8 gap-2 md:grid">
-              {timeSlots.map((slot) => (
-                <Button
-                  key={slot.value}
-                  type="button"
-                  variant={selectedTime === slot.value ? "default" : "outline"}
-                  size="sm"
-                  onClick={() => setSelectedTime(slot.value)}
-                >
-                  {slot.label}
-                </Button>
-              ))}
-            </div>
-            <p className="text-muted-foreground text-xs">
-              시작 시간: {bookingPolicy.firstStart} ~ {bookingPolicy.lastStart}{" "}
-              · {bookingPolicy.startIntervalMinutes}분 간격
-            </p>
-            <input type="hidden" name="start_time" value={selectedTime} />
+                <p className="text-muted-foreground text-xs">
+                  시작 시간: {bookingPolicy.firstStart} ~{" "}
+                  {bookingPolicy.lastStart} ·{" "}
+                  {bookingPolicy.startIntervalMinutes}분 간격
+                </p>
+                <input type="hidden" name="start_time" value={selectedTime} />
+              </>
+            )}
           </div>
 
           <div className="space-y-2">
             <Label htmlFor="duration">수업 길이 *</Label>
-            <Select
-              name="duration_minutes"
-              value={selectedDuration}
-              onValueChange={setSelectedDuration}
-              required
-            >
-              <SelectTrigger id="duration" className="h-11 w-full md:h-9">
-                <SelectValue placeholder="수업 길이 선택" />
-              </SelectTrigger>
-              <SelectContent>
-                {DURATION_OPTIONS.map((option) => (
-                  <SelectItem key={option.value} value={option.value}>
-                    {option.label}
-                  </SelectItem>
-                ))}
-              </SelectContent>
-            </Select>
+            {mode === "create" && manualTime && bookingPolicy.weeklyStarts ? (
+              <Input
+                id="duration"
+                type="number"
+                min="1"
+                max="1440"
+                name="duration_minutes"
+                value={selectedDuration}
+                onChange={(e) => setSelectedDuration(e.target.value)}
+                required
+              />
+            ) : (
+              <Select
+                name="duration_minutes"
+                value={selectedDuration}
+                onValueChange={setSelectedDuration}
+                required
+              >
+                <SelectTrigger id="duration" className="h-11 w-full md:h-9">
+                  <SelectValue placeholder="수업 길이 선택" />
+                </SelectTrigger>
+                <SelectContent>
+                  {DURATION_OPTIONS.map((option) => (
+                    <SelectItem key={option.value} value={option.value}>
+                      {option.label}
+                    </SelectItem>
+                  ))}
+                </SelectContent>
+              </Select>
+            )}
             <p className="text-muted-foreground text-xs">
               허용된 수업 길이를 선택해 주세요. 기존 일정은 이전 길이를 유지할
               수 있습니다.
@@ -577,7 +663,11 @@ export default function ScheduleForm({
             </div>
             <div className="mt-1 flex items-center gap-1 text-sm font-semibold">
               <Clock3Icon className="text-primary size-4" aria-hidden="true" />
-              <span>{selectedTime || "시간 미선택"}</span>
+              <span>
+                {(mode === "create" && !manualTime
+                  ? extraTimes.join(", ")
+                  : selectedTime) || "시간 미선택"}
+              </span>
               {selectedDurationLabel && <span>· {selectedDurationLabel}</span>}
               {selectedProgram && (
                 <span className="text-muted-foreground truncate font-normal">
@@ -601,7 +691,9 @@ export default function ScheduleForm({
               disabled={
                 isSubmitting ||
                 (mode === "create" && selectedStudents.size === 0) ||
-                !selectedTime ||
+                (mode === "create" && !manualTime
+                  ? !extraTimes.length
+                  : !selectedTime) ||
                 !selectedDate ||
                 !selectedProgram
               }

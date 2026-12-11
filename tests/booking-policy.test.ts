@@ -215,3 +215,14 @@ test("resolved policy reads the separate booking window while preserving legacy 
     getBookingPolicy({ from: () => query } as any, { organizationId: "org-a" }),
   );
 });
+
+test("weekly starts use the Korean civil weekday, including explicit closed days", () => {
+  const timed = { ...policy, weeklyStarts: ["6@06:13", "6@07:13", "0@22:45"] };
+  assert.deepEqual(bookingStartTimes(timed, "2026-12-12"), ["06:13", "07:13"]);
+  assert.deepEqual(bookingStartTimes(timed, "2026-12-13"), ["22:45"]);
+  assert.deepEqual(bookingStartTimes(timed, "2026-12-14"), []);
+  assert.deepEqual(
+    bookingStartTimes({ ...timed, weeklyStarts: [] }, "2026-12-12"),
+    [],
+  );
+});

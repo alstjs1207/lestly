@@ -280,8 +280,29 @@ export default function ProgramDetailScreen({
               </div>
             </div>
             <p className="text-muted-foreground text-xs leading-relaxed">
+              {program.weekly_starts != null && (
+                <span className="block">
+                  클래스 시간표 ·{" "}
+                  {program.weekly_starts.length
+                    ? [...program.weekly_starts]
+                        .sort()
+                        .map(
+                          (slot) =>
+                            "일월화수목금토"[Number(slot[0])] +
+                            " " +
+                            slot.slice(2),
+                        )
+                        .join(", ")
+                    : "정규 타임 없음"}
+                </span>
+              )}
               허용 수업 길이:{" "}
-              {program.booking_duration_minutes.map((n) => `${n}분`).join(", ")}
+              {(program.weekly_starts
+                ? [program.duration_minutes]
+                : program.booking_duration_minutes
+              )
+                .map((n) => `${n}분`)
+                .join(", ")}
               . 정원은 이 클래스의 같은 시간대 수업에 적용됩니다. 총 회차는 소개
               정보이며, 반복 예약은 수강생의 수강 종료일까지 생성됩니다.
             </p>

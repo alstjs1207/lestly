@@ -76,6 +76,9 @@ function topicDomains(name) {
     ])
       found.add(d);
   }
+  if (/class-session-foundation|class_session_foundation/.test(name)) {
+    for (const d of ["booking", "catalog", "recurring-schedules"]) found.add(d);
+  }
   if (/attendance/.test(name)) found.add("attendance");
   if (
     /student-(?:management|form|bulk|types|metadata|lifecycle|invite|course-dates)|student-type/.test(
@@ -216,6 +219,7 @@ export function classify(file) {
       44: ["catalog", "access-control"],
       45: ["catalog", "access-control"],
       46: ["public-service", "notifications", "access-control"],
+      47: ["booking", "recurring-schedules", "catalog", "access-control"],
     };
     if (mapping[n]) return mapping[n];
     if (n <= 14)

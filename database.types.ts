@@ -642,6 +642,7 @@ export type Database = {
       }
       programs: {
         Row: {
+          weekly_starts: string[] | null
           booking_duration_minutes: number[]
           cover_image_url: string | null
           created_at: string
@@ -666,6 +667,7 @@ export type Database = {
           updated_at: string
         }
         Insert: {
+          weekly_starts?: string[] | null
           booking_duration_minutes?: number[]
           cover_image_url?: string | null
           created_at?: string
@@ -690,6 +692,7 @@ export type Database = {
           updated_at?: string
         }
         Update: {
+          weekly_starts?: string[] | null
           booking_duration_minutes?: number[]
           cover_image_url?: string | null
           created_at?: string
@@ -1138,6 +1141,40 @@ export type Database = {
       }
 
       save_attendance: { Args: { p_organization_id: string; p_changes: Json }; Returns: number }
+      admin_class_sessions: {
+        Args: {
+          p_org: string
+          p_date: string
+          p_program?: number
+          p_start?: string
+          p_end?: string
+        }
+        Returns: {
+          program_id: number
+          title: string
+          start_time: string
+          end_time: string
+          regular: boolean
+          capacity: number
+          booked: number
+          remaining: number
+          roster: Json
+          candidates: Json
+        }[]
+      }
+      create_admin_booking_batch: {
+        Args: {
+          p_org: string
+          p_program: number
+          p_students: string[]
+          p_date: string
+          p_times: string[]
+          p_minutes: number
+          p_weekly: boolean
+          p_regular: boolean
+        }
+        Returns: undefined
+      }
       create_admin_schedule_series: { Args: { p_org: string; p_student: string; p_program: number | null; p_rows: Json; p_rrule?: string | null }; Returns: undefined }
       update_admin_schedule_batch: { Args: { p_org: string; p_student: string; p_program: number | null; p_rows: Json }; Returns: undefined }
       get_account_auth_context: { Args: Record<string, never>; Returns: Json }

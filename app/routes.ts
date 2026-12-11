@@ -165,6 +165,7 @@ export default [
         ]),
         ...prefix("/schedules", [
           index("features/admin/screens/schedules/calendar.tsx"),
+          route("/sessions", "features/admin/screens/schedules/sessions.tsx"),
           route("/list", "features/admin/screens/schedules/list.tsx"),
           route("/new", "features/admin/screens/schedules/create.tsx"),
           route(

@@ -27,6 +27,7 @@ import {
 } from "./cancellation-policy.mjs";
 import { checkCatalogEntry } from "./catalog-entry.mjs";
 import { checkClassBookingPolicy } from "./class-booking-policy.mjs";
+import { checkClassSessions } from "./class-session-foundation.mjs";
 import { checkConsultDeletion } from "./consult-delete.mjs";
 import {
   checkConsultSecurity,
@@ -2263,6 +2264,21 @@ try {
     studentA,
     source: await readFile(
       new URL("0046_consultation_delete.sql", migrationRoot),
+      "utf8",
+    ),
+  });
+  await checkClassSessions({
+    db,
+    check,
+    asRole,
+    blocked,
+    orgA,
+    orgB,
+    adminA,
+    studentA,
+    managedStudent,
+    source: await readFile(
+      new URL("0047_class_session_foundation.sql", migrationRoot),
       "utf8",
     ),
   });

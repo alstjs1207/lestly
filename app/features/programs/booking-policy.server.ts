@@ -15,7 +15,7 @@ export async function getProgramBookingPolicy(
     client
       .from("programs")
       .select(
-        "program_id,duration_minutes,booking_duration_minutes,max_capacity",
+        "program_id,weekly_starts,duration_minutes,booking_duration_minutes,max_capacity",
       )
       .eq("organization_id", organizationId)
       .eq("program_id", programId)

@@ -84,6 +84,14 @@ const programSchema = z
       (value) => (value == null || value === "" ? null : jsonInput(value)),
       z.array(z.number().int().min(1).max(1440)).min(1).max(48).nullable(),
     ),
+    weekly_starts: z.preprocess(
+      (v) => (v === undefined ? undefined : v === "null" ? null : jsonInput(v)),
+      z
+        .array(z.string().regex(/^[0-6]@(?:[01]\d|2[0-3]):[0-5]\d$/))
+        .refine((a) => new Set(a).size === a.length)
+        .nullable()
+        .optional(),
+    ),
     total_sessions: optionalNumber(1, true, "총 회차"),
     max_capacity: optionalNumber(1, true, "모집 정원"),
     is_public: z.preprocess((value) => value === "on", z.boolean()),
@@ -119,6 +127,7 @@ export function getCatalogFormError(error: z.ZodError) {
     name: "강사명을 입력해 주세요.",
     push_profile_id: "알림을 받을 강사 계정을 선택해 주세요.",
     title: "클래스명을 입력해 주세요.",
+    weekly_starts: "요일별 시작 시각을 HH:MM 형식으로 중복 없이 입력해 주세요.",
     slug: "외부 공개 시 URL 슬러그를 입력해 주세요.",
     career: "경력은 문자열 배열로 입력해 주세요.",
     curriculum: "커리큘럼은 회차, 제목, 설명이 포함된 배열로 입력해 주세요.",

@@ -915,6 +915,13 @@
       ]
     },
     {
+      "path": "app/features/admin/screens/schedules/sessions.tsx",
+      "domains": [
+        "booking",
+        "recurring-schedules"
+      ]
+    },
+    {
       "path": "app/features/admin/screens/settings.tsx",
       "domains": [
         "organization-settings"
@@ -2376,6 +2383,14 @@
       ]
     },
     {
+      "path": "sql/checks/class-session-foundation.mjs",
+      "domains": [
+        "booking",
+        "catalog",
+        "recurring-schedules"
+      ]
+    },
+    {
       "path": "sql/checks/consult-delete.mjs",
       "domains": [
         "public-service"
@@ -2912,6 +2927,15 @@
       ]
     },
     {
+      "path": "sql/migrations/0047_class_session_foundation.sql",
+      "domains": [
+        "access-control",
+        "booking",
+        "catalog",
+        "recurring-schedules"
+      ]
+    },
+    {
       "path": "sql/operations/20261018_schedule_performance.sql",
       "domains": [
         "booking",
@@ -3157,6 +3181,15 @@
         "access-control",
         "catalog",
         "platform"
+      ]
+    },
+    {
+      "path": "sql/operations/20261211_class-session-foundation.mjs",
+      "domains": [
+        "booking",
+        "catalog",
+        "platform",
+        "recurring-schedules"
       ]
     },
     {

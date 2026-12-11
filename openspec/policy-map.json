@@ -375,10 +375,12 @@
         {
           "id": "CAT-002",
           "sources": [
+            "sql/migrations/0047_class_session_foundation.sql",
             "app/features/programs/booking-policy.ts",
             "sql/migrations/0036_class_booking_policy.sql"
           ],
           "tests": [
+            "sql/checks/class-session-foundation.mjs",
             "tests/class-booking-policy.test.ts",
             "sql/checks/class-booking-policy.mjs"
           ],
@@ -512,11 +514,13 @@
         {
           "id": "BOOK-003",
           "sources": [
+            "sql/migrations/0047_class_session_foundation.sql",
             "app/features/app-settings/booking-policy.ts",
             "app/features/schedules/api/create-schedule.tsx",
             "sql/migrations/0039_booking_lifecycle_integrity.sql"
           ],
           "tests": [
+            "sql/checks/class-session-foundation.mjs",
             "tests/booking-policy.test.ts",
             "tests/booking-policy-api.test.ts",
             "tests/booking-times.test.ts",
@@ -619,11 +623,13 @@
         {
           "id": "SER-001",
           "sources": [
+            "sql/migrations/0047_class_session_foundation.sql",
             "app/features/admin/api/schedules/create.tsx",
             "app/features/admin/components/schedule-form.tsx",
             "sql/migrations/0016_tenant_security_and_schedule_stats.sql"
           ],
           "tests": [
+            "sql/checks/class-session-foundation.mjs",
             "tests/booking-integrity.test.ts",
             "sql/checks/booking-lifecycle.mjs"
           ],
@@ -631,7 +637,7 @@
           "anchors": [
             {
               "path": "app/features/admin/api/schedules/create.tsx",
-              "contains": "create_admin_schedule_series"
+              "contains": "create_admin_booking_batch"
             }
           ]
         },
@@ -670,6 +676,21 @@
             {
               "path": "sql/migrations/0039_booking_lifecycle_integrity.sql",
               "contains": "detach_reassigned_schedule"
+            }
+          ]
+        },
+        {
+          "id": "SER-005",
+          "sources": [
+            "sql/migrations/0047_class_session_foundation.sql",
+            "app/features/admin/screens/schedules/sessions.tsx"
+          ],
+          "tests": ["sql/checks/class-session-foundation.mjs"],
+          "verification": "automated",
+          "anchors": [
+            {
+              "path": "app/features/admin/screens/schedules/sessions.tsx",
+              "contains": "admin_class_sessions"
             }
           ]
         },

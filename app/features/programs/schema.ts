@@ -82,6 +82,7 @@ export const programs = pgTable(
     location_type: text("location_type").default("offline"),
     location_address: text("location_address"),
     duration_minutes: integer("duration_minutes").notNull(),
+    weekly_starts: text("weekly_starts").array(),
     booking_duration_minutes: integer("booking_duration_minutes")
       .array()
       .notNull(),

@@ -42,7 +42,9 @@ export const bookingPolicySchema = z
         message: "마지막 시작 시각은 첫 시작 시각 이후여야 합니다.",
       });
   });
-export type BookingPolicy = z.infer<typeof bookingPolicySchema>;
+export type BookingPolicy = z.infer<typeof bookingPolicySchema> & {
+  weeklyStarts?: string[];
+};
 export const DEFAULT_BOOKING_POLICY: BookingPolicy = {
   durationMinutes: [180, 360, 540],
   defaultDurationMinutes: 180,
@@ -65,8 +67,21 @@ export function minuteClock(minutes: number) {
 }
 export function bookingStartTimes(
   policy: BookingPolicy = DEFAULT_BOOKING_POLICY,
+  date?: string,
 ) {
-  bookingPolicySchema.parse(policy);
+  if (policy.weeklyStarts && date) {
+    const weekday = new Date(date + "T00:00:00Z").getUTCDay();
+    return policy.weeklyStarts
+      .filter((s) => s.startsWith(weekday + "@"))
+      .map((s) => s.slice(2))
+      .sort();
+  }
+  if (
+    !Number.isInteger(policy.startIntervalMinutes) ||
+    policy.startIntervalMinutes < 1 ||
+    policy.startIntervalMinutes > 1440
+  )
+    throw new Error("invalid_booking_interval");
   const result: string[] = [];
   for (
     let m = clockMinutes(policy.firstStart);

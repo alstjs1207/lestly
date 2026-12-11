@@ -56,7 +56,7 @@ export function bookingSlotReason(
   const policy = course.bookingPolicy ?? DEFAULT_BOOKING_POLICY;
   if (
     !policy.durationMinutes.includes(Math.round(hours * 60)) ||
-    !bookingStartTimes(policy).includes(time)
+    !bookingStartTimes(policy, date).includes(time)
   )
     return "수업 길이와 시작 시간 설정을 다시 확인해주세요.";
   if (+start < +now + policy.leadMinutes * 60_000)

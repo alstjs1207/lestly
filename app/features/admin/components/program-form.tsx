@@ -44,6 +44,7 @@ interface ProgramFormProps {
     location_type?: string;
     location_address?: string;
     duration_minutes?: number;
+    weekly_starts?: string[] | null;
     booking_duration_minutes?: number[];
     total_sessions?: number;
     curriculum?: CurriculumItem[];
@@ -79,6 +80,17 @@ export default function ProgramForm({
 
   const [defaultDuration, setDefaultDuration] = useState(
     String(defaultValues?.duration_minutes ?? 180),
+  );
+  const [useTimetable, setUseTimetable] = useState(
+    defaultValues?.weekly_starts != null,
+  );
+  const [dayTimes, setDayTimes] = useState(() =>
+    Array.from({ length: 7 }, (_, day) =>
+      (defaultValues?.weekly_starts ?? [])
+        .filter((t) => t.startsWith(day + "@"))
+        .map((t) => t.slice(2))
+        .join(", "),
+    ),
   );
   const [extraDurations, setExtraDurations] = useState(
     (defaultValues?.booking_duration_minutes ?? [])
@@ -441,22 +453,78 @@ export default function ProgramForm({
               </p>
             </div>
 
-            <div className="space-y-2">
-              <Label htmlFor="extra_durations">추가 허용 수업 길이 (분)</Label>
-              <Input
-                id="extra_durations"
-                value={extraDurations}
-                onChange={(e) => setExtraDurations(e.target.value)}
-                placeholder="예: 60, 90, 120"
-                aria-describedby="extra-durations-help"
+            <fieldset className="space-y-2 md:col-span-2">
+              <legend>클래스 시간표</legend>
+              <label>
+                <input
+                  type="checkbox"
+                  checked={useTimetable}
+                  onChange={(e) => setUseTimetable(e.target.checked)}
+                />{" "}
+                요일별 시작 시각 사용
+              </label>
+              <input
+                type="hidden"
+                name="weekly_starts"
+                value={JSON.stringify(
+                  useTimetable
+                    ? dayTimes.flatMap((v, i) =>
+                        v
+                          .trim()
+                          .split(/[,\s]+/)
+                          .filter(Boolean)
+                          .map((t) => i + "@" + t),
+                      )
+                    : null,
+                )}
               />
-              <p
-                id="extra-durations-help"
-                className="text-muted-foreground text-xs"
-              >
-                쉼표로 구분합니다. 기본 수업 시간은 자동으로 포함됩니다.
-              </p>
-            </div>
+              {useTimetable ? (
+                <>
+                  <p>
+                    시작 시각을 쉼표로 구분하세요. 비운 요일에는 정규 타임을
+                    열지 않습니다.
+                  </p>
+                  {["일", "월", "화", "수", "목", "금", "토"].map((day, i) => (
+                    <label key={day} className="block">
+                      {day}요일
+                      <Input
+                        value={dayTimes[i]}
+                        placeholder="09:00, 14:30"
+                        onChange={(e) =>
+                          setDayTimes(
+                            dayTimes.map((v, j) =>
+                              i === j ? e.target.value : v,
+                            ),
+                          )
+                        }
+                      />
+                    </label>
+                  ))}
+                </>
+              ) : (
+                <p>조직 공통 예약 시간을 사용합니다.</p>
+              )}
+            </fieldset>
+            {!useTimetable && (
+              <div className="space-y-2">
+                <Label htmlFor="extra_durations">
+                  추가 허용 수업 길이 (분)
+                </Label>
+                <Input
+                  id="extra_durations"
+                  value={extraDurations}
+                  onChange={(e) => setExtraDurations(e.target.value)}
+                  placeholder="예: 60, 90, 120"
+                  aria-describedby="extra-durations-help"
+                />
+                <p
+                  id="extra-durations-help"
+                  className="text-muted-foreground text-xs"
+                >
+                  쉼표로 구분합니다. 기본 수업 시간은 자동으로 포함됩니다.
+                </p>
+              </div>
+            )}
             <div className="space-y-2">
               <Label htmlFor="total_sessions">총 회차</Label>
               <Input

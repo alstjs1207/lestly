@@ -50,7 +50,7 @@ export function desktopBookingSlots(
     current && availability.bookingPolicy
       ? availability.bookingPolicy
       : (course.bookingPolicy ?? DEFAULT_BOOKING_POLICY);
-  return bookingStartTimes(policy)
+  return bookingStartTimes(policy, date)
     .map((value) => ({ value }))
     .filter(
       ({ value: time }) =>

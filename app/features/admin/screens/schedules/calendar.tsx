@@ -226,7 +226,14 @@ export default function ScheduleCalendarScreen({
     : [];
 
   if (isMobile) {
-    return <AdminMobileCalendar events={events} year={year} month={month} />;
+    return (
+      <div className="space-y-3">
+        <Button asChild variant="outline">
+          <Link to="/admin/schedules/sessions">회차별 명단</Link>
+        </Button>
+        <AdminMobileCalendar events={events} year={year} month={month} />
+      </div>
+    );
   }
 
   return (
@@ -241,6 +248,9 @@ export default function ScheduleCalendarScreen({
           </p>
         </div>
         <div className="flex gap-2">
+          <Button asChild variant="outline" size="sm">
+            <Link to="/admin/schedules/sessions">회차별 명단</Link>
+          </Button>
           <Button variant="outline" size="sm" className="rounded-lg" asChild>
             <Link to={`/admin/schedules/list?${searchParams.toString()}`}>
               <ListIcon className="h-4 w-4 md:mr-2" />

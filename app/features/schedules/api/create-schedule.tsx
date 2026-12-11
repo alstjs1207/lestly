@@ -108,7 +108,7 @@ export async function action({ request }: Route.ActionArgs) {
 
   if (
     !/^\d{4}-\d{2}-\d{2}$/.test(dateStr || "") ||
-    !bookingStartTimes(policy).includes(startTimeStr) ||
+    !bookingStartTimes(policy, dateStr).includes(startTimeStr) ||
     (programIdStr && !/^[1-9]\d*$/.test(programIdStr))
   ) {
     return data(

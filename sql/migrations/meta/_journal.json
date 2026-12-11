@@ -330,6 +330,13 @@
       "when": 1793875200004,
       "tag": "0046_consultation_delete",
       "breakpoints": true
+    },
+    {
+      "idx": 47,
+      "version": "7",
+      "when": 1796994000000,
+      "tag": "0047_class_session_foundation",
+      "breakpoints": true
     }
   ]
 }

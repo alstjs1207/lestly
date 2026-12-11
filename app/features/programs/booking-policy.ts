@@ -24,6 +24,7 @@ export const programBookingSchema = z
       });
   });
 export interface ProgramBookingFields {
+  weekly_starts?: string[] | null;
   duration_minutes: number;
   booking_duration_minutes: number[];
   max_capacity: number;
@@ -35,7 +36,10 @@ export function resolveProgramBookingPolicy(
   const fields = programBookingSchema.parse(program);
   return {
     ...organizationPolicy,
-    durationMinutes: fields.booking_duration_minutes,
+    ...(program.weekly_starts && { weeklyStarts: program.weekly_starts }),
+    durationMinutes: program.weekly_starts
+      ? [fields.duration_minutes]
+      : fields.booking_duration_minutes,
     defaultDurationMinutes: fields.duration_minutes,
   };
 }

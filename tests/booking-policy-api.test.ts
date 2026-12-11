@@ -106,12 +106,10 @@ test("admin creation uses the selected minute length and rejects missing, unlist
     (await f.run({ duration_minutes: "40" })).url,
     "/admin/schedules",
   );
-  const row = f.writes[0].args.p_rows[0];
-  assert.equal(
-    Date.parse(row.end_time) - Date.parse(row.start_time),
-    40 * 60_000,
-  );
-  assert.equal(row.start_time, "2099-01-01T00:50:00.000Z");
+  assert.equal(f.writes[0].name, "create_admin_booking_batch");
+  assert.equal(f.writes[0].args.p_minutes, 40);
+  assert.equal(f.writes[0].args.p_date, "2099-01-01");
+  assert.deepEqual(Array.from(f.writes[0].args.p_times), ["09:50"]);
   for (const values of [
     {},
     { duration_minutes: "180" },

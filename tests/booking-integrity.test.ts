@@ -47,12 +47,12 @@ const common = {
 const saves: string[] = [];
 const client = {
   rpc: async (name: string, args: any) => {
-    saves.push(args.p_student);
+    assert.equal(name, "create_admin_booking_batch");
+    saves.push(...args.p_students);
     return {
-      error:
-        args.p_student === "expired-student"
-          ? { message: "schedule_outside_course" }
-          : null,
+      error: args.p_students.includes("expired-student")
+        ? { message: "schedule_outside_course", details: "expired-student" }
+        : null,
     };
   },
 };
@@ -82,12 +82,11 @@ const partial = await create.action({
   }),
 });
 assert.deepEqual(saves, ["valid-student", "expired-student"]);
-assert.equal(partial.init.status, 207);
-assert.equal(partial.body.partial, true);
-assert.deepEqual(Array.from(partial.body.createdStudentIds), ["valid-student"]);
-assert.match(partial.body.error, /expired-student/);
-test("partial schedule registration reports successful IDs and every failed student", () =>
-  assert.equal(partial.body.success, false));
+test("a rejected atomic booking returns the failing student without successful IDs", () => {
+  assert.equal(partial.init.status, 400);
+  assert.equal(partial.body.createdStudentIds, undefined);
+  assert.match(partial.body.error, /expired-student/);
+});
 
 const deleted: any[] = [];
 const del = loadMockedModule<any>(

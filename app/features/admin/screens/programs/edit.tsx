@@ -82,6 +82,7 @@ export default function ProgramEditScreen({
               location_address: program.location_address || undefined,
               duration_minutes: program.duration_minutes,
               booking_duration_minutes: program.booking_duration_minutes,
+              weekly_starts: program.weekly_starts,
               total_sessions: program.total_sessions || undefined,
               curriculum: (program.curriculum as any[]) || undefined,
               max_capacity: program.max_capacity || undefined,

@@ -106,6 +106,7 @@ export async function action({ request }: Route.ActionArgs) {
       location_type: locationType || "offline",
       location_address: locationAddress || null,
       ...booking.data,
+      weekly_starts: parsed.data.weekly_starts,
       total_sessions: totalSessions ?? 4,
       curriculum,
 
