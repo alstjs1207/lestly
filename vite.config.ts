@@ -32,6 +32,8 @@ export default defineConfig(async (config) => {
     plugins = [...plugins, ...(await sentryReactRouter(sentryConfig, config))];
   }
   return {
+    // Tree-shake the icon catalog and bundle small ORM/UI modules at build time.
+    ssr: { noExternal: ["lucide-react", "drizzle-orm", /^@radix-ui\//] },
     server: {
       allowedHosts: (process.env.DEV_ALLOWED_HOSTS ?? "")
         .split(",")
