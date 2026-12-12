@@ -80,20 +80,20 @@ export async function readSessionBoard(
     }
     return s;
   }
+  // A regular slot can run up to 24 hours and still be live the next morning.
+  const yesterday = addDays(today, -1);
+  const now = Date.now();
   for (let day = first; day <= last; day = addDays(day, 1)) {
-    if (day < today) continue;
+    if (day < yesterday) continue;
     const dow = new Date(day + "T12:00:00Z").getUTCDay();
     for (const p of programs) {
       if (p.status !== "ACTIVE") continue;
       for (const entry of p.weekly_starts ?? []) {
         if (Number(entry[0]) !== dow) continue;
         const start = new Date(day + "T" + entry.slice(2) + ":00+09:00");
-        session(
-          p,
-          start.toISOString(),
-          new Date(+start + p.duration_minutes * 60000).toISOString(),
-          true,
-        );
+        const end = new Date(+start + p.duration_minutes * 60000);
+        if (day < today && +end <= now) continue;
+        session(p, start.toISOString(), end.toISOString(), true);
       }
     }
   }

@@ -50,7 +50,7 @@ import {
   teacherLabel,
   validDay,
 } from "../utils/session-board";
-import { coversHomeWeek } from "../utils/home-week";
+import { coversHomeWeek, defaultHomeWeek } from "../utils/home-week";
 import type { loader as calendarLoader } from "./schedules/calendar";
 import {
   readBoardCatalog,
@@ -64,10 +64,7 @@ export async function loader({ request }: Route.LoaderArgs) {
   const { organizationId: org } = await requireAdminRole(client);
   const now = new Date(),
     today = toKSTDateString(now),
-    first = monday(today),
-    week = monday(
-      validDay(new URL(request.url).searchParams.get("week"), today),
-    );
+    first = monday(today);
   const nextMonth = new Date(today.slice(0, 7) + "-01T12:00:00Z");
   nextMonth.setUTCMonth(nextMonth.getUTCMonth() + 1);
   const until = new Date(nextMonth);
@@ -115,6 +112,8 @@ export async function loader({ request }: Route.LoaderArgs) {
         .sessions,
     );
   }
+  const defaultWeek = defaultHomeWeek(first, now, board.sessions);
+  const week = monday(validDay(new URL(request.url).searchParams.get("week"), defaultWeek));
   const selected = coversHomeWeek(ranges, week)
     ? null
     : await readSessionBoard(client, org, week, addDays(week, 6), today, catalog);
@@ -123,6 +122,7 @@ export async function loader({ request }: Route.LoaderArgs) {
     {
       now: now.toISOString(),
       today,
+      defaultWeek,
       week,
       board,
       selected,
@@ -532,7 +532,7 @@ function LoadHomeWeek({
 
 function HomeWeek({ data: d }: { data: DashboardData }) {
   const [params] = useSearchParams();
-  const week = monday(validDay(params.get("week"), d.today));
+  const week = monday(validDay(params.get("week"), d.defaultWeek));
   const [visited, setVisited] = useState(() => new Map<string, HomeBoard>());
   const board = coversHomeWeek(d.ranges, week)
     ? d.board

@@ -289,15 +289,19 @@ const programs = [
   { id: 3, title: "빈 시간표반", active: true, weeklyStarts: [], durationMinutes: 60 },
   { id: 4, title: "보관된 반", active: false, weeklyStarts: ["1@09:00"], durationMinutes: 60 },
 ];
-async function mobileHome(week, sessions, classes = programs) {
+async function mobileHome(week, sessions, classes = programs, search = "?week=" + week) {
   const board = { sessions, programs: classes, daysOff: [0] };
   const html = await render("features/admin/screens/dashboard", "/admin", {
-    now: calendarData.now, today: date, week, board, selected: week === calendarData.first ? null : board,
+    now: calendarData.now, today: date, defaultWeek: "2026-12-14", week, board, selected: week === calendarData.first ? null : board,
     ranges: [{ first: calendarData.first, last: "2026-12-26" }],
     count: 0, endingMonth: "2027-01", ending: 0, endingNames: "",
-  }, "?week=" + week);
+  }, search);
   return html.split('class="mobile-home m-body"')[1].split("<script")[0];
 }
+const automaticWeek = await mobileHome("2026-12-14", [], programs, "");
+assert.match(automaticWeek, /12\/14 – 20/);
+assert.match(automaticWeek, /href="\/admin\?week=2026-12-07"/);
+assert.match(await mobileHome(calendarData.first, []), /12\/7 – 13/);
 const emptyWeek = await mobileHome("2026-11-30", []);
 assert.match(emptyWeek, /예정된 수업이 없어요/);
 assert.match(emptyWeek, /자율 예약반/);

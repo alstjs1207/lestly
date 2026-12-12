@@ -22,7 +22,7 @@ import {
   weekRows,
 } from "../app/features/admin/utils/session-board.ts";
 
-import { coversHomeWeek, revalidateHomeWeek } from "../app/features/admin/utils/home-week.ts";
+import { coversHomeWeek, defaultHomeWeek, revalidateHomeWeek } from "../app/features/admin/utils/home-week.ts";
 
 const day = "2026-12-11",
   now = "2026-12-11T05:00:00.000Z";
@@ -161,6 +161,26 @@ test("regular and booked intervals at the same start count once, including extra
   assert.equal(firstProgram(), 2);
   sessions.push({ ...session(1, "04:00", "05:00"), title: "가" });
   assert.equal(firstProgram(), 1);
+});
+
+test("home advances at the last regular or separately booked session's actual end", () => {
+  const first = "2026-12-07", next = "2026-12-14";
+  const regular = { ...session(1, "01:00", "04:00"), regular: true, booked: 0 };
+  const extended = session(1, "01:00", "07:00");
+  const cancelled = { ...session(1, "08:00", "09:00"), booked: 0 };
+  const sunday = session(2, "01:00", "03:00", "2026-12-13");
+  const followingWeek = session(2, "01:00", "03:00", next);
+  const choose = (time: string, rows: AdminSession[]) =>
+    defaultHomeWeek(first, new Date(time), rows);
+
+  assert.equal(choose(regular.start, [regular]), first);
+  assert.equal(choose(regular.end, [regular, extended]), first);
+  assert.equal(choose(extended.end, [regular, extended, cancelled, followingWeek]), next);
+  assert.equal(choose(extended.end, [extended, sunday]), first);
+  const overnight = { ...regular, end: "2026-12-11T16:00:00.000Z" };
+  assert.equal(choose("2026-12-11T15:30:00.000Z", [overnight]), first);
+  assert.equal(choose(overnight.end, [overnight]), next);
+  assert.equal(choose(sunday.end, []), next);
 });
 
 test("week reuse requires all seven days, including when ranges touch", () => {
