@@ -1,7 +1,10 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 
-import { getSessionUser } from "../app/core/lib/supa-client.server.ts";
+import makeServerClient, {
+  getSessionUser,
+  withAuthRequest,
+} from "../app/core/lib/supa-client.server.ts";
 
 test("legacy session helper uses a locally verified asymmetric JWT", async () => {
   let getUserCalls = 0;
@@ -56,4 +59,117 @@ test("auth helper falls back to auth.getUser when claims cannot be verified", as
 
   assert.equal(user?.id, expectedUser.id);
   assert.equal(getUserCalls, 1);
+});
+
+test("concurrent SSR reads rotate once and return the replacement cookie on every response", async (t) => {
+  const oldUrl = process.env.SUPABASE_URL,
+    oldKey = process.env.SUPABASE_ANON_KEY;
+  process.env.SUPABASE_URL = "https://fixture.supabase.test";
+  process.env.SUPABASE_ANON_KEY = "fixture";
+  t.after(() => {
+    if (oldUrl === undefined) delete process.env.SUPABASE_URL;
+    else process.env.SUPABASE_URL = oldUrl;
+    if (oldKey === undefined) delete process.env.SUPABASE_ANON_KEY;
+    else process.env.SUPABASE_ANON_KEY = oldKey;
+  });
+  const calls: string[] = [];
+  t.mock.method(globalThis, "fetch", async (url: string, init: RequestInit) => {
+    assert.equal(
+      url,
+      "https://fixture.supabase.test/auth/v1/token?grant_type=refresh_token",
+    );
+    const { refresh_token: key } = JSON.parse(String(init.body));
+    calls.push(key);
+    await new Promise((resolve) => setTimeout(resolve, 15));
+    if (key === "busy")
+      return Response.json({ message: "rate limited" }, { status: 429 });
+    if (key === "expired")
+      return Response.json(
+        { error_code: "refresh_token_not_found", message: "expired" },
+        { status: 400 },
+      );
+    return Response.json({
+      access_token: "next-access",
+      refresh_token: key + "-next",
+      expires_in: 3600,
+      token_type: "bearer",
+      user: { id: key },
+    });
+  });
+
+  async function read(key: string, redirect = false) {
+    const session = {
+      access_token: "old-access",
+      refresh_token: key,
+      expires_at: 1,
+      user: { id: key },
+    };
+    const value = Buffer.from(JSON.stringify(session)).toString("base64url");
+    const request = new Request("https://lestly.test/admin", {
+      headers: { cookie: "sb-fixture-auth-token=base64-" + value },
+    });
+    return withAuthRequest(request, async () => {
+      const [client, updated] = makeServerClient(request.clone());
+      assert.equal(makeServerClient(request.clone())[0], client);
+      const result = await client.auth.getSession();
+      if (!result.error)
+        assert.equal(result.data.session?.refresh_token, key + "-next");
+      const headers = new Headers(redirect ? updated : undefined);
+      headers.append("set-cookie", "theme=dark; Path=/");
+      if (redirect) headers.set("location", "/admin");
+      return new Response(null, { status: redirect ? 302 : 200, headers });
+    });
+  }
+
+  const responses = await Promise.all([read("a"), read("a", true), read("b")]);
+  assert.deepEqual(calls.sort(), ["a", "b"]);
+  for (const [index, response] of responses.entries()) {
+    const cookies = response.headers.getSetCookie();
+    assert.equal(cookies.length, 2);
+    assert.ok(cookies.includes("theme=dark; Path=/"));
+    const cookie = cookies.find((c) =>
+      c.startsWith("sb-fixture-auth-token=base64-"),
+    )!;
+    const json = JSON.parse(
+      Buffer.from(
+        cookie.split("base64-")[1].split(";")[0],
+        "base64url",
+      ).toString(),
+    );
+    assert.equal(json.refresh_token, index === 2 ? "b-next" : "a-next");
+    assert.match(response.headers.get("cache-control")!, /private.*no-store/);
+  }
+  assert.equal(responses[1].status, 302);
+  assert.equal(responses[1].headers.get("location"), "/admin");
+  const post = new Request("https://lestly.test/settings", { method: "POST" });
+  await withAuthRequest(post, async () => {
+    assert.notEqual(
+      makeServerClient(post)[0],
+      makeServerClient(new Request(post.url))[0],
+    );
+    return new Response();
+  });
+  await read("a");
+  assert.equal(calls.filter((key) => key === "a").length, 2);
+  assert.equal((await read("busy")).headers.getSetCookie().length, 1);
+  assert.match(
+    (await read("expired")).headers.getSetCookie().join(" "),
+    /sb-fixture-auth-token=;/,
+  );
+});
+
+test("temporary Auth failures do not trigger a second verification or authorize access", async () => {
+  for (const status of [429, 504]) {
+    const client = {
+      auth: {
+        getClaims: async () => ({ data: null, error: { status } }),
+        getUser: () => assert.fail("unexpected retry"),
+      },
+      rpc: () => assert.fail("unexpected policy read"),
+    };
+    await assert.rejects(
+      getSessionUser(client as never),
+      (error: unknown) => error instanceof Response && error.status === 503,
+    );
+  }
 });

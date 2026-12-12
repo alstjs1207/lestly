@@ -41,6 +41,7 @@ import {
 } from "remix-themes";
 import { Toaster } from "sonner";
 
+import { withAuthRequest } from "./core/lib/supa-client.server";
 import { Dialog } from "./core/components/ui/dialog";
 import { Sheet } from "./core/components/ui/sheet";
 import i18next from "./core/lib/i18next.server";
@@ -83,6 +84,10 @@ export const links: Route.LinksFunction = () => [
  * @param request - The incoming HTTP request
  * @returns Object containing theme and locale preferences
  */
+export const middleware: Route.MiddlewareFunction[] = [
+  ({ request }, next) => withAuthRequest(request, next),
+];
+
 export async function loader({ request }: Route.LoaderArgs) {
   // Validate that all required Supabase environment variables are present
   // This prevents the application from starting with incomplete configuration

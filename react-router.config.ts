@@ -7,7 +7,7 @@ import path from "node:path";
 
 declare module "react-router" {
   interface Future {
-    unstable_middleware: true;
+    v8_middleware: true;
   }
 }
 
@@ -21,6 +21,7 @@ async function removeClientMaps(directory: string): Promise<void> {
 
 export default {
   ssr: true,
+  future: { v8_middleware: true },
   async prerender() {
     return ["/sitemap.xml", "/robots.txt"];
   },
