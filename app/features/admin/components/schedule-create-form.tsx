@@ -1,5 +1,11 @@
 import { CalendarDays, Clock, Plus, Search } from "lucide-react";
-import { type CSSProperties, useEffect, useMemo, useState } from "react";
+import {
+  type CSSProperties,
+  useEffect,
+  useMemo,
+  useRef,
+  useState,
+} from "react";
 import { Link, useFetcher } from "react-router";
 
 import { Button } from "~/core/components/ui/button";
@@ -113,6 +119,22 @@ export function ScheduleCreateForm({
   useEffect(() => {
     if (date) load("/admin/schedules/sessions?date=" + date);
   }, [load, date]);
+  // Bring the picked date into the horizontal pill row only when the date
+  // changes. Scrolling the row itself (not scrollIntoView) keeps the page's
+  // vertical position, so picking students further down does not jump up.
+  const pillRow = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    const row = pillRow.current;
+    const pill = row?.querySelector<HTMLElement>(`[data-day="${date}"]`);
+    if (!row || !pill) return;
+    const left =
+      pill.getBoundingClientRect().left - row.getBoundingClientRect().left;
+    const fade = parseFloat(getComputedStyle(row).paddingRight) || 0;
+    const shown = row.clientWidth - fade;
+    if (left < 0) row.scrollLeft += left;
+    else if (left + pill.offsetWidth > shown)
+      row.scrollLeft += left + pill.offsetWidth - shown;
+  }, [date]);
 
   const slots = date ? bookingStartTimes(policy, date) : [];
   const durations = bookingDurationOptions(policy);
@@ -253,7 +275,12 @@ export function ScheduleCreateForm({
               />
             </label>
           </div>
-          <div className="prow tnum" role="group" aria-labelledby="sf-date">
+          <div
+            ref={pillRow}
+            className="prow tnum"
+            role="group"
+            aria-labelledby="sf-date"
+          >
             {pills.map((day) => {
               const off = daysOff.includes(
                 new Date(day + "T12:00:00Z").getUTCDay(),
@@ -272,16 +299,7 @@ export function ScheduleCreateForm({
                   ]
                     .filter(Boolean)
                     .join(" ")}
-                  ref={
-                    day === date
-                      ? (el) => {
-                          el?.scrollIntoView?.({
-                            block: "nearest",
-                            inline: "nearest",
-                          });
-                        }
-                      : undefined
-                  }
+                  data-day={day}
                   onClick={() => {
                     setDate(day);
                     setTimes([]);
