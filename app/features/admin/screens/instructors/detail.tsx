@@ -1,11 +1,13 @@
 import type { Route } from "./+types/detail";
 
+import { PencilIcon, TrashIcon, TriangleAlertIcon } from "lucide-react";
 import { useState } from "react";
 import { Link, useFetcher } from "react-router";
 
 import { Button } from "~/core/components/ui/button";
 import {
   Dialog,
+  DialogClose,
   DialogContent,
   DialogDescription,
   DialogFooter,
@@ -13,9 +15,12 @@ import {
   DialogTitle,
 } from "~/core/components/ui/dialog";
 import makeServerClient from "~/core/lib/supa-client.server";
-import { getInstructorPushAccounts } from "~/features/notifications/push/store.server";
 
+import { MobileNav } from "../../components/mobile-nav";
 import { requireAdminRole } from "../../guards.server";
+import { PROGRAM_STATUS, initial, ymd } from "../../utils/classes-format";
+import { getInstructorAccountsWithEmail } from "../../utils/instructor-accounts.server";
+import { classTone } from "../../utils/session-board";
 
 export async function loader({ request, params }: Route.LoaderArgs) {
   const [client] = makeServerClient(request);
@@ -37,119 +42,276 @@ export async function loader({ request, params }: Route.LoaderArgs) {
       )
       .eq("organization_id", org)
       .eq("instructor_id", id)
-      .order("title"),
-    getInstructorPushAccounts(org),
+      .order("program_id"),
+    getInstructorAccountsWithEmail(org),
   ]);
   if (person.error || classes.error) throw person.error ?? classes.error;
   if (!person.data) throw new Response(null, { status: 404 });
   return {
     person: person.data,
     classes: classes.data,
-    account: accounts.find((a) => a.profile_id === person.data?.push_profile_id)
-      ?.name,
+    account: (() => {
+      const found = accounts.find(
+        (a) => a.profile_id === person.data?.push_profile_id,
+      );
+      return found ? (found.email ?? found.name) : undefined;
+    })(),
   };
 }
+const BLOCKED_REASON = "연결된 일정이 있는 강사는 삭제할 수 없습니다";
+
 export default function InstructorDetail({
   loaderData: { person, classes, account },
 }: Route.ComponentProps) {
   const [open, setOpen] = useState(false),
     f = useFetcher<{ error?: string }>();
   const sns = person.sns as { instagram?: string; youtube?: string } | null;
+  const career = Array.isArray(person.career)
+    ? person.career.map((v) => String(v)).filter(Boolean)
+    : [];
+  const blocked = classes.some((c) => c.schedules?.[0]?.count > 0);
+  const editHref = "/admin/instructors/" + person.instructor_id + "/edit";
+  const muted = (value: string | null | undefined, empty = "없음") => (
+    <dd className="mut" style={{ fontWeight: 500 }}>
+      {value || empty}
+    </dd>
+  );
+  const deleteButton = (mobile: boolean) => (
+    <button
+      type="button"
+      className={
+        "btn" + (mobile ? " sm act-leave" : "") + (blocked ? " six-cls-blocked" : "")
+      }
+      title={blocked ? BLOCKED_REASON : undefined}
+      aria-disabled={blocked || undefined}
+      data-six="delete-instructor"
+      onClick={() => !blocked && setOpen(true)}
+    >
+      <TrashIcon className="ic sm" aria-hidden="true" />
+      삭제
+    </button>
+  );
+
   return (
-    <div className="six-ui pg">
-      <Link className="link" to="/admin/instructors">
-        ‹ 강사 관리
-      </Link>
-      <header className="pg-head">
+    <div className="six-ui pg six-cls six-ins-detail">
+      <MobileNav
+        title={<span className="sr-only">강사 상세</span>}
+        back="/admin/instructors"
+        right={
+          <>
+            <Link className="btn sm act-edit" to={editHref}>
+              <PencilIcon className="ic sm" aria-hidden="true" />
+              수정
+            </Link>
+            {deleteButton(true)}
+          </>
+        }
+      />
+
+      {/* ---- Web ---- */}
+      <header className="pg-head six-w">
         <div>
           <h1>{person.name}</h1>
-          <p>등록 {person.created_at.slice(0, 10)}</p>
+          <p className="tnum">등록 {ymd(person.created_at)}</p>
         </div>
         <div className="actions">
-          <button
-            className="btn"
-            title="연결된 일정이 있는 강사는 삭제할 수 없습니다"
-            disabled={classes.some((c) => c.schedules?.[0]?.count > 0)}
-            onClick={() => setOpen(true)}
-          >
-            삭제
-          </button>
-          <Link
-            className="btn primary"
-            to={"/admin/instructors/" + person.instructor_id + "/edit"}
-          >
+          {deleteButton(false)}
+          <Link className="btn primary" to={editHref}>
+            <PencilIcon className="ic" aria-hidden="true" />
             수정
           </Link>
         </div>
       </header>
-      <div className="six-detail-grid">
-        <section className="card panel">
-          <h3>기본 정보</h3>
-          <dl className="six-kv">
-            {[
-              ["강사명", person.name],
-              ["알림 계정", account],
-              ["Instagram", sns?.instagram],
-              ["YouTube", sns?.youtube],
-              ["소개", person.info],
-            ].map(([label, v]) => (
-              <div key={label}>
-                <dt>{label}</dt>
-                <dd>{v || "없음"}</dd>
-              </div>
-            ))}
-          </dl>
-          <h3>경력</h3>
-          {Array.isArray(person.career) && person.career.length ? (
-            person.career.map((v, i) => <p key={i}>{String(v)}</p>)
-          ) : (
-            <p>등록된 경력이 없습니다.</p>
-          )}
-        </section>
-        <div className="six-form">
-          <section className="card panel">
-            <h3>프로필 사진</h3>
-            {person.photo_url ? (
-              <img
-                src={person.photo_url}
-                alt={person.name}
-                className="size-20 rounded-xl object-cover"
-              />
-            ) : (
-              <p>등록된 사진이 없습니다.</p>
-            )}
+      <div className="six-split six-w" data-cols="detail">
+        <div className="six-col">
+          <section className="card2">
+            <div className="hd">
+              <h3>기본 정보</h3>
+            </div>
+            <dl className="kv">
+              <dt>강사명</dt>
+              <dd>{person.name}</dd>
+              <dt>알림 계정</dt>
+              {account ? <dd>{account}</dd> : muted(null, "연결 안 함")}
+              <dt>Instagram</dt>
+              {muted(sns?.instagram)}
+              <dt>YouTube</dt>
+              {muted(sns?.youtube)}
+              <dt>소개</dt>
+              {muted(person.info)}
+            </dl>
           </section>
-          <section className="card panel">
-            <h3>담당 클래스</h3>
+          <section className="card2">
+            <div className="hd">
+              <h3>경력</h3>
+            </div>
+            <div className="six-cur">
+              {career.length ? (
+                career.map((v, i) => <span key={i}>{v}</span>)
+              ) : (
+                <span className="mut">등록된 경력이 없어요</span>
+              )}
+            </div>
+          </section>
+        </div>
+        <div className="six-col">
+          <section className="card2">
+            <div className="hd">
+              <h3>프로필 사진</h3>
+            </div>
+            <div className="upl">
+              {person.photo_url ? (
+                <img
+                  className="thumb six-thumb-round"
+                  src={person.photo_url}
+                  alt=""
+                />
+              ) : (
+                <span className="thumb six-thumb-round" />
+              )}
+              {person.photo_url ? "등록됨" : "등록된 사진이 없어요"}
+            </div>
+          </section>
+          <section className="card2">
+            <div className="hd">
+              <h3>담당 클래스</h3>
+              <span className="hint">{classes.length}개</span>
+            </div>
             {classes.length ? (
-              classes.map((c) => (
-                <Link
-                  className="rrow"
-                  key={c.program_id}
-                  to={"/admin/programs/" + c.program_id}
-                >
-                  {c.title} ›
-                </Link>
-              ))
+              <div
+                className="tbl"
+                style={{ "--cols": "1fr 80px" } as React.CSSProperties}
+              >
+                <div className="tr th">
+                  <span>클래스</span>
+                  <span>상태</span>
+                </div>
+                {classes.map((c) => {
+                  const st = PROGRAM_STATUS[c.status];
+                  const active = c.status === "ACTIVE";
+                  return (
+                    <Link
+                      key={c.program_id}
+                      className={"tr" + (active ? "" : " dim")}
+                      to={"/admin/programs/" + c.program_id}
+                    >
+                      <span>
+                        <span className="nm">
+                          {active && (
+                            <i
+                              className={"dot " + classTone(c.program_id)}
+                              aria-hidden="true"
+                            />
+                          )}
+                          {c.title}
+                        </span>
+                      </span>
+                      <span>
+                        <span className={"st " + (st?.tone ?? "off")}>
+                          {st?.label ?? c.status}
+                        </span>
+                      </span>
+                    </Link>
+                  );
+                })}
+              </div>
             ) : (
-              <p>담당 클래스가 없습니다.</p>
+              <p className="six-cls-note">담당 클래스가 없어요.</p>
             )}
           </section>
         </div>
       </div>
+
+      {/* ---- Mobile ---- */}
+      <div className="six-ins-id six-m">
+        <span className="avatar">{initial(person.name)}</span>
+        <div className="m-title">
+          <h1>{person.name}</h1>
+          <p className="tnum">등록 {ymd(person.created_at)}</p>
+        </div>
+      </div>
+      <section className="m-sect six-m">
+        <h4>기본 정보</h4>
+        <dl className="kv">
+          <dt>알림 계정</dt>
+          {account ? <dd>{account}</dd> : muted(null, "연결 안 함")}
+          <dt>Instagram</dt>
+          {sns?.instagram ? <dd>{sns.instagram}</dd> : muted(null)}
+          {sns?.youtube && (
+            <>
+              <dt>YouTube</dt>
+              <dd>{sns.youtube}</dd>
+            </>
+          )}
+          <dt>소개</dt>
+          {person.info ? <dd>{person.info}</dd> : muted(null)}
+          <dt>경력</dt>
+          {career.length ? (
+            <dd>
+              {career.map((v, i) => (
+                <span key={i} className="six-line">
+                  {v}
+                </span>
+              ))}
+            </dd>
+          ) : (
+            muted(null)
+          )}
+        </dl>
+      </section>
+      <section className="m-sect six-m">
+        <h4>
+          담당 클래스<span className="six-h4-note">{classes.length}개</span>
+        </h4>
+        {classes.length ? (
+          <dl className="kv">
+            {classes.map((c) => (
+              <div className="six-kv-row" key={c.program_id}>
+                <dt>
+                  <Link to={"/admin/programs/" + c.program_id}>{c.title}</Link>
+                </dt>
+                <dd>
+                  <span
+                    className={"st " + (PROGRAM_STATUS[c.status]?.tone ?? "off")}
+                  >
+                    {PROGRAM_STATUS[c.status]?.label ?? c.status}
+                  </span>
+                </dd>
+              </div>
+            ))}
+          </dl>
+        ) : (
+          <p className="six-cls-note">담당 클래스가 없어요.</p>
+        )}
+      </section>
+
       <Dialog open={open} onOpenChange={setOpen}>
-        <DialogContent className="admin-sheet">
+        <DialogContent className="admin-sheet six-cls-dialog">
           <DialogHeader>
-            <DialogTitle>강사 삭제</DialogTitle>
+            <DialogTitle>
+              <span className="six-w">강사 삭제</span>
+              <span className="six-m">{person.name} 삭제</span>
+            </DialogTitle>
             <DialogDescription>
-              {person.name} 강사를 삭제하시겠습니까?
+              <span className="six-w">{person.name}</span>
+              <span className="six-m">담당 클래스 {classes.length}개</span>
             </DialogDescription>
           </DialogHeader>
-          {f.data?.error && <p role="alert">{f.data.error}</p>}
+          <div className="badbox">
+            <TriangleAlertIcon aria-hidden="true" />
+            삭제하면 되돌릴 수 없어요.
+          </div>
+          {f.data?.error && (
+            <p className="errm" role="alert">
+              {f.data.error}
+            </p>
+          )}
           <DialogFooter>
-            <Button variant="outline" onClick={() => setOpen(false)}>
-              취소
-            </Button>
+            <DialogClose asChild>
+              <Button type="button" variant="outline">
+                취소
+              </Button>
+            </DialogClose>
             <f.Form
               method="post"
               action={
@@ -157,7 +319,7 @@ export default function InstructorDetail({
               }
             >
               <Button variant="destructive" disabled={f.state !== "idle"}>
-                삭제
+                {f.state !== "idle" ? "삭제 중..." : "삭제"}
               </Button>
             </f.Form>
           </DialogFooter>

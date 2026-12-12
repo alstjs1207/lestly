@@ -49,9 +49,13 @@ function Button({
 
   return (
     <Comp
-      data-slot="button"
+      data-variant={variant ?? "default"}
+      data-size={size ?? "default"}
       className={cn(buttonVariants({ variant, size, className }))}
       {...props}
+      // Last, so a Radix `asChild` wrapper (DialogClose, DropdownMenuTrigger…)
+      // cannot replace it with its own data-slot: button styling keys on it.
+      data-slot="button"
     />
   );
 }

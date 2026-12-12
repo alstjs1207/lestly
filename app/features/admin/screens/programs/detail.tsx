@@ -1,36 +1,42 @@
 import type { Route } from "./+types/detail";
 
-import { ChevronLeftIcon, EditIcon, TrashIcon } from "lucide-react";
+import { InfoIcon, PencilIcon, TrashIcon, TriangleAlertIcon } from "lucide-react";
+import { useState } from "react";
 import { Link, useFetcher } from "react-router";
 
-import { Badge } from "~/core/components/ui/badge";
 import { Button } from "~/core/components/ui/button";
 import {
-  Card,
-  CardContent,
-  CardDescription,
-  CardHeader,
-  CardTitle,
-} from "~/core/components/ui/card";
-import {
   Dialog,
+  DialogClose,
   DialogContent,
   DialogDescription,
   DialogFooter,
   DialogHeader,
   DialogTitle,
-  DialogTrigger,
 } from "~/core/components/ui/dialog";
-import {
-  Tooltip,
-  TooltipContent,
-  TooltipProvider,
-  TooltipTrigger,
-} from "~/core/components/ui/tooltip";
 import makeServerClient from "~/core/lib/supa-client.server";
 import { getProgram, hasSchedules } from "~/features/programs/queries";
 
+import { MobileNav } from "../../components/mobile-nav";
 import { requireAdminRole } from "../../guards.server";
+import {
+  DAY_NAMES,
+  LEVEL_LABELS,
+  PROGRAM_STATUS,
+  WEEK_ORDER,
+  dayRangeLabel,
+  dayRangeNote,
+  durationLabel,
+  endTime,
+  groupWeeklyStarts,
+  initial,
+  perDayLabel,
+  rowsByTime,
+  shortAddress,
+  won,
+  ymd,
+} from "../../utils/classes-format";
+import { classTone, teacherLabel } from "../../utils/session-board";
 
 export async function loader({ request, params }: Route.LoaderArgs) {
   const [client] = makeServerClient(request);
@@ -48,21 +54,6 @@ export async function loader({ request, params }: Route.LoaderArgs) {
   return { program, hasSchedules: programHasSchedules };
 }
 
-const statusLabels: Record<
-  string,
-  { label: string; variant: "default" | "secondary" | "outline" }
-> = {
-  DRAFT: { label: "초안", variant: "outline" },
-  ACTIVE: { label: "활성", variant: "default" },
-  ARCHIVED: { label: "보관됨", variant: "secondary" },
-};
-
-const levelLabels: Record<string, string> = {
-  BEGINNER: "초급",
-  INTERMEDIATE: "중급",
-  ADVANCED: "고급",
-};
-
 const locationTypeLabels: Record<string, string> = {
   online: "온라인",
   offline: "오프라인",
@@ -74,344 +65,425 @@ interface CurriculumItem {
   description?: string;
 }
 
+const BLOCKED_REASON = "스케줄이 존재하는 클래스는 삭제할 수 없습니다.";
+
 export default function ProgramDetailScreen({
   loaderData,
 }: Route.ComponentProps) {
   const { program, hasSchedules: programHasSchedules } = loaderData;
   const deleteFetcher = useFetcher<{ success: false; error?: string }>();
+  const [deleteOpen, setDeleteOpen] = useState(false);
+  const status = PROGRAM_STATUS[program.status] ?? {
+    label: program.status,
+    tone: "off" as const,
+  };
+  const level = program.level
+    ? LEVEL_LABELS[program.level] || program.level
+    : "";
+  const curriculum = (program.curriculum as unknown as CurriculumItem[]) ?? [];
+  const weekly = program.weekly_starts;
+  const groups = weekly ? groupWeeklyStarts(weekly) : [];
+  const created = ymd(program.created_at);
+  const updated = ymd(program.updated_at);
+  const teacher = program.instructor?.name
+    ? teacherLabel(program.instructor.name)
+    : "";
+  const allowedDurations = (
+    weekly ? [program.duration_minutes] : program.booking_duration_minutes
+  )
+    .map((n) => `${n}분`)
+    .join(", ");
+  const editHref = `/admin/programs/${program.program_id}/edit`;
+  const imageUrl = program.thumbnail_url || program.cover_image_url;
+
+  const deleteButton = (mobile: boolean) =>
+    programHasSchedules ? (
+      <button
+        type="button"
+        className={"btn six-cls-blocked" + (mobile ? " sm" : "")}
+        aria-disabled="true"
+        title={BLOCKED_REASON}
+        data-six="delete-class"
+      >
+        <TrashIcon className="ic sm" aria-hidden="true" />
+        삭제
+      </button>
+    ) : (
+      <button
+        type="button"
+        className={"btn" + (mobile ? " sm" : "")}
+        data-six="delete-class"
+        onClick={() => setDeleteOpen(true)}
+      >
+        <TrashIcon className={"ic" + (mobile ? " sm" : "")} aria-hidden="true" />
+        삭제
+      </button>
+    );
 
   return (
-    <div className="class-detail space-y-6">
-      <div className="flex flex-col gap-4 md:flex-row md:items-center md:justify-between">
-        <div className="flex items-center gap-4">
-          <Button variant="ghost" size="icon" asChild>
-            <Link to="/admin/programs">
-              <ChevronLeftIcon className="h-4 w-4" />
+    <div className="six-ui pg six-cls six-cls-detail">
+      <MobileNav
+        title={<span className="sr-only">클래스 상세</span>}
+        back="/admin/programs"
+        right={
+          <>
+            <Link className="btn sm act-edit" to={editHref}>
+              <PencilIcon className="ic sm" aria-hidden="true" />
+              수정
             </Link>
-          </Button>
-          <div>
-            <div className="flex items-center gap-2">
-              <h1 className="text-xl font-bold md:text-2xl">{program.title}</h1>
-              <Badge
-                variant={statusLabels[program.status]?.variant || "default"}
-              >
-                {statusLabels[program.status]?.label || program.status}
-              </Badge>
-            </div>
-            {program.subtitle && (
-              <p className="text-muted-foreground hidden md:block">
-                {program.subtitle}
-              </p>
-            )}
-          </div>
+            {deleteButton(true)}
+          </>
+        }
+      />
+
+      {/* ---- Web ---- */}
+      <header className="pg-head six-w">
+        <div>
+          <h1>{program.title}</h1>
+          <p className="tnum">
+            등록 {created}
+            {updated && updated !== created && ` · 최종 수정 ${updated}`}
+          </p>
         </div>
-        <div className="flex gap-2">
-          <Button variant="outline" asChild>
-            <Link to={`/admin/programs/${program.program_id}/edit`}>
-              <EditIcon className="h-4 w-4 md:mr-2" />
-              <span className="hidden md:inline">수정</span>
-            </Link>
-          </Button>
-          {programHasSchedules ? (
-            <TooltipProvider>
-              <Tooltip>
-                <TooltipTrigger asChild>
-                  <span>
-                    <Button variant="destructive" disabled>
-                      <TrashIcon className="h-4 w-4 md:mr-2" />
-                      <span className="hidden md:inline">삭제</span>
-                    </Button>
-                  </span>
-                </TooltipTrigger>
-                <TooltipContent>
-                  <p>스케줄이 존재하는 클래스는 삭제할 수 없습니다.</p>
-                </TooltipContent>
-              </Tooltip>
-            </TooltipProvider>
-          ) : (
-            <Dialog>
-              <DialogTrigger asChild>
-                <Button variant="destructive">
-                  <TrashIcon className="h-4 w-4 md:mr-2" />
-                  <span className="hidden md:inline">삭제</span>
-                </Button>
-              </DialogTrigger>
-              <DialogContent className="admin-sheet">
-                <DialogHeader>
-                  <DialogTitle>클래스 삭제</DialogTitle>
-                  <DialogDescription>
-                    &quot;{program.title}&quot; 클래스를 삭제하시겠습니까? 이
-                    작업은 되돌릴 수 없습니다.
-                  </DialogDescription>
-                </DialogHeader>
-                {deleteFetcher.data?.error && (
-                  <p className="text-destructive text-sm" role="alert">
-                    {deleteFetcher.data.error}
-                  </p>
-                )}
-                <DialogFooter>
-                  <deleteFetcher.Form
-                    method="post"
-                    action={`/api/admin/programs/${program.program_id}/delete`}
-                  >
-                    <Button
-                      type="submit"
-                      variant="destructive"
-                      disabled={deleteFetcher.state !== "idle"}
-                    >
-                      {deleteFetcher.state !== "idle" ? "삭제 중..." : "삭제"}
-                    </Button>
-                  </deleteFetcher.Form>
-                </DialogFooter>
-              </DialogContent>
-            </Dialog>
-          )}
+        <div className="actions">
+          {deleteButton(false)}
+          <Link className="btn primary" to={editHref}>
+            <PencilIcon className="ic" aria-hidden="true" />
+            수정
+          </Link>
         </div>
-      </div>
-
-      <div className="grid gap-6 md:grid-cols-2">
-        <Card>
-          <CardHeader>
-            <CardTitle>기본 정보</CardTitle>
-          </CardHeader>
-          <CardContent className="space-y-4">
-            <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
-              <div>
-                <p className="text-muted-foreground text-sm">클래스명</p>
-                <p className="font-medium">{program.title}</p>
-              </div>
-              <div>
-                <p className="text-muted-foreground text-sm">상태</p>
-                <Badge
-                  variant={statusLabels[program.status]?.variant || "default"}
-                >
-                  {statusLabels[program.status]?.label || program.status}
-                </Badge>
-              </div>
-              {program.subtitle && (
-                <div className="col-span-2">
-                  <p className="text-muted-foreground text-sm">부제목</p>
-                  <p className="font-medium">{program.subtitle}</p>
-                </div>
-              )}
-              <div>
-                <p className="text-muted-foreground text-sm">난이도</p>
-                <p className="font-medium">
-                  {program.level
-                    ? levelLabels[program.level] || program.level
-                    : "-"}
-                </p>
-              </div>
-              <div>
-                <p className="text-muted-foreground text-sm">가격</p>
-                <p className="font-medium">
-                  {program.price ? `${program.price.toLocaleString()}원` : "-"}
-                </p>
-              </div>
+      </header>
+      <div className="six-split six-w" data-cols="detail">
+        <div className="six-col">
+          <section className="card2">
+            <div className="hd">
+              <h3>기본 정보</h3>
             </div>
-            {program.description && (
-              <div>
-                <p className="text-muted-foreground text-sm">클래스 설명</p>
-                <p className="font-medium whitespace-pre-wrap">
-                  {program.description}
-                </p>
-              </div>
-            )}
-          </CardContent>
-        </Card>
-
-        <Card>
-          <CardHeader>
-            <CardTitle>강사 정보</CardTitle>
-          </CardHeader>
-          <CardContent className="space-y-4">
-            <div>
-              <p className="text-muted-foreground text-sm">강사명</p>
-              <p className="font-medium">{program.instructor?.name || "-"}</p>
+            <dl className="kv">
+              <dt>상태</dt>
+              <dd>
+                <span className={"st " + status.tone}>{status.label}</span>
+              </dd>
+              <dt>부제목</dt>
+              <dd>{program.subtitle || <span className="mut">없음</span>}</dd>
+              <dt>난이도</dt>
+              <dd>{level || "-"}</dd>
+              <dt>가격</dt>
+              <dd className="tnum">{program.price ? won(program.price) : "-"}</dd>
+              <dt>클래스 설명</dt>
+              <dd className="mut six-pre" style={{ fontWeight: 500 }}>
+                {program.description || "없음"}
+              </dd>
+            </dl>
+          </section>
+          <section className="card2">
+            <div className="hd">
+              <h3>클래스 운영 정보</h3>
             </div>
-            {program.instructor?.info && (
-              <div>
-                <p className="text-muted-foreground text-sm">강사 소개</p>
-                <p className="font-medium whitespace-pre-wrap">
-                  {program.instructor.info}
-                </p>
-              </div>
-            )}
-          </CardContent>
-        </Card>
-      </div>
-
-      {/* 클래스 운영 정보 */}
-      <div className="grid gap-6">
-        <Card>
-          <CardHeader>
-            <CardTitle>클래스 운영 정보</CardTitle>
-          </CardHeader>
-          <CardContent className="space-y-4">
-            <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
-              <div>
-                <p className="text-muted-foreground text-sm">진행 방식</p>
-                <p className="font-medium">
-                  {program.location_type
-                    ? locationTypeLabels[program.location_type] ||
-                      program.location_type
-                    : "-"}
-                </p>
-              </div>
-              <div>
-                <p className="text-muted-foreground text-sm">수업 정원</p>
-                <p className="font-medium">
-                  {program.max_capacity ? `${program.max_capacity}명` : "-"}
-                </p>
-              </div>
-              <div>
-                <p className="text-muted-foreground text-sm">수업 시간</p>
-                <p className="font-medium">
-                  {program.duration_minutes
-                    ? `${program.duration_minutes}분`
-                    : "-"}
-                </p>
-              </div>
-              <div>
-                <p className="text-muted-foreground text-sm">총 회차</p>
-                <p className="font-medium">
-                  {program.total_sessions ? `${program.total_sessions}회` : "-"}
-                </p>
-              </div>
-            </div>
-            <p className="text-muted-foreground text-xs leading-relaxed">
-              {program.weekly_starts != null && (
-                <span className="block">
-                  클래스 시간표 ·{" "}
-                  {program.weekly_starts.length
-                    ? [...program.weekly_starts]
-                        .sort()
-                        .map(
-                          (slot) =>
-                            "일월화수목금토"[Number(slot[0])] +
-                            " " +
-                            slot.slice(2),
-                        )
-                        .join(", ")
-                    : "정규 타임 없음"}
+            <dl className="kv">
+              <dt>진행 방식</dt>
+              <dd>
+                {program.location_type
+                  ? locationTypeLabels[program.location_type] ||
+                    program.location_type
+                  : "-"}
+              </dd>
+              <dt>수업 정원</dt>
+              <dd className="tnum">
+                {program.max_capacity ? `${program.max_capacity}명` : "-"}
+              </dd>
+              <dt>수업 시간</dt>
+              <dd className="tnum">
+                {program.duration_minutes
+                  ? `${program.duration_minutes}분`
+                  : "-"}
+              </dd>
+              <dt>총 회차</dt>
+              <dd className="tnum">
+                {program.total_sessions ? `${program.total_sessions}회 ` : "- "}
+                <span className="mut" style={{ fontWeight: 500 }}>
+                  (소개용)
                 </span>
-              )}
-              허용 수업 길이:{" "}
-              {(program.weekly_starts
-                ? [program.duration_minutes]
-                : program.booking_duration_minutes
-              )
-                .map((n) => `${n}분`)
-                .join(", ")}
-              . 정원은 이 클래스의 같은 시간대 수업에 적용됩니다. 총 회차는 소개
-              정보이며, 반복 예약은 수강생의 수강 종료일까지 생성됩니다.
-            </p>
-            {program.location_type === "offline" &&
-              program.location_address && (
-                <div>
-                  <p className="text-muted-foreground text-sm">장소</p>
-                  <p className="font-medium">{program.location_address}</p>
+              </dd>
+              <dt>장소</dt>
+              <dd>
+                {program.location_type === "offline" &&
+                program.location_address
+                  ? program.location_address
+                  : "-"}
+              </dd>
+            </dl>
+          </section>
+        </div>
+        <div className="six-col">
+          <section className="card2">
+            <div className="hd">
+              <h3>타임</h3>
+              {weekly && <span className="hint">주 {weekly.length}타임</span>}
+            </div>
+            {weekly == null ? (
+              <p className="six-cls-note">
+                조직 공통 예약 시간을 사용해요 · 허용 수업 길이 {allowedDurations}
+              </p>
+            ) : groups.length ? (
+              groups.map((g) => (
+                <div className="tbox-grp" key={g.days.join()}>
+                  <span className="dl">
+                    {dayRangeLabel(g.days)}
+                    <small>{dayRangeNote(g.days)}</small>
+                  </span>
+                  <div className="tboxes tnum">
+                    {g.times.map((t, i) => (
+                      <div className="tbox" key={t}>
+                        <span className="n">{i + 1}회차</span>
+                        <b>
+                          {t}–{endTime(t, program.duration_minutes)}
+                        </b>
+                      </div>
+                    ))}
+                  </div>
                 </div>
-              )}
-          </CardContent>
-        </Card>
-      </div>
-
-      {/* 이미지 정보 */}
-      {(program.thumbnail_url || program.cover_image_url) && (
-        <Card>
-          <CardHeader>
-            <CardTitle>이미지</CardTitle>
-          </CardHeader>
-          <CardContent>
-            <div className="grid gap-4 md:grid-cols-2">
-              {program.thumbnail_url && (
-                <div>
-                  <p className="text-muted-foreground mb-2 text-sm">썸네일</p>
-                  <img
-                    src={program.thumbnail_url}
-                    alt="썸네일"
-                    className="w-full max-w-xs rounded-lg border object-cover"
-                  />
-                </div>
-              )}
-              {program.cover_image_url && (
-                <div>
-                  <p className="text-muted-foreground mb-2 text-sm">
-                    커버 이미지
-                  </p>
-                  <img
-                    src={program.cover_image_url}
-                    alt="커버 이미지"
-                    className="w-full max-w-md rounded-lg border object-cover"
-                  />
-                </div>
+              ))
+            ) : (
+              <p className="six-cls-note">정규 타임이 없어요.</p>
+            )}
+          </section>
+          <section className="card2">
+            <div className="hd">
+              <h3>강사 정보</h3>
+            </div>
+            <div className="fbar">
+              {teacher ? (
+                <>
+                  <span className="avatar">
+                    {initial(program.instructor?.name)}
+                  </span>
+                  <div>
+                    <b>{teacher}</b>
+                    {program.instructor?.info && (
+                      <div className="sub mut six-ins-info">
+                        {program.instructor.info}
+                      </div>
+                    )}
+                  </div>
+                </>
+              ) : (
+                <b className="mut">미지정</b>
               )}
             </div>
-          </CardContent>
-        </Card>
+          </section>
+          <section className="card2">
+            <div className="hd">
+              <h3>이미지</h3>
+            </div>
+            <div className="upl">
+              {imageUrl ? (
+                <img className="thumb" src={imageUrl} alt="" />
+              ) : (
+                <span className="thumb" />
+              )}
+              {imageUrl ? "썸네일 · 커버 이미지" : "등록된 이미지가 없어요"}
+            </div>
+          </section>
+          <section className="card2">
+            <div className="hd">
+              <h3>커리큘럼</h3>
+              {curriculum.length > 0 && (
+                <span className="hint">총 {curriculum.length}개 세션</span>
+              )}
+            </div>
+            <div className="six-cur">
+              {curriculum.length ? (
+                <>
+                  {curriculum.slice(0, 2).map((item, index) => (
+                    <span key={index}>
+                      <b>{item.session}회차</b> {item.title}
+                    </span>
+                  ))}
+                  {curriculum.length > 2 && (
+                    <span className="mut">
+                      … {curriculum.length - 2}개 더
+                    </span>
+                  )}
+                </>
+              ) : (
+                <span className="mut">등록된 커리큘럼이 없어요</span>
+              )}
+            </div>
+          </section>
+        </div>
+      </div>
+
+      {/* ---- Mobile ---- */}
+      <div className="m-title six-m">
+        <h1>
+          <i
+            className={
+              "dot " +
+              (program.status === "ARCHIVED"
+                ? "ended"
+                : classTone(program.program_id))
+            }
+            aria-hidden="true"
+          />
+          {program.title}
+          <span className={"st " + status.tone}>{status.label}</span>
+        </h1>
+        <p className="tnum">
+          {[
+            program.subtitle,
+            level,
+            program.price ? won(program.price) : "",
+          ]
+            .filter(Boolean)
+            .join(" · ")}
+        </p>
+      </div>
+      <section className="m-sect six-m">
+        <h4>운영 정보</h4>
+        <dl className="kv tnum">
+          <dt>담당 강사</dt>
+          <dd>{teacher || <span className="mut">미지정</span>}</dd>
+          <dt>수업 시간</dt>
+          <dd>
+            {durationLabel(program.duration_minutes) || "-"}{" "}
+            <span className="mut" style={{ fontWeight: 500 }}>
+              · 1회 수업 길이
+            </span>
+          </dd>
+          <dt>정원</dt>
+          <dd>{program.max_capacity ? `${program.max_capacity}명` : "-"}</dd>
+          <dt>장소</dt>
+          <dd>
+            {[
+              program.location_type
+                ? locationTypeLabels[program.location_type]
+                : "",
+              program.location_type === "offline" && program.location_address
+                ? shortAddress(program.location_address)
+                : "",
+            ]
+              .filter(Boolean)
+              .join(" · ") || "-"}
+          </dd>
+          <dt>총 회차</dt>
+          <dd>
+            {program.total_sessions ? `${program.total_sessions}회 ` : "- "}
+            <span className="mut" style={{ fontWeight: 500 }}>
+              소개용
+            </span>
+          </dd>
+        </dl>
+      </section>
+      <section className="m-sect six-m">
+        <h4>
+          타임
+          {weekly && weekly.length > 0 && (
+            <span className="six-h4-note">
+              주 {weekly.length}타임 · {perDayLabel(weekly)}
+            </span>
+          )}
+        </h4>
+        {weekly == null ? (
+          <p className="six-cls-note">
+            조직 공통 예약 시간을 사용해요 · 허용 수업 길이 {allowedDurations}
+          </p>
+        ) : weekly.length ? (
+          <div className="slot-list">
+            {rowsByTime(weekly).map((row) => (
+              <div className="slot-row" key={row.time}>
+                <b className="tnum">
+                  {row.time} – {endTime(row.time, program.duration_minutes)}
+                  <small>{durationLabel(program.duration_minutes)}</small>
+                </b>
+                <div className="slot-days">
+                  {WEEK_ORDER.map((d) => (
+                    <span
+                      key={d}
+                      className={row.days.has(d) ? undefined : "no"}
+                      aria-label={
+                        DAY_NAMES[d] + "요일 " + (row.days.has(d) ? "있음" : "없음")
+                      }
+                    >
+                      {DAY_NAMES[d]}
+                    </span>
+                  ))}
+                </div>
+              </div>
+            ))}
+          </div>
+        ) : (
+          <p className="six-cls-note">정규 타임이 없어요.</p>
+        )}
+      </section>
+      <section className="m-sect six-m">
+        <h4>
+          커리큘럼
+          {curriculum.length > 0 && (
+            <span className="six-h4-note">{curriculum.length}개</span>
+          )}
+        </h4>
+        <span className="six-cur-line">
+          {curriculum.length
+            ? curriculum
+                .slice(0, 2)
+                .map((item) => `${item.session}회차 ${item.title}`)
+                .join(" · ") + (curriculum.length > 2 ? " …" : "")
+            : "등록된 커리큘럼이 없어요"}
+        </span>
+      </section>
+      {programHasSchedules && (
+        <div className="hint six-m">
+          <InfoIcon aria-hidden="true" />
+          스케줄이 있어 삭제할 수 없어요 · 수정에서 &quot;보관됨&quot;으로 바꿀
+          수 있어요
+        </div>
       )}
 
-      {/* 커리큘럼 */}
-      {program.curriculum &&
-        (program.curriculum as unknown as CurriculumItem[]).length > 0 && (
-          <Card>
-            <CardHeader>
-              <CardTitle>커리큘럼</CardTitle>
-              <CardDescription>
-                총 {(program.curriculum as unknown as CurriculumItem[]).length}
-                개 세션
-              </CardDescription>
-            </CardHeader>
-            <CardContent>
-              <div className="space-y-3">
-                {(program.curriculum as unknown as CurriculumItem[]).map(
-                  (item, index) => (
-                    <div
-                      key={index}
-                      className="bg-muted/50 flex gap-4 rounded-lg p-3"
-                    >
-                      <div className="bg-primary/10 text-primary flex h-8 w-8 flex-shrink-0 items-center justify-center rounded-full text-sm font-medium">
-                        {item.session}
-                      </div>
-                      <div className="flex-1">
-                        <p className="font-medium">{item.title}</p>
-                        {item.description && (
-                          <p className="text-muted-foreground mt-1 text-sm">
-                            {item.description}
-                          </p>
-                        )}
-                      </div>
-                    </div>
-                  ),
-                )}
-              </div>
-            </CardContent>
-          </Card>
-        )}
-
-      <Card>
-        <CardHeader>
-          <CardTitle>등록 정보</CardTitle>
-          <CardDescription>클래스 등록 및 수정 기록</CardDescription>
-        </CardHeader>
-        <CardContent>
-          <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
-            <div>
-              <p className="text-muted-foreground text-sm">등록일</p>
-              <p className="font-medium">
-                {new Date(program.created_at).toLocaleString("ko-KR")}
-              </p>
+      {!programHasSchedules && (
+        <Dialog open={deleteOpen} onOpenChange={setDeleteOpen}>
+          <DialogContent className="admin-sheet six-cls-dialog">
+            <DialogHeader>
+              <DialogTitle>
+                <span className="six-w">클래스 삭제</span>
+                <span className="six-m">{program.title} 삭제</span>
+              </DialogTitle>
+              <DialogDescription>
+                <span className="six-w">{program.title}</span>
+                <span className="six-m">{status.label} · 스케줄 0개</span>
+              </DialogDescription>
+            </DialogHeader>
+            <div className="badbox">
+              <TriangleAlertIcon aria-hidden="true" />
+              삭제하면 되돌릴 수 없어요.
             </div>
-            <div>
-              <p className="text-muted-foreground text-sm">최종 수정일</p>
-              <p className="font-medium">
-                {new Date(program.updated_at).toLocaleString("ko-KR")}
+            {deleteFetcher.data?.error && (
+              <p className="errm" role="alert">
+                {deleteFetcher.data.error}
               </p>
-            </div>
-          </div>
-        </CardContent>
-      </Card>
+            )}
+            <DialogFooter>
+              <DialogClose asChild>
+                <Button type="button" variant="outline">
+                  취소
+                </Button>
+              </DialogClose>
+              <deleteFetcher.Form
+                method="post"
+                action={`/api/admin/programs/${program.program_id}/delete`}
+              >
+                <Button
+                  type="submit"
+                  variant="destructive"
+                  disabled={deleteFetcher.state !== "idle"}
+                >
+                  {deleteFetcher.state !== "idle" ? "삭제 중..." : "삭제"}
+                </Button>
+              </deleteFetcher.Form>
+            </DialogFooter>
+          </DialogContent>
+        </Dialog>
+      )}
     </div>
   );
 }

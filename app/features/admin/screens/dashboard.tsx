@@ -2,33 +2,45 @@ import type { CSSProperties } from "react";
 
 import type { Route } from "./+types/dashboard";
 
-import {
-  CalendarDays,
-  ChevronLeft,
-  ChevronRight,
-  Clock,
-  Plus,
-  TriangleAlert,
-} from "lucide-react";
+import { ChevronLeft, ChevronRight, Plus } from "lucide-react";
 import { useEffect } from "react";
 import { Link, data, useOutletContext, useRevalidator } from "react-router";
 
 import makeServerClient from "~/core/lib/supa-client.server";
 import { toKSTDateString } from "~/features/schedules/utils/kst";
 
+import { AttSegOff, TodoAttendance } from "../components/home-attendance";
 import { HomeRoster } from "../components/home-roster";
+import {
+  AlertIcon,
+  CalendarIcon,
+  ClockIcon,
+  PlayIcon,
+} from "../components/six-icons";
 import { Meter, WeekBoard } from "../components/week-board";
 import { requireAdminRole } from "../guards.server";
+import {
+  md,
+  mdw,
+  pendingOf,
+  presentOf,
+  relDay,
+  unpadDates,
+  weekRange,
+} from "../utils/home-format";
 import {
   type AdminSession,
   addDays,
   attHref,
+  classTone,
+  classToneVar,
   clock,
   homeCards,
   monday,
   phase,
   sessionHref,
   sessionKey,
+  teacherLabel,
   validDay,
 } from "../utils/session-board";
 import { readSessionBoard } from "../utils/session-board.server";
@@ -104,7 +116,7 @@ export async function loader({ request }: Route.LoaderArgs) {
           (v) =>
             v.profiles.name +
             " " +
-            v.profiles.class_end_date?.slice(5).replace("-", "/"),
+            (v.profiles.class_end_date ? md(v.profiles.class_end_date) : ""),
         )
         .join(" · "),
     },
@@ -116,58 +128,90 @@ function Timeline({ rows, now }: { rows: AdminSession[]; now: string }) {
     hour = (s: string) => (Date.parse(s) - base) / 3600000;
   const min = Math.floor(Math.min(9, ...rows.map((s) => hour(s.start)))),
     max = Math.ceil(Math.max(21, ...rows.map((s) => hour(s.end)))),
-    pct = (h: number) => ((h - min) / (max - min)) * 100 + "%";
+    span = max - min,
+    pct = (h: number) => ((h - min) / span) * 100 + "%";
   const groups = new Map<number, AdminSession[]>();
   for (const s of rows) {
     const group = groups.get(s.program) ?? [];
     group.push(s);
     groups.set(s.program, group);
   }
+  const live = rows.some((s) => phase(s, now) === "진행 중"),
+    firstNext = live ? undefined : rows.find((s) => s.start > now),
+    nowH = hour(now),
+    at = Math.max(min, Math.min(max, nowH));
   return (
     <section className="card tl-card">
       <div className="tl-head">
         <h2>오늘 타임라인</h2>
         <div className="tl-legend">
-          {["종료", "진행 중", "예정", "지금"].map((t, i) => (
-            <span key={t}>
-              <i
-                style={{
-                  background: [
-                    "var(--muted)",
-                    "var(--primary)",
-                    "var(--card)",
-                    "var(--now)",
-                  ][i],
-                }}
-              />
-              {t}
-            </span>
-          ))}
+          <span>
+            <i style={{ background: "var(--muted)" }} />
+            종료
+          </span>
+          <span>
+            <i
+              style={{
+                background: "var(--accent)",
+                boxShadow: "inset 0 0 0 1.5px var(--primary)",
+              }}
+            />
+            진행 중
+          </span>
+          <span>
+            <i
+              style={{
+                background: "var(--card)",
+                boxShadow: "inset 0 0 0 1px var(--border)",
+              }}
+            />
+            예정
+          </span>
+          <span>
+            <i style={{ background: "var(--now)", width: 2 }} />
+            지금
+          </span>
         </div>
       </div>
       {!rows.length ? (
-        <p className="six-empty">오늘은 수업이 없어요.</p>
+        <p className="hint">오늘은 수업이 없어요.</p>
       ) : (
         <div className="tl-scroller">
           <div className="tl">
             <div className="tl-axis tnum">
-              {Array.from({ length: max - min + 1 }, (_, i) => (
-                <span key={i} style={{ left: pct(i + min) }}>
-                  {(i + min) % 24}
+              {Array.from({ length: span + 1 }, (_, i) => (
+                <span
+                  key={i}
+                  style={{
+                    left: pct(i + min),
+                    ...(i === 0
+                      ? { translate: "0 0" }
+                      : i === span
+                        ? { translate: "-100% 0" }
+                        : {}),
+                  }}
+                >
+                  {String((i + min) % 24).padStart(2, "0")}
+                  {i === span && "시"}
                 </span>
               ))}
             </div>
             <div className="tl-overlay">
-              <div
-                className="tl-past"
-                style={{ width: pct(Math.max(min, Math.min(max, hour(now)))) }}
-              />
-              {hour(now) >= min && hour(now) <= max && (
+              <div className="tl-past" style={{ width: pct(at) }} />
+              {nowH >= min && (
                 <div
                   className="tl-now"
-                  style={{ left: pct(Math.max(min, Math.min(max, hour(now)))) }}
+                  style={{
+                    left: pct(at),
+                    ...(nowH >= max ? { translate: "-100% 0" } : {}),
+                  }}
                 >
-                  <b>지금 {clock(now)}</b>
+                  <b
+                    className="tnum"
+                    style={nowH >= max ? { translate: "-100% 0" } : undefined}
+                  >
+                    지금 {clock(now)}
+                  </b>
                 </div>
               )}
             </div>
@@ -183,56 +227,103 @@ function Timeline({ rows, now }: { rows: AdminSession[]; now: string }) {
                 <div
                   className="tl-row"
                   key={program}
-                  style={{ minHeight: ends.length * 66 + 12 }}
+                  style={{ minHeight: ends.length * 66 + 8 }}
                 >
                   <div className="tl-label">
                     <b>
-                      <i className="dot water" />
+                      <i className={"dot " + classTone(sessions[0].program)} />
                       {sessions[0].title}
                     </b>
-                    <small>{sessions[0].teacher}</small>
+                    <small>{teacherLabel(sessions[0].teacher)}</small>
                   </div>
                   <div className="tl-track">
-                    {sessions.map((s, i) => (
-                      <Link
-                        to={sessionHref(s)}
-                        key={sessionKey(s)}
-                        className={
-                          "blk " +
-                          (phase(s, now) === "진행 중"
-                            ? "is-live"
-                            : phase(s, now) === "종료"
-                              ? "is-done"
-                              : "")
-                        }
-                        style={
-                          {
-                            left: pct(hour(s.start)),
-                            width:
-                              ((hour(s.end) - hour(s.start)) / (max - min)) *
-                                100 +
-                              "%",
-                            top: 6 + lanes[i] * 66,
-                            "--c": "var(--cls-water)",
-                          } as CSSProperties
-                        }
-                      >
-                        <div className="top">
-                          <b>
-                            {clock(s.start)}–{clock(s.end)}
-                          </b>
-                          <span>{phase(s, now)}</span>
-                        </div>
-                        <Meter session={s} />
-                        <div className="meta">
-                          {s.booked}/{s.capacity} · 미확인{" "}
-                          {
-                            s.members.filter((m) => m.status === "PENDING")
-                              .length
+                    {sessions.map((s, i) => {
+                      const p = phase(s, now),
+                        pending = pendingOf(s).length,
+                        present = presentOf(s).length,
+                        full = s.remaining === 0,
+                        touchEnd = sessions.some(
+                          (o, j) => lanes[j] === lanes[i] && o.start === s.end,
+                        ),
+                        touchStart = sessions.some(
+                          (o, j) => lanes[j] === lanes[i] && o.end === s.start,
+                        ),
+                        cut = (touchEnd ? 0.6 : 0) + (touchStart ? 0.3 : 0);
+                      return (
+                        <Link
+                          to={p === "예정" ? sessionHref(s) : attHref(s)}
+                          key={sessionKey(s)}
+                          className={
+                            "blk" +
+                            (p === "진행 중"
+                              ? " is-live"
+                              : p === "종료"
+                                ? " is-done"
+                                : "")
                           }
-                        </div>
-                      </Link>
-                    ))}
+                          style={
+                            {
+                              left:
+                                ((hour(s.start) - min) / span) * 100 +
+                                (touchStart ? 0.3 : 0) +
+                                "%",
+                              width:
+                                ((hour(s.end) - hour(s.start)) / span) * 100 -
+                                cut +
+                                "%",
+                              top: 8 + lanes[i] * 66,
+                              "--c": "var(" + classToneVar(s.program) + ")",
+                            } as CSSProperties
+                          }
+                        >
+                          <div className="top">
+                            <span className="tnum">
+                              {clock(s.start)}–{clock(s.end)}
+                            </span>
+                            {p === "종료" ? (
+                              <span className="muted">종료</span>
+                            ) : p === "진행 중" ? (
+                              <span className="badge live">진행 중</span>
+                            ) : s === firstNext ? (
+                              <span className="badge next">다음</span>
+                            ) : (
+                              <span className="badge plan">예정</span>
+                            )}
+                          </div>
+                          <div className="meta tnum">
+                            <b>
+                              {s.booked}/{s.capacity}
+                            </b>
+                            {p === "예정" ? (
+                              full ? (
+                                " 정원 마감"
+                              ) : (
+                                " · " + s.remaining + "자리 남음"
+                              )
+                            ) : p === "진행 중" ? (
+                              <>
+                                {" · 출석 " + present}
+                                {pending > 0 && (
+                                  <>
+                                    {" · "}
+                                    <span className="w">미확인 {pending}</span>
+                                  </>
+                                )}
+                              </>
+                            ) : (
+                              <>
+                                {(full && pending > 0 ? " 마감" : "") + " · "}
+                                {pending > 0 ? (
+                                  <span className="w">미확인 {pending}</span>
+                                ) : (
+                                  "출석 " + present
+                                )}
+                              </>
+                            )}
+                          </div>
+                        </Link>
+                      );
+                    })}
                   </div>
                 </div>
               );
@@ -243,6 +334,161 @@ function Timeline({ rows, now }: { rows: AdminSession[]; now: string }) {
     </section>
   );
 }
+
+function TodoList({
+  sessions,
+  today,
+  now,
+}: {
+  sessions: AdminSession[];
+  today: string;
+  now: string;
+}) {
+  const todays = sessions.filter((s) => s.date === today),
+    ended = todays.filter((s) => s.end <= now),
+    live = todays.find((s) => phase(s, now) === "진행 중"),
+    future = sessions.filter((s) => s.start > now),
+    rows = ended
+      .flatMap((s) => pendingOf(s).map((m) => ({ s, m })))
+      .slice(0, 3);
+  const nextToday = live ? undefined : future.find((s) => s.date === today);
+  const after = future.find((s) => s !== nextToday);
+  const range = (s: AdminSession) => clock(s.start) + "–" + clock(s.end);
+  return (
+    <section className="card panel home-todo">
+      <div className="panel-head">
+        <div>
+          <h3>확인할 일</h3>
+          <p>미확인 출결과 다음 타임</p>
+        </div>
+        <Link className="link" to="/admin/attendance?view=pending">
+          지난 미확인 모아보기
+          <ChevronRight className="ic sm" />
+        </Link>
+      </div>
+      {rows.map(({ s, m }) => (
+        <div className="todo" key={m.id}>
+          <span className="ico warn">
+            <AlertIcon className="ic" />
+          </span>
+          <Link className="txt" to={attHref(s)}>
+            <b>
+              {m.name} · {s.title} <span className="tnum">{range(s)}</span>
+            </b>
+            <small>종료된 수업 · 미확인</small>
+          </Link>
+          <TodoAttendance member={m} />
+        </div>
+      ))}
+      {live ? (
+        <div className="todo">
+          <span className="ico live">
+            <PlayIcon className="ic" />
+          </span>
+          <Link className="txt" to={attHref(live)}>
+            <b>
+              {live.title} <span className="tnum">{range(live)}</span>
+              {pendingOf(live).length > 0 &&
+                " · 미확인 " + pendingOf(live).length}
+            </b>
+            <small>진행 중</small>
+          </Link>
+          {pendingOf(live).length > 0 ? (
+            <span className="badge pending">
+              미확인 {pendingOf(live).length}
+            </span>
+          ) : (
+            <span className="badge present">출석 {presentOf(live).length}</span>
+          )}
+        </div>
+      ) : nextToday ? (
+        <div className="todo">
+          <span className="ico live">
+            <PlayIcon className="ic" />
+          </span>
+          <Link className="txt" to={sessionHref(nextToday)}>
+            <b>
+              다음 · {nextToday.title}{" "}
+              <span className="tnum">{range(nextToday)}</span>
+            </b>
+            <small className="tnum">
+              {clock(nextToday.start)} 시작 · {nextToday.booked}/
+              {nextToday.capacity}명
+            </small>
+          </Link>
+          <span className="badge next">다음</span>
+        </div>
+      ) : (
+        <div className="todo">
+          <span className="ico live">
+            <PlayIcon className="ic" />
+          </span>
+          <span className="txt">
+            <b>
+              {todays.length
+                ? "오늘 수업 " + todays.length + "개 모두 끝났어요"
+                : "오늘은 수업이 없어요"}
+            </b>
+            <small className="tnum">
+              {todays.length
+                ? "출석 " +
+                  todays.reduce((n, s) => n + presentOf(s).length, 0) +
+                  " · 미확인 " +
+                  todays.reduce((n, s) => n + pendingOf(s).length, 0)
+                : "쉬는 날이에요"}
+            </small>
+          </span>
+          <span className="badge done">{todays.length ? "종료" : "없음"}</span>
+        </div>
+      )}
+      {after && (
+        <div className="todo">
+          <span className="ico next">
+            <ClockIcon className="ic" />
+          </span>
+          <Link className="txt" to={sessionHref(after)}>
+            <b>
+              {after.date === today
+                ? nextToday
+                  ? "그다음"
+                  : "다음"
+                : (relDay(after.date, today) ?? mdw(after.date))}{" "}
+              · {after.title}{" "}
+              <span className="tnum">
+                {after.date === today ? "" : md(after.date) + " "}
+                {range(after)}
+              </span>
+            </b>
+            <small className="tnum">
+              {after.date === today
+                ? clock(after.start) +
+                  " 시작 · " +
+                  after.booked +
+                  "/" +
+                  after.capacity +
+                  "명"
+                : after.booked +
+                  "/" +
+                  after.capacity +
+                  "명 · " +
+                  (after.remaining
+                    ? after.remaining + "자리 남음"
+                    : "정원 마감")}
+            </small>
+          </Link>
+          {after.date === today ? (
+            <AttSegOff />
+          ) : (
+            <span className="badge plan">
+              {relDay(after.date, today) ?? md(after.date)}
+            </span>
+          )}
+        </div>
+      )}
+    </section>
+  );
+}
+
 export default function Dashboard({ loaderData: d }: Route.ComponentProps) {
   const org = useOutletContext<{ organization: string }>()?.organization;
   const revalidator = useRevalidator();
@@ -257,23 +503,46 @@ export default function Dashboard({ loaderData: d }: Route.ComponentProps) {
     return () => clearInterval(id);
   }, [revalidator]);
   const { sessions } = d.board,
+    first = monday(d.today),
     today = sessions.filter((s) => s.date === d.today),
     week = sessions.filter(
-      (s) => s.date >= monday(d.today) && s.date < addDays(monday(d.today), 7),
+      (s) => s.date >= first && s.date < addDays(first, 7),
     ),
     { hero, pair, panel } = homeCards(sessions, d.today, d.now);
-  const pending = today
-    .filter((s) => s.start <= d.now)
-    .flatMap((s) =>
-      s.members.filter((m) => m.status === "PENDING").map((m) => ({ s, m })),
-    );
-  const next = sessions.find((s) => s.start > d.now);
+  const started = today.filter((s) => s.start <= d.now),
+    endedPending = started
+      .filter((s) => s.end <= d.now)
+      .reduce((n, s) => n + pendingOf(s).length, 0),
+    livePending = started
+      .filter((s) => s.end > d.now)
+      .reduce((n, s) => n + pendingOf(s).length, 0);
   const dateLabel = new Intl.DateTimeFormat("ko-KR", {
     timeZone: "Asia/Seoul",
     month: "long",
     day: "numeric",
     weekday: "long",
   }).format(new Date(d.now));
+  const weekSub = [
+    weekRange(first, true),
+    "지난 " + week.filter((s) => s.date < d.today).length,
+    "오늘 " + today.length,
+    "남은 " + week.filter((s) => s.date > d.today).length,
+  ].join(" · ");
+  const pendingSub =
+    [
+      endedPending ? "종료 회차 " + endedPending : "",
+      livePending ? "진행 중 " + livePending : "",
+    ]
+      .filter(Boolean)
+      .join(" · ") || "모두 확인했어요";
+  const endingSub = d.endingNames
+    ? +d.endingMonth.slice(5) + "월 종료 · " + unpadDates(d.endingNames)
+    : +d.endingMonth.slice(5) + "월 종료 예정 없음";
+  const heroLive = !!hero && hero.start <= d.now;
+  const heroDay =
+    hero && hero.date !== d.today
+      ? [relDay(hero.date, d.today), mdw(hero.date)].filter(Boolean).join(" ")
+      : null;
   return (
     <div className="six-ui">
       <div className="desktop-home a-main">
@@ -284,34 +553,34 @@ export default function Dashboard({ loaderData: d }: Route.ComponentProps) {
             일정 등록
           </Link>
         </header>
-        <div className="stat-grid">
-          {[
-            ["전체 수강생", d.count, "명", "수강 중인 인원", "/admin/students"],
+        <div className="stat-grid tnum">
+          {(
             [
-              "이번 주 수업",
-              week.length,
-              "회",
-              monday(d.today).slice(5) +
-                " – " +
-                addDays(monday(d.today), 6).slice(5),
-              "/admin/schedules",
-            ],
-            [
-              "오늘 미확인 출결",
-              pending.length,
-              "건",
-              "종료·진행 중인 회차",
-              "/admin/attendance?date=" + d.today,
-            ],
-            [
-              "수강 종료 예정",
-              d.ending,
-              "명",
-              d.endingNames || "다음 달 종료 예정",
-              "/admin/students?ending=" + d.endingMonth,
-            ],
-          ].map(([label, n, unit, hint, to]) => (
-            <Link key={label} className="stat" to={String(to)}>
+              [
+                "전체 수강생",
+                d.count,
+                "명",
+                "수강 중인 인원",
+                "/admin/students",
+              ],
+              ["이번 주 수업", week.length, "회", weekSub, "/admin/schedules"],
+              [
+                "오늘 미확인 출결",
+                endedPending + livePending,
+                "명",
+                pendingSub,
+                "/admin/attendance?date=" + d.today,
+              ],
+              [
+                "수강 종료 예정",
+                d.ending,
+                "명",
+                endingSub,
+                "/admin/students?ending=" + d.endingMonth,
+              ],
+            ] as const
+          ).map(([label, n, unit, hint, to]) => (
+            <Link key={label} className="stat" to={to}>
               <span className="k">
                 {label}
                 <ChevronRight className="ic sm" />
@@ -326,53 +595,12 @@ export default function Dashboard({ loaderData: d }: Route.ComponentProps) {
         </div>
         <Timeline rows={today} now={d.now} />
         <div className="a-bottom">
-          <section className="card panel">
-            <div className="panel-head">
-              <div>
-                <h3>확인할 일</h3>
-                <p>미확인 출결과 다음 타임</p>
-              </div>
-              <Link className="link" to="/admin/attendance?view=pending">
-                지난 미확인 모아보기 ›
-              </Link>
-            </div>
-            {pending.slice(0, 2).map(({ s, m }) => (
-              <Link to={attHref(s)} className="todo" key={m.id}>
-                <span className="ico warn">
-                  <TriangleAlert className="ic" />
-                </span>
-                <span className="txt">
-                  <b>
-                    {m.name} · {s.title}
-                  </b>
-                  <small>
-                    {clock(s.start)}–{clock(s.end)} · 미확인
-                  </small>
-                </span>
-              </Link>
-            ))}
-            {next && (
-              <Link className="todo" to={sessionHref(next)}>
-                <span className="ico next">
-                  <Clock className="ic" />
-                </span>
-                <span className="txt">
-                  <b>다음 · {next.title}</b>
-                  <small>
-                    {next.date} {clock(next.start)} · {next.booked}/
-                    {next.capacity}명
-                  </small>
-                </span>
-              </Link>
-            )}
-            {!next && !pending.length && (
-              <p className="six-empty">확인할 일정이 없습니다.</p>
-            )}
-          </section>
+          <TodoList sessions={sessions} today={d.today} now={d.now} />
           <HomeRoster
             key={panel ? sessionKey(panel) : "none"}
             session={panel}
             now={d.now}
+            today={d.today}
           />
         </div>
       </div>
@@ -385,18 +613,21 @@ export default function Dashboard({ loaderData: d }: Route.ComponentProps) {
                 ? "오늘 타임 " + today.length + "개"
                 : "오늘은 수업이 없어요"}
             </h1>
-            <div className="sub">
-              {dateLabel} · 오늘 수강생{" "}
-              {
-                new Set(
-                  today.flatMap((s) =>
-                    s.members
-                      .filter((m) => m.status !== "ABSENT")
-                      .map((m) => m.studentId),
-                  ),
-                ).size
-              }
-              명
+            <div className="sub tnum">
+              {dateLabel} ·{" "}
+              {today.length
+                ? "오늘 수강생 " +
+                  new Set(
+                    today.flatMap((s) =>
+                      s.members
+                        .filter((m) => m.status !== "ABSENT")
+                        .map((m) => m.studentId),
+                    ),
+                  ).size +
+                  "명"
+                : hero
+                  ? "다음 수업 " + mdw(hero.date)
+                  : "예정된 수업 없음"}
             </div>
           </div>
           <Link to="/admin/schedules/new" className="m-plus">
@@ -407,106 +638,133 @@ export default function Dashboard({ loaderData: d }: Route.ComponentProps) {
         {hero ? (
           <Link
             className="m-live"
-            to={hero.start <= d.now ? attHref(hero) : sessionHref(hero)}
+            to={heroLive ? attHref(hero) : sessionHref(hero)}
           >
             <div className="top">
-              {hero.start <= d.now ? (
+              {heroLive ? (
                 <>
                   <span className="pulse" />
                   지금 진행 중
                 </>
               ) : (
-                "다음 수업"
+                <span className="tag-next">
+                  <ClockIcon className="ic sm" />
+                  다음 수업
+                </span>
               )}
+              {heroDay && <span className="r tnum">{heroDay}</span>}
             </div>
             <div className="big">{hero.title}</div>
-            <div className="when">
-              {hero.date !== d.today && hero.date.slice(5) + " · "}
-              {clock(hero.start)} – {clock(hero.end)} · {hero.teacher}
+            <div className="when tnum">
+              {clock(hero.start)} – {clock(hero.end)} ·{" "}
+              {teacherLabel(hero.teacher)}
             </div>
             <div className="meter">
-              <Meter session={hero} />
-              <span className="cnt">
+              <Meter session={hero} tone="dark" />
+              <span className="cnt tnum">
                 <b>{hero.booked}</b>/{hero.capacity}
               </span>
             </div>
             <div className="who-line">
-              <span className="six-hero-counts">
-                {hero.start <= d.now ? (
+              <span className="att tnum">
+                {heroLive ? (
                   <>
-                    <b>
-                      출석{" "}
-                      {
-                        hero.members.filter((m) => m.status === "PRESENT")
-                          .length
-                      }
-                    </b>
-                    <b>
-                      미확인{" "}
-                      {
-                        hero.members.filter((m) => m.status === "PENDING")
-                          .length
-                      }
-                    </b>
+                    <span className="badge dk">
+                      출석 {presentOf(hero).length}
+                    </span>
+                    {pendingOf(hero).length > 0 && (
+                      <span className="badge dk w">
+                        미확인 {pendingOf(hero).length}
+                      </span>
+                    )}
                   </>
+                ) : hero.remaining ? (
+                  <span className="badge seat">{hero.remaining}자리 남음</span>
                 ) : (
-                  hero.remaining + "자리 남음"
+                  <span className="badge seat full">정원 마감</span>
                 )}
               </span>
-              <b>{hero.start <= d.now ? "출결 처리" : "명단 보기"} ›</b>
+              <span className="go">
+                {heroLive ? "출결 처리" : "명단 보기"}
+                <ChevronRight className="ic sm" />
+              </span>
             </div>
           </Link>
         ) : (
           <div className="m-none">
-            <CalendarDays />
+            <CalendarIcon className="ic" />
             <b>예정된 수업이 없어요</b>
-            <Link className="btn" to="/admin/schedules/new">
+            <span>앞으로 잡힌 회차가 없어요</span>
+            <Link className="btn sm" to="/admin/schedules/new">
+              <Plus className="ic sm" />
               일정 등록
             </Link>
           </div>
         )}
-        <div className="m-pair">
-          {pair.map((s) => (
-            <Link
-              key={sessionKey(s)}
-              to={s.start <= d.now ? attHref(s) : sessionHref(s)}
-              className={"m-row " + (s.end <= d.now ? "done" : "")}
-            >
-              <span className="tm">
-                {clock(s.start)}
-                <span>
-                  {s.date === d.today ? phase(s, d.now) : s.date.slice(5)}
-                </span>
-              </span>
-              <div className="mid">
-                <b className="nm">
-                  <i
-                    className={"dot " + (s.end <= d.now ? "ended" : "water")}
-                  />
-                  {s.title}
-                  <span>
-                    {s.end <= d.now
-                      ? s.booked + "/" + s.capacity
-                      : clock(s.start) + "–" + clock(s.end)}
-                  </span>
-                </b>
-                {s.end <= d.now ? (
-                  <small className="six-tag">
-                    미확인{" "}
-                    {s.members.filter((m) => m.status === "PENDING").length}
-                  </small>
-                ) : (
-                  <div className="meter">
-                    <Meter session={s} />
-                    <small>
-                      {s.booked}/{s.capacity}
-                    </small>
+        {pair.length > 0 && (
+          <div className="m-pair">
+            {pair.map((s) => {
+              const done = s.end <= d.now,
+                pending = pendingOf(s);
+              return (
+                <Link
+                  key={sessionKey(s)}
+                  to={s.start <= d.now ? attHref(s) : sessionHref(s)}
+                  className={
+                    "m-row" +
+                    (done ? " done" : s.date !== d.today ? " tmr" : "")
+                  }
+                >
+                  <div className="tm tnum">
+                    {clock(s.start)}
+                    <span>
+                      {done
+                        ? "종료"
+                        : s.date === d.today
+                          ? s.start <= d.now
+                            ? "진행 중"
+                            : "다음 타임"
+                          : (relDay(s.date, d.today) ?? mdw(s.date))}
+                    </span>
                   </div>
-                )}
-              </div>
-            </Link>
-          ))}
-        </div>
+                  <div className="mid">
+                    <div className="nm">
+                      <i className={"dot " + classTone(s.program)} />
+                      {s.title}
+                      <span className="tnum">
+                        {done
+                          ? s.booked + "/" + s.capacity
+                          : clock(s.start) + "–" + clock(s.end)}
+                      </span>
+                    </div>
+                    {done ? (
+                      <span>
+                        {pending.length ? (
+                          <span className="badge pending">
+                            미확인 {pending.length}
+                            {pending.length === 1 && " · " + pending[0].name}
+                          </span>
+                        ) : (
+                          <span className="badge present">
+                            출석 {presentOf(s).length}
+                          </span>
+                        )}
+                      </span>
+                    ) : (
+                      <div className="meter">
+                        <Meter session={s} />
+                        <span className="cnt tnum">
+                          <b>{s.booked}</b>/{s.capacity}
+                        </span>
+                      </div>
+                    )}
+                  </div>
+                  <ChevronRight className="ic muted" />
+                </Link>
+              );
+            })}
+          </div>
+        )}
         <div className="m-sec">
           주간 타임
           <span className="r">
@@ -515,15 +773,15 @@ export default function Dashboard({ loaderData: d }: Route.ComponentProps) {
               aria-label="이전 주"
               to={"?week=" + addDays(d.week, -7)}
             >
-              <ChevronLeft className="ic" />
+              <ChevronLeft className="ic sm" />
             </Link>
-            {d.week.slice(5)} – {addDays(d.week, 6).slice(5)}
+            <span className="tnum">{weekRange(d.week)}</span>
             <Link
               className="ab"
               aria-label="다음 주"
               to={"?week=" + addDays(d.week, 7)}
             >
-              <ChevronRight className="ic" />
+              <ChevronRight className="ic sm" />
             </Link>
           </span>
         </div>

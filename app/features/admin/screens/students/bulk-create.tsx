@@ -5,33 +5,17 @@ import type {
 import type { EditableStudentRow } from "../../lib/student-bulk-draft";
 import type { Route } from "./+types/bulk-create";
 
-import { ChevronLeftIcon, PlusIcon, Trash2Icon } from "lucide-react";
+import {
+  CheckIcon,
+  CircleAlertIcon,
+  InfoIcon,
+  PlusIcon,
+  XIcon,
+} from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 import { Link, useFetcher } from "react-router";
 
-import {
-  Alert,
-  AlertDescription,
-  AlertTitle,
-} from "~/core/components/ui/alert";
-import { Button } from "~/core/components/ui/button";
-import {
-  Card,
-  CardContent,
-  CardDescription,
-  CardHeader,
-  CardTitle,
-} from "~/core/components/ui/card";
 import { Input } from "~/core/components/ui/input";
-import { Label } from "~/core/components/ui/label";
-import {
-  Table,
-  TableBody,
-  TableCell,
-  TableHead,
-  TableHeader,
-  TableRow,
-} from "~/core/components/ui/table";
 import { Textarea } from "~/core/components/ui/textarea";
 import makeServerClient from "~/core/lib/supa-client.server";
 
@@ -91,6 +75,8 @@ export default function StudentBulkCreateScreen({
   );
   const [clipboard, setClipboard] = useState("");
   const [message, setMessage] = useState("");
+  // Row-level failures are already labelled in the 상태 column (design); announce them only.
+  const [rowNotice, setRowNotice] = useState("");
   const pending = rows.filter((row) => !row.saved && hasInput(row));
   const savedCount = rows.filter((row) => row.saved).length;
   const [loadedDraftKey, setLoadedDraftKey] = useState<string | null>(null);
@@ -116,7 +102,7 @@ export default function StudentBulkCreateScreen({
             .map((row) => Number(row.id) + 1)
             .filter(Number.isFinite),
         );
-        setDraftNotice("이 탭에 임시 저장된 명단을 복원했습니다.");
+        setDraftNotice("이 탭에 임시 저장된 명단을 복원했어요.");
       } else {
         setRows([0, 1, 2].map((id) => emptyRow(String(id))));
         setClipboard("");
@@ -124,7 +110,7 @@ export default function StudentBulkCreateScreen({
       }
     } catch {
       setDraftNotice(
-        "임시 저장을 사용할 수 없습니다. 화면을 닫기 전에 등록해 주세요.",
+        "임시 저장을 쓸 수 없어요. 화면을 닫기 전에 등록해 주세요.",
       );
     }
     setLoadedDraftKey(loaderData.draftKey);
@@ -141,7 +127,7 @@ export default function StudentBulkCreateScreen({
       } else sessionStorage.removeItem(loaderData.draftKey);
     } catch {
       setDraftNotice(
-        "임시 저장을 사용할 수 없습니다. 화면을 닫기 전에 등록해 주세요.",
+        "임시 저장을 쓸 수 없어요. 화면을 닫기 전에 등록해 주세요.",
       );
     }
   }, [rows, clipboard, draftReady, loaderData.draftKey]);
@@ -168,12 +154,14 @@ export default function StudentBulkCreateScreen({
           : row;
       }),
     );
-    setMessage(
-      result.error ??
-        (result.results?.some((row) => !row.success)
-          ? "일부 수강생을 등록하지 못했습니다. 오류를 확인한 뒤 다시 등록해 주세요. 완료된 행은 다시 등록되지 않습니다."
-          : ""),
-    );
+    const failed = result.results?.filter((row) => !row.success) ?? [];
+    const partial =
+      failed.length > 0
+        ? "일부 수강생을 등록하지 못했어요. 오류를 확인한 뒤 다시 등록해 주세요. 완료된 행은 다시 등록되지 않아요."
+        : "";
+    const labelled = failed.length > 0 && failed.every((row) => row.error);
+    setMessage(result.error ?? (labelled ? "" : partial));
+    setRowNotice(!result.error && labelled ? partial : "");
   }, [fetcher.data, fetcher.state]);
 
   const updateRow = (
@@ -197,7 +185,7 @@ export default function StudentBulkCreateScreen({
       }
       const existing = rows.filter((row) => row.saved || hasInput(row));
       if (existing.length + pasted.length > MAX_BULK_STUDENTS) {
-        setMessage(`한 번에 ${MAX_BULK_STUDENTS}명까지 입력할 수 있습니다.`);
+        setMessage(`한 번에 ${MAX_BULK_STUDENTS}명까지 입력할 수 있어요.`);
         return;
       }
       setRows([
@@ -236,6 +224,7 @@ export default function StudentBulkCreateScreen({
       );
       return;
     }
+    setRowNotice("");
     setMessage("");
     setRows((current) => current.map((row) => ({ ...row, error: undefined })));
     void fetcher.submit(
@@ -252,230 +241,247 @@ export default function StudentBulkCreateScreen({
     );
   };
 
+  const resetRows = () => {
+    setRows(
+      Array.from({ length: 3 }, () => emptyRow(String(nextId.current++))),
+    );
+    setClipboard("");
+    setMessage("");
+    setDraftNotice("");
+    setRowNotice("");
+  };
+
+  const errorField = (error?: string) =>
+    !error
+      ? null
+      : /전화|번호/.test(error)
+        ? "phone"
+        : /이름/.test(error)
+          ? "name"
+          : /유형/.test(error)
+            ? "type"
+            : "all";
+
   return (
-    <div className="space-y-6">
-      <div className="flex items-center gap-3">
-        <Button variant="ghost" size="icon" asChild>
-          <Link to="/admin/students" aria-label="수강생 목록으로 돌아가기">
-            <ChevronLeftIcon className="size-4" />
-          </Link>
-        </Button>
-        <div>
-          <h1 className="text-xl font-bold md:text-2xl">수강생 일괄 등록</h1>
-          <p className="text-muted-foreground mt-1 text-sm">
-            필수 정보만 입력해 한 번에 최대 {MAX_BULK_STUDENTS}명을 등록하세요.
+    <div className="six-ui pg six-stu stu-bulk">
+      <form id="student-bulk-form" onSubmit={submit} className="contents">
+        <fieldset disabled={busy || !draftReady} className="contents">
+          <div className="pg-head">
+            <div>
+              <h1>수강생 일괄 등록</h1>
+            </div>
+            <div className="actions">
+              <Link className="btn" to="/admin/students">
+                수강생 목록
+              </Link>
+              <button
+                type="submit"
+                className={
+                  "btn primary" + (busy || !pending.length ? " dis" : "")
+                }
+                disabled={busy || !pending.length}
+              >
+                {busy ? "등록 중…" : `${pending.length}명 일괄 등록`}
+              </button>
+            </div>
+          </div>
+
+          {draftNotice && (
+            <p role="status" className="hint">
+              <InfoIcon aria-hidden="true" />
+              {draftNotice}
+            </p>
+          )}
+          {savedCount > 0 && (
+            <div className="rec-info" role="status">
+              <CheckIcon className="ic sm" aria-hidden="true" />
+              <span>
+                <b>{savedCount}명 등록 완료</b> · 등록 완료 행에서 상세 정보를
+                보거나 초대 링크를 바로 만들 수 있어요.
+              </span>
+            </div>
+          )}
+          <p role="status" className="sr-only">
+            {rowNotice}
           </p>
-        </div>
-      </div>
+          {message && (
+            <div className="badbox" role="alert">
+              <CircleAlertIcon aria-hidden="true" />
+              <span>
+                <b>명단을 확인해 주세요.</b> {message}
+              </span>
+            </div>
+          )}
 
-      {draftNotice && (
-        <p role="status" className="text-muted-foreground text-sm">
-          {draftNotice}
-        </p>
-      )}
-      {savedCount > 0 && (
-        <Alert role="status">
-          <AlertTitle>{savedCount}명 등록 완료</AlertTitle>
-          <AlertDescription>
-            등록 완료 행에서 상세 정보를 확인하거나 초대 링크를 바로 만들 수
-            있습니다.
-          </AlertDescription>
-        </Alert>
-      )}
-      {message && (
-        <Alert variant="destructive" role="alert">
-          <AlertTitle>명단을 확인해 주세요</AlertTitle>
-          <AlertDescription>{message}</AlertDescription>
-        </Alert>
-      )}
+          <section className="card2">
+            <div className="hd">
+              <h3>공통 수강 기간</h3>
+            </div>
+            <StudentCourseDates
+              creating
+              variant="bulk"
+              startDate={loaderData.classStartDate}
+            />
+          </section>
 
-      <form onSubmit={submit}>
-        <fieldset disabled={busy || !draftReady} className="min-w-0 space-y-6">
-          <Card>
-            <CardHeader>
-              <CardTitle>공통 수강 기간</CardTitle>
-              <CardDescription>
-                이번에 등록하는 수강생에게 같은 기간을 적용합니다. 수강생별
-                기간은 등록 후 수정할 수 있습니다.
-              </CardDescription>
-            </CardHeader>
-            <CardContent className="grid gap-6 md:grid-cols-2">
-              <StudentCourseDates
-                creating
-                startDate={loaderData.classStartDate}
-              />
-            </CardContent>
-          </Card>
-          <Card>
-            <CardHeader>
-              <CardTitle>엑셀 명단 붙여넣기</CardTitle>
-              <CardDescription>
-                엑셀이나 구글 시트에서 이름 · 전화번호 · 지역 · 유형 순서로 셀을
-                복사하세요. 지역은 비워둘 수 있으며, 유형을 생략하면{" "}
-                {studentTypeLabels[defaultType]} 유형으로 등록됩니다.
-              </CardDescription>
-            </CardHeader>
-            <CardContent className="space-y-3">
-              <Label htmlFor="student-clipboard">복사한 명단</Label>
+          <section className="card2">
+            <div className="hd">
+              <h3>엑셀 명단 붙여넣기</h3>
+              <span className="hint" id="student-clipboard-help">
+                이름 · 전화번호 · 지역 · 유형 순서
+              </span>
+            </div>
+            <div className="row-between stu-paste">
               <Textarea
                 id="student-clipboard"
+                aria-label="복사한 명단"
+                aria-describedby="student-clipboard-help"
                 value={clipboard}
                 onChange={(event) => setClipboard(event.target.value)}
-                rows={3}
-                placeholder={`홍길동\t010-1234-5678\t서울\t${studentTypeLabels[defaultType]}\n김하나\t010-9876-5432\t경기`}
+                rows={1}
+                placeholder="여기에 붙여넣기"
+                title={`지역은 비워둘 수 있고, 유형을 생략하면 ${studentTypeLabels[defaultType] ?? "기본"} 유형으로 등록돼요.`}
               />
-              <Button type="button" variant="outline" onClick={pasteRows}>
+              <button type="button" className="btn" onClick={pasteRows}>
                 명단에 추가
-              </Button>
-            </CardContent>
-          </Card>
-          <Card>
-            <CardHeader>
-              <CardTitle>등록할 명단</CardTitle>
-              <CardDescription>
-                이름·전화번호·유형은 필수이며 지역은 선택입니다. 빈 행은
-                제외되며, 수업 기간은 등록일부터 1년으로 자동 설정됩니다. 추가
-                정보는 등록 후 수정할 수 있습니다.
-              </CardDescription>
-            </CardHeader>
-            <CardContent className="space-y-4">
-              <Table>
-                <TableHeader>
-                  <TableRow>
-                    <TableHead className="w-10">번호</TableHead>
-                    <TableHead>이름 *</TableHead>
-                    <TableHead>전화번호 *</TableHead>
-                    <TableHead>지역</TableHead>
-                    <TableHead>유형 *</TableHead>
-                    <TableHead>상태</TableHead>
-                    <TableHead>
-                      <span className="sr-only">행 삭제</span>
-                    </TableHead>
-                  </TableRow>
-                </TableHeader>
-                <TableBody>
-                  {rows.map((row, index) => (
-                    <TableRow key={row.id}>
-                      <TableCell>{index + 1}</TableCell>
-                      {(["name", "phone", "region"] as const).map((field) => (
-                        <TableCell key={field} className="align-top">
-                          <Input
-                            aria-label={`${index + 1}번 ${field === "name" ? "이름" : field === "phone" ? "전화번호" : "지역"}`}
-                            type={field === "phone" ? "tel" : "text"}
-                            value={row[field]}
-                            onChange={(event) =>
-                              updateRow(row.id, field, event.target.value)
-                            }
-                            disabled={row.saved}
-                            aria-invalid={Boolean(row.error)}
-                            aria-describedby={
-                              row.error ? `row-error-${row.id}` : undefined
-                            }
-                            className={
-                              field === "phone" ? "min-w-40" : "min-w-24"
-                            }
-                          />
-                        </TableCell>
+              </button>
+            </div>
+          </section>
+
+          <div
+            className="tbl stu-bulk-tbl"
+            role="table"
+            aria-label="등록할 명단"
+          >
+            <div className="tr th" role="row">
+              <span role="columnheader">#</span>
+              <span role="columnheader">이름 *</span>
+              <span role="columnheader">전화번호 *</span>
+              <span role="columnheader">지역</span>
+              <span role="columnheader">유형 *</span>
+              <span role="columnheader">상태</span>
+            </div>
+            {rows.map((row, index) => {
+              const bad = errorField(row.error);
+              return (
+                <div className="tr" role="row" key={row.id}>
+                  <span role="cell" className="tnum mut">
+                    {index + 1}
+                  </span>
+                  {(["name", "phone", "region"] as const).map((field) => (
+                    <span role="cell" key={field}>
+                      <Input
+                        aria-label={`${index + 1}번 ${field === "name" ? "이름" : field === "phone" ? "전화번호" : "지역"}`}
+                        type={field === "phone" ? "tel" : "text"}
+                        className={field === "phone" ? "tnum" : undefined}
+                        placeholder={
+                          field === "name"
+                            ? "이름"
+                            : field === "phone"
+                              ? "전화번호"
+                              : "지역"
+                        }
+                        value={row[field]}
+                        onChange={(event) =>
+                          updateRow(row.id, field, event.target.value)
+                        }
+                        disabled={row.saved}
+                        aria-invalid={bad === field || bad === "all"}
+                        aria-describedby={
+                          row.error ? `row-error-${row.id}` : undefined
+                        }
+                      />
+                    </span>
+                  ))}
+                  <span role="cell">
+                    <select
+                      aria-label={`${index + 1}번 유형`}
+                      value={row.type}
+                      onChange={(event) =>
+                        updateRow(row.id, "type", event.target.value)
+                      }
+                      disabled={row.saved}
+                      className="stu-select"
+                      aria-invalid={bad === "type" || bad === "all"}
+                    >
+                      {!activeTypes.some((type) => type.code === row.type) && (
+                        <option value={row.type}>
+                          {studentTypeLabels[row.type] || row.type}{" "}
+                          {row.saved ? " (사용 중지)" : " (선택 변경 필요)"}
+                        </option>
+                      )}
+                      {activeTypes.map(({ code, label }) => (
+                        <option key={code} value={code}>
+                          {label}
+                        </option>
                       ))}
-                      <TableCell className="align-top">
-                        <select
-                          aria-label={`${index + 1}번 유형`}
-                          value={row.type}
-                          onChange={(event) =>
-                            updateRow(row.id, "type", event.target.value)
-                          }
-                          disabled={row.saved}
-                          className="border-input bg-background h-9 min-w-24 rounded-md border px-2 text-sm"
-                          aria-invalid={Boolean(row.error)}
-                        >
-                          {!activeTypes.some(
-                            (type) => type.code === row.type,
-                          ) && (
-                            <option value={row.type}>
-                              {studentTypeLabels[row.type] || row.type}{" "}
-                              {row.saved ? " (사용 중지)" : " (선택 변경 필요)"}
-                            </option>
-                          )}
-                          {activeTypes.map(({ code, label }) => (
-                            <option key={code} value={code}>
-                              {label}
-                            </option>
-                          ))}
-                        </select>
-                      </TableCell>
-                      <TableCell className="max-w-56 min-w-24 whitespace-normal">
-                        {row.description && (
-                          <p className="text-muted-foreground text-xs">
-                            {row.description}
-                          </p>
-                        )}
-                        {row.saved ? (
-                          <div className="space-y-1">
-                            <span className="text-primary font-medium">
-                              등록 완료
-                            </span>
-                            {row.profileId && (
-                              <div className="flex flex-wrap gap-2">
-                                <Link
-                                  className="text-primary text-xs underline"
-                                  to={`/admin/students/${row.profileId}`}
-                                >
-                                  상세 정보
-                                </Link>
-                                <Button
-                                  type="button"
-                                  variant="link"
-                                  size="sm"
-                                  className="h-auto p-0 text-xs"
-                                  onClick={() =>
-                                    setInviteStudent({
-                                      id: row.profileId!,
-                                      name: row.name,
-                                    })
-                                  }
-                                >
-                                  초대 링크
-                                </Button>
-                              </div>
-                            )}
-                          </div>
-                        ) : row.error ? (
-                          <p
-                            id={`row-error-${row.id}`}
-                            className="text-destructive text-xs"
-                            role="alert"
-                          >
-                            {row.error}
-                          </p>
-                        ) : (
-                          <span className="text-muted-foreground text-xs">
-                            {hasInput(row) ? "등록 대기" : "빈 행"}
+                    </select>
+                  </span>
+                  <span role="cell" className="stu-row-status">
+                    {row.saved ? (
+                      <span className="stu-saved">
+                        <span className="st ok">등록 완료</span>
+                        {row.profileId && (
+                          <span className="stu-saved-links">
+                            <Link
+                              className="link"
+                              to={`/admin/students/${row.profileId}`}
+                            >
+                              상세
+                            </Link>
+                            <button
+                              type="button"
+                              className="link"
+                              onClick={() =>
+                                setInviteStudent({
+                                  id: row.profileId!,
+                                  name: row.name,
+                                })
+                              }
+                            >
+                              초대 링크
+                            </button>
                           </span>
                         )}
-                      </TableCell>
-                      <TableCell>
-                        <Button
-                          type="button"
-                          variant="ghost"
-                          size="icon"
-                          disabled={row.saved}
-                          aria-label={`${index + 1}번 행 삭제`}
-                          onClick={() =>
-                            setRows((current) =>
-                              current.filter((item) => item.id !== row.id),
-                            )
-                          }
-                        >
-                          <Trash2Icon className="size-4" />
-                        </Button>
-                      </TableCell>
-                    </TableRow>
-                  ))}
-                </TableBody>
-              </Table>
-              <Button
+                      </span>
+                    ) : row.error ? (
+                      <span
+                        id={`row-error-${row.id}`}
+                        className="st bad"
+                        role="alert"
+                      >
+                        {row.error}
+                      </span>
+                    ) : (
+                      <span className="st off" title={row.description}>
+                        {hasInput(row) ? "등록 대기" : "빈 행"}
+                      </span>
+                    )}
+                    {!row.saved && (
+                      <button
+                        type="button"
+                        className="stu-row-del"
+                        aria-label={`${index + 1}번 행 삭제`}
+                        onClick={() =>
+                          setRows((current) =>
+                            current.filter((item) => item.id !== row.id),
+                          )
+                        }
+                      >
+                        <XIcon className="ic sm" aria-hidden="true" />
+                      </button>
+                    )}
+                  </span>
+                </div>
+              );
+            })}
+          </div>
+
+          <div className="row-between">
+            <div className="fbar">
+              <button
                 type="button"
-                variant="outline"
+                className="btn sm"
                 disabled={rows.length >= MAX_BULK_STUDENTS}
                 onClick={() =>
                   setRows((current) => [
@@ -484,33 +490,13 @@ export default function StudentBulkCreateScreen({
                   ])
                 }
               >
-                <PlusIcon className="mr-1 size-4" />행 추가
-              </Button>
-            </CardContent>
-          </Card>
-          <div className="flex flex-wrap items-center justify-end gap-3">
-            <Button
-              type="button"
-              variant="outline"
-              onClick={() => {
-                setRows(
-                  Array.from({ length: 3 }, () =>
-                    emptyRow(String(nextId.current++)),
-                  ),
-                );
-                setClipboard("");
-                setMessage("");
-                setDraftNotice("");
-              }}
-            >
-              명단 초기화
-            </Button>
-            <Button variant="outline" asChild>
-              <Link to="/admin/students">수강생 목록</Link>
-            </Button>
-            <Button type="submit" disabled={busy || !pending.length}>
-              {busy ? "등록 중..." : `${pending.length}명 일괄 등록`}
-            </Button>
+                <PlusIcon className="ic sm" aria-hidden="true" />행 추가
+              </button>
+              <button type="button" className="btn sm" onClick={resetRows}>
+                명단 초기화
+              </button>
+            </div>
+            <span className="hint">최대 {MAX_BULK_STUDENTS}명</span>
           </div>
         </fieldset>
       </form>

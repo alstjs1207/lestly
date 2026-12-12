@@ -1,96 +1,165 @@
 import { useState } from "react";
 
-import { Button } from "~/core/components/ui/button";
 import { Input } from "~/core/components/ui/input";
-import { Label } from "~/core/components/ui/label";
 
 import { addMonthsToDateString } from "../lib/student-class-dates";
+import { kstToday } from "../utils/students-format";
 
+const PERIODS = [1, 3, 6, 12] as const;
+
+/**
+ * Course start/end dates with period chips (1개월 · 3개월 · 6개월 · 1년).
+ * - `form`: two `.field`s. On web they sit in the parent 2-column grid with the
+ *   chips under the end date; on mobile they share one row and the chips get
+ *   their own row below (`.m-chips`).
+ * - `bulk`: one row "start ~ end [chips]" for the bulk page.
+ */
 export default function StudentCourseDates({
   creating,
   startDate = "",
   endDate = "",
   errors,
+  variant = "form",
+  onEndChange,
 }: {
   creating: boolean;
   startDate?: string;
   endDate?: string;
   errors?: { class_start_date?: string[]; class_end_date?: string[] };
+  variant?: "form" | "bulk";
+  onEndChange?: (value: string) => void;
 }) {
   const [start, setStart] = useState(startDate);
   const [end, setEnd] = useState(endDate);
+  // Creating: an empty start date is saved as today, so chips count from today.
+  const base = start || (creating ? kstToday() : "");
+  const endRequired = creating || Boolean(start);
+
+  const updateEnd = (value: string) => {
+    setEnd(value);
+    onEndChange?.(value);
+  };
+
+  const chips = (className: string) => (
+    <div className={className} role="group" aria-label="수강 기간 선택">
+      {PERIODS.map((months) => {
+        const value = base ? addMonthsToDateString(base, months) : "";
+        return (
+          <button
+            key={months}
+            type="button"
+            className="chipf"
+            disabled={!base}
+            aria-pressed={Boolean(value) && end === value}
+            onClick={() => updateEnd(value)}
+          >
+            {months === 12 ? "1년" : `${months}개월`}
+          </button>
+        );
+      })}
+    </div>
+  );
+
+  const startError = errors?.class_start_date?.[0];
+  const endError = errors?.class_end_date?.[0];
+
+  if (variant === "bulk") {
+    return (
+      <div className="stu-period">
+        <div className="fbar">
+          <Input
+            id="class_start_date"
+            name="class_start_date"
+            type="date"
+            aria-label="수업 시작일"
+            className="tnum"
+            value={start}
+            onChange={(event) => setStart(event.target.value)}
+            aria-invalid={Boolean(startError)}
+          />
+          <span aria-hidden="true">~</span>
+          <Input
+            id="class_end_date"
+            name="class_end_date"
+            type="date"
+            aria-label="수업 종료일"
+            className="tnum"
+            value={end}
+            min={start || undefined}
+            required={endRequired}
+            onChange={(event) => updateEnd(event.target.value)}
+            aria-invalid={Boolean(endError)}
+          />
+          {chips("stu-chips")}
+        </div>
+        {(startError || endError) && (
+          <p role="alert" className="errm">
+            {startError || endError}
+          </p>
+        )}
+      </div>
+    );
+  }
+
   return (
     <>
-      <div className="space-y-2">
-        <Label htmlFor="class_start_date">
-          수업 시작일{" "}
-          <span className="text-muted-foreground text-xs">(선택)</span>
-        </Label>
-        <Input
-          id="class_start_date"
-          name="class_start_date"
-          type="date"
-          value={start}
-          onChange={(event) => setStart(event.target.value)}
-          aria-invalid={Boolean(errors?.class_start_date?.length)}
-          aria-describedby="course-start-help"
-        />
-        {errors?.class_start_date?.[0] && (
-          <p role="alert" className="text-destructive text-xs">
-            {errors.class_start_date[0]}
+      <div className="stu-dates">
+        <div className="field stu-o-start">
+          <label htmlFor="class_start_date">
+            수업 시작일 <span className="optl">선택</span>
+          </label>
+          <Input
+            id="class_start_date"
+            name="class_start_date"
+            type="date"
+            className="tnum"
+            value={start}
+            onChange={(event) => setStart(event.target.value)}
+            aria-invalid={Boolean(startError)}
+            aria-describedby="course-start-help"
+          />
+          {startError && (
+            <p role="alert" className="errm">
+              {startError}
+            </p>
+          )}
+          <p id="course-start-help" className="help stu-start-help">
+            {creating
+              ? "비우면 오늘로 저장돼요"
+              : "비우면 새 예약을 받을 수 없어요"}
           </p>
-        )}
-        <p id="course-start-help" className="text-muted-foreground text-xs">
-          {creating
-            ? "미입력 시 오늘 날짜로 저장됩니다."
-            : "시작일이 없으면 새 예약을 등록할 수 없습니다."}
-        </p>
-      </div>
-      <div className="space-y-2">
-        <Label htmlFor="class_end_date">
-          수업 종료일{" "}
-          <span className="text-muted-foreground text-xs">(선택)</span>
-        </Label>
-        <Input
-          id="class_end_date"
-          name="class_end_date"
-          type="date"
-          value={end}
-          min={start || undefined}
-          required={creating || Boolean(start)}
-          onChange={(event) => setEnd(event.target.value)}
-          aria-invalid={Boolean(errors?.class_end_date?.length)}
-          aria-describedby="course-end-help"
-        />
-        <div
-          className="flex flex-wrap gap-2"
-          role="group"
-          aria-label="수강 기간 선택"
-        >
-          {[1, 3, 6, 12].map((months) => (
-            <Button
-              key={months}
-              type="button"
-              variant="outline"
-              size="sm"
-              disabled={!start}
-              onClick={() => setEnd(addMonthsToDateString(start, months))}
-            >
-              {months === 12 ? "1년" : `${months}개월`}
-            </Button>
-          ))}
         </div>
-        {errors?.class_end_date?.[0] && (
-          <p role="alert" className="text-destructive text-xs">
-            {errors.class_end_date[0]}
-          </p>
-        )}
-        <p id="course-end-help" className="text-muted-foreground text-xs">
-          {creating
-            ? "종료일을 직접 입력하거나 시작일 입력 후 기간을 선택해 주세요. 종료일은 자동 저장되지 않습니다."
-            : "시작일을 입력하면 종료일도 입력해야 합니다. 시작일 입력 후 기간 버튼을 사용할 수 있습니다."}
-        </p>
+        <div className="field stu-o-end">
+          <label htmlFor="class_end_date">
+            수업 종료일{" "}
+            {endRequired ? (
+              <span className="req" aria-hidden="true">
+                *
+              </span>
+            ) : (
+              <span className="optl">선택</span>
+            )}
+          </label>
+          <Input
+            id="class_end_date"
+            name="class_end_date"
+            type="date"
+            className="tnum"
+            value={end}
+            min={start || undefined}
+            required={endRequired}
+            onChange={(event) => updateEnd(event.target.value)}
+            aria-invalid={Boolean(endError)}
+          />
+          {chips("fbar stu-chips stu-w")}
+          {endError && (
+            <p role="alert" className="errm">
+              {endError}
+            </p>
+          )}
+        </div>
       </div>
+      {chips("m-chips stu-chips stu-m stu-o-chips")}
     </>
   );
 }

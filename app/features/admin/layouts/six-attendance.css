@@ -1,0 +1,604 @@
+/* 시안 6 · attendance 화면 전용 (concept-six.css 뒤에 로드) */
+
+/* ---- Breakpoint switches: .att-w = web only, .att-m = mobile only ---- */
+@media (min-width: 768px) {
+  .concept-admin .att6 .att-m,
+  body:has(.concept-admin) .att-dialog .att-m {
+    display: none !important;
+  }
+}
+@media (max-width: 767px) {
+  .concept-admin .att6 .att-w,
+  body:has(.concept-admin) .att-dialog .att-w {
+    display: none !important;
+  }
+}
+
+/* ---- Page (canvas .pg, gap 14) ---- */
+.concept-admin .six-main > .att6 {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  min-height: 100dvh;
+}
+.concept-admin .att6 button {
+  cursor: pointer;
+}
+.concept-admin .att6 button:disabled {
+  cursor: default;
+}
+.concept-admin .att6 .btn:disabled,
+.concept-admin .att6 .chipf:disabled,
+.concept-admin .att6 .ab:disabled {
+  opacity: 0.45;
+}
+.concept-admin .att6 .att-pickwrap {
+  position: relative;
+  display: inline-flex;
+}
+.concept-admin .att6 .att-native {
+  position: absolute;
+  left: 0;
+  bottom: 0;
+  width: 100%;
+  height: 1px;
+  padding: 0;
+  border: 0;
+  opacity: 0;
+  pointer-events: none;
+}
+
+/* Header (canvas .pg-head) */
+.concept-admin .att6 .att-head {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 12px;
+}
+.concept-admin .att6 .att-head .btn:disabled {
+  opacity: 0.6;
+}
+
+/* Filter bar (canvas .fbar) */
+.concept-admin .att6 .fbar {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+.concept-admin .att6 .att-sp {
+  flex: 1;
+}
+.concept-admin .att6 :is(.btn, .input, .chipf, .link, .ab) svg {
+  width: 13px;
+  height: 13px;
+  flex: none;
+}
+.concept-admin .att6 .att-pick {
+  gap: 8px;
+  font: inherit;
+  font-size: 13px;
+  font-variant-numeric: tabular-nums;
+}
+.concept-admin .att6 .att-pick.val {
+  color: var(--foreground);
+}
+.concept-admin .att6 .att-pick-off {
+  opacity: 0.5;
+}
+.concept-admin .att6 .fbar .btn.sm:disabled {
+  opacity: 0.4;
+}
+
+/* Summary strip (canvas .a-strip) */
+.concept-admin .att6 .a-strip {
+  display: flex;
+  align-items: center;
+  gap: 22px;
+  height: 42px;
+  padding: 0 16px;
+  border-radius: 12px;
+  background: var(--card);
+  border: 1px solid var(--border);
+  font-size: 12.5px;
+  color: var(--muted-foreground);
+  flex: none;
+}
+.concept-admin .att6 .a-strip b {
+  margin-left: 4px;
+  font-size: 14px;
+  font-weight: 700;
+  color: var(--foreground);
+}
+.concept-admin .att6 .a-strip .warn b {
+  color: var(--warning-muted-foreground);
+}
+.concept-admin .att6 .a-strip .end {
+  margin-left: auto;
+  display: flex;
+  gap: 10px;
+  align-items: center;
+}
+
+/* Session group: heading row (canvas .stu-group.row-between) + card grid */
+.concept-admin .att6 .att-group {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  margin-top: 4px;
+}
+.concept-admin .att6 .att-group-h {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+.concept-admin .att6 .att-group-h h2 {
+  font-size: 12.5px;
+  font-weight: 600;
+  line-height: 1.45;
+  letter-spacing: normal;
+  color: var(--foreground);
+}
+.concept-admin .att6 .att-group-h .mut {
+  color: var(--muted-foreground);
+}
+/* Four 246px columns at 1280 (canvas .acgrid); fewer on narrower web widths
+   so the three segment labels never wrap. */
+.concept-admin .att6 .att-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 220px), 1fr));
+  gap: 8px;
+}
+
+/* Attendance card (canvas .ac) */
+.concept-admin .att6 .att-card {
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  background: var(--card);
+  padding: 10px 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  min-width: 0;
+}
+.concept-admin .att6 .att-card.sel {
+  background: var(--accent);
+  border-color: var(--pine-edge);
+}
+.concept-admin .att6 .att-card.dim {
+  opacity: 0.55;
+}
+.concept-admin .att6 .ac-h {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+  min-height: 22px;
+}
+.concept-admin .att6 .att-name {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: 13.5px;
+  font-weight: 700;
+  color: var(--foreground);
+  text-decoration: none;
+}
+.concept-admin .att6 .att-name:hover {
+  text-decoration: underline;
+}
+.concept-admin .att6 .ac-h :is(.st, .link, .att-tag) {
+  flex: none;
+  font-size: 11.5px;
+}
+.concept-admin .att6 .att-tag {
+  color: var(--muted-foreground);
+}
+.concept-admin .att6 .att-hist {
+  padding: 0;
+  border: 0;
+  background: none;
+}
+.concept-admin .att6 .att-hist:hover {
+  text-decoration: underline;
+}
+.concept-admin .att6 .att-card .seg {
+  display: flex;
+  width: 100%;
+}
+.concept-admin .att6 .att-card .seg > button {
+  flex: 1;
+  min-width: 0;
+  padding-left: 0;
+  padding-right: 0;
+  white-space: nowrap;
+}
+.concept-admin .att6 .att-card .seg > button:disabled {
+  opacity: 1;
+}
+
+/* Empty / pager / error */
+.concept-admin .att6 .att-empty {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  padding: 48px 16px;
+  border: 1px dashed var(--border);
+  border-radius: 14px;
+  font-size: 13px;
+  color: var(--muted-foreground);
+  text-align: center;
+}
+.concept-admin .att6 .att-empty .link {
+  border: 0;
+  background: none;
+  padding: 0;
+}
+.concept-admin .att6 .att-pager {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  font-size: 13px;
+}
+.concept-admin .att6 .att-error {
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+}
+
+/* Save bar (canvas .bulkbar, pinned to the bottom of the page) */
+.concept-admin .att6 .bulkbar {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-top: auto;
+  position: sticky;
+  bottom: 22px;
+  z-index: 20;
+  padding: 8px 10px 8px 16px;
+  border-radius: 12px;
+  background: var(--foreground);
+  color: var(--background);
+  font-size: 13px;
+  font-weight: 600;
+}
+.concept-admin .att6 .bulkbar .sp {
+  flex: 1;
+}
+.concept-admin .att6 .bulkbar .btn {
+  background: transparent;
+  color: var(--background);
+  border-color: rgb(255 255 255 / 0.25);
+}
+.concept-admin .att6 .bulkbar .btn.primary {
+  background: var(--primary);
+  color: var(--primary-foreground);
+  border-color: var(--primary);
+}
+
+/* ---- Dialogs (canvas .modal / .sheet) ---- */
+/* Canvas body type: 14px / 1.45 (the dialog portal sits outside .concept-admin). */
+body:has(.concept-admin) .att-dialog {
+  font-size: 14px;
+  line-height: 1.45;
+}
+body:has(.concept-admin) .att-dialog button {
+  cursor: pointer;
+}
+body:has(.concept-admin) .att-dialog .btn:disabled {
+  opacity: 0.5;
+  cursor: default;
+}
+body:has(.concept-admin) .att-dialog .att-dialog-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+body:has(.concept-admin) .att-dialog .att-x {
+  display: inline-flex;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--foreground);
+}
+body:has(.concept-admin) .att-dialog .att-x svg {
+  width: 16px;
+  height: 16px;
+}
+body:has(.concept-admin) .att-dialog .tbl {
+  word-break: keep-all;
+  max-height: 18rem;
+  overflow-y: auto;
+}
+body:has(.concept-admin) .att-dialog .att-cancel {
+  font-weight: 700;
+  color: var(--destructive-muted-foreground);
+}
+body:has(.concept-admin) .att-dialog .att-confirm-list {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  max-height: 40dvh;
+  overflow-y: auto;
+}
+/* Canvas .modal .sub / .sheet .sub: 12.5px at the body's 1.45 (the shared
+   Description carries text-sm's 1.43 line height). */
+body:has(.concept-admin) .att-dialog [data-slot="dialog-description"] {
+  line-height: 1.45;
+}
+/* Canvas .infobox in the web confirm: the icon sits on the text's centre line. */
+body:has(.concept-admin) .att-dialog .infobox > svg {
+  margin-top: 0;
+}
+
+/* ---- Mobile (canvas blend m-attendance) ---- */
+@media (max-width: 767px) {
+  .concept-admin .six-main > .att6 {
+    gap: 9px;
+    min-height: 0;
+  }
+  /* Room for the fixed save dock. */
+  .concept-admin .six-main > .att6:has(> .m-dock) {
+    padding-bottom: calc(108px + env(safe-area-inset-bottom, 0px));
+  }
+  .concept-admin .att6 .att-head {
+    align-items: center;
+  }
+  .concept-admin .att6 .att-head .btn {
+    height: 28px;
+    padding: 0 10px;
+    font-size: 12px;
+    border-radius: 8px;
+  }
+
+  /* Date block (canvas .att-date) */
+  .concept-admin .att6 .att-date {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+  .concept-admin .att6 .att-date-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+  }
+  .concept-admin .att6 .att-date-t {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+  .concept-admin .att6 .att-date-t b {
+    font-size: 15px;
+    font-weight: 700;
+  }
+  .concept-admin .att6 .badge-today {
+    height: 20px;
+    padding: 0 7px;
+    border: 0;
+    border-radius: 999px;
+    font-size: 11px;
+    font-weight: 600;
+    display: inline-flex;
+    align-items: center;
+    background: var(--primary);
+    color: var(--primary-foreground);
+    box-shadow: inset 0 0 0 1px var(--primary-edge);
+  }
+  .concept-admin .att6 .badge-today.att-to-today {
+    background: var(--card);
+    color: var(--secondary-foreground);
+    box-shadow: inset 0 0 0 1px var(--border);
+  }
+  .concept-admin .att6 .att-ab {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .concept-admin .att6 .ab {
+    width: 30px;
+    height: 30px;
+    padding: 0;
+    border-radius: 9px;
+    border: 1px solid var(--border);
+    background: var(--card);
+    color: var(--foreground);
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  /* Week strip (canvas .att-week) */
+  .concept-admin .att6 .att-week {
+    display: grid;
+    grid-template-columns: repeat(7, 1fr);
+    gap: 4px;
+  }
+  .concept-admin .att6 .att-week > button {
+    position: relative;
+    height: 46px;
+    padding: 0;
+    border-radius: 10px;
+    border: 1px solid var(--border);
+    background: var(--card);
+    color: var(--foreground);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 1px;
+    font: inherit;
+  }
+  .concept-admin .att6 .att-week small {
+    font-size: 10px;
+    font-weight: 600;
+    line-height: 1.45;
+    color: var(--muted-foreground);
+  }
+  .concept-admin .att6 .att-week b {
+    font-size: 13.5px;
+    font-weight: 700;
+    line-height: 1.45;
+  }
+  .concept-admin .att6 .att-week i {
+    position: absolute;
+    bottom: 4px;
+    width: 4px;
+    height: 4px;
+    border-radius: 50%;
+    display: none;
+  }
+  .concept-admin .att6 .att-week .pend i {
+    display: block;
+    background: #b7791f;
+  }
+  .concept-admin .att6 .att-week .past {
+    background: var(--muted);
+    border-color: transparent;
+    color: var(--muted-foreground);
+  }
+  .concept-admin .att6 .att-week .today {
+    border-color: var(--pine-edge);
+    box-shadow: inset 0 0 0 1px var(--pine-edge);
+  }
+  .concept-admin .att6 .att-week .off {
+    background: repeating-linear-gradient(
+      -45deg,
+      var(--muted) 0 6px,
+      transparent 6px 12px
+    );
+    border-color: transparent;
+    color: var(--muted-foreground);
+  }
+  .concept-admin .att6 .att-week .sel {
+    background: var(--primary);
+  }
+  .concept-admin .att6 .att-week .sel:not(.today) {
+    border-color: var(--primary-edge);
+  }
+
+  /* View chips (canvas .m-chips) */
+  .concept-admin .att6 .m-chips {
+    display: flex;
+    gap: 6px;
+    overflow: hidden;
+  }
+  .concept-admin .att6 .m-chips .chipf b {
+    font-weight: 900;
+  }
+
+  /* Strip: compact (canvas inline style height 34, gap 12, 12px) */
+  .concept-admin .att6 .a-strip {
+    height: 34px;
+    gap: 12px;
+    font-size: 12px;
+  }
+
+  /* Session group = .m-sect card */
+  .concept-admin .att6 .att-group {
+    margin-top: 0;
+    border-radius: var(--r-md);
+    background: var(--card);
+    border: 1px solid var(--border);
+    padding: 12px;
+    gap: 10px;
+  }
+  .concept-admin .att6 .att-group-h h2 {
+    font-size: 13.5px;
+    font-weight: 700;
+  }
+  .concept-admin .att6 .att-group-h .mut {
+    font-size: 12px;
+    font-weight: 500;
+  }
+  .concept-admin .att6 .att-group-h .att-all {
+    height: auto;
+    padding: 0;
+    border: 0;
+    border-radius: 0;
+    background: none;
+    font-size: 12px;
+    font-weight: 600;
+    color: var(--accent-foreground);
+  }
+  .concept-admin .att6 .att-group-h .att-all svg {
+    display: none;
+  }
+  .concept-admin .att6 .att-grid {
+    grid-template-columns: 1fr 1fr;
+    gap: 6px;
+  }
+
+  /* Card (canvas .acard) */
+  .concept-admin .att6 .att-card {
+    padding: 8px 8px 7px;
+    gap: 6px;
+    font-size: 13px;
+  }
+  .concept-admin .att6 .att-card.dim {
+    opacity: 1;
+    background: var(--muted);
+    border-color: transparent;
+  }
+  .concept-admin .att6 .ac-h {
+    min-height: 0;
+    gap: 4px;
+  }
+  .concept-admin .att6 .att-name {
+    font-size: 13px;
+  }
+  .concept-admin .att6 .ac-h :is(.st, .link, .att-tag) {
+    font-size: 10.5px;
+    font-weight: 600;
+    color: var(--muted-foreground);
+  }
+  .concept-admin .att6 .ac-h .att-tag-cancel {
+    height: auto;
+    padding: 0;
+    background: none;
+    color: var(--destructive-muted-foreground);
+  }
+  .concept-admin .att6 .ac-h .att-tag-cancel::before,
+  .concept-admin .att6 .ac-h .att-hist svg {
+    display: none;
+  }
+  .concept-admin .att6 .att-card .seg {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+  .concept-admin .att6 .att-card .seg > button {
+    height: 24px;
+    padding: 0;
+    font-size: 11px;
+  }
+
+  .concept-admin .att6 .att-foot {
+    margin-top: 1px;
+  }
+
+  /* Bottom sheets (canvas .sheet has no drop shadow) */
+  body:has(.concept-admin) .att-dialog.admin-sheet,
+  html.dark body:has(.concept-admin) .att-dialog.admin-sheet {
+    box-shadow: none;
+  }
+  /* The portal sits outside .concept-admin; the canvas sheet uses tnum where
+     marked (the web modal does not). */
+  body:has(.concept-admin) .att-dialog .tnum {
+    font-variant-numeric: tabular-nums;
+  }
+  body:has(.concept-admin) .att-dialog .att-dialog-head {
+    display: block;
+  }
+  /* Dark canvas keeps the card fill on the 미확인 segment. */
+  html.dark .concept-admin .att6 .seg > button.on-pending {
+    background: var(--card);
+  }
+  body:has(.concept-admin) .att-dialog .hint {
+    font-size: 12px;
+  }
+}

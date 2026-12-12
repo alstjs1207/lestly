@@ -1,111 +1,90 @@
-import { useEffect, useState } from "react";
-import { Link, useFetcher } from "react-router";
+import { Plus } from "lucide-react";
+import { useState } from "react";
+import { Link } from "react-router";
 
-import { Button } from "~/core/components/ui/button";
-import {
-  Dialog,
-  DialogContent,
-  DialogDescription,
-  DialogFooter,
-  DialogHeader,
-  DialogTitle,
-} from "~/core/components/ui/dialog";
-
-import {
-  type AdminSession,
-  attHref,
-  clock,
-  phase,
-  sessionHref,
-} from "../utils/session-board";
+import { md, pendingOf, presentOf } from "../utils/home-format";
+import { type AdminSession, clock, sessionHref } from "../utils/session-board";
+import { AttConfirm, AttSeg, AttSegOff, useAttSave } from "./home-attendance";
+import { InfoIcon } from "./six-icons";
 
 export function HomeRoster({
   session: s,
   now,
+  today,
 }: {
   session?: AdminSession;
   now: string;
+  today: string;
 }) {
   const [draft, setDraft] = useState<
     Record<number, { status: string; version: number }>
   >({});
   const [confirm, setConfirm] = useState(false);
-  const fetcher = useFetcher<{ success: boolean; error?: string }>();
-  useEffect(() => {
-    if (fetcher.state === "idle" && fetcher.data?.success) {
-      setDraft({});
-      setConfirm(false);
-    }
-  }, [fetcher.data, fetcher.state]);
-  const busy = fetcher.state !== "idle";
+  const { busy, error, save } = useAttSave(() => {
+    setDraft({});
+    setConfirm(false);
+  });
   if (!s)
     return (
-      <section className="card panel">
-        <h3>회차 명단</h3>
-        <p className="six-empty">표시할 회차가 없습니다.</p>
+      <section className="card panel home-roster">
+        <div className="panel-head">
+          <div>
+            <h3>회차 명단</h3>
+            <p>표시할 회차가 없어요.</p>
+          </div>
+        </div>
       </section>
     );
-  const active = s.start <= now;
+  const active = s.start <= now,
+    live = active && s.end > now,
+    pending = pendingOf(s).length,
+    present = presentOf(s).length,
+    time =
+      (s.date !== today ? md(s.date) + " " : "") +
+      clock(s.start) +
+      "–" +
+      clock(s.end);
   const changes = s.members.filter(
     (m) => draft[m.id] && draft[m.id].status !== m.status,
   );
+  const sub = live
+    ? [time, s.booked + "/" + s.capacity + "명", "출석 " + present]
+        .concat(pending ? ["미확인 " + pending] : [])
+        .join(" · ")
+    : active
+      ? [time + " 종료", s.booked + "/" + s.capacity + "명", "출석 " + present]
+          .concat(pending ? ["미확인 " + pending] : [])
+          .join(" · ")
+      : [
+          time,
+          s.booked + "/" + s.capacity + "명",
+          s.remaining ? s.remaining + "자리 남음" : "정원 마감",
+        ].join(" · ");
   return (
-    <section className="card panel">
+    <section className="card panel home-roster">
       <div className="panel-head">
         <div>
           <h3>
-            {phase(s, now)} · {s.title}
-          </h3>
-          <p>
-            {clock(s.start)}–{clock(s.end)} · {s.teacher} · {s.booked}/
-            {s.capacity}명
-          </p>
-        </div>
-        <Link className="link" to={active ? attHref(s) : sessionHref(s)}>
-          {active ? "출결 관리" : "수강생 추가"} ›
-        </Link>
-      </div>
-      <div className="roster2">
-        {s.members.map((m) => (
-          <div className="rrow" key={m.id}>
-            <span className="avatar">{m.name.slice(0, 1)}</span>
-            <span className="nm">{m.name}</span>
-            {active ? (
-              <div className="seg">
-                {[
-                  ["PRESENT", "출석"],
-                  ["ABSENT", "결석"],
-                ].map(([v, l]) => (
-                  <button
-                    key={v}
-                    aria-pressed={(draft[m.id]?.status ?? m.status) === v}
-                    onClick={() =>
-                      setDraft({
-                        ...draft,
-                        [m.id]: {
-                          status: v,
-                          version: draft[m.id]?.version ?? m.version,
-                        },
-                      })
-                    }
-                  >
-                    {l}
-                  </button>
-                ))}
-              </div>
+            {live ? (
+              <span className="badge live">진행 중</span>
+            ) : active ? (
+              pending ? (
+                <span className="badge pending">미확인 남음</span>
+              ) : (
+                <span className="badge done">종료</span>
+              )
             ) : (
-              <span>예약</span>
+              <span className="badge next">다음 수업</span>
             )}
-          </div>
-        ))}
-      </div>
-      {!s.members.length && (
-        <p className="six-empty">예약한 수강생이 없습니다.</p>
-      )}
-      {active && !!s.members.length && (
-        <div className="six-actions">
+            {s.title}
+          </h3>
+          <p className="tnum">{sub}</p>
+        </div>
+        {active ? (
           <button
-            className="btn"
+            type="button"
+            className="btn sm soft"
+            disabled={!s.members.some((m) => m.status === "PENDING")}
             onClick={() =>
               setDraft({
                 ...draft,
@@ -120,66 +99,92 @@ export function HomeRoster({
               })
             }
           >
-            미확인 모두 출석
+            모두 출석
           </button>
-          <button
-            className="btn primary"
-            disabled={!changes.length}
-            onClick={() => setConfirm(true)}
-          >
-            저장{changes.length ? " " + changes.length + "건" : ""}
-          </button>
+        ) : (
+          <Link className="btn sm soft" to={sessionHref(s)}>
+            <Plus className="ic sm" />
+            수강생 추가
+          </Link>
+        )}
+      </div>
+      {s.members.length ? (
+        <div className="roster2">
+          {s.members.map((m) => (
+            <div className="rrow" key={m.id}>
+              <span className="avatar">{m.name.slice(0, 1)}</span>
+              <span className="nm">{m.name}</span>
+              {active ? (
+                <AttSeg
+                  value={draft[m.id]?.status ?? m.status}
+                  name={m.name}
+                  disabled={busy}
+                  onPick={(v) =>
+                    setDraft({
+                      ...draft,
+                      [m.id]: {
+                        status: v,
+                        version: draft[m.id]?.version ?? m.version,
+                      },
+                    })
+                  }
+                />
+              ) : (
+                <AttSegOff />
+              )}
+            </div>
+          ))}
+        </div>
+      ) : (
+        <p className="hint">
+          <InfoIcon />
+          예약한 수강생이 없어요.
+        </p>
+      )}
+      {active && (live || changes.length > 0) && (
+        <div className="home-roster-foot">
+          {live && (
+            <p className="hint">
+              <InfoIcon />
+              결석으로 바꾸면 이 예약은 취소되고 자리가 비어요.
+            </p>
+          )}
+          {changes.length > 0 && (
+            <span className="save">
+              <button
+                type="button"
+                className="link"
+                disabled={busy}
+                onClick={() => setDraft({})}
+              >
+                되돌리기
+              </button>
+              <button
+                type="button"
+                className="btn sm primary"
+                disabled={busy}
+                onClick={() => setConfirm(true)}
+              >
+                변경 {changes.length}건 저장
+              </button>
+            </span>
+          )}
         </div>
       )}
-      <Dialog
+      <AttConfirm
         open={confirm}
-        onOpenChange={(v) => {
-          if (!busy) setConfirm(v);
-        }}
-      >
-        <DialogContent>
-          <DialogHeader>
-            <DialogTitle>출결 변경 확인</DialogTitle>
-            <DialogDescription>
-              결석으로 저장하면 해당 예약이 취소됩니다.
-            </DialogDescription>
-          </DialogHeader>
-          {changes.map((m) => (
-            <p key={m.id}>
-              {m.name} · {draft[m.id].status === "PRESENT" ? "출석" : "결석"}
-            </p>
-          ))}
-          {fetcher.data?.error && <p role="alert">{fetcher.data.error}</p>}
-          <DialogFooter>
-            <Button
-              variant="outline"
-              disabled={busy}
-              onClick={() => setConfirm(false)}
-            >
-              닫기
-            </Button>
-            <Button
-              disabled={busy || !changes.length}
-              onClick={() =>
-                fetcher.submit(
-                  changes.map((m) => ({ schedule_id: m.id, ...draft[m.id] })),
-                  {
-                    method: "post",
-                    action: "/admin/attendance",
-                    encType: "application/json",
-                  },
-                )
-              }
-            >
-              {busy
-                ? "저장 중…"
-                : !changes.length && fetcher.data?.success
-                  ? "저장 완료"
-                  : "확인 후 저장"}
-            </Button>
-          </DialogFooter>
-        </DialogContent>
-      </Dialog>
+        onOpenChange={setConfirm}
+        rows={changes.map((m) => ({
+          id: m.id,
+          name: m.name,
+          status: draft[m.id].status,
+        }))}
+        busy={busy}
+        error={error}
+        onSave={() =>
+          save(changes.map((m) => ({ schedule_id: m.id, ...draft[m.id] })))
+        }
+      />
     </section>
   );
 }

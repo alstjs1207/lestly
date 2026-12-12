@@ -1,6 +1,20 @@
 /* 시안 6 웹과 모바일 컴포넌트 */
 
 body:has(.concept-admin) {
+  /* Canvas lestly-base.css font stack and smoothing (no extra downloads:
+     Geist is the app's web font, the rest are local fallbacks). */
+  --font-sans:
+    "Geist", "Pretendard", -apple-system, BlinkMacSystemFont,
+    "Apple SD Gothic Neo", "Noto Sans KR", system-ui, sans-serif;
+  font-family: var(--font-sans);
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  /* Canvas body wraps Korean at word boundaries; break-word only kicks in
+     when a single word (email, long name) would overflow its box. */
+  word-break: keep-all;
+  overflow-wrap: break-word;
+  /* Canvas body line-height; portaled dialogs/menus inherit it from here. */
+  line-height: 1.45;
   --background: #f5f4ef;
   --card: #fbfaf7;
   --primary: #e9e97e;
@@ -34,6 +48,21 @@ body:has(.concept-admin) {
   --scrim: rgb(35 30 30 / 0.42);
   --r-lg: 24px;
   --r-md: 18px;
+
+  /* Status tokens from lestly-base.css. Set explicitly so html.dark at
+     desktop widths (light-only admin) cannot leak dark status colours. */
+  --destructive: oklch(0.577 0.245 27.325);
+  --destructive-foreground: #fff;
+  --success: oklch(0.49 0.14 150);
+  --success-foreground: oklch(0.985 0 0);
+  --success-muted: oklch(0.94 0.045 150);
+  --success-muted-foreground: oklch(0.36 0.105 150);
+  --warning: oklch(0.69 0.15 78);
+  --warning-foreground: oklch(0.24 0.045 70);
+  --warning-muted: oklch(0.955 0.05 82);
+  --warning-muted-foreground: oklch(0.39 0.1 65);
+  --board-note: oklch(0.97 0.06 95);
+  --board-note-ink: oklch(0.35 0.08 75);
 }
 
 .concept-admin .ic {
@@ -128,13 +157,13 @@ body:has(.concept-admin) {
 .concept-admin .bar.done::after {
   background: #c9cac4;
 }
-.concept-admin .bar.dark {
+.concept-admin .bar.ink {
   background: rgb(35 30 30 / 0.14);
 }
-.concept-admin .bar.dark::after {
+.concept-admin .bar.ink::after {
   background: var(--mint);
 }
-.concept-admin .bar.dark.full::after {
+.concept-admin .bar.ink.full::after {
   background: var(--full);
 }
 .concept-admin .bar.thin {
@@ -1091,13 +1120,13 @@ body:has(.concept-admin) {
   .concept-admin .bar.done::after {
     background: #c9cac4;
   }
-  .concept-admin .bar.dark {
+  .concept-admin .bar.ink {
     background: rgb(35 30 30 / 0.14);
   }
-  .concept-admin .bar.dark::after {
+  .concept-admin .bar.ink::after {
     background: var(--mint);
   }
-  .concept-admin .bar.dark.full::after {
+  .concept-admin .bar.ink.full::after {
     background: var(--full);
   }
   .concept-admin .bar.thin {
@@ -1715,12 +1744,14 @@ body:has(.concept-admin) {
   .concept-admin .tb-dh.today b {
     box-shadow: inset 0 0 0 1px var(--primary-edge);
   }
-  .concept-admin .wk-v2 .tb-dh.today {
+  /* Today: bordered date cell with a plain number, on both the home
+     compact board and the schedule week board. */
+  .concept-admin .six-week .tb .tb-dh.today {
     padding: 2px 0 3px;
     border-radius: 8px;
     box-shadow: inset 0 0 0 2px var(--pine-edge);
   }
-  .concept-admin .wk-v2 .tb-dh.today b {
+  .concept-admin .six-week .tb:is(.compact, .calendar-grid) .tb-dh.today b {
     width: auto;
     height: auto;
     background: transparent;
@@ -1816,10 +1847,20 @@ body:has(.concept-admin) {
 .concept-admin .six-ui h2,
 .concept-admin .six-ui h3 {
   font-weight: 700;
-  letter-spacing: -0.025em;
+  letter-spacing: normal;
 }
+/* Page titles: canvas .pg-head h1 = -0.02em, home .a-head h1 = -0.01em,
+   schedule .sc-bar h1 = normal. */
 .concept-admin .six-main h1 {
   font-size: 22px;
+  line-height: 1.45;
+  letter-spacing: -0.02em;
+}
+.concept-admin .six-main .a-head h1 {
+  letter-spacing: -0.01em;
+}
+.concept-admin .six-main .sc-bar h1 {
+  letter-spacing: normal;
 }
 .concept-admin [data-slot="card"],
 .concept-admin .overflow-x-auto.border {
@@ -1859,13 +1900,10 @@ body:has(.concept-admin) {
 }
 .concept-admin .tabbar,
 .concept-admin .mobile-home,
-.concept-admin .month-count,
 .concept-admin .more-toggle .open-icon {
   display: none;
 }
-.concept-admin .six-actions,
-.six-cap,
-.six-notice {
+.six-cap {
   display: flex;
   align-items: center;
   justify-content: space-between;
@@ -1894,36 +1932,9 @@ body:has(.concept-admin) {
   flex: 1;
   min-width: 0;
 }
-.concept-admin .six-roster {
-  width: clamp(230px, 27%, 340px);
-  align-self: flex-start;
-}
-.concept-admin .six-form,
-.concept-admin .six-day-list {
+.concept-admin .six-form {
   display: grid;
   gap: 8px;
-}
-.six-chips {
-  display: flex;
-  align-items: center;
-  gap: 6px;
-  flex-wrap: wrap;
-}
-.six-chips > button,
-.six-chips > label {
-  font-size: 12px;
-  border: 1px solid var(--border);
-  background: var(--card);
-  border-radius: 999px;
-  padding: 5px 12px;
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-}
-.six-chips > button[aria-pressed="true"],
-.six-chips > label:has(:checked) {
-  background: var(--primary);
-  border-color: var(--pine-edge);
 }
 .concept-admin .tl-scroller {
   overflow: auto;
@@ -1961,21 +1972,9 @@ body:has(.concept-admin) {
 .concept-admin .six-week:not(.mini) .tb {
   min-width: 495px;
 }
-.concept-admin .six-student-avatar {
-  display: inline-grid;
-  place-items: center;
-  background: var(--accent);
-  width: 30px;
-  height: 30px;
-  border-radius: 50%;
-  font-weight: 700;
-}
 @media (min-width: 768px) and (max-width: 1150px) {
   .concept-admin .sc-wrap {
     flex-wrap: wrap;
-  }
-  .concept-admin .six-roster {
-    width: 100%;
   }
   .concept-admin .six-board {
     flex-basis: 100%;
@@ -1995,14 +1994,15 @@ body:has(.concept-admin) {
   .concept-admin .mobile-home {
     display: flex;
     overflow: visible;
-    padding: 16px 18px;
+    padding: 6px 18px 16px;
   }
   .concept-admin .six-main {
     padding-bottom: calc(96px + env(safe-area-inset-bottom, 0px));
   }
+  /* Canvas .m-body: content starts 6px below the status bar, 18px sides. */
   .concept-admin .six-main > :not(.six-ui),
   .concept-admin .pg {
-    padding: 16px;
+    padding: 6px 18px 16px;
     overflow: visible;
   }
   .concept-admin .six-main h1 {
@@ -2011,17 +2011,18 @@ body:has(.concept-admin) {
   .concept-admin .schedule-create-heading h1 {
     font-size: 16px;
   }
-  .concept-admin .m-head h1 {
+  .concept-admin .six-main .m-head h1 {
     font-size: 25px;
+    letter-spacing: -0.02em;
   }
   .concept-admin .tabbar {
     position: fixed;
-    bottom: env(safe-area-inset-bottom, 0px);
+    bottom: 0;
     left: 0;
     right: 0;
     z-index: 35;
     max-width: 480px;
-    margin: 6px auto 16px;
+    margin: 6px auto max(24px, env(safe-area-inset-bottom, 0px));
     width: calc(100% - 32px);
     display: flex;
   }
@@ -2037,9 +2038,6 @@ body:has(.concept-admin) {
   }
   .concept-admin .sc-wrap {
     flex-direction: column;
-  }
-  .concept-admin .six-roster {
-    width: 100%;
   }
   .concept-admin .six-week:not(.mini) .tb {
     min-width: 0;
@@ -2064,16 +2062,8 @@ body:has(.concept-admin) {
   .concept-admin .mo .d {
     align-self: center;
   }
-  .concept-admin .month-count {
-    display: block;
-    font-size: 9px;
-  }
-  .concept-admin .mo .ln,
-  .concept-admin .month-more {
+  .concept-admin .mo .ln {
     display: none;
-  }
-  .concept-admin .six-day-list {
-    margin-top: 12px;
   }
   .concept-admin .m-sec .r {
     display: inline-flex;
@@ -2115,76 +2105,14 @@ body:has(.concept-admin) {
 .concept-admin .six-account .a-user {
   margin-top: 0;
 }
-.concept-admin .six-detail-grid {
-  display: grid;
-  grid-template-columns: 2fr 1fr;
-  gap: 14px;
-  align-items: start;
-}
 .six-kv > div {
   display: grid;
   grid-template-columns: minmax(80px, 30%) 1fr;
   padding: 8px 0;
   border-bottom: 1px solid var(--border);
 }
-.six-kv dt,
-.six-mobile-list small {
+.six-kv dt {
   color: var(--muted-foreground);
-}
-.six-mobile-list {
-  display: none;
-}
-.six-att-grid {
-  display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
-  gap: 8px;
-}
-.six-att-card {
-  border: 1px solid var(--border);
-  border-radius: 12px;
-  background: var(--card);
-  padding: 12px;
-  display: flex;
-  flex-direction: column;
-  gap: 7px;
-}
-.six-att-card.changed {
-  background: var(--accent);
-  border-color: var(--pine-edge);
-}
-.six-att-card.locked {
-  background: var(--muted);
-}
-.six-att-card [role="group"] {
-  display: flex;
-  gap: 0;
-}
-.six-att-card [role="group"] button {
-  border-radius: 6px;
-  min-height: 26px;
-  height: 26px;
-  padding: 0 7px;
-  font-size: 11px;
-}
-.six-att-card [role="group"] button[aria-pressed="true"] {
-  background: var(--primary);
-  color: var(--foreground);
-}
-.six-org-fields {
-  display: grid;
-  grid-template-columns: 1fr 2fr;
-  gap: 12px;
-}
-.six-org-fields label {
-  display: grid;
-  gap: 6px;
-  font-size: 13px;
-}
-.six-org-fields :is(input, textarea) {
-  background: var(--card);
-  border: 1px solid var(--border);
-  border-radius: 10px;
-  padding: 8px 12px;
 }
 .concept-admin .blk {
   height: 60px;
@@ -2197,81 +2125,7 @@ body:has(.concept-admin) {
 .concept-admin .stat .d {
   overflow-wrap: anywhere;
 }
-.concept-admin .six-att-card :is(p, .text-xs) {
-  font-size: 11px;
-}
 @media (max-width: 767px) {
-  .six-detail-grid,
-  .concept-admin .six-detail-grid,
-  .six-org-fields {
-    grid-template-columns: 1fr;
-  }
-  .six-mobile-list {
-    display: grid;
-    gap: 6px;
-  }
-  .six-mobile-list > a {
-    display: flex;
-    align-items: center;
-    gap: 10px;
-    background: var(--card);
-    border: 1px solid var(--border);
-    border-radius: 12px;
-    padding: 10px 12px;
-  }
-  .six-mobile-list > a > span:nth-child(2) {
-    flex: 1;
-  }
-  .six-mobile-list small {
-    display: block;
-    font-size: 12px;
-  }
-  .six-tag {
-    font-size: 11px;
-    background: var(--accent);
-    border-radius: 12px;
-    padding: 3px 8px;
-  }
-  .six-settings-tabs {
-    display: flex;
-    height: auto;
-    width: 100%;
-    gap: 6px;
-    overflow-x: auto;
-    justify-content: flex-start;
-    background: transparent;
-    padding: 2px;
-  }
-  .six-settings-tabs [role="tab"] {
-    flex: none;
-    min-height: 32px;
-    flex-direction: row;
-    padding: 0 12px;
-    border-radius: 999px;
-    border: 1px solid var(--border);
-    background: var(--card);
-  }
-  .six-settings-tabs [role="tab"][data-state="active"] {
-    background: var(--primary);
-    border-color: var(--pine-edge);
-    color: var(--foreground);
-  }
-  .six-settings-tabs svg {
-    display: none;
-  }
-  .six-att-grid {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 6px;
-  }
-  .six-att-card {
-    padding: 8px;
-  }
-  .six-att-card [role="group"] button {
-    padding: 0 5px;
-  }
-  .six-att-card :is(p, span) {
-    overflow-wrap: anywhere;
-  }
   .concept-admin
     .six-main
     > div:has(> div > [data-slot="button"])
@@ -2280,50 +2134,6 @@ body:has(.concept-admin) {
     align-items: center;
     justify-content: space-between;
   }
-}
-body:has(.concept-admin) {
-  --warning-muted: #fff1db;
-  --warning-muted-foreground: #845019;
-  --success-muted: #e2f0e1;
-  --success-muted-foreground: #38623c;
-  --destructive: #b83e42;
-  --destructive-foreground: #fff;
-  --cls-water: var(--pine-edge);
-}
-.concept-admin .six-time-group,
-.concept-admin .six-optional {
-  border: 1px solid var(--border);
-  border-radius: 12px;
-  padding: 12px;
-  background: var(--card);
-  font-size: 13px;
-}
-.concept-admin .six-time-group,
-.concept-admin .six-times {
-  display: flex;
-  gap: 8px;
-}
-.concept-admin .six-time-group {
-  flex-direction: column;
-}
-.concept-admin .six-times {
-  flex-wrap: wrap;
-  align-items: center;
-}
-.concept-admin .six-times label {
-  background: var(--muted);
-  padding: 4px 8px;
-  border-radius: 8px;
-  display: flex;
-  gap: 5px;
-  align-items: center;
-}
-.concept-admin .six-optional summary {
-  cursor: pointer;
-  font-weight: 600;
-}
-.concept-admin .six-optional[open] summary {
-  margin-bottom: 12px;
 }
 .concept-admin .tl-axis span:last-child {
   transform: translateX(-100%);
@@ -2375,64 +2185,7 @@ body:has(.concept-admin) {
   color: var(--muted-foreground);
   font-size: 11px;
 }
-.concept-admin .six-hero-counts {
-  display: inline-flex;
-  gap: 5px;
-}
-.six-hero-counts b {
-  border-radius: 8px;
-  padding: 2px 7px;
-  font-size: 11px;
-  background: #e5e5bb;
-}
-.six-hero-counts b + b {
-  background: var(--warning-muted);
-  color: var(--warning-muted-foreground);
-}
-.concept-admin nav[aria-label="설정 영역 바로가기"] a {
-  border-radius: 999px;
-  min-height: 32px;
-  padding: 5px 12px;
-  font-size: 12px;
-}
-.concept-admin nav[aria-label="설정 영역 바로가기"] a[aria-current] {
-  background: var(--primary);
-}
-.concept-admin nav[aria-label="설정 영역 바로가기"] svg {
-  display: none;
-}
-.six-att-week {
-  display: none;
-}
-.six-session-all {
-  margin-left: 8px;
-  padding: 4px 8px;
-  border: 1px solid var(--pine-edge);
-  background: var(--accent);
-  border-radius: 8px;
-  font-size: 11px;
-}
 @media (max-width: 767px) {
-  .six-att-week {
-    display: grid;
-    grid-template-columns: repeat(7, 1fr);
-    gap: 4px;
-  }
-  .six-att-week button {
-    display: grid;
-    border: 1px solid var(--border);
-    border-radius: 10px;
-    padding: 5px;
-    justify-items: center;
-    background: var(--card);
-  }
-  .six-att-week button[aria-pressed="true"] {
-    background: var(--primary);
-    border-color: var(--primary-edge);
-  }
-  .six-att-week small {
-    font-size: 11px;
-  }
   .concept-admin:has(.six-class-select) .tabbar {
     display: none;
   }
@@ -2455,58 +2208,6 @@ body:has(.concept-admin) {
     width: 13px;
     height: 13px;
   }
-}
-.concept-admin .mo .all-full {
-  position: relative;
-}
-.concept-admin .mo .all-full::after {
-  content: "";
-  position: absolute;
-  bottom: 3px;
-  left: 18%;
-  right: 18%;
-  height: 3px;
-  background: var(--full);
-  border-radius: 3px;
-}
-@media (max-width: 767px) {
-  .concept-admin .six-class-filter:not(.has-filter) {
-    display: none;
-  }
-}
-.six-student-row {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  background: var(--card);
-  border: 1px solid var(--border);
-  border-radius: 12px;
-  padding: 8px 12px;
-  gap: 8px;
-}
-.six-student-row > a {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  flex: 1;
-}
-.six-student-row small {
-  display: block;
-  font-size: 11.5px;
-  color: var(--muted-foreground);
-}
-.six-student-row em {
-  font: 600 10px inherit;
-  background: var(--warning-muted);
-  color: var(--warning-muted-foreground);
-  border-radius: 9px;
-  padding: 2px 6px;
-  margin-left: 4px;
-}
-.concept-admin .six-student-row .btn {
-  height: 28px;
-  padding: 0 8px;
-  font-size: 11px;
 }
 @media (max-width: 767px) {
   body:has(.concept-admin) [data-sonner-toaster][data-y-position="bottom"] {
@@ -2547,6 +2248,26 @@ body:has(.concept-admin) {
   }
   .concept-admin .calendar-grid .tb-dh.today {
     background: var(--accent);
+    color: var(--foreground);
+  }
+  /* Web day header (canvas .wk .hd2): 12.5px/600, plain 15px number for
+     every day; today is marked only by the accent cell. */
+  .concept-admin .calendar-grid .tb-dh {
+    font-size: 12.5px;
+    font-weight: 600;
+    padding: 8px 4px;
+  }
+  .concept-admin .calendar-grid .tb-dh b,
+  .concept-admin .calendar-grid .tb-dh:is(.past, .today) b {
+    display: block;
+    width: auto;
+    height: auto;
+    border-radius: 0;
+    background: none;
+    box-shadow: none;
+    font-size: 15px;
+    font-weight: 900;
+    color: var(--foreground);
   }
   .concept-admin .calendar-grid .tc {
     min-height: 58px;
@@ -2777,23 +2498,12 @@ body:has(.concept-admin) {
   background: transparent;
   border: 1.5px dashed var(--foreground);
 }
-.concept-admin .mobile-schedule {
-  display: none;
-}
 .concept-admin .schedule-register {
   order: 2;
 }
 .concept-admin .six-calendar .seg2 button.on {
   background: var(--foreground);
   color: var(--background);
-}
-.concept-admin .schedule-class {
-  margin-left: auto;
-  max-width: 44%;
-  padding: 6px 12px;
-  border: 1px solid var(--border);
-  border-radius: 8px;
-  background: var(--card);
 }
 .concept-admin .schedule-panel {
   width: min(32%, 360px);
@@ -2813,19 +2523,6 @@ body:has(.concept-admin) {
   margin: 4px 0 0;
   font-size: 12px;
   font-weight: 650;
-}
-.concept-admin .roster-search {
-  display: flex;
-  align-items: center;
-  gap: 6px;
-  padding: 6px 10px;
-  border: 1px solid var(--border);
-  border-radius: 8px;
-  background: var(--background);
-}
-.concept-admin .roster-search input {
-  width: 100%;
-  min-width: 0;
 }
 .concept-admin .ngrid > button {
   min-width: 0;
@@ -2912,11 +2609,7 @@ body:has(.concept-admin) {
   flex-wrap: nowrap;
 }
 @media (max-width: 767px) {
-  .concept-admin .mobile-schedule {
-    display: flex;
-  }
-  .concept-admin .web-schedule,
-  .concept-admin .six-calendar .roster-search.web-schedule {
+  .concept-admin .web-schedule {
     display: none;
   }
   .concept-admin .schedule-register {
@@ -3061,6 +2754,11 @@ body:has(.concept-admin) {
     --track: #37322f;
     --full: #a08ff2;
     --scrim: rgb(0 0 0 / 0.6);
+    --success-foreground: #fcfcfc;
+    --board-bg: #0e0c0c;
+    --board-ink: #ece9e2;
+    --board-note: #2e2b1c;
+    --board-note-ink: #e8e4b8;
   }
   html.dark .concept-admin .m-dock {
     background: rgb(23 20 19 / 0.96);
@@ -3092,7 +2790,7 @@ body:has(.concept-admin) {
   html.dark .concept-admin .m-none {
     border-color: rgb(255 255 255 / 0.16);
   }
-  html.dark .concept-admin .badge.seat {
+  html.dark .concept-admin .badge.seat:not(.full) {
     box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.14);
   }
   html.dark .concept-admin .ngrid > button.free {
@@ -3146,7 +2844,7 @@ body:has(.concept-admin) {
     --track: #37322f;
     color: var(--foreground);
   }
-  html.dark .concept-admin .wk-v2 .tb-dh.today b {
+  html.dark .concept-admin .six-week .tb-dh.today b {
     --foreground: #f1efe8;
     color: var(--foreground);
   }
@@ -3169,13 +2867,13 @@ body:has(.concept-admin) {
   html.dark .concept-admin .m-live .top {
     color: var(--primary);
   }
-  html.dark .concept-admin .m-live .bar.dark {
+  html.dark .concept-admin .m-live .bar.ink {
     background: rgb(255 255 255 / 0.14);
   }
-  html.dark .concept-admin .m-live .bar.dark::after {
+  html.dark .concept-admin .m-live .bar.ink::after {
     background: var(--primary);
   }
-  html.dark .concept-admin .m-live .bar.dark.full::after {
+  html.dark .concept-admin .m-live .bar.ink.full::after {
     background: var(--full);
   }
   html.dark .concept-admin .m-live .who-line {
@@ -3193,25 +2891,8 @@ body:has(.concept-admin) {
   html.dark .concept-admin .tab-button[data-selected="true"] {
     color: var(--primary-foreground);
   }
-  html.dark
-    .concept-admin
-    :is(
-      .six-class-select button,
-      .six-time-tiles label,
-      .six-settings-tabs [role="tab"]
-    )[aria-pressed="true"],
-  html.dark .concept-admin .six-settings-tabs [role="tab"][data-state="active"],
-  html.dark .concept-admin .six-att-week button[aria-pressed="true"] {
-    color: var(--primary-foreground);
-  }
-  html.dark .concept-admin .six-att-week button[aria-pressed="true"] small {
-    color: inherit;
-  }
   html.dark .concept-admin .six-class-select button[aria-pressed="true"] {
     background: var(--accent);
-    color: var(--accent-foreground);
-  }
-  html.dark .concept-admin .six-time-tiles label:has(:checked) {
     color: var(--accent-foreground);
   }
   html.dark .concept-admin .m-live .bar::after {
@@ -3233,138 +2914,8 @@ body:has(.concept-admin) {
   html.dark .concept-admin .six-calendar .seg2 button.on {
     color: var(--foreground);
   }
-  html.dark .concept-admin .seg button[aria-pressed="true"] {
-    color: var(--primary-foreground);
-  }
-}
-.concept-admin .attendance-heading {
-  display: flex;
-  align-items: center;
-  gap: 12px;
-  flex-wrap: wrap;
-}
-.concept-admin .attendance-heading > p {
-  width: 100%;
-}
-.concept-admin .attendance-heading > button {
-  margin-left: auto;
 }
 @media (max-width: 767px) {
-  .concept-admin .catalog-filters {
-    display: flex;
-    align-items: center;
-    gap: 6px;
-    overflow-x: auto;
-    padding: 2px 0;
-  }
-  .concept-admin .catalog-filters .chipf {
-    height: 30px;
-    flex-shrink: 0;
-    display: inline-flex;
-    align-items: center;
-    padding: 0 12px;
-    border-radius: 999px;
-    border: 1px solid var(--border);
-    background: var(--card);
-    font-size: 12.5px;
-    font-weight: 600;
-  }
-  .concept-admin .catalog-filters .chipf[aria-pressed="true"] {
-    background: var(--accent);
-    border-color: var(--pine-edge);
-    color: var(--accent-foreground);
-  }
-  .concept-admin .catalog-index,
-  .concept-admin .students-index,
-  .concept-admin .attendance-page {
-    --spacing: 0.25rem;
-  }
-  .concept-admin .catalog-index > *,
-  .concept-admin .students-index > *,
-  .concept-admin .attendance-page > * {
-    margin-block-end: 10px;
-  }
-  .concept-admin .catalog-index .min-h-11,
-  .concept-admin .students-index header .min-h-11,
-  .concept-admin .attendance-heading button {
-    min-height: 28px;
-    height: 28px;
-    font-size: 12px;
-  }
-  .concept-admin .catalog-index .six-mobile-list .dot {
-    width: 8px;
-    height: 8px;
-    flex: none;
-  }
-  .concept-admin .students-index > div:first-child > div:first-child {
-    display: flex;
-    align-items: center;
-    gap: 8px;
-  }
-  .concept-admin .students-index .sticky {
-    border: 0;
-    position: static;
-  }
-  .concept-admin .students-index .sticky form > button {
-    position: absolute;
-    clip-path: inset(50%);
-    width: 1px;
-    height: 1px;
-    padding: 0;
-    overflow: hidden;
-  }
-  .concept-admin .students-index .sticky form > button:focus-visible {
-    position: static;
-    clip-path: none;
-    width: auto;
-    height: auto;
-  }
-  .concept-admin .attendance-heading h1 svg,
-  .concept-admin .attendance-heading > p {
-    display: none;
-  }
-  .concept-admin
-    .attendance-page
-    .six-att-card
-    > div:first-child
-    p:first-of-type {
-    display: none;
-  }
-  .concept-admin .attendance-page .six-att-card [role="group"] {
-    display: flex;
-    flex-wrap: nowrap;
-    gap: 1px;
-    padding: 2px;
-    background: var(--muted);
-    border-radius: 8px;
-  }
-  .concept-admin .attendance-page .six-att-card [role="group"] button {
-    min-height: 24px;
-    height: 24px;
-    border: 0;
-    background: transparent;
-    color: var(--muted-foreground);
-    font-size: 11px;
-  }
-  .concept-admin
-    .attendance-page
-    .six-att-card
-    [role="group"]
-    button[aria-pressed="true"] {
-    background: var(--card);
-    color: var(--foreground);
-  }
-  .concept-admin .attendance-page .six-att-card.locked {
-    background: var(--muted);
-  }
-  .concept-admin .attendance-save[data-changed="true"] {
-    position: sticky;
-    bottom: env(safe-area-inset-bottom, 0px);
-    z-index: 36;
-  }
-  .concept-admin:has(.attendance-save[data-changed="true"]) .tabbar {
-    display: none;
-  }
   .concept-admin .schedule-create-page > [data-slot="card"] {
     border: 0;
     background: transparent;
@@ -3416,18 +2967,6 @@ body:has(.concept-admin) {
     border-color: var(--pine-edge);
   }
 }
-body:has(.concept-admin) .scope-options {
-  display: grid;
-  gap: 8px;
-}
-body:has(.concept-admin) .scope-options label {
-  border: 1px solid var(--border);
-  background: var(--card);
-  border-radius: 9px;
-  padding: 10px;
-  display: flex;
-  gap: 6px;
-}
 @media (min-width: 768px) {
   .concept-admin .six-calendar .six-board {
     flex: 1 1 0;
@@ -3464,39 +3003,6 @@ body:has(.concept-admin) .scope-options label {
     padding-bottom: calc(18px + env(safe-area-inset-bottom, 0px));
   }
 }
-.concept-admin .web-roster-head h3 {
-  font-size: 15px;
-}
-.concept-admin .web-roster-head p {
-  font-size: 12px;
-  color: var(--muted-foreground);
-}
-.concept-admin .seat-total {
-  margin-top: 8px;
-  display: flex;
-  align-items: baseline;
-  gap: 3px;
-  font-size: 12px;
-}
-.concept-admin .seat-total b {
-  font-size: 20px;
-}
-.concept-admin .seat-total strong {
-  margin-left: auto;
-}
-.concept-admin .seat-track {
-  display: flex;
-  gap: 2px;
-}
-.concept-admin .seat-track i {
-  height: 5px;
-  flex: 1;
-  background: var(--track);
-  border-radius: 4px;
-}
-.concept-admin .seat-track i.occupied {
-  background: var(--foreground);
-}
 @media (min-width: 768px) {
   .concept-admin .schedule-roster .wr-head {
     display: none;
@@ -3530,95 +3036,25 @@ body:has(.concept-admin) .scope-options label {
     padding: 6px 8px;
     font-size: 12px;
   }
-  .concept-admin .six-att-grid {
-    grid-template-columns: repeat(4, minmax(0, 1fr));
-  }
-}
-.concept-admin .settings-card {
-  position: relative;
-}
-.concept-admin .settings-card [data-slot="card-header"] {
-  background: var(--card);
-  border: 0;
-  padding: 14px 112px 0 16px;
-}
-.concept-admin .settings-card [data-slot="card-header"] > div:first-child {
-  margin: 0;
-}
-.concept-admin .settings-card [data-slot="card-header"] span:has(svg) {
-  display: none;
-}
-.concept-admin .settings-card form button[type="submit"] {
-  position: absolute;
-  right: 14px;
-  top: 14px;
-  min-width: 0;
-  min-height: 28px;
-  height: 28px;
-  font-size: 12px;
-}
-.concept-admin .settings-card form > fieldset {
-  padding: 12px 16px;
 }
 .concept-admin .admin-settings nav a[aria-current="location"] {
   background: var(--accent);
   border-color: var(--pine-edge);
   color: var(--accent-foreground);
 }
-.concept-admin .booking-day-picker > label {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  gap: 12px;
-  border: 1px solid var(--border);
-  border-radius: 12px;
-  margin-top: 6px;
-  padding: 8px;
-  background: var(--card);
-}
-.concept-admin .booking-day-picker select {
-  width: 64px;
-  text-align: center;
-  color: var(--foreground);
-  background: var(--card);
-  font-variant-numeric: tabular-nums;
-}
-.concept-admin .booking-day-picker option:checked {
-  background: var(--accent);
-  color: var(--accent-foreground);
-}
 @media (max-width: 767px) {
   .concept-admin .admin-settings header p {
     display: none;
   }
-  .concept-admin .settings-card [data-slot="card-header"] {
-    padding-right: 92px;
-  }
-  .concept-admin .settings-card [data-slot="card-description"] {
-    font-size: 11px;
-  }
-  .concept-admin .settings-card [data-slot="card-header"] span.rounded-full {
-    display: none;
-  }
-  .concept-admin .student-facts {
-    gap: 10px;
-  }
-  .concept-admin .student-facts > :last-child {
-    order: -1;
-  }
   .concept-admin
-    :is(.student-facts, .class-detail)
+    .class-detail
     [data-slot="card-content"]
     .grid:not(:has([data-slot="button"])) {
     display: grid;
     grid-template-columns: minmax(0, 1fr);
     gap: 0;
   }
-  .concept-admin
-    :is(.student-facts, .class-detail)
-    [data-slot="card-content"]
-    .grid
-    > div {
+  .concept-admin .class-detail [data-slot="card-content"] .grid > div {
     display: grid;
     grid-template-columns: 88px minmax(0, 1fr);
     border-bottom: 1px solid var(--border);
@@ -3626,12 +3062,12 @@ body:has(.concept-admin) .scope-options label {
     gap: 6px;
     font-size: 12px;
   }
-  .concept-admin :is(.student-detail, .class-detail) [data-slot="card"] {
+  .concept-admin .class-detail [data-slot="card"] {
     gap: 8px;
     padding: 12px;
   }
   .concept-admin
-    :is(.student-detail, .class-detail)
+    .class-detail
     :is([data-slot="card-header"], [data-slot="card-content"]) {
     padding: 0;
   }
@@ -3697,109 +3133,12 @@ body:has(.concept-admin) .scope-options label {
     display: none;
   }
 }
-
-.concept-admin .web-member-actions {
-  margin-top: 12px;
-  border-top: 1px solid var(--border);
-  padding-top: 12px;
-  display: grid;
-  gap: 10px;
-}
-.concept-admin .web-member-actions > div:first-child {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-}
-.concept-admin .web-member-actions button,
-.concept-admin .web-member-actions label {
-  font-size: 13px;
-}
 .concept-admin .ngrid button[aria-pressed="true"]:not(.free) {
   border-color: var(--pine-edge);
   background: var(--accent);
 }
-.concept-admin .seat-track i.pending {
-  background: var(--pine-edge);
-}
-.concept-admin .seat-total em {
-  color: var(--accent-foreground);
-  font-size: 13px;
-}
 
 @media (max-width: 767px) {
-  .concept-admin .admin-record-form {
-    padding-bottom: 70px;
-  }
-  .concept-admin .admin-record-form > div:first-child {
-    gap: 10px;
-  }
-  .concept-admin .admin-record-form > div:first-child h1 {
-    font-size: 19px;
-  }
-  .concept-admin .admin-record-form > [data-slot="card"] {
-    padding: 0;
-    border: 0;
-    box-shadow: none;
-    background: transparent;
-  }
-  .concept-admin
-    .admin-record-form
-    > [data-slot="card"]
-    > [data-slot="card-header"] {
-    display: none;
-  }
-  .concept-admin
-    .admin-record-form
-    > [data-slot="card"]
-    > [data-slot="card-content"] {
-    padding: 0;
-  }
-  .concept-admin .admin-record-form form > .grid {
-    gap: 14px;
-  }
-  .concept-admin
-    .admin-record-form
-    :is(
-      input:not(
-          [type="checkbox"],
-          [type="radio"],
-          [type="hidden"],
-          [type="color"],
-          [type="file"]
-        ),
-      textarea,
-      [data-slot="select-trigger"]
-    ) {
-    border-radius: 9px;
-    background: var(--card);
-    border-color: var(--border);
-  }
-  .concept-admin
-    .admin-record-form
-    form
-    > div:last-child:has(> button[type="submit"]) {
-    position: fixed;
-    z-index: 30;
-    bottom: 0;
-    left: 0;
-    right: 0;
-    border-top: 1px solid var(--border);
-    background: var(--card);
-    padding: 10px 16px calc(10px + env(safe-area-inset-bottom, 0px));
-    display: flex;
-    gap: 8px;
-  }
-  .concept-admin
-    .admin-record-form
-    form
-    > div:last-child
-    > button[type="submit"] {
-    min-height: 40px;
-    flex: 1;
-  }
-  .concept-admin:has(.admin-record-form) .tabbar {
-    display: none;
-  }
   body:has(.concept-admin) :is(.schedule-sheet, .admin-sheet)::before {
     content: "";
     display: block;
@@ -3808,5 +3147,1631 @@ body:has(.concept-admin) .scope-options label {
     border-radius: 4px;
     background: var(--border);
     margin: 0 auto;
+  }
+}
+
+/* ==========================================================================
+   Shared foundation (design-match pass)
+   Canvas utilities and shadcn primitive overrides used by every admin screen.
+   Utilities are scoped with :where() so they carry only their own class
+   specificity: screen rules (.concept-admin .x .badge …) override them
+   without !important. The scope also covers Radix portals (dialogs, sheets,
+   menus) rendered outside .concept-admin.
+   ========================================================================== */
+
+/* ---- Sidebar account footer: border across the whole footer ---- */
+.concept-admin .six-account {
+  border-top: 1px solid var(--border);
+}
+.concept-admin .six-account .a-user {
+  flex: 1;
+  min-width: 0;
+  border-top: 0;
+}
+
+/* ---- Icons: canvas symbols use stroke 1.8 ---- */
+:where(
+    .concept-admin,
+    body:has(.concept-admin)
+      :is([role="dialog"], [role="alertdialog"], [role="menu"])
+  )
+  svg.lucide {
+  stroke-width: 1.8;
+}
+
+/* ---- Native checkbox / radio ---- */
+:where(
+    .concept-admin,
+    body:has(.concept-admin) :is([role="dialog"], [role="alertdialog"])
+  )
+  input:is([type="checkbox"], [type="radio"]) {
+  accent-color: var(--foreground);
+}
+
+/* ---- Week board meters ---- */
+/* Web board: the live cell keeps the normal track (canvas .wk .wbar). */
+@media (min-width: 768px) {
+  .concept-admin .calendar-grid .tc.live .bar.ink {
+    background: var(--track);
+  }
+  .concept-admin .calendar-grid .tc.live .bar.ink::after {
+    background: var(--foreground);
+  }
+  .concept-admin .calendar-grid .tc.live .bar.ink.full::after {
+    background: var(--full);
+  }
+}
+
+/* ---- Badges (canvas .badge) ---- */
+:where(
+    .concept-admin,
+    body:has(.concept-admin)
+      :is([role="dialog"], [role="alertdialog"], [role="menu"])
+  )
+  .badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  height: 20px;
+  padding: 0 8px;
+  border-radius: 999px;
+  font-size: 11px;
+  font-weight: 600;
+  white-space: nowrap;
+}
+:where(.concept-admin, body:has(.concept-admin) [role="dialog"]) .badge.live {
+  background: var(--primary);
+  color: var(--primary-foreground);
+}
+:where(.concept-admin, body:has(.concept-admin) [role="dialog"])
+  .badge.live::before {
+  content: "";
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--mint);
+}
+:where(.concept-admin, body:has(.concept-admin) [role="dialog"]) .badge.done {
+  background: var(--muted);
+  color: var(--muted-foreground);
+}
+:where(.concept-admin, body:has(.concept-admin) [role="dialog"]) .badge.plan {
+  background: var(--card);
+  color: var(--secondary-foreground);
+  box-shadow: inset 0 0 0 1px var(--border);
+}
+:where(.concept-admin, body:has(.concept-admin) [role="dialog"]) .badge.next {
+  background: var(--cls-water-soft);
+  color: oklch(0.42 0.12 265);
+}
+:where(.concept-admin, body:has(.concept-admin) [role="dialog"]) .badge.full {
+  background: var(--cls-draw-soft);
+  color: var(--cls-draw);
+}
+:where(.concept-admin, body:has(.concept-admin) [role="dialog"])
+  .badge.present {
+  background: var(--success-muted);
+  color: var(--success-muted-foreground);
+}
+:where(.concept-admin, body:has(.concept-admin) [role="dialog"])
+  .badge.pending {
+  background: var(--warning-muted);
+  color: var(--warning-muted-foreground);
+}
+:where(.concept-admin, body:has(.concept-admin) [role="dialog"]) .badge.accent {
+  background: var(--accent);
+  color: var(--accent-foreground);
+}
+:where(.concept-admin, body:has(.concept-admin) [role="dialog"]) .att {
+  display: flex;
+  gap: 6px;
+}
+:where(.concept-admin, body:has(.concept-admin) [role="dialog"])
+  .att
+  .badge.dk {
+  background: var(--card);
+  color: var(--success-muted-foreground);
+  box-shadow: inset 0 0 0 1px rgb(35 30 30 / 0.12);
+}
+:where(.concept-admin, body:has(.concept-admin) [role="dialog"])
+  .att
+  .badge.dk.w {
+  background: var(--warning-muted);
+  color: var(--warning-muted-foreground);
+}
+:where(.concept-admin, body:has(.concept-admin) [role="dialog"]) .badge.seat {
+  background: var(--card);
+  color: var(--success-muted-foreground);
+  box-shadow: inset 0 0 0 1px rgb(35 30 30 / 0.12);
+}
+:where(.concept-admin, body:has(.concept-admin) [role="dialog"])
+  .badge.seat.full {
+  background: var(--warning-muted);
+  color: var(--warning-muted-foreground);
+  box-shadow: none;
+}
+
+/* ---- Status pill with dot (canvas .st) ---- */
+:where(.concept-admin, body:has(.concept-admin) [role="dialog"]) .st {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  height: 22px;
+  padding: 0 8px;
+  border-radius: 999px;
+  font-size: 11.5px;
+  font-weight: 600;
+  white-space: nowrap;
+}
+:where(.concept-admin, body:has(.concept-admin) [role="dialog"]) .st::before {
+  content: "";
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: currentColor;
+}
+:where(.concept-admin, body:has(.concept-admin) [role="dialog"]) .st.ok {
+  background: var(--success-muted);
+  color: var(--success-muted-foreground);
+}
+:where(.concept-admin, body:has(.concept-admin) [role="dialog"]) .st.warn {
+  background: var(--warning-muted);
+  color: var(--warning-muted-foreground);
+}
+:where(.concept-admin, body:has(.concept-admin) [role="dialog"]) .st.off {
+  background: var(--muted);
+  color: var(--muted-foreground);
+}
+:where(.concept-admin, body:has(.concept-admin) [role="dialog"]) .st.bad {
+  background: var(--destructive-muted);
+  color: var(--destructive-muted-foreground);
+}
+:where(.concept-admin, body:has(.concept-admin) [role="dialog"]) .st.info {
+  background: var(--cls-water-soft);
+  color: oklch(0.42 0.12 265);
+}
+
+/* ---- Small text pieces ---- */
+:where(.concept-admin, body:has(.concept-admin) [role="dialog"]) .new-tag {
+  display: inline-flex;
+  align-items: center;
+  height: 18px;
+  padding: 0 7px;
+  border-radius: 5px;
+  background: var(--board-note);
+  color: var(--board-note-ink);
+  font-size: 10.5px;
+  font-weight: 700;
+  letter-spacing: 0;
+  white-space: nowrap;
+  vertical-align: middle;
+}
+:where(.concept-admin, body:has(.concept-admin) [role="dialog"]) .hint {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 12px;
+  color: var(--muted-foreground);
+}
+:where(.concept-admin, body:has(.concept-admin) [role="dialog"])
+  :is(.hint, .infobox, .badbox, .warnbox, .rec-info)
+  > svg {
+  width: 13px;
+  height: 13px;
+  flex: none;
+}
+:where(.concept-admin, body:has(.concept-admin) [role="dialog"])
+  :is(.infobox, .badbox, .warnbox)
+  > svg {
+  margin-top: 2px;
+}
+:where(.concept-admin, body:has(.concept-admin) [role="dialog"]) .delta {
+  display: inline-flex;
+  align-items: center;
+  align-self: center;
+  font-size: 11px;
+  font-weight: 700;
+  padding: 2px 7px;
+  border-radius: 99px;
+  background: var(--primary);
+  color: var(--primary-foreground);
+  font-style: normal;
+}
+:where(.concept-admin, body:has(.concept-admin) [role="dialog"]) .req {
+  color: var(--destructive);
+}
+:where(.concept-admin, body:has(.concept-admin) [role="dialog"]) .optl {
+  font-weight: 500;
+  color: var(--muted-foreground);
+}
+:where(.concept-admin, body:has(.concept-admin) [role="dialog"]) .help {
+  font-size: 11.5px;
+  color: var(--muted-foreground);
+}
+:where(.concept-admin, body:has(.concept-admin) [role="dialog"]) .errm {
+  font-size: 11.5px;
+  color: var(--destructive-muted-foreground);
+  font-weight: 600;
+}
+
+/* ---- Message boxes ---- */
+:where(.concept-admin, body:has(.concept-admin) [role="dialog"])
+  :is(.infobox, .badbox, .warnbox) {
+  border-radius: 12px;
+  padding: 10px 12px;
+  font-size: 12.5px;
+  display: flex;
+  gap: 8px;
+  align-items: flex-start;
+}
+:where(.concept-admin, body:has(.concept-admin) [role="dialog"]) .infobox {
+  background: var(--muted);
+  color: var(--secondary-foreground);
+}
+:where(.concept-admin, body:has(.concept-admin) [role="dialog"]) .badbox {
+  background: var(--destructive-muted);
+  color: var(--destructive-muted-foreground);
+}
+:where(.concept-admin, body:has(.concept-admin) [role="dialog"]) .warnbox {
+  background: var(--warning-muted);
+  color: var(--warning-muted-foreground);
+}
+:where(.concept-admin, body:has(.concept-admin) [role="dialog"]) .rec-info {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  border-radius: 12px;
+  background: var(--muted);
+  padding: 10px 12px;
+  font-size: 12.5px;
+}
+
+/* ---- Key/value list ---- */
+/* Canvas dl/dd keep the UA margins: 1em block margin, 40px dd indent (all canvas kv lists). */
+:where(.concept-admin, body:has(.concept-admin) [role="dialog"]) .kv {
+  display: grid;
+  grid-template-columns: 110px 1fr;
+  gap: 8px 12px;
+  font-size: 13px;
+  margin: 1em 0;
+}
+:where(.concept-admin, body:has(.concept-admin) [role="dialog"]) .kv dt {
+  color: var(--muted-foreground);
+  white-space: nowrap;
+}
+:where(.concept-admin, body:has(.concept-admin) [role="dialog"]) .kv dd {
+  font-weight: 600;
+  margin: 0 0 0 40px;
+  min-width: 0;
+}
+
+/* ---- Form field (canvas .field / .input) ---- */
+:where(.concept-admin, body:has(.concept-admin) [role="dialog"]) .field {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+:where(.concept-admin, body:has(.concept-admin) [role="dialog"])
+  .field
+  > label {
+  font-size: 12.5px;
+  font-weight: 700;
+  color: var(--secondary-foreground);
+  display: flex;
+  gap: 6px;
+  align-items: center;
+}
+:where(.concept-admin, body:has(.concept-admin) [role="dialog"]) .input {
+  height: 36px;
+  border-radius: 10px;
+  border: 1px solid var(--border);
+  background: var(--card);
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 0 12px;
+  font-size: 13px;
+  color: var(--muted-foreground);
+}
+:where(.concept-admin, body:has(.concept-admin) [role="dialog"]) .input.val,
+:where(.concept-admin, body:has(.concept-admin) [role="dialog"]) input.input {
+  color: var(--foreground);
+}
+:where(.concept-admin, body:has(.concept-admin) [role="dialog"]) .input.wide {
+  min-width: 240px;
+}
+:where(.concept-admin, body:has(.concept-admin) [role="dialog"]) .input.full {
+  width: 100%;
+}
+:where(.concept-admin, body:has(.concept-admin) [role="dialog"]) .input.area {
+  height: 76px;
+  align-items: flex-start;
+  padding-top: 9px;
+}
+:where(.concept-admin, body:has(.concept-admin) [role="dialog"])
+  :is(
+    .input.err,
+    [aria-invalid="true"]:is(
+        [data-slot="input"],
+        [data-slot="textarea"],
+        [data-slot="select-trigger"]
+      )
+  ) {
+  border-color: var(--destructive);
+}
+:where(.concept-admin, body:has(.concept-admin) [role="dialog"])
+  .select::after {
+  content: "▾";
+  margin-left: auto;
+  padding-left: 8px;
+  font-size: 10px;
+  color: var(--muted-foreground);
+}
+
+/* ---- Filter chip / weekday check / toggle ---- */
+:where(.concept-admin, body:has(.concept-admin) [role="dialog"]) .chipf {
+  height: 30px;
+  padding: 0 12px;
+  border-radius: 999px;
+  border: 1px solid var(--border);
+  background: var(--card);
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 12.5px;
+  font-weight: 600;
+  color: var(--secondary-foreground);
+}
+:where(.concept-admin, body:has(.concept-admin) [role="dialog"])
+  :is(.chipf.on, .chipf[aria-pressed="true"]) {
+  background: var(--accent);
+  border-color: var(--pine-edge);
+  color: var(--foreground);
+}
+:where(.concept-admin, body:has(.concept-admin) [role="dialog"]) .chipf b {
+  font-size: 11.5px;
+  color: var(--muted-foreground);
+}
+:where(.concept-admin, body:has(.concept-admin) [role="dialog"]) .dayck {
+  display: flex;
+  gap: 6px;
+}
+:where(.concept-admin, body:has(.concept-admin) [role="dialog"])
+  .dayck
+  > :is(span, button, label),
+.concept-admin .dayck-tile {
+  width: 36px;
+  height: 36px;
+  border-radius: 10px;
+  border: 1px solid var(--border);
+  background: var(--card);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--foreground);
+}
+:where(.concept-admin, body:has(.concept-admin) [role="dialog"])
+  .dayck
+  > :is(.on, [aria-pressed="true"], :has(:checked)),
+.concept-admin .dayck-tile:has(:checked) {
+  background: var(--foreground);
+  color: var(--background);
+  border-color: var(--foreground);
+}
+:where(.concept-admin, body:has(.concept-admin) [role="dialog"]) .dayck.sm {
+  gap: 4px;
+}
+:where(.concept-admin, body:has(.concept-admin) [role="dialog"])
+  .dayck.sm
+  > :is(span, button, label) {
+  width: 30px;
+  height: 30px;
+  font-size: 12px;
+  border-radius: 8px;
+}
+/* Settings weekday tiles (booking-day-settings): fill the grid cell. */
+.concept-admin .dayck-tile {
+  width: auto;
+  cursor: pointer;
+}
+.concept-admin .dayck-tile:has(:focus-visible),
+.concept-admin .chipf-tile:has(:focus-visible) {
+  outline: 2px solid var(--ring);
+  outline-offset: 2px;
+}
+/* Settings start-time tiles (booking-time-settings): chip look, checkbox kept. */
+.concept-admin .chipf-tile {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  height: 36px;
+  padding: 0 12px;
+  border-radius: 10px;
+  border: 1px solid var(--border);
+  background: var(--card);
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+}
+.concept-admin .chipf-tile:has(:checked) {
+  background: var(--accent);
+  border-color: var(--pine-edge);
+}
+:where(.concept-admin, body:has(.concept-admin) [role="dialog"]) .toggle {
+  display: inline-block;
+  width: 38px;
+  height: 22px;
+  border-radius: 999px;
+  background: var(--border);
+  position: relative;
+  flex: none;
+}
+:where(.concept-admin, body:has(.concept-admin) [role="dialog"])
+  .toggle::after {
+  content: "";
+  position: absolute;
+  top: 3px;
+  left: 3px;
+  width: 16px;
+  height: 16px;
+  border-radius: 50%;
+  background: var(--card);
+  box-shadow: 0 1px 2px rgb(0 0 0 / 0.2);
+}
+:where(.concept-admin, body:has(.concept-admin) [role="dialog"])
+  :is(.toggle.on, .toggle[aria-checked="true"]) {
+  background: var(--foreground);
+}
+:where(.concept-admin, body:has(.concept-admin) [role="dialog"])
+  :is(.toggle.on, .toggle[aria-checked="true"])::after {
+  left: 19px;
+}
+
+/* ---- Canvas buttons inside portals (in-page .btn rules are above) ---- */
+body:has(.concept-admin) :where([role="dialog"], [role="alertdialog"]) .btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  height: 36px;
+  padding: 0 14px;
+  border-radius: 10px;
+  font-size: 13px;
+  font-weight: 600;
+  white-space: nowrap;
+  border: 1px solid var(--border);
+  background: var(--card);
+  color: var(--foreground);
+}
+body:has(.concept-admin)
+  :where([role="dialog"], [role="alertdialog"])
+  .btn.primary {
+  background: var(--primary);
+  border-color: var(--primary-edge, var(--primary));
+  color: var(--primary-foreground);
+}
+body:has(.concept-admin)
+  :where([role="dialog"], [role="alertdialog"])
+  .btn.soft {
+  background: var(--accent);
+  border-color: transparent;
+  color: var(--accent-foreground);
+}
+body:has(.concept-admin)
+  :where([role="dialog"], [role="alertdialog"])
+  .btn.danger {
+  background: var(--destructive);
+  border-color: var(--destructive);
+  color: oklch(0.99 0 0);
+}
+body:has(.concept-admin)
+  :where([role="dialog"], [role="alertdialog"])
+  .btn.dis {
+  background: var(--muted);
+  border-color: var(--muted);
+  color: var(--muted-foreground);
+}
+body:has(.concept-admin) :where([role="dialog"], [role="alertdialog"]) .btn.sm {
+  height: 28px;
+  padding: 0 10px;
+  font-size: 12px;
+  border-radius: 8px;
+}
+body:has(.concept-admin) :where([role="dialog"], [role="alertdialog"]) .btn.lg {
+  height: 50px;
+  font-size: 15px;
+  border-radius: 14px;
+}
+body:has(.concept-admin) :where([role="dialog"], [role="alertdialog"]) .link {
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--accent-foreground);
+}
+
+/* ---- Segmented control: buttons look like the canvas spans ---- */
+.concept-admin .seg > button {
+  height: 26px;
+  padding: 0 10px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 7px;
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--muted-foreground);
+}
+.concept-admin .seg > button[aria-pressed="true"],
+.concept-admin .seg > button.on {
+  background: var(--card);
+  color: var(--foreground);
+  box-shadow: 0 1px 2px oklch(0 0 0 / 0.08);
+}
+/* Attendance tones; win over the pressed chip above. */
+.concept-admin .seg > :is(span, button).on-present {
+  background: var(--success);
+  color: oklch(0.99 0 0);
+  box-shadow: none;
+}
+.concept-admin .seg > :is(span, button).on-absent {
+  background: var(--destructive);
+  color: oklch(0.99 0 0);
+  box-shadow: none;
+}
+.concept-admin .seg > :is(span, button).on-pending {
+  background: var(--card);
+  color: var(--warning-muted-foreground);
+  box-shadow: 0 0 0 1px var(--warning);
+}
+.concept-admin .seg.off {
+  opacity: 0.45;
+  pointer-events: none;
+}
+
+/* ---- Tables (canvas .tbl / .tr grid table) ---- */
+:where(.concept-admin, body:has(.concept-admin) [role="dialog"]) .tbl {
+  border-radius: 14px;
+  border: 1px solid var(--border);
+  background: var(--card);
+  overflow: hidden;
+  font-size: 13px;
+}
+:where(.concept-admin, body:has(.concept-admin) [role="dialog"]) .tbl .tr {
+  display: grid;
+  grid-template-columns: var(--cols, 1fr);
+  align-items: center;
+  gap: 10px;
+  padding: 0 16px;
+  min-height: 46px;
+  border-top: 1px solid var(--border);
+}
+:where(.concept-admin, body:has(.concept-admin) [role="dialog"])
+  .tbl
+  .tr:first-child {
+  border-top: 0;
+}
+:where(.concept-admin, body:has(.concept-admin) [role="dialog"]) .tbl .th {
+  min-height: 38px;
+  background: var(--muted);
+  font-size: 11.5px;
+  font-weight: 700;
+  color: var(--muted-foreground);
+}
+:where(.concept-admin, body:has(.concept-admin) [role="dialog"]) .tbl .tr.sel {
+  background: var(--accent);
+}
+:where(.concept-admin, body:has(.concept-admin) [role="dialog"]) .tbl .tr.dim {
+  color: var(--muted-foreground);
+}
+:where(.concept-admin, body:has(.concept-admin) [role="dialog"]) .tbl .nm {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-weight: 600;
+  min-width: 0;
+}
+:where(.concept-admin, body:has(.concept-admin) [role="dialog"]) .tbl .sub {
+  font-size: 11.5px;
+  color: var(--muted-foreground);
+  font-weight: 500;
+}
+:where(.concept-admin, body:has(.concept-admin) [role="dialog"]) .tbl .r {
+  text-align: right;
+  justify-self: end;
+}
+.concept-admin .pager {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  font-size: 12px;
+  color: var(--muted-foreground);
+}
+.concept-admin .pager .pgn {
+  display: flex;
+  gap: 4px;
+}
+.concept-admin .pager .pgn > * {
+  width: 28px;
+  height: 28px;
+  border-radius: 8px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+.concept-admin .pager .pgn > :is(.on, [aria-current="page"]) {
+  background: var(--foreground);
+  color: var(--background);
+}
+
+/* ---- Radio cards (.opt) and choice tiles (.tile) ---- */
+:where(.concept-admin, body:has(.concept-admin) [role="dialog"]) .opt {
+  border-radius: 12px;
+  border: 1px solid var(--border);
+  padding: 12px 14px;
+  display: flex;
+  gap: 10px;
+  align-items: flex-start;
+  font-size: 13px;
+  text-align: left;
+}
+:where(.concept-admin, body:has(.concept-admin) [role="dialog"])
+  :is(.opt.on, label.opt:has(:checked), .opt[aria-checked="true"]) {
+  border-color: var(--foreground);
+  background: var(--accent);
+}
+:where(.concept-admin, body:has(.concept-admin) [role="dialog"]) .opt .rd {
+  width: 16px;
+  height: 16px;
+  border-radius: 50%;
+  border: 1.5px solid var(--border);
+  flex: none;
+  margin-top: 2px;
+}
+:where(.concept-admin, body:has(.concept-admin) [role="dialog"])
+  :is(.opt.on, label.opt:has(:checked), .opt[aria-checked="true"])
+  .rd {
+  border: 5px solid var(--foreground);
+}
+:where(.concept-admin, body:has(.concept-admin) [role="dialog"]) .opt b {
+  display: block;
+  font-size: 14.5px;
+}
+:where(.concept-admin, body:has(.concept-admin) [role="dialog"]) .opt small {
+  display: block;
+  font-size: 12px;
+  color: var(--muted-foreground);
+  margin-top: 2px;
+}
+:where(.concept-admin, body:has(.concept-admin) [role="dialog"]) .tile {
+  border-radius: 16px;
+  padding: 12px 13px;
+  background: var(--card);
+  border: 1px solid var(--border);
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+  text-align: left;
+}
+:where(.concept-admin, body:has(.concept-admin) [role="dialog"]) .tile b {
+  font-size: 15px;
+}
+:where(.concept-admin, body:has(.concept-admin) [role="dialog"]) .tile small {
+  font-size: 11.5px;
+  color: var(--muted-foreground);
+}
+:where(.concept-admin, body:has(.concept-admin) [role="dialog"]) .tile .lbl {
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--success-muted-foreground);
+}
+:where(.concept-admin, body:has(.concept-admin) [role="dialog"])
+  :is(.tile.on, label.tile:has(:checked)) {
+  background: var(--accent);
+  border-color: var(--pine-edge);
+  color: var(--pine-ink);
+}
+:where(.concept-admin, body:has(.concept-admin) [role="dialog"])
+  :is(.tile.on, label.tile:has(:checked))
+  :is(small, .lbl) {
+  color: var(--mint);
+}
+:where(.concept-admin, body:has(.concept-admin) [role="dialog"]) .tile.dis {
+  background: var(--muted);
+  border-color: transparent;
+  color: var(--muted-foreground);
+}
+:where(.concept-admin, body:has(.concept-admin) [role="dialog"])
+  .tile.dis
+  .lbl {
+  color: var(--muted-foreground);
+}
+:where(.concept-admin, body:has(.concept-admin) [role="dialog"])
+  .tile.few
+  .lbl {
+  color: var(--warning-muted-foreground);
+}
+:where(.concept-admin, body:has(.concept-admin) [role="dialog"]) .tile .rad {
+  width: 20px;
+  height: 20px;
+  border-radius: 50%;
+  border: 2px solid var(--border);
+  flex: none;
+}
+:where(.concept-admin, body:has(.concept-admin) [role="dialog"])
+  :is(.tile.on, label.tile:has(:checked))
+  .rad {
+  border: 6px solid var(--mint);
+}
+:where(.concept-admin, body:has(.concept-admin) [role="dialog"]) .tile-list {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+:where(.concept-admin, body:has(.concept-admin) [role="dialog"])
+  .tile-list
+  .tile {
+  flex-direction: row;
+  align-items: center;
+  gap: 12px;
+  padding: 12px 14px;
+}
+
+/* ---- Action row (.acts): right-aligned on web, sheet grid on mobile ---- */
+:where(.concept-admin, body:has(.concept-admin) [role="dialog"]) .acts {
+  display: flex;
+  justify-content: flex-end;
+  gap: 8px;
+  margin-top: 4px;
+}
+
+/* ---- Upload box ---- */
+:where(.concept-admin, body:has(.concept-admin) [role="dialog"]) .upl {
+  border-radius: 12px;
+  border: 1.5px dashed rgb(35 30 30 / 0.2);
+  padding: 14px;
+  font-size: 12.5px;
+  color: var(--muted-foreground);
+  display: flex;
+  gap: 12px;
+  align-items: center;
+}
+:where(.concept-admin, body:has(.concept-admin) [role="dialog"]) .upl .thumb {
+  width: 72px;
+  height: 48px;
+  border-radius: 8px;
+  background: linear-gradient(135deg, var(--cls-water-soft), var(--accent));
+  flex: none;
+}
+
+/* ---- Mobile page pieces (.m-nav, .m-title, .m-sect, .m-card, .m-dock) ---- */
+.concept-admin .m-nav {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  height: 44px;
+  font-size: 16px;
+  font-weight: 700;
+}
+.concept-admin .six-main .m-nav h1 {
+  min-width: 0;
+  margin: 0;
+  overflow: hidden;
+  font-size: 16px;
+  font-weight: 700;
+  line-height: 1.3;
+  letter-spacing: normal;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.concept-admin .m-nav .r {
+  margin-left: auto;
+  font-size: 12.5px;
+  font-weight: 600;
+  color: var(--muted-foreground);
+  flex: none;
+}
+.concept-admin .m-nav .ab {
+  flex: none;
+}
+.concept-admin .m-title {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+.concept-admin .six-main .m-title h1 {
+  font-size: 22px;
+  letter-spacing: -0.02em;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.concept-admin .m-title p {
+  font-size: 12.5px;
+  color: var(--muted-foreground);
+}
+.concept-admin .m-sect {
+  border-radius: var(--r-md);
+  background: var(--card);
+  border: 1px solid var(--border);
+  padding: 14px 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+.concept-admin .m-sect h4 {
+  font-size: 13.5px;
+  font-weight: 700;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+.concept-admin .m-sect .kv {
+  grid-template-columns: 92px 1fr;
+  font-size: 13px;
+  gap: 7px 10px;
+}
+.concept-admin .m-card {
+  border-radius: var(--r-md);
+  background: var(--card);
+  border: 1px solid var(--border);
+  padding: 13px 14px;
+  display: flex;
+  gap: 12px;
+  align-items: center;
+}
+.concept-admin .m-card .mid {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+}
+.concept-admin .m-card .mid b {
+  font-size: 14.5px;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+.concept-admin .m-card .mid small {
+  font-size: 12px;
+  color: var(--muted-foreground);
+}
+.concept-admin .m-card.dim {
+  background: var(--muted);
+  border-color: transparent;
+}
+.concept-admin .m-dock {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 14px 18px 30px;
+  background: oklch(1 0 0 / 0.97);
+  border-top: 1px solid var(--border);
+}
+.concept-admin .m-dock .sum {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  font-size: 11.5px;
+  color: var(--muted-foreground);
+}
+.concept-admin .m-dock .sum b {
+  font-size: 14px;
+  color: var(--foreground);
+}
+.concept-admin .m-dock :is(.btn, [data-slot="button"]) {
+  height: 48px;
+  padding: 0 22px;
+  border-radius: 14px;
+  font-size: 15px;
+}
+@media (min-width: 768px) {
+  .concept-admin .six-mnav {
+    display: none;
+  }
+}
+
+/* ---- shadcn primitives inside the admin ---- */
+/* Buttons: canvas .btn metrics. Low specificity so screen rules win. */
+:where(
+    .concept-admin,
+    body:has(.concept-admin) :is([role="dialog"], [role="alertdialog"])
+  )
+  [data-slot="button"]:where(:not([data-variant="link"])) {
+  gap: 6px;
+  font-size: 13px;
+  font-weight: 600;
+  box-shadow: none;
+}
+:where(
+    .concept-admin,
+    body:has(.concept-admin) :is([role="dialog"], [role="alertdialog"])
+  )
+  [data-slot="button"]:where(
+    :not([data-variant="link"], [class*="rounded-full"])
+  ) {
+  border-radius: 10px;
+}
+:where(
+    .concept-admin,
+    body:has(.concept-admin) :is([role="dialog"], [role="alertdialog"])
+  )
+  [data-slot="button"]:where([data-size="default"]:not([data-variant="link"])) {
+  height: 36px;
+  padding: 0 14px;
+}
+:where(
+    .concept-admin,
+    body:has(.concept-admin) :is([role="dialog"], [role="alertdialog"])
+  )
+  [data-slot="button"]:where([data-size="sm"]) {
+  height: 28px;
+  padding: 0 10px;
+  font-size: 12px;
+  gap: 4px;
+}
+:where(
+    .concept-admin,
+    body:has(.concept-admin) :is([role="dialog"], [role="alertdialog"])
+  )
+  [data-slot="button"]:where([data-size="sm"]:not([class*="rounded-full"])) {
+  border-radius: 8px;
+}
+:where(
+    .concept-admin,
+    body:has(.concept-admin) :is([role="dialog"], [role="alertdialog"])
+  )
+  [data-slot="button"]:where([data-size="lg"]) {
+  height: 50px;
+  padding: 0 18px;
+  font-size: 15px;
+}
+:where(
+    .concept-admin,
+    body:has(.concept-admin) :is([role="dialog"], [role="alertdialog"])
+  )
+  [data-slot="button"]:where([data-size="lg"]:not([class*="rounded-full"])) {
+  border-radius: 14px;
+}
+:where(
+    .concept-admin,
+    body:has(.concept-admin) :is([role="dialog"], [role="alertdialog"])
+  )
+  [data-slot="button"]:where([data-variant="default"]) {
+  background: var(--primary);
+  border: 1px solid var(--primary-edge, var(--primary));
+  color: var(--primary-foreground);
+}
+:where(
+    .concept-admin,
+    body:has(.concept-admin) :is([role="dialog"], [role="alertdialog"])
+  )
+  [data-slot="button"]:where([data-variant="outline"]) {
+  background: var(--card);
+  border: 1px solid var(--border);
+  color: var(--foreground);
+}
+:where(
+    .concept-admin,
+    body:has(.concept-admin) :is([role="dialog"], [role="alertdialog"])
+  )
+  [data-slot="button"]:where([data-variant="secondary"]) {
+  background: var(--accent);
+  border: 1px solid transparent;
+  color: var(--accent-foreground);
+}
+:where(
+    .concept-admin,
+    body:has(.concept-admin) :is([role="dialog"], [role="alertdialog"])
+  )
+  [data-slot="button"]:where([data-variant="destructive"]) {
+  background: var(--destructive);
+  border: 1px solid var(--destructive);
+  color: oklch(0.99 0 0);
+}
+:where(
+    .concept-admin,
+    body:has(.concept-admin) :is([role="dialog"], [role="alertdialog"])
+  )
+  [data-slot="button"]:where([data-variant="ghost"]) {
+  background: transparent;
+  color: var(--foreground);
+}
+:where(
+    .concept-admin,
+    body:has(.concept-admin) :is([role="dialog"], [role="alertdialog"])
+  )
+  [data-slot="button"]:where(
+    [data-variant="outline"],
+    [data-variant="ghost"]
+  ):where(:hover:not(:disabled)) {
+  background: var(--muted);
+}
+:where(
+    .concept-admin,
+    body:has(.concept-admin) :is([role="dialog"], [role="alertdialog"])
+  )
+  [data-slot="button"]:where(
+    [data-variant="default"],
+    [data-variant="secondary"],
+    [data-variant="destructive"]
+  ):where(:hover:not(:disabled)) {
+  filter: brightness(0.97);
+}
+@media (min-width: 768px) {
+  /* Desktop drops the 44px touch minimums (min-h-11) used for mobile. */
+  :where(
+      .concept-admin,
+      body:has(.concept-admin) :is([role="dialog"], [role="alertdialog"])
+    )
+    [data-slot="button"]:where(:not([data-variant="link"])) {
+    min-height: 0;
+  }
+  :where(
+      .concept-admin,
+      body:has(.concept-admin) :is([role="dialog"], [role="alertdialog"])
+    )
+    [data-slot="button"]:where([data-size="icon"]) {
+    width: 36px;
+    height: 36px;
+    padding: 0;
+  }
+}
+
+/* Inputs, selects, textareas: card fill, 10px radius, 13px on desktop. */
+:where(
+    .concept-admin,
+    body:has(.concept-admin) :is([role="dialog"], [role="alertdialog"])
+  )
+  :is(
+    [data-slot="input"],
+    [data-slot="select-trigger"],
+    [data-slot="textarea"],
+    select:not([aria-hidden="true"])
+  ) {
+  background: var(--card);
+  border-color: var(--border);
+  border-radius: 10px;
+  box-shadow: none;
+}
+:where(.concept-admin)
+  form
+  :where(.space-y-2, .grid, .field)
+  > [data-slot="select-trigger"] {
+  width: 100%;
+}
+@media (min-width: 768px) {
+  :where(
+      .concept-admin,
+      body:has(.concept-admin) :is([role="dialog"], [role="alertdialog"])
+    )
+    :is(
+      [data-slot="input"],
+      [data-slot="select-trigger"],
+      select:not([aria-hidden="true"])
+    ) {
+    height: 36px;
+    min-height: 0;
+    font-size: 13px;
+  }
+  :where(
+      .concept-admin,
+      body:has(.concept-admin) :is([role="dialog"], [role="alertdialog"])
+    )
+    [data-slot="textarea"] {
+    font-size: 13px;
+  }
+  :where(
+      .concept-admin,
+      body:has(.concept-admin) :is([role="dialog"], [role="alertdialog"])
+    )
+    select:not([aria-hidden="true"]) {
+    padding: 0 10px;
+  }
+}
+
+/* Labels and help text (canvas .field > label / .help). */
+:where(
+    .concept-admin,
+    body:has(.concept-admin) :is([role="dialog"], [role="alertdialog"])
+  )
+  [data-slot="label"]:where(:not(:has(input, button))) {
+  font-size: 12.5px;
+  font-weight: 700;
+  color: var(--secondary-foreground);
+  gap: 6px;
+}
+:where(
+    .concept-admin,
+    body:has(.concept-admin) :is([role="dialog"], [role="alertdialog"])
+  )
+  :is([data-slot="checkbox"], input)
+  + [data-slot="label"] {
+  font-size: 13px;
+  font-weight: 500;
+  color: var(--foreground);
+}
+:where(
+    .concept-admin,
+    body:has(.concept-admin) :is([role="dialog"], [role="alertdialog"])
+  )
+  :is(
+    [data-slot="label"],
+    [data-slot="input"],
+    [data-slot="select-trigger"],
+    [data-slot="textarea"]
+  )
+  ~ p.text-muted-foreground {
+  font-size: 11.5px;
+}
+
+/* Cards: canvas .card2 (padding 16/18, gap 12, title 15/700). */
+.concept-admin [data-slot="card"] {
+  padding: 16px 18px;
+  gap: 12px;
+}
+.concept-admin
+  [data-slot="card"]
+  > :where(
+    [data-slot="card-header"],
+    [data-slot="card-content"],
+    [data-slot="card-footer"]
+  ) {
+  padding-left: 0;
+  padding-right: 0;
+}
+.concept-admin [data-slot="card-title"] {
+  font-size: 15px;
+  font-weight: 700;
+  line-height: 1.45;
+}
+.concept-admin [data-slot="card-description"] {
+  font-size: 12.5px;
+}
+
+/* Tables: bold headers, 16px edge padding. */
+.concept-admin [data-slot="table"] th {
+  font-weight: 700;
+}
+.concept-admin [data-slot="table"] :is(th, td):first-child {
+  padding-left: 16px;
+}
+.concept-admin [data-slot="table"] :is(th, td):last-child {
+  padding-right: 16px;
+}
+
+/* Badges: .st shape; status colours instead of the yellow primary.
+   default → ok (green), secondary/outline → off, destructive → bad. */
+:where(
+    .concept-admin,
+    body:has(.concept-admin) :is([role="dialog"], [role="alertdialog"])
+  )
+  [data-slot="badge"]:where(:not([class*="absolute"])) {
+  height: 22px;
+  padding: 0 8px;
+  border: 0;
+  border-radius: 999px;
+  font-size: 11.5px;
+  font-weight: 600;
+  gap: 5px;
+}
+:where(
+    .concept-admin,
+    body:has(.concept-admin) :is([role="dialog"], [role="alertdialog"])
+  )
+  [data-slot="badge"]:where(
+    :is([data-variant="default"], [data-variant="success"]):not(
+        [class*="absolute"]
+      )
+  ) {
+  background: var(--success-muted);
+  color: var(--success-muted-foreground);
+}
+:where(
+    .concept-admin,
+    body:has(.concept-admin) :is([role="dialog"], [role="alertdialog"])
+  )
+  [data-slot="badge"]:where(
+    :is([data-variant="secondary"], [data-variant="outline"]):not(
+        [class*="absolute"]
+      )
+  ) {
+  background: var(--muted);
+  color: var(--muted-foreground);
+}
+:where(
+    .concept-admin,
+    body:has(.concept-admin) :is([role="dialog"], [role="alertdialog"])
+  )
+  [data-slot="badge"]:where(
+    [data-variant="destructive"]:not([class*="absolute"])
+  ) {
+  background: var(--destructive-muted);
+  color: var(--destructive-muted-foreground);
+}
+:where(
+    .concept-admin,
+    body:has(.concept-admin) :is([role="dialog"], [role="alertdialog"])
+  )
+  [data-slot="badge"]:where([data-variant="warning"]:not([class*="absolute"])) {
+  background: var(--warning-muted);
+  color: var(--warning-muted-foreground);
+}
+:where(
+    .concept-admin,
+    body:has(.concept-admin) :is([role="dialog"], [role="alertdialog"])
+  )
+  [data-slot="badge"]:where([data-variant="info"]:not([class*="absolute"])) {
+  background: var(--cls-water-soft);
+  color: oklch(0.42 0.12 265);
+}
+
+/* Dialogs: canvas .modal (web) — card, r18, 22/22/18, gap 14, no close X. */
+body:has(.concept-admin) [data-slot="dialog-overlay"] {
+  background: var(--scrim);
+}
+body:has(.concept-admin) [data-slot="dialog-content"] {
+  background: var(--card);
+  color: var(--foreground);
+  border: 0;
+  border-radius: 18px;
+  padding: 22px 22px 18px;
+  gap: 14px;
+  box-shadow: 0 30px 60px -20px rgb(0 0 0 / 0.4);
+}
+body:has(.concept-admin) [data-slot="dialog-close-x"] {
+  display: none;
+}
+body:has(.concept-admin) [data-slot="dialog-header"] {
+  gap: 3px;
+  text-align: left;
+}
+body:has(.concept-admin) [data-slot="dialog-title"] {
+  font-size: 17px;
+  font-weight: 700;
+  line-height: 1.45;
+}
+body:has(.concept-admin) [data-slot="dialog-description"] {
+  font-size: 12.5px;
+  color: var(--muted-foreground);
+}
+body:has(.concept-admin) [data-slot="dialog-footer"] {
+  gap: 8px;
+  margin-top: 4px;
+}
+@media (min-width: 768px) {
+  body:has(.concept-admin) [data-slot="dialog-content"] {
+    max-width: min(460px, calc(100% - 2rem));
+  }
+  body:has(.concept-admin) [data-slot="dialog-content"].modal-lg {
+    max-width: min(620px, calc(100% - 2rem));
+  }
+  body:has(.concept-admin) [data-slot="dialog-footer"] {
+    flex-direction: row;
+    justify-content: flex-end;
+  }
+}
+
+/* ---- ··· more menu (canvas .pop-menu) ---- */
+body:has(.concept-admin) .six-more {
+  width: 210px;
+  min-width: 0;
+  padding: 6px;
+  border: 0;
+  border-radius: 18px;
+  background: var(--card);
+  color: var(--foreground);
+  overflow: visible;
+  box-shadow:
+    0 0 0 1px rgb(35 30 30 / 0.06),
+    0 16px 32px -12px rgb(35 30 30 / 0.4);
+}
+body:has(.concept-admin) .six-more::after {
+  content: "";
+  position: absolute;
+  /* Points at the ··· trigger: content is offset 8px past its right edge. */
+  right: calc(var(--radix-dropdown-menu-trigger-width, 48px) / 2 + 2px);
+  bottom: -6px;
+  width: 12px;
+  height: 12px;
+  background: var(--card);
+  transform: rotate(45deg);
+  border-radius: 2px;
+}
+body:has(.concept-admin) .six-more [role="menuitem"] {
+  position: relative;
+  z-index: 1;
+  height: 44px;
+  padding: 0 12px;
+  border-radius: 12px;
+  gap: 10px;
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--foreground);
+}
+body:has(.concept-admin) .six-more [role="menuitem"][data-highlighted] {
+  background: var(--muted);
+  color: var(--foreground);
+}
+body:has(.concept-admin) .six-more [role="menuitem"] svg {
+  width: 16px;
+  height: 16px;
+  color: var(--foreground);
+}
+body:has(.concept-admin) .six-more [role="menuitem"] .r {
+  margin-left: auto;
+  font-size: 12px;
+  font-weight: 500;
+  color: var(--muted-foreground);
+}
+body:has(.concept-admin) .six-more [data-slot="dropdown-menu-separator"] {
+  margin: 4px 6px;
+  background: var(--border);
+}
+
+@media (max-width: 767px) {
+  /* Pushed pages (MobileNav) and pages with a bottom dock hide the tab bar. */
+  .concept-admin:has(.six-main [data-hide-tabbar], .six-main .m-dock) .tabbar {
+    display: none;
+  }
+  .concept-admin:has(.six-main [data-hide-tabbar], .six-main .m-dock)
+    .six-main {
+    padding-bottom: env(safe-area-inset-bottom, 0px);
+  }
+  .concept-admin .m-dock {
+    position: fixed;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    z-index: 36;
+    padding-bottom: max(30px, env(safe-area-inset-bottom, 0px));
+  }
+  /* More menu scrim (canvas .pop-scrim), under the tab bar (z 35). */
+  .concept-admin:has(.more-toggle[data-state="open"]) .six-main::after {
+    content: "";
+    position: fixed;
+    inset: 0;
+    z-index: 34;
+    background: rgb(35 30 30 / 0.22);
+  }
+
+  /* Radio cards on mobile (canvas blend .opt): bigger radio, lemon fill. */
+  :where(.concept-admin, body:has(.concept-admin) [role="dialog"]) .opt {
+    border-radius: 16px;
+    padding: 13px 14px;
+    gap: 12px;
+    font-size: inherit;
+  }
+  :where(.concept-admin, body:has(.concept-admin) [role="dialog"])
+    :is(.opt.on, label.opt:has(:checked), .opt[aria-checked="true"]) {
+    border-color: var(--pine-edge);
+  }
+  :where(.concept-admin, body:has(.concept-admin) [role="dialog"]) .opt .rd {
+    width: 20px;
+    height: 20px;
+    border-width: 2px;
+    margin-top: 1px;
+  }
+  :where(.concept-admin, body:has(.concept-admin) [role="dialog"])
+    :is(.opt.on, label.opt:has(:checked), .opt[aria-checked="true"])
+    .rd {
+    border: 6px solid var(--foreground);
+  }
+  /* Sheet action grid: secondary left, primary/danger right, 48px. */
+  :where(.concept-admin, body:has(.concept-admin) [role="dialog"]) .acts {
+    display: grid;
+    grid-template-columns: 1fr 1.4fr;
+    gap: 8px;
+    margin-top: auto;
+  }
+  :where(.concept-admin, body:has(.concept-admin) [role="dialog"])
+    .acts:has(> :only-child) {
+    grid-template-columns: 1fr;
+  }
+  :where(.concept-admin, body:has(.concept-admin) [role="dialog"])
+    .acts
+    > :is(.btn, [data-slot="button"]) {
+    width: 100%;
+    height: 48px;
+    border-radius: 14px;
+    font-size: 15px;
+  }
+
+  /* Bottom sheet (canvas .sheet) for .admin-sheet / .schedule-sheet. */
+  body:has(.concept-admin) :is(.schedule-sheet, .admin-sheet) {
+    background: var(--card);
+    border-radius: 26px 26px 0 0;
+    padding: 10px 18px calc(34px + env(safe-area-inset-bottom, 0px));
+    gap: 12px;
+  }
+  body:has(.concept-admin) :is(.schedule-sheet, .admin-sheet)::before {
+    width: 40px;
+    height: 5px;
+    border-radius: 3px;
+  }
+  body:has(.concept-admin)
+    :is(.schedule-sheet, .admin-sheet)
+    [data-slot="dialog-header"] {
+    gap: 2px;
+    text-align: left;
+  }
+  body:has(.concept-admin)
+    :is(.schedule-sheet, .admin-sheet)
+    [data-slot="dialog-title"] {
+    font-size: 18px;
+    font-weight: 700;
+    letter-spacing: -0.01em;
+  }
+  body:has(.concept-admin)
+    :is(.schedule-sheet, .admin-sheet)
+    [data-slot="dialog-footer"] {
+    display: grid;
+    grid-template-columns: 1fr 1.4fr;
+    gap: 8px;
+    margin-top: 0;
+  }
+  /* A fetcher <form> wrapping the actions joins the grid. */
+  body:has(.concept-admin)
+    :is(.schedule-sheet, .admin-sheet)
+    [data-slot="dialog-footer"]
+    > form {
+    display: contents;
+  }
+  body:has(.concept-admin)
+    :is(.schedule-sheet, .admin-sheet)
+    [data-slot="dialog-footer"]:not(:has(> :nth-child(2))):not(
+      :has(> form > :nth-child(2))
+    ) {
+    grid-template-columns: 1fr;
+  }
+  body:has(.concept-admin)
+    :is(.schedule-sheet, .admin-sheet)
+    [data-slot="dialog-footer"]
+    :is(button, a, .btn) {
+    width: 100%;
+    height: 48px;
+    border-radius: 14px;
+    font-size: 15px;
+    font-weight: 600;
+  }
+
+  /* ---- Dark variants (dark canvas block) ---- */
+  html.dark
+    :where(
+      .concept-admin,
+      body:has(.concept-admin) :is([role="dialog"], [role="alertdialog"])
+    )
+    input:is([type="checkbox"], [type="radio"]) {
+    accent-color: var(--primary);
+  }
+  html.dark
+    :where(.concept-admin, body:has(.concept-admin) [role="dialog"])
+    .att
+    .badge.dk,
+  html.dark
+    :where(.concept-admin, body:has(.concept-admin) [role="dialog"])
+    .badge.seat:not(.full) {
+    box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.14);
+  }
+  html.dark
+    :where(.concept-admin, body:has(.concept-admin) [role="dialog"])
+    .st.info {
+    background: var(--info-muted);
+    color: var(--info-muted-foreground);
+  }
+  html.dark
+    :where(.concept-admin, body:has(.concept-admin) [role="dialog"])
+    .badge.next {
+    color: var(--info-muted-foreground);
+  }
+  html.dark
+    :where(.concept-admin, body:has(.concept-admin) [role="dialog"])
+    .badge.live {
+    color: var(--pine-ink);
+  }
+  html.dark
+    :where(.concept-admin, body:has(.concept-admin) [role="dialog"])
+    .upl {
+    border-color: rgb(255 255 255 / 0.16);
+  }
+  html.dark
+    :where(.concept-admin, body:has(.concept-admin) [role="dialog"])
+    :is(.tile.on, label.tile:has(:checked)),
+  html.dark
+    :where(.concept-admin, body:has(.concept-admin) [role="dialog"])
+    :is(.tile.on, label.tile:has(:checked))
+    .lbl,
+  html.dark
+    :where(.concept-admin, body:has(.concept-admin) [role="dialog"])
+    :is(.tile.on, label.tile:has(:checked))
+    small {
+    color: var(--accent-foreground);
+  }
+  html.dark
+    :where(.concept-admin, body:has(.concept-admin) [role="dialog"])
+    :is(.tile.on, label.tile:has(:checked))
+    .rad {
+    border-color: var(--accent-foreground);
+  }
+  html.dark
+    :where(.concept-admin, body:has(.concept-admin) [role="dialog"])
+    .toggle::after {
+    background: #f1efe8;
+  }
+  html.dark
+    :where(.concept-admin, body:has(.concept-admin) [role="dialog"])
+    :is(.toggle.on, .toggle[aria-checked="true"]) {
+    background: var(--primary);
+  }
+  html.dark
+    :where(.concept-admin, body:has(.concept-admin) [role="dialog"])
+    :is(.toggle.on, .toggle[aria-checked="true"])::after {
+    background: #231e1e;
+  }
+  html.dark .concept-admin .seg > button[aria-pressed="true"],
+  html.dark .concept-admin .seg > button.on,
+  html.dark .concept-admin .seg .on {
+    background: var(--card);
+    color: var(--foreground);
+    box-shadow: 0 1px 2px rgb(0 0 0 / 0.4);
+  }
+  html.dark .concept-admin .seg > :is(span, button).on-present {
+    background: var(--success);
+    color: #fcfcfc;
+    box-shadow: none;
+  }
+  html.dark .concept-admin .seg > :is(span, button).on-absent {
+    background: var(--destructive);
+    color: #fcfcfc;
+    box-shadow: none;
+  }
+  html.dark .concept-admin .seg > :is(span, button).on-pending {
+    background: transparent;
+    color: var(--warning-muted-foreground);
+    box-shadow: 0 0 0 1px var(--warning);
+  }
+  html.dark .concept-admin .m-dock {
+    background: rgb(23 20 19 / 0.96);
+  }
+  html.dark .concept-admin .wk-v2 .tc.live .bar.ink {
+    background: var(--track);
+  }
+  html.dark .concept-admin .wk-v2 .tc.live .bar.ink::after {
+    background: var(--foreground);
+  }
+  html.dark .concept-admin .wk-v2 .tc.live .bar.ink.full::after {
+    background: var(--full);
+  }
+  html.dark
+    :where(
+      .concept-admin,
+      body:has(.concept-admin) :is([role="dialog"], [role="alertdialog"])
+    )
+    [data-slot="button"]:where([data-variant="default"]),
+  html.dark body:has(.concept-admin) :where([role="dialog"]) .btn.primary {
+    --foreground: #231e1e;
+    color: var(--primary-foreground);
+  }
+  html.dark body:has(.concept-admin) [data-slot="dialog-content"] {
+    box-shadow: 0 30px 60px -20px rgb(0 0 0 / 0.8);
+  }
+  html.dark body:has(.concept-admin) .six-more {
+    box-shadow:
+      0 0 0 1px rgb(255 255 255 / 0.08),
+      0 16px 32px -12px rgb(0 0 0 / 0.7);
+  }
+  html.dark
+    .concept-admin:has(.more-toggle[data-state="open"])
+    .six-main::after {
+    background: rgb(0 0 0 / 0.5);
+  }
+  html.dark .concept-admin .dayck-tile:has(:checked) {
+    background: var(--foreground);
+    color: var(--background);
   }
 }

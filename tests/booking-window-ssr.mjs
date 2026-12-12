@@ -65,7 +65,7 @@ const monthly = await render(
 );
 assert.match(monthly, /name="bookingOpeningDay"/);
 assert.doesNotMatch(monthly, /name="bookingDaysAhead"/);
-assert.match(monthly, /2026-12-31/);
+assert.match(monthly, /11\/30 ~ 12\/31/);
 assert.match(monthly, /말일에/);
 const hoursMarkup = await render(
   "features/admin/screens/settings",
@@ -97,7 +97,7 @@ const rolling = await render(
 );
 assert.match(rolling, /name="bookingDaysAhead"/);
 assert.doesNotMatch(rolling, /name="bookingOpeningDay"/);
-assert.match(rolling, /2026-11-12/);
+assert.match(rolling, /10\/29 ~ 11\/12/);
 const student = {
   now: "2026-10-29T08:00:00+09:00",
   year: 2026,

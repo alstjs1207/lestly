@@ -13,11 +13,13 @@ import {
 } from "~/core/components/ui/card";
 import { EmptyState } from "~/core/components/ui/empty-state";
 import makeServerClient from "~/core/lib/supa-client.server";
+import { getDisabledBookingDays } from "~/features/app-settings/queries";
 import { getActivePrograms } from "~/features/programs/queries";
 import { toKSTDateString } from "~/features/schedules/utils/kst";
 
 import { getBookingPolicy } from "../../../app-settings/booking-policy.server";
-import ScheduleForm from "../../components/schedule-form";
+import { MobileNav } from "../../components/mobile-nav";
+import { ScheduleCreateForm } from "../../components/schedule-create-form";
 import { requireAdminRole } from "../../guards.server";
 import { getActiveStudents } from "../../queries";
 
@@ -26,12 +28,13 @@ export async function loader({ request }: Route.LoaderArgs) {
   const { organizationId } = await requireAdminRole(client);
   const bookingPolicy = await getBookingPolicy(client, { organizationId });
 
-  const [students, programs] = await Promise.all([
+  const [students, programs, disabledBookingDays] = await Promise.all([
     getActiveStudents(client, { organizationId }),
     getActivePrograms(client, { organizationId }),
+    getDisabledBookingDays(client, { organizationId }).catch(() => []),
   ]);
 
-  return { students, programs, bookingPolicy };
+  return { students, programs, bookingPolicy, disabledBookingDays };
 }
 
 export default function ScheduleCreateScreen({
@@ -39,12 +42,21 @@ export default function ScheduleCreateScreen({
 }: Route.ComponentProps) {
   const { students, programs } = loaderData;
   const [searchParams] = useSearchParams();
-  const defaultDate = searchParams.get("date") || toKSTDateString(new Date());
+  const today = toKSTDateString(new Date());
+  const requested = searchParams.get("date") ?? "";
+  const defaultDate = /^\d{4}-\d{2}-\d{2}$/.test(requested)
+    ? requested
+    : today;
   const defaultStudentId = searchParams.get("studentId") || undefined;
 
   return (
     <div className="schedule-create-page space-y-6">
-      <header className="schedule-create-heading flex min-h-11 items-center gap-2.5 md:gap-4">
+      <MobileNav
+        title="일정 등록"
+        back="/admin/schedules"
+        backLabel="일정 관리로 돌아가기"
+      />
+      <header className="schedule-create-heading hidden min-h-11 items-center gap-4 md:flex">
         <Button variant="ghost" size="icon" asChild>
           <Link to="/admin/schedules" aria-label="일정 관리로 돌아가기">
             <ChevronLeftIcon className="h-4 w-4" />
@@ -62,8 +74,8 @@ export default function ScheduleCreateScreen({
         <CardHeader>
           <CardTitle>일정 정보</CardTitle>
           <CardDescription>
-            * 표시된 항목은 필수 입력 항목입니다. 선택한 클래스에 설정한 수업
-            길이를 선택할 수 있습니다.
+            클래스 → 날짜 → 타임 → 수강생 순서로 골라요. 타임은 여러 개 고를
+            수 있어요.
           </CardDescription>
         </CardHeader>
         <CardContent>
@@ -90,15 +102,14 @@ export default function ScheduleCreateScreen({
               }
             />
           ) : (
-            <ScheduleForm
+            <ScheduleCreateForm
               bookingPolicy={loaderData.bookingPolicy}
-              mode="create"
               students={students}
               programs={programs}
-              defaultValues={{
-                date: defaultDate,
-                student_id: defaultStudentId,
-              }}
+              defaultDate={defaultDate}
+              defaultStudentId={defaultStudentId}
+              today={today}
+              daysOff={loaderData.disabledBookingDays ?? []}
             />
           )}
         </CardContent>

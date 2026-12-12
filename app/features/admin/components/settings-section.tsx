@@ -1,137 +1,160 @@
-import type { LucideIcon } from "lucide-react";
-import type { ReactNode } from "react";
+import type { FormEvent, ReactNode } from "react";
 
-import { CheckCircle2Icon, LoaderCircleIcon } from "lucide-react";
+import { CheckCircle2Icon } from "lucide-react";
 import { useState } from "react";
 import { useFetcher } from "react-router";
 
-import { Button } from "~/core/components/ui/button";
-import {
-  Card,
-  CardContent,
-  CardDescription,
-  CardHeader,
-} from "~/core/components/ui/card";
 import type { SettingsSectionId } from "~/features/app-settings/settings-sections";
 
+type SectionResult = {
+  success: boolean;
+  section?: SettingsSectionId;
+  error?: string | null;
+};
+
+/**
+ * Canvas `.card2` settings card: `.hd` (h3 + scope sub + `btn primary sm`
+ * save) followed by the fields. One card may save one or two server sections
+ * (예약 규칙 = booking_times + cancellation_policy). Each section is still
+ * posted on its own, exactly as before, so the server keeps its per-section
+ * validation and merge semantics.
+ */
 export function SettingsSection({
   id,
-  section,
+  sections,
   title,
-  description,
   scope,
   saveLabel,
-  icon: Icon,
   children,
 }: {
   id: string;
-  section: SettingsSectionId;
+  sections: [SettingsSectionId] | [SettingsSectionId, SettingsSectionId];
   title: string;
-  description: string;
-  scope: string;
+  scope?: ReactNode;
+  /** Web label; mobile shows the canvas "저장". */
   saveLabel: string;
-  icon: LucideIcon;
   children: ReactNode;
 }) {
-  const fetcher = useFetcher<{
-    success: boolean;
-    section?: SettingsSectionId;
-    error?: string | null;
-  }>();
-  const [dismissed, setDismissed] = useState<typeof fetcher.data>();
-  const busy = fetcher.state !== "idle";
-  const result = !busy && fetcher.data !== dismissed ? fetcher.data : undefined;
-  const hidePreviousFeedback = () => setDismissed(fetcher.data);
+  // Two hooks always, so the hook order never depends on props.
+  const first = useFetcher<SectionResult>();
+  const second = useFetcher<SectionResult>();
+  const fetchers = sections.length > 1 ? [first, second] : [first];
+  const [shown, setShown] = useState(false);
+  const busy = fetchers.some((fetcher) => fetcher.state !== "idle");
+  const error = fetchers.find((fetcher) => fetcher.data?.error)?.data?.error;
+  const saved = fetchers.every((fetcher) => fetcher.data?.success);
+  const feedback = shown && !busy;
+  const hideFeedback = () => setShown(false);
+  const submit = (event: FormEvent<HTMLFormElement>) => {
+    event.preventDefault();
+    if (busy) return;
+    const form = new FormData(event.currentTarget);
+    sections.forEach((section, index) => {
+      const body = new FormData();
+      for (const [key, value] of form)
+        if (key !== "section") body.append(key, value);
+      body.set("section", section);
+      void fetchers[index].submit(body, {
+        method: "post",
+        action: "/api/admin/settings",
+      });
+    });
+    setShown(true);
+  };
   return (
-    <section
-      id={id}
-      aria-labelledby={`${id}-title`}
-      className="settings-card scroll-mt-24"
-    >
-      <Card className="gap-0 overflow-hidden py-0">
-        <CardHeader className="bg-muted/25 border-b px-4 py-5 sm:px-6">
-          <div className="mb-2 flex flex-wrap items-center justify-between gap-3">
-            <div className="flex items-center gap-3">
-              <span className="bg-primary/10 text-primary flex size-10 shrink-0 items-center justify-center rounded-xl">
-                <Icon className="size-5" aria-hidden="true" />
-              </span>
-              <h2
-                id={`${id}-title`}
-                className="text-base font-semibold sm:text-lg"
-              >
-                {title}
-              </h2>
-            </div>
-            <span className="text-muted-foreground bg-background rounded-full border px-2.5 py-1 text-xs">
-              {scope}
-            </span>
-          </div>
-          <CardDescription className="leading-relaxed">
-            {description}
-          </CardDescription>
-        </CardHeader>
-        <CardContent className="p-0">
-          <fetcher.Form
-            method="post"
-            action="/api/admin/settings"
-            aria-label={`${title} 설정`}
-            onSubmit={hidePreviousFeedback}
-            onChangeCapture={hidePreviousFeedback}
-            onClickCapture={(event) => {
-              if (
-                (event.target as HTMLElement).closest('button[type="button"]')
-              )
-                hidePreviousFeedback();
-            }}
-          >
-            <input type="hidden" name="section" value={section} />
-            <fieldset
-              disabled={busy}
-              aria-busy={busy}
-              className="min-w-0 space-y-6 px-4 py-5 sm:px-6 sm:py-6"
-            >
-              {children}
-            </fieldset>
-            <div className="bg-muted/15 flex flex-col gap-3 border-t px-4 py-4 sm:flex-row sm:items-center sm:justify-between sm:px-6">
-              <div aria-live="polite" className="min-w-0 text-sm">
-                {result?.error ? (
-                  <p role="alert" className="text-destructive">
-                    {result.error}
-                  </p>
-                ) : result?.success ? (
-                  <p
-                    role="status"
-                    className="flex items-center gap-2 text-emerald-700 dark:text-emerald-400"
-                  >
-                    <CheckCircle2Icon
-                      className="size-4 shrink-0"
-                      aria-hidden="true"
-                    />
-                    {title}을 저장했습니다.
-                  </p>
-                ) : (
-                  <p className="text-muted-foreground text-xs">
-                    이 영역의 설정만 저장됩니다.
-                  </p>
-                )}
-              </div>
-              <Button
-                type="submit"
-                disabled={busy}
-                className="min-h-11 shrink-0 sm:min-w-36"
-              >
-                {busy && (
-                  <LoaderCircleIcon
-                    className="mr-2 size-4 animate-spin"
-                    aria-hidden="true"
-                  />
-                )}
-                {busy ? "저장 중..." : saveLabel}
-              </Button>
-            </div>
-          </fetcher.Form>
-        </CardContent>
-      </Card>
+    <section id={id} aria-labelledby={`${id}-title`} className="card2 set-card">
+      <form
+        method="post"
+        action="/api/admin/settings"
+        aria-label={`${title} 설정`}
+        onSubmit={submit}
+        onChangeCapture={hideFeedback}
+        onClickCapture={(event) => {
+          if ((event.target as HTMLElement).closest('button[type="button"]'))
+            hideFeedback();
+        }}
+      >
+        <input type="hidden" name="section" value={sections[0]} />
+        <SettingsCardHead
+          id={id}
+          title={title}
+          scope={scope}
+          saveLabel={saveLabel}
+          busy={busy}
+        />
+        <fieldset disabled={busy} aria-busy={busy} className="set-body">
+          {children}
+        </fieldset>
+        <SettingsFeedback
+          error={feedback ? error : null}
+          success={feedback && saved ? `${title}을 저장했어요.` : null}
+        />
+      </form>
     </section>
+  );
+}
+
+export function SettingsCardHead({
+  id,
+  title,
+  scope,
+  saveLabel,
+  busy,
+  disabled,
+}: {
+  id: string;
+  title: string;
+  scope?: ReactNode;
+  saveLabel: string;
+  busy: boolean;
+  disabled?: boolean;
+}) {
+  return (
+    <div className="hd">
+      <div>
+        <h3 id={`${id}-title`}>{title}</h3>
+        {scope && <div className="sub">{scope}</div>}
+      </div>
+      <button
+        type="submit"
+        className="btn primary sm"
+        disabled={busy || disabled}
+        aria-label={busy ? "저장 중" : saveLabel}
+      >
+        {busy ? (
+          "저장 중…"
+        ) : (
+          <>
+            <span className="set-save-web">{saveLabel}</span>
+            <span className="set-save-m" aria-hidden="true">
+              저장
+            </span>
+          </>
+        )}
+      </button>
+    </div>
+  );
+}
+
+export function SettingsFeedback({
+  error,
+  success,
+}: {
+  error?: string | null;
+  success?: string | null;
+}) {
+  return (
+    <div aria-live="polite" className="set-feedback">
+      {error ? (
+        <p role="alert" className="errm">
+          {error}
+        </p>
+      ) : success ? (
+        <p role="status" className="set-ok">
+          <CheckCircle2Icon aria-hidden="true" />
+          {success}
+        </p>
+      ) : null}
+    </div>
   );
 }

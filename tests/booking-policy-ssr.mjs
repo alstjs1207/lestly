@@ -62,19 +62,24 @@ const settings = await render(
     disabledBookingDays: [],
   },
 );
-assert.match(settings, /시작 시간 간격/);
-assert.match(settings, /시간표 미리보기/);
-assert.match(settings, /09:10~09:50/);
-assert.match(settings, /10:00~10:40/);
+// "예약 시간" UI is removed (design decision); its stored values are re-posted
+// unchanged as hidden inputs of the 예약 규칙 card.
+assert.doesNotMatch(settings, /시작 시간 간격|시간표 미리보기/);
 assert.match(settings, /name="durationMinutes"[^>]*value="40, 50, 90"/);
 assert.match(settings, /name="leadMinutes"[^>]*value="60"/);
-assert.match(settings, /12:30/);
+assert.match(settings, /name="firstStart"[^>]*value="09:10"/);
+assert.match(settings, /name="lastStart"[^>]*value="20:00"/);
+assert.match(settings, /name="startIntervalMinutes"[^>]*value="50"/);
+assert.match(
+  settings,
+  /name="disabled_start_times"[^>]*value="\[&quot;12:30&quot;\]"/,
+);
 const sectionForms =
   settings.split("<script")[0].match(/<form\b[\s\S]*?<\/form>/g) ?? [];
 const scopeForms = sectionForms.filter((markup) =>
   markup.includes('name="section"'),
 );
-assert.equal(scopeForms.length, 5);
+assert.equal(scopeForms.length, 4);
 const scopeForm = (id) =>
   scopeForms.find((markup) => markup.includes(`name="section" value="${id}"`));
 assert.match(scopeForm("class_defaults"), /name="durationMinutes"/);
@@ -82,7 +87,10 @@ assert.doesNotMatch(
   scopeForm("class_defaults"),
   /name="firstStart"|name="cancellationMode"/,
 );
+// One card saves booking_times + cancellation_policy (posted separately).
 assert.match(scopeForm("booking_times"), /name="firstStart"/);
+assert.match(scopeForm("booking_times"), /name="cancellationMode"/);
+assert.match(scopeForm("booking_times"), /예약 규칙 저장/);
 assert.doesNotMatch(
   scopeForm("booking_times"),
   /name="durationMinutes"|name="max_concurrent_students"/,
@@ -93,25 +101,19 @@ assert.doesNotMatch(
   /name="cancellationMode"|name="durationMinutes"/,
 );
 assert.match(scopeForm("booking_days"), /휴무 요일 저장/);
-assert.match(scopeForm("cancellation_policy"), /취소 기한 저장/);
 assert.match(settings, /설정 영역 바로가기/);
-// All forms stay mounted for mobile tab changes and desktop still renders all sections.
-assert.match(settings, /role="tablist"[^>]*aria-label="설정 영역 선택"/);
-assert.equal(
-  (settings.split("<script")[0].match(/role="tab"/g) ?? []).length,
-  6,
-);
-for (const panel of [
+// One scrolling page: every card is rendered, chips are anchors.
+for (const id of [
+  "organization",
   "class-defaults",
   "booking-window",
-  "booking-times",
+  "booking-rules",
   "booking-days",
-  "cancellation-policy",
   "student-types",
-])
-  assert.match(settings, new RegExp(`data-settings-panel="${panel}"`));
-
-assert.match(settings, /다른 영역에 입력 중인 내용은 유지됩니다/);
+]) {
+  assert.match(settings, new RegExp(`href="#${id}"`));
+  assert.match(settings, new RegExp(`<section id="${id}"`));
+}
 const fixture = {
   year: 2026,
   month: 10,
@@ -288,8 +290,9 @@ assert.match(week, /수강 중 · 예약 안 됨/);
 assert.match(week, /disabled=""[^>]*>미예약 회원<small>시간 겹침/);
 assert.doesNotMatch(week, /취소 기록/);
 const month = await calendarMarkup({ monthly: true, selected: undefined });
-assert.match(month, /class="mcal tnum mobile-schedule"/);
-assert.match(month, /class="mo tnum web-schedule"/);
+// Mobile (.sch-m) and web (.sch-web) month grids both render.
+assert.match(month, /class="mcal tnum sch-m"/);
+assert.match(month, /class="mo tnum sch-web"/);
 assert.match(month, /회차 1개 · 수강생 1명/);
 const roster = await calendarMarkup({ monthly: true }, "?roster=full");
 assert.match(roster, /full-roster month-view/);

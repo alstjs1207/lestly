@@ -174,7 +174,7 @@ export default function ScheduleListScreen({
               <TableRow>
                 <TableCell colSpan={4} className="py-10 text-center">
                   <p className="text-muted-foreground text-sm">
-                    이 달에는 등록된 일정이 없습니다.
+                    이 달에는 등록된 일정이 없어요.
                   </p>
                   <Button className="mt-4 min-h-11" asChild>
                     <Link to="/admin/schedules/new">일정 등록</Link>

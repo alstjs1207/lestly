@@ -118,7 +118,7 @@ const blank = await render(
   "/admin/students/new",
   { studentTypes: types, classStartDate: "2026-11-04", classEndDate: "" },
 );
-assert.match(blank, /<details class="[^"]*">/);
+assert.match(blank, /class="stu-more"(?![^>]*data-open)/);
 assert.match(blank, /name="class_start_date"[^>]*value="2026-11-04"/);
 const endInput = blank.match(/<input[^>]*id="class_end_date"[^>]*>/)?.[0] ?? "";
 assert.match(endInput, /required=""/);
@@ -126,7 +126,7 @@ assert.match(endInput, /value=""/);
 for (const label of ["1개월", "3개월", "6개월", "1년"])
   assert.ok(blank.includes(label));
 assert.doesNotMatch(blank, /1년 후 날짜로 자동 저장/);
-assert.match(blank, /보호자 정보 \(선택\)/);
+assert.match(blank, /보호자 정보 <span class="optl">선택<\/span>/);
 const edit = await render(
   "features/admin/screens/students/edit",
   "/admin/students/fixture/edit",
@@ -142,7 +142,7 @@ const edit = await render(
     },
   },
 );
-assert.match(edit, /<details[^>]*open=""/);
+assert.match(edit, /class="stu-more"[^>]*data-open=""/);
 assert.match(edit, /name="parent_name"[^>]*value="기존 보호자"/);
 assert.match(edit, /name="parent_phone"[^>]*value="01011111111"/);
 const catalog = await render(

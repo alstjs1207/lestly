@@ -1,15 +1,19 @@
-import { PlusIcon, TrashIcon, UploadIcon, XIcon } from "lucide-react";
+import { PlusIcon, UploadIcon, XIcon } from "lucide-react";
 import { useRef, useState } from "react";
-import { useFetcher } from "react-router";
+import { Link, useFetcher } from "react-router";
 
 import { Button } from "~/core/components/ui/button";
 import { Input } from "~/core/components/ui/input";
 import { Label } from "~/core/components/ui/label";
 import { Textarea } from "~/core/components/ui/textarea";
 
+import { MobileNav } from "./mobile-nav";
+
 interface InstructorFormProps {
   mode: "create" | "edit";
-  pushAccounts: { profile_id: string; name: string }[];
+  pushAccounts: { profile_id: string; name: string; email?: string | null }[];
+  /** Where 취소 and the mobile back button go. */
+  backTo: string;
   defaultValues?: {
     instructor_id?: number;
     name?: string;
@@ -24,6 +28,7 @@ interface InstructorFormProps {
 export default function InstructorForm({
   mode,
   pushAccounts,
+  backTo,
   defaultValues,
 }: InstructorFormProps) {
   const fetcher = useFetcher<{ error?: string }>();
@@ -78,18 +83,44 @@ export default function InstructorForm({
     setCareer(updated);
   };
 
+  const title = mode === "create" ? "강사 등록" : "강사 수정";
+  const submitLabel = isSubmitting
+    ? "저장 중..."
+    : mode === "create"
+      ? "강사 등록"
+      : "수정 완료";
+
   return (
     <fetcher.Form
       method="post"
       action={actionUrl}
       encType="multipart/form-data"
-      className="space-y-6"
+      className="six-ui pg six-cls six-ins-form"
     >
+      <MobileNav
+        title={title}
+        back={backTo}
+        right={mode === "edit" ? defaultValues?.name : undefined}
+      />
+      <header className="pg-head six-w">
+        <div>
+          <h1>{title}</h1>
+        </div>
+        <div className="actions">
+          <Link className="btn" to={backTo}>
+            취소
+          </Link>
+          <button
+            type="submit"
+            className="btn primary"
+            disabled={isSubmitting}
+          >
+            {submitLabel}
+          </button>
+        </div>
+      </header>
       {fetcher.data?.error && (
-        <p
-          className="border-destructive/30 bg-destructive/10 text-destructive rounded-lg border px-4 py-3 text-sm"
-          role="alert"
-        >
+        <p className="badbox six-form-error" role="alert">
           {fetcher.data.error}
         </p>
       )}
@@ -103,174 +134,180 @@ export default function InstructorForm({
         />
       )}
 
-      {/* 기본 정보 */}
-      <div className="space-y-4">
-        <h3 className="border-b pb-2 text-lg font-semibold">기본 정보</h3>
-        <div className="grid gap-4 md:grid-cols-2">
-          <div className="space-y-2">
-            <Label htmlFor="name">강사명 *</Label>
-            <Input
-              id="name"
-              name="name"
-              required
-              defaultValue={defaultValues?.name}
-              placeholder="강사 이름을 입력하세요"
-            />
-          </div>
+      <div className="six-split" data-cols="form">
+        <div className="card2 six-cf-main">
+          <h3 className="six-w">기본 정보</h3>
+          <div className="fgrid">
+            <div className="field span2">
+              <Label htmlFor="name">
+                강사명 <span className="req">*</span>
+              </Label>
+              <Input
+                id="name"
+                name="name"
+                required
+                defaultValue={defaultValues?.name}
+                placeholder="강사 이름"
+              />
+            </div>
 
-          <div className="space-y-2">
-            <Label>프로필 사진</Label>
-            {photoPreview ? (
-              <div className="relative inline-block">
+            <div className="field span2">
+              <Label htmlFor="push_profile_id">
+                예약·취소 알림을 받을 계정 <span className="optl">선택</span>
+              </Label>
+              <select
+                id="push_profile_id"
+                name="push_profile_id"
+                defaultValue={defaultValues?.push_profile_id ?? ""}
+                className="input full select val six-native-select"
+              >
+                <option value="">연결하지 않음</option>
+                {defaultValues?.push_profile_id &&
+                  !pushAccounts.some(
+                    (account) =>
+                      account.profile_id === defaultValues.push_profile_id,
+                  ) && (
+                    <option value={defaultValues.push_profile_id}>
+                      현재 연결 계정 (연결 해제 또는 변경 필요)
+                    </option>
+                  )}
+                {pushAccounts.map((account) => (
+                  <option key={account.profile_id} value={account.profile_id}>
+                    {account.email || account.name}
+                  </option>
+                ))}
+              </select>
+            </div>
+
+            <div className="field span2">
+              <Label htmlFor="info">
+                강사 소개 <span className="optl">선택</span>
+              </Label>
+              <Textarea
+                id="info"
+                name="info"
+                defaultValue={defaultValues?.info}
+                placeholder="강사 소개"
+                rows={3}
+              />
+            </div>
+
+            <div className="field span2 six-career">
+              <span className="six-label" id="career-label">
+                경력 <span className="optl">선택</span>
+              </span>
+              {career.map((item, index) => (
+                <div key={index} className="six-career-row">
+                  <Input
+                    aria-labelledby="career-label"
+                    value={item}
+                    onChange={(e) => updateCareer(index, e.target.value)}
+                    placeholder="예: 10년 경력 캘리그라피 강사"
+                  />
+                  <button
+                    type="button"
+                    className="six-x"
+                    aria-label={"경력 " + (index + 1) + " 삭제"}
+                    onClick={() => removeCareer(index)}
+                  >
+                    ×
+                  </button>
+                </div>
+              ))}
+              <button
+                type="button"
+                className="btn sm six-career-add"
+                onClick={addCareer}
+              >
+                <PlusIcon className="ic" aria-hidden="true" />
+                경력 추가
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <div className="six-col">
+          <section className="card2 six-photo">
+            <h3 className="six-label">프로필 사진</h3>
+            <div className="upl six-upl-overlay">
+              {photoPreview ? (
                 <img
+                  className="thumb six-thumb-round"
                   src={photoPreview}
                   alt="프로필 사진 미리보기"
-                  className="h-32 w-32 cursor-pointer rounded-full border object-cover"
-                  onClick={() => fileInputRef.current?.click()}
                 />
-                <Button
-                  type="button"
-                  variant="destructive"
-                  size="icon"
-                  className="absolute -top-1 -right-1 h-6 w-6"
-                  onClick={handleRemovePhoto}
-                >
-                  <XIcon className="h-3 w-3" />
-                </Button>
+              ) : (
+                <span className="thumb six-thumb-round" />
+              )}
+              <div>
+                JPG·PNG·WebP · 5MB 이하
+                <span className="fbar six-upl-acts">
+                  <button
+                    type="button"
+                    className="btn sm six-upl-pick"
+                    onClick={() => fileInputRef.current?.click()}
+                  >
+                    <UploadIcon className="ic" aria-hidden="true" />
+                    파일 선택
+                  </button>
+                  {photoPreview && (
+                    <button
+                      type="button"
+                      className="btn sm six-upl-remove"
+                      onClick={handleRemovePhoto}
+                    >
+                      <XIcon className="ic" aria-hidden="true" />
+                      제거
+                    </button>
+                  )}
+                </span>
               </div>
-            ) : (
-              <div
-                className="border-muted-foreground/25 hover:border-muted-foreground/50 flex h-32 w-32 cursor-pointer flex-col items-center justify-center rounded-full border-2 border-dashed transition-colors"
-                onClick={() => fileInputRef.current?.click()}
-              >
-                <UploadIcon className="text-muted-foreground/50 h-6 w-6" />
-                <p className="text-muted-foreground mt-1 text-xs">업로드</p>
-              </div>
-            )}
+            </div>
             <input
               ref={fileInputRef}
               type="file"
               name="photo"
               accept="image/jpeg,image/png,image/webp"
               className="hidden"
+              aria-label="프로필 사진 파일"
               onChange={handleFileChange}
             />
-          </div>
-
-          <div className="space-y-2 md:col-span-2">
-            <Label htmlFor="push_profile_id">예약·취소 알림을 받을 계정</Label>
-            <select
-              id="push_profile_id"
-              name="push_profile_id"
-              defaultValue={defaultValues?.push_profile_id ?? ""}
-              className="border-input bg-background flex h-11 w-full rounded-md border px-3 text-sm"
-            >
-              <option value="">연결하지 않음</option>
-              {defaultValues?.push_profile_id &&
-                !pushAccounts.some(
-                  (account) =>
-                    account.profile_id === defaultValues.push_profile_id,
-                ) && (
-                  <option value={defaultValues.push_profile_id}>
-                    현재 연결 계정 (연결 해제 또는 변경 필요)
-                  </option>
-                )}
-              {pushAccounts.map((account) => (
-                <option key={account.profile_id} value={account.profile_id}>
-                  {account.name}
-                </option>
-              ))}
-            </select>
-            <p className="text-muted-foreground text-sm">
-              담당 강사가 사용하는 관리자 계정을 연결해 주세요. 해당 계정으로
-              로그인한 기기의 계정 설정에서 푸시 알림을 켜면 수강생의 예약·취소
-              알림을 받습니다.
-            </p>
-          </div>
-
-          <div className="space-y-2 md:col-span-2">
-            <Label htmlFor="info">강사 소개</Label>
-            <Textarea
-              id="info"
-              name="info"
-              defaultValue={defaultValues?.info}
-              placeholder="강사에 대한 간단한 소개를 입력하세요"
-              rows={3}
-            />
-          </div>
-        </div>
-      </div>
-
-      {/* 경력 */}
-      <div className="space-y-4">
-        <div className="flex items-center justify-between border-b pb-2">
-          <h3 className="text-lg font-semibold">경력</h3>
-          <Button type="button" variant="outline" size="sm" onClick={addCareer}>
-            <PlusIcon className="mr-1 h-4 w-4" />
-            추가
-          </Button>
-        </div>
-        {career.length === 0 ? (
-          <p className="text-muted-foreground text-sm">
-            등록된 경력이 없습니다.
-          </p>
-        ) : (
-          career.map((item, index) => (
-            <div key={index} className="flex gap-2">
+          </section>
+          <section className="card2 six-sns">
+            <h3 className="six-w">SNS</h3>
+            <div className="field">
+              <Label htmlFor="sns_instagram">
+                Instagram <span className="optl six-m">선택</span>
+              </Label>
               <Input
-                value={item}
-                onChange={(e) => updateCareer(index, e.target.value)}
-                placeholder="예: 10년 경력 캘리그라피 강사"
+                id="sns_instagram"
+                name="sns_instagram"
+                defaultValue={defaultValues?.sns?.instagram}
+                placeholder="https://"
               />
-              <Button
-                type="button"
-                variant="ghost"
-                size="sm"
-                onClick={() => removeCareer(index)}
-              >
-                <TrashIcon className="text-destructive h-4 w-4" />
-              </Button>
             </div>
-          ))
-        )}
-      </div>
-
-      {/* SNS */}
-      <div className="space-y-4">
-        <h3 className="border-b pb-2 text-lg font-semibold">SNS</h3>
-        <div className="grid gap-4 md:grid-cols-2">
-          <div className="space-y-2">
-            <Label htmlFor="sns_instagram">Instagram URL</Label>
-            <Input
-              id="sns_instagram"
-              name="sns_instagram"
-              defaultValue={defaultValues?.sns?.instagram}
-              placeholder="https://instagram.com/..."
-            />
-          </div>
-          <div className="space-y-2">
-            <Label htmlFor="sns_youtube">YouTube URL</Label>
-            <Input
-              id="sns_youtube"
-              name="sns_youtube"
-              defaultValue={defaultValues?.sns?.youtube}
-              placeholder="https://youtube.com/..."
-            />
-          </div>
+            <div className="field">
+              <Label htmlFor="sns_youtube">
+                YouTube <span className="optl six-m">선택</span>
+              </Label>
+              <Input
+                id="sns_youtube"
+                name="sns_youtube"
+                defaultValue={defaultValues?.sns?.youtube}
+                placeholder="https://"
+              />
+            </div>
+          </section>
         </div>
       </div>
 
-      {/* 제출 버튼 */}
-      <div className="flex justify-end gap-4">
-        <Button type="button" variant="outline" onClick={() => history.back()}>
-          취소
-        </Button>
+      <div className="m-dock six-m">
+        <div className="sum">
+          <b className="tnum" />
+          <span />
+        </div>
         <Button type="submit" disabled={isSubmitting}>
-          {isSubmitting
-            ? "저장 중..."
-            : mode === "create"
-              ? "강사 등록"
-              : "수정 완료"}
+          {isSubmitting ? "저장 중..." : mode === "create" ? "등록" : "수정 완료"}
         </Button>
       </div>
     </fetcher.Form>

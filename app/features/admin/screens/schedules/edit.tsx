@@ -162,14 +162,14 @@ export default function ScheduleEditScreen({
           <CardTitle>일정 정보</CardTitle>
           <CardDescription>
             {isPast
-              ? "과거 일정은 수정할 수 없습니다."
+              ? "과거 일정은 수정할 수 없어요."
               : "* 표시된 항목은 필수 입력 항목입니다."}
           </CardDescription>
         </CardHeader>
         <CardContent>
           {isPast ? (
             <div className="text-muted-foreground py-8 text-center">
-              과거 날짜의 일정은 수정할 수 없습니다.
+              과거 날짜의 일정은 수정할 수 없어요.
             </div>
           ) : (
             <ScheduleForm

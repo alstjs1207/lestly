@@ -71,10 +71,12 @@ export function homeCards(
   const pending = ended.filter((s) =>
     s.members.some((m) => m.status === "PENDING"),
   );
+  // Canvas rules: live + later today → latest ended; live as today's last →
+  // up to two ended with pending attendance; otherwise one pending ended.
   const recent =
     live && upcoming.some((s) => s.date === today)
       ? ended.slice(0, 1)
-      : pending.slice(0, upcoming.length ? 1 : 2);
+      : pending.slice(0, live || !upcoming.length ? 2 : 1);
   return {
     hero,
     pair: [...recent, ...upcoming.slice(0, 2 - recent.length)].sort((a, b) =>
@@ -84,3 +86,26 @@ export function homeCards(
       live ?? future.find((s) => s.date === today) ?? pending[0] ?? future[0],
   };
 }
+
+/** Teacher label used on boards and rosters: "김하린" → "김하린 강사". */
+export function teacherLabel(name: string) {
+  const value = name.trim();
+  if (!value) return "강사 미지정";
+  return value.endsWith("강사") || value.endsWith("미지정")
+    ? value
+    : value + " 강사";
+}
+
+/**
+ * Class colour tone for dots, board rows and timeline blocks.
+ * Programs have no colour column, so the tone cycles by program id:
+ * odd ids → "water" (#a9b4ee), even ids → "draw" (#57524e).
+ * Render as `dot ${classTone(id)}` or `var(${classToneVar(id)})`.
+ */
+export const CLASS_TONES = ["water", "draw"] as const;
+export type ClassTone = (typeof CLASS_TONES)[number];
+export function classTone(program: number): ClassTone {
+  const index = Math.abs(Math.trunc(program) - 1) % CLASS_TONES.length;
+  return CLASS_TONES[Number.isFinite(index) ? index : 0];
+}
+export const classToneVar = (program: number) => "--cls-" + classTone(program);

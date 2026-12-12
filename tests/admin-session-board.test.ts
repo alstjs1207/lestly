@@ -4,10 +4,13 @@ import test from "node:test";
 import {
   type AdminSession,
   attHref,
+  classTone,
+  classToneVar,
   homeCards,
   monday,
   sessionHref,
   sessionKey,
+  teacherLabel,
   validDay,
 } from "../app/features/admin/utils/session-board.ts";
 
@@ -55,6 +58,18 @@ test("home prioritizes the running session, then a same-day upcoming roster, the
   assert.equal(homeCards([past, next, tomorrow], day, now).panel, next);
   assert.equal(homeCards([past, tomorrow], day, now).panel, past);
   assert.equal(homeCards([past, tomorrow], day, now).hero, tomorrow);
+  // Live session is today's last: pending ended sessions fill both slots.
+  const past2 = session(2, "02:00", "03:00"),
+    later = session(1, "07:00", "09:00", "2026-12-12");
+  assert.deepEqual(
+    homeCards([past, past2, live, tomorrow, later], day, now).pair,
+    [past, past2],
+  );
+  // One pending ended session → it plus the next upcoming one.
+  assert.deepEqual(homeCards([past, live, tomorrow, later], day, now).pair, [
+    past,
+    tomorrow,
+  ]);
 });
 test("both admin board entry points preserve class and complete interval when sessions start together", () => {
   const a = session(1, "04:00", "06:00"),
@@ -68,4 +83,18 @@ test("both admin board entry points preserve class and complete interval when se
   }
   assert.equal(monday("2027-01-03"), "2026-12-28");
   assert.equal(validDay("2026-02-30", day), day);
+});
+
+test("teacherLabel appends 강사 once and keeps the unassigned fallback", () => {
+  assert.equal(teacherLabel("김하린"), "김하린 강사");
+  assert.equal(teacherLabel("김하린 강사"), "김하린 강사");
+  assert.equal(teacherLabel("강사 미지정"), "강사 미지정");
+  assert.equal(teacherLabel(" "), "강사 미지정");
+});
+
+test("classTone cycles water/draw by program id", () => {
+  assert.equal(classTone(1), "water");
+  assert.equal(classTone(2), "draw");
+  assert.equal(classTone(3), "water");
+  assert.equal(classToneVar(2), "--cls-draw");
 });

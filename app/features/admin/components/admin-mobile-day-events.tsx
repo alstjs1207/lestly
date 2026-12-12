@@ -62,7 +62,7 @@ export function AdminMobileDayEvents({
     return (
       <EmptyState
         icon={CalendarPlusIcon}
-        title="이 날짜에는 일정이 없습니다."
+        title="이 날짜에는 일정이 없어요."
         description="선택한 날짜에 첫 수업을 등록해 보세요."
         action={
           <Button variant="outline" asChild>

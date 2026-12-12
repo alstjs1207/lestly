@@ -458,7 +458,7 @@ export default function ScheduleForm({
                       );
                     })}
                     {timeSlots.length === 0 && (
-                      <p>이 요일에는 정규 타임이 없습니다.</p>
+                      <p>이 요일에는 정규 타임이 없어요.</p>
                     )}
                   </div>
                 )}
@@ -642,7 +642,7 @@ export default function ScheduleForm({
                 </div>
                 {visibleStudents.length === 0 && (
                   <p className="text-muted-foreground text-sm">
-                    검색 결과가 없습니다.
+                    검색 결과가 없어요.
                   </p>
                 )}
               </details>

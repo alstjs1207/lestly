@@ -1,6 +1,12 @@
-import { PlusIcon, TrashIcon, UploadIcon, XIcon } from "lucide-react";
+import {
+  ChevronRightIcon,
+  InfoIcon,
+  PlusIcon,
+  UploadIcon,
+  XIcon,
+} from "lucide-react";
 import { useRef, useState } from "react";
-import { useFetcher } from "react-router";
+import { Link, useFetcher } from "react-router";
 
 import { Button } from "~/core/components/ui/button";
 import { Input } from "~/core/components/ui/input";
@@ -9,13 +15,20 @@ import {
   Select,
   SelectContent,
   SelectItem,
+  SelectSeparator,
   SelectTrigger,
   SelectValue,
 } from "~/core/components/ui/select";
 import { Textarea } from "~/core/components/ui/textarea";
 
-import { ClassTimeGroups } from "./class-time-groups";
+import { PROGRAM_STATUS, durationLabel } from "../utils/classes-format";
+import {
+  ClassTimeGroups,
+  initialTimeGroups,
+  timeGroupValues,
+} from "./class-time-groups";
 import InlineInstructorDialog from "./inline-instructor-dialog";
+import { MobileNav } from "./mobile-nav";
 
 interface CurriculumItem {
   session: number;
@@ -31,6 +44,8 @@ interface Instructor {
 interface ProgramFormProps {
   mode: "create" | "edit";
   instructors?: Instructor[];
+  /** Where 취소 and the mobile back button go. */
+  backTo: string;
   defaultValues?: {
     program_id?: number;
     instructor_id?: number;
@@ -54,17 +69,31 @@ interface ProgramFormProps {
   };
 }
 
+const ADD_INSTRUCTOR = "__add_instructor";
+
+function digits(value: string) {
+  return value.replace(/[^0-9]/g, "").replace(/^0+(?=\d)/, "");
+}
+
 export default function ProgramForm({
   mode,
   instructors = [],
+  backTo,
   defaultValues,
 }: ProgramFormProps) {
   const fetcher = useFetcher<{ error?: string }>();
   const isSubmitting = fetcher.state !== "idle";
   const fileInputRef = useRef<HTMLInputElement>(null);
   const instructorAddRef = useRef<HTMLButtonElement>(null);
-  const [title, setTitle] = useState(defaultValues?.title ?? "");
-  const [subtitle, setSubtitle] = useState(defaultValues?.subtitle ?? "");
+  const [dirty, setDirty] = useState(false);
+  const [moreOpen, setMoreOpen] = useState(false);
+  const [status, setStatus] = useState(defaultValues?.status || "DRAFT");
+  const [locationType, setLocationType] = useState(
+    defaultValues?.location_type || "offline",
+  );
+  const [price, setPrice] = useState(
+    defaultValues?.price != null ? String(defaultValues.price) : "",
+  );
   const [instructorId, setInstructorId] = useState(
     defaultValues?.instructor_id?.toString() ?? "",
   );
@@ -79,26 +108,28 @@ export default function ProgramForm({
     ),
   ];
 
-  const [defaultDuration, setDefaultDuration] = useState(
-    String(defaultValues?.duration_minutes ?? 180),
-  );
-  const [useTimetable, setUseTimetable] = useState(
-    mode === "create" || defaultValues?.weekly_starts != null,
-  );
-  const [extraDurations, setExtraDurations] = useState(
-    (defaultValues?.booking_duration_minutes ?? [])
-      .filter((n) => n !== defaultValues?.duration_minutes)
-      .join(", "),
+  const initialDuration = String(defaultValues?.duration_minutes ?? 180);
+  const [defaultDuration, setDefaultDuration] = useState(initialDuration);
+  const durationNumber = Number(defaultDuration);
+  // The "추가 허용 수업 길이" field was removed from the design, but the saved
+  // extra lengths are still submitted unchanged so saving the form does not
+  // change which lengths bookings may use.
+  const extraDurations = (defaultValues?.booking_duration_minutes ?? []).filter(
+    (n) => n !== defaultValues?.duration_minutes,
   );
   const allowedDurations = [
-    ...new Set([
-      Number(defaultDuration),
-      ...extraDurations
-        .split(/[,\s]+/)
-        .filter(Boolean)
-        .map(Number),
-    ]),
+    ...new Set([durationNumber, ...extraDurations]),
   ];
+
+  const timetableEntries =
+    defaultValues?.weekly_starts === null
+      ? null
+      : (defaultValues?.weekly_starts ?? []);
+  const [timeGroups, setTimeGroups] = useState(() =>
+    initialTimeGroups(timetableEntries),
+  );
+  const weeklyCount = timeGroupValues(timeGroups).length;
+
   // 커리큘럼 동적 필드 상태
   const [curriculum, setCurriculum] = useState<CurriculumItem[]>(
     defaultValues?.curriculum || [],
@@ -123,6 +154,7 @@ export default function ProgramForm({
   };
 
   const handleRemoveImage = () => {
+    setDirty(true);
     setCoverImagePreview(null);
     setCoverImageFile(null);
     if (fileInputRef.current) {
@@ -137,12 +169,14 @@ export default function ProgramForm({
 
   // 커리큘럼 추가/삭제
   const addCurriculum = () => {
+    setDirty(true);
     setCurriculum([
       ...curriculum,
       { session: curriculum.length + 1, title: "", description: "" },
     ]);
   };
   const removeCurriculum = (index: number) => {
+    setDirty(true);
     setCurriculum(curriculum.filter((_, i) => i !== index));
   };
   const updateCurriculum = (
@@ -155,19 +189,61 @@ export default function ProgramForm({
     setCurriculum(updated);
   };
 
+  const statusLabel = PROGRAM_STATUS[status]?.label ?? status;
+  const summary =
+    mode === "edit" && !dirty
+      ? { b: "변경 없음", sub: '상태를 "보관됨"으로 바꾸면 목록 아래로' }
+      : {
+          b: `주 ${weeklyCount}타임 · ${statusLabel}`,
+          sub:
+            mode === "edit"
+              ? "저장하면 새 예약부터 적용돼요"
+              : status === "ACTIVE"
+                ? "등록하면 바로 예약에 쓸 수 있어요"
+                : "활성으로 바꾸면 예약에 쓸 수 있어요",
+        };
+  // The add-instructor dialog is modal, so the form behind it cannot be
+  // submitted while it is open; the buttons keep their normal look.
+  const submitDisabled = isSubmitting;
+  const more = "six-more-item" + (moreOpen ? " open" : "");
+
   return (
     <>
       <fetcher.Form
         method="post"
         action={actionUrl}
         encType="multipart/form-data"
-        className="space-y-8"
+        className="six-ui pg six-cls six-cls-form"
+        onChange={() => setDirty(true)}
       >
+        <MobileNav
+          title={mode === "create" ? "클래스 등록" : "클래스 수정"}
+          back={backTo}
+          right={mode === "edit" ? defaultValues?.title : undefined}
+        />
+        <header className="pg-head six-w">
+          <div>
+            <h1>{mode === "create" ? "클래스 등록" : "클래스 수정"}</h1>
+          </div>
+          <div className="actions">
+            <Link className="btn" to={backTo}>
+              취소
+            </Link>
+            <button
+              type="submit"
+              className="btn primary"
+              disabled={submitDisabled}
+            >
+              {isSubmitting
+                ? "저장 중..."
+                : mode === "create"
+                  ? "클래스 등록"
+                  : "수정 완료"}
+            </button>
+          </div>
+        </header>
         {fetcher.data?.error && (
-          <p
-            className="border-destructive/30 bg-destructive/10 text-destructive rounded-lg border px-4 py-3 text-sm"
-            role="alert"
-          >
+          <p className="badbox six-form-error" role="alert">
             {fetcher.data.error}
           </p>
         )}
@@ -190,454 +266,495 @@ export default function ProgramForm({
           value={JSON.stringify(curriculum)}
         />
         {/* 기존 커버 이미지 URL (수정 모드에서 이미지 변경 없을 때) */}
-        {defaultValues?.cover_image_url && !coverImageFile && (
-          <input
-            type="hidden"
-            name="existing_cover_image_url"
-            value={defaultValues.cover_image_url}
-          />
-        )}
+        {defaultValues?.cover_image_url &&
+          !coverImageFile &&
+          coverImagePreview && (
+            <input
+              type="hidden"
+              name="existing_cover_image_url"
+              value={defaultValues.cover_image_url}
+            />
+          )}
+        <input type="hidden" name="location_type" value={locationType} />
+        <input type="hidden" name="price" value={price} />
+        <input type="hidden" name="instructor_id" value={instructorId} />
 
-        {/* 기본 정보 섹션 */}
-        <div className="space-y-4">
-          <h3 className="border-b pb-2 text-lg font-semibold">기본 정보</h3>
-          <div className="grid gap-4 md:grid-cols-2">
-            <div className="space-y-2">
-              <Label htmlFor="title">클래스명 *</Label>
-              <Input
-                id="title"
-                name="title"
-                required
-                value={title}
-                onChange={(event) => setTitle(event.target.value)}
-                placeholder="클래스 이름을 입력하세요"
-              />
-            </div>
-
-            <div className="space-y-2 md:col-span-2">
-              <Label htmlFor="subtitle">부제목</Label>
-              <Input
-                id="subtitle"
-                name="subtitle"
-                value={subtitle}
-                onChange={(event) => setSubtitle(event.target.value)}
-                placeholder="클래스 부제목 (선택)"
-              />
-            </div>
-
-            <div className="space-y-2">
-              <Label htmlFor="status">상태 *</Label>
-              <Select
-                name="status"
-                defaultValue={defaultValues?.status || "DRAFT"}
-                required
-              >
-                <SelectTrigger>
-                  <SelectValue placeholder="상태 선택" />
-                </SelectTrigger>
-                <SelectContent>
-                  <SelectItem value="DRAFT">초안</SelectItem>
-                  <SelectItem value="ACTIVE">활성</SelectItem>
-                  <SelectItem value="ARCHIVED">보관됨</SelectItem>
-                </SelectContent>
-              </Select>
-            </div>
-
-            <div className="space-y-2">
-              <Label htmlFor="level">난이도</Label>
-              <Select name="level" defaultValue={defaultValues?.level || ""}>
-                <SelectTrigger>
-                  <SelectValue placeholder="난이도 선택" />
-                </SelectTrigger>
-                <SelectContent>
-                  <SelectItem value="BEGINNER">초급</SelectItem>
-                  <SelectItem value="INTERMEDIATE">중급</SelectItem>
-                  <SelectItem value="ADVANCED">고급</SelectItem>
-                </SelectContent>
-              </Select>
-            </div>
-
-            <div className="space-y-2">
-              <div className="flex items-center justify-between gap-2">
-                <Label htmlFor="instructor_id">
-                  담당 강사{" "}
-                  <span className="text-muted-foreground text-xs">(선택)</span>
+        <div className="six-split" data-cols="form">
+          <div className="card2 six-cf-main">
+            <h3 className="six-w">기본 정보</h3>
+            <div className="fgrid">
+              <div className="field span2" data-o="1">
+                <Label htmlFor="title">
+                  클래스명 <span className="req">*</span>
                 </Label>
-                <Button
-                  ref={instructorAddRef}
-                  type="button"
-                  size="sm"
-                  variant="outline"
-                  disabled={isSubmitting}
-                  onClick={() => setInstructorDialogOpen(true)}
-                >
-                  <PlusIcon className="mr-1 size-4" />
-                  강사 추가
-                </Button>
+                <Input
+                  id="title"
+                  name="title"
+                  required
+                  defaultValue={defaultValues?.title ?? ""}
+                  placeholder="클래스명"
+                />
               </div>
-              <input type="hidden" name="instructor_id" value={instructorId} />
-              <Select
-                value={instructorId || "unassigned"}
-                onValueChange={(value) => {
-                  setInstructorId(value === "unassigned" ? "" : value);
-                  setInstructorNotice("");
-                }}
-              >
-                <SelectTrigger id="instructor_id">
-                  <SelectValue placeholder="미지정">
-                    {instructorId
-                      ? (availableInstructors.find(
-                          (item) => String(item.instructor_id) === instructorId,
-                        )?.name ?? "강사 선택")
-                      : "미지정"}
-                  </SelectValue>
-                </SelectTrigger>
-                <SelectContent>
-                  <SelectItem value="unassigned">미지정</SelectItem>
-                  {availableInstructors.map((instructor) => (
-                    <SelectItem
-                      key={instructor.instructor_id}
-                      value={instructor.instructor_id.toString()}
-                    >
-                      {instructor.name}
-                    </SelectItem>
-                  ))}
-                </SelectContent>
-              </Select>
-              {!availableInstructors.length && (
-                <p className="text-muted-foreground text-xs">
-                  등록된 강사가 없습니다. 강사 없이 저장하거나 지금 추가할 수
-                  있습니다.
-                </p>
-              )}
-              {instructorNotice && (
-                <p role="status" className="text-muted-foreground text-xs">
-                  {instructorNotice}
-                </p>
-              )}
-            </div>
-          </div>
-        </div>
 
-        {/* 커버 이미지 섹션 */}
-        <div className="space-y-4">
-          <h3 className="border-b pb-2 text-lg font-semibold">커버 이미지</h3>
-          <div className="space-y-4">
-            {coverImagePreview ? (
-              <div className="space-y-4">
-                <div className="flex items-center justify-between gap-4">
-                  <p className="text-muted-foreground text-sm">
-                    화면 크기에 따라 이미지 가장자리가 잘립니다. 중요한 부분은
-                    중앙에 배치해 주세요.
-                  </p>
-                  <Button
-                    type="button"
-                    variant="outline"
-                    size="sm"
-                    onClick={handleRemoveImage}
+              <div className={"field span2 " + more}>
+                <Label htmlFor="subtitle">
+                  부제목 <span className="optl">선택</span>
+                </Label>
+                <Input
+                  id="subtitle"
+                  name="subtitle"
+                  defaultValue={defaultValues?.subtitle ?? ""}
+                  placeholder="부제목"
+                />
+              </div>
+
+              <div className="field" data-o="2">
+                <Label htmlFor="status">
+                  상태 <span className="req">*</span>
+                </Label>
+                <Select
+                  name="status"
+                  value={status}
+                  onValueChange={(value) => {
+                    setStatus(value);
+                    setDirty(true);
+                  }}
+                  required
+                >
+                  <SelectTrigger id="status">
+                    <SelectValue placeholder="상태 선택" />
+                  </SelectTrigger>
+                  <SelectContent>
+                    <SelectItem value="DRAFT">초안</SelectItem>
+                    <SelectItem value="ACTIVE">활성</SelectItem>
+                    <SelectItem value="ARCHIVED">보관됨</SelectItem>
+                  </SelectContent>
+                </Select>
+              </div>
+
+              <div className={"field " + more}>
+                <Label htmlFor="level">난이도</Label>
+                <Select
+                  name="level"
+                  defaultValue={defaultValues?.level || ""}
+                  onValueChange={() => setDirty(true)}
+                >
+                  <SelectTrigger id="level">
+                    <SelectValue placeholder="난이도 선택" />
+                  </SelectTrigger>
+                  <SelectContent>
+                    <SelectItem value="BEGINNER">초급</SelectItem>
+                    <SelectItem value="INTERMEDIATE">중급</SelectItem>
+                    <SelectItem value="ADVANCED">고급</SelectItem>
+                  </SelectContent>
+                </Select>
+              </div>
+
+              <div className="field span2 six-ins-field" data-o="3">
+                <Label htmlFor="instructor_id">
+                  담당 강사 <span className="optl">선택</span>
+                </Label>
+                <div className="fbar">
+                  <Select
+                    value={instructorId || "unassigned"}
+                    onValueChange={(value) => {
+                      if (value === ADD_INSTRUCTOR) {
+                        setInstructorDialogOpen(true);
+                        return;
+                      }
+                      setInstructorId(value === "unassigned" ? "" : value);
+                      setInstructorNotice("");
+                      setDirty(true);
+                    }}
                   >
-                    <XIcon className="mr-1 h-4 w-4" /> 이미지 제거
-                  </Button>
+                    <SelectTrigger id="instructor_id">
+                      <SelectValue placeholder="미지정">
+                        {instructorId
+                          ? (availableInstructors.find(
+                              (item) =>
+                                String(item.instructor_id) === instructorId,
+                            )?.name ?? "강사 선택")
+                          : "미지정"}
+                      </SelectValue>
+                    </SelectTrigger>
+                    <SelectContent>
+                      <SelectItem value="unassigned">미지정</SelectItem>
+                      {availableInstructors.map((instructor) => (
+                        <SelectItem
+                          key={instructor.instructor_id}
+                          value={instructor.instructor_id.toString()}
+                        >
+                          {instructor.name}
+                        </SelectItem>
+                      ))}
+                      <SelectSeparator />
+                      <SelectItem value={ADD_INSTRUCTOR}>+ 강사 추가</SelectItem>
+                    </SelectContent>
+                  </Select>
+                  <button
+                    ref={instructorAddRef}
+                    type="button"
+                    className="btn sm six-w"
+                    data-six="add-instructor"
+                    disabled={isSubmitting}
+                    onClick={() => setInstructorDialogOpen(true)}
+                  >
+                    <PlusIcon className="ic" aria-hidden="true" />
+                    강사 추가
+                  </button>
                 </div>
-                <div className="grid items-start gap-4 lg:grid-cols-[minmax(0,1fr)_minmax(0,2fr)]">
+                {instructorNotice && (
+                  <p role="status" className="help">
+                    {instructorNotice}
+                  </p>
+                )}
+              </div>
+            </div>
+
+            <h3 className="six-w six-h3-gap">수업 정보</h3>
+            <div className="fgrid">
+              <div className={"field " + more}>
+                <span className="six-label" id="location-type-label">
+                  수업 형태
+                </span>
+                <div
+                  className="fbar"
+                  role="group"
+                  aria-labelledby="location-type-label"
+                >
                   {(
                     [
-                      ["모바일", "aspect-[390/300]"],
-                      ["PC", "aspect-[1200/400]"],
+                      ["offline", "오프라인"],
+                      ["online", "온라인"],
                     ] as const
-                  ).map(([label, aspect]) => (
-                    <figure key={label} className="min-w-0 space-y-2">
-                      <figcaption className="text-sm font-medium">
-                        {label} 커버 미리보기
-                      </figcaption>
-                      <div
-                        className={`relative overflow-hidden rounded-lg bg-[#8b6f5c] ${aspect}`}
+                  ).map(([value, label]) => (
+                    <button
+                      type="button"
+                      key={value}
+                      className="chipf"
+                      aria-pressed={locationType === value}
+                      onClick={() => {
+                        setLocationType(value);
+                        setDirty(true);
+                      }}
+                    >
+                      {label}
+                    </button>
+                  ))}
+                </div>
+              </div>
+
+              <div className="field six-capf" data-o="5">
+                <Label htmlFor="max_capacity">
+                  <span className="six-w">수업 정원</span>
+                  <span className="six-m">정원</span>
+                  <span className="req">*</span>
+                </Label>
+                <Input
+                  id="max_capacity"
+                  name="max_capacity"
+                  type="number"
+                  inputMode="numeric"
+                  min="1"
+                  max="100"
+                  required
+                  defaultValue={defaultValues?.max_capacity ?? 5}
+                  placeholder="5"
+                  aria-describedby="program-capacity-help"
+                />
+                <span id="program-capacity-help" className="help">
+                  1~100<span className="six-w">명</span>
+                  {/* Policy guidance the design leaves out visually. */}
+                  <span className="sr-only">
+                    {" "}
+                    이 클래스의 같은 시간대 수업에 참여할 수 있는 최대 인원이에요.
+                  </span>
+                </span>
+              </div>
+
+              <div className="field six-dur" data-o="4">
+                <Label htmlFor="duration_minutes">
+                  <span>
+                    수업 시간<span className="six-w"> </span>(분){" "}
+                  </span>
+                  <span className="req">*</span>
+                </Label>
+                <div className="six-dur-box">
+                  <Input
+                    id="duration_minutes"
+                    name="duration_minutes"
+                    type="number"
+                    inputMode="numeric"
+                    min="1"
+                    max="1440"
+                    step="1"
+                    required
+                    value={defaultDuration}
+                    onChange={(e) => setDefaultDuration(e.target.value)}
+                    aria-describedby="program-duration-help"
+                  />
+                  <span className="dur-h six-m" aria-hidden="true">
+                    {durationLabel(durationNumber)}
+                  </span>
+                </div>
+                <div className="durq six-m">
+                  {(
+                    [
+                      [30, "+30분"],
+                      [60, "+1시간"],
+                    ] as const
+                  ).map(([add, label]) => (
+                    <button
+                      type="button"
+                      key={add}
+                      onClick={() => {
+                        setDefaultDuration(
+                          String(
+                            Math.min(1440, (durationNumber || 0) + add),
+                          ),
+                        );
+                        setDirty(true);
+                      }}
+                    >
+                      {label}
+                    </button>
+                  ))}
+                  <button
+                    type="button"
+                    className="rst"
+                    onClick={() => setDefaultDuration(initialDuration)}
+                  >
+                    초기화
+                  </button>
+                </div>
+                <span id="program-duration-help" className="help">
+                  <span className="six-w">타임 하나의 길이</span>
+                  <span className="six-m">누를 때마다 더해져요</span>
+                  {/* Policy guidance (CAT): the design has no visible note,
+                      so it is read with the field only. */}
+                  <span className="sr-only">
+                    {" "}
+                    수업 시간과 정원은 이 클래스의 실제 예약에 적용돼요.
+                    {mode === "create" &&
+                      " 새 클래스에는 조직 기본값을 채워요. 나중에 조직 기본값을 바꿔도 기존 클래스는 유지돼요."}
+                  </span>
+                </span>
+              </div>
+
+              <div className={"field " + more}>
+                <Label htmlFor="total_sessions">총 회차</Label>
+                <Input
+                  id="total_sessions"
+                  name="total_sessions"
+                  type="number"
+                  inputMode="numeric"
+                  min="1"
+                  defaultValue={defaultValues?.total_sessions || 4}
+                  aria-describedby="program-sessions-help"
+                />
+                <span id="program-sessions-help" className="sr-only">
+                  클래스 소개용 회차예요. 반복 예약은 이 횟수가 아닌 수강생의
+                  수강 종료일까지 만들어져요.
+                </span>
+              </div>
+
+              <div className={"field " + more}>
+                <Label htmlFor="price-display">가격 (원)</Label>
+                <Input
+                  id="price-display"
+                  inputMode="numeric"
+                  autoComplete="off"
+                  value={price ? Number(price).toLocaleString("ko-KR") : ""}
+                  onChange={(e) => setPrice(digits(e.target.value))}
+                  placeholder="0"
+                />
+              </div>
+
+              <div className={"field span2 " + more}>
+                <Label htmlFor="description">
+                  클래스 설명 <span className="optl">선택</span>
+                </Label>
+                <Textarea
+                  id="description"
+                  name="description"
+                  defaultValue={defaultValues?.description}
+                  placeholder="클래스에 대한 설명"
+                  rows={3}
+                />
+              </div>
+            </div>
+          </div>
+
+          <div className="six-col six-cf-side">
+            <section className="card2 six-tg-card" data-o="6">
+              <div className="hd">
+                <div>
+                  <h3 id="class-times-label">
+                    타임 <span className="req">*</span>
+                  </h3>
+                  <div className="sub">
+                    시작 시각만 고르면 끝 시각은 수업 시간에 맞춰 정해져요
+                  </div>
+                </div>
+              </div>
+              <ClassTimeGroups
+                entries={timetableEntries}
+                groups={timeGroups}
+                onGroupsChange={(groups) => {
+                  setTimeGroups(groups);
+                  setDirty(true);
+                }}
+                duration={durationNumber}
+              />
+            </section>
+
+            <button
+              type="button"
+              className="hint six-more-toggle six-m"
+              aria-expanded={moreOpen}
+              onClick={() => setMoreOpen((open) => !open)}
+            >
+              <ChevronRightIcon aria-hidden="true" />
+              난이도 · 가격 · 장소 · 이미지 · 설명 · 커리큘럼
+            </button>
+
+            <section className={"card2 " + more}>
+              <h3>커버 이미지</h3>
+              <div className="upl">
+                {coverImagePreview ? (
+                  <img className="thumb" src={coverImagePreview} alt="" />
+                ) : (
+                  <span className="thumb" />
+                )}
+                <div>
+                  JPG·PNG·WebP · 5MB 이하
+                  <br />
+                  <span className="fbar six-upl-acts">
+                    <button
+                      type="button"
+                      className="btn sm"
+                      onClick={() => fileInputRef.current?.click()}
+                    >
+                      <UploadIcon className="ic" aria-hidden="true" />
+                      파일 선택
+                    </button>
+                    {coverImagePreview && (
+                      <button
+                        type="button"
+                        className="btn sm"
+                        onClick={handleRemoveImage}
                       >
-                        <img
-                          src={coverImagePreview}
-                          alt={`${label} 커버 미리보기`}
-                          className="absolute inset-0 h-full w-full object-cover"
-                        />
-                        <div className="absolute inset-0 bg-black/30" />
-                        <div className="absolute inset-0 flex flex-col items-center justify-center gap-1 px-3 text-center text-white">
-                          <p className="max-w-full text-base font-bold break-words">
-                            {title || "클래스명"}
-                          </p>
-                          {subtitle && (
-                            <p className="max-w-full text-xs break-words">
-                              {subtitle}
-                            </p>
-                          )}
-                        </div>
-                      </div>
+                        <XIcon className="ic" aria-hidden="true" />
+                        제거
+                      </button>
+                    )}
+                  </span>
+                </div>
+              </div>
+              {coverImagePreview && (
+                // CAT-005: the saved cover is previewed at the public page's
+                // mobile (390:300) and PC (1200:400) crops. The design draws
+                // the empty state only.
+                <div className="six-cover-previews">
+                  {(
+                    [
+                      ["모바일", "390 / 300"],
+                      ["PC", "1200 / 400"],
+                    ] as const
+                  ).map(([label, ratio]) => (
+                    <figure key={label}>
+                      <figcaption>{label} 커버 미리보기</figcaption>
+                      <img
+                        src={coverImagePreview}
+                        alt={`${label} 커버 미리보기`}
+                        style={{ aspectRatio: ratio }}
+                      />
                     </figure>
                   ))}
                 </div>
-              </div>
-            ) : (
-              <div
-                className="border-muted-foreground/25 hover:border-muted-foreground/50 cursor-pointer rounded-lg border-2 border-dashed p-8 text-center transition-colors"
-                onClick={() => fileInputRef.current?.click()}
-              >
-                <UploadIcon className="text-muted-foreground/50 mx-auto h-12 w-12" />
-                <p className="text-muted-foreground mt-2 text-sm">
-                  클릭하여 이미지를 업로드하세요
-                </p>
-                <p className="text-muted-foreground/75 text-xs">
-                  JPG, PNG, WebP (최대 5MB)
-                </p>
-              </div>
-            )}
-            <input
-              ref={fileInputRef}
-              type="file"
-              name="cover_image"
-              accept="image/jpeg,image/png,image/webp"
-              className="hidden"
-              onChange={handleFileChange}
-            />
-          </div>
-        </div>
-
-        {/* 수업 정보 섹션 */}
-        <div className="space-y-4">
-          <h3 className="border-b pb-2 text-lg font-semibold">수업 정보</h3>
-          <p className="text-muted-foreground text-sm">
-            수업 시간과 정원은 이 클래스의 실제 예약에 적용됩니다. 새 클래스에는
-            조직 기본값을 채우며, 저장 후 조직 기본값을 바꿔도 기존 클래스는
-            유지됩니다.
-          </p>
-          <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-4">
-            <div className="space-y-2">
-              <Label htmlFor="location_type">수업 형태</Label>
-              <Select
-                name="location_type"
-                defaultValue={defaultValues?.location_type || "offline"}
-              >
-                <SelectTrigger>
-                  <SelectValue />
-                </SelectTrigger>
-                <SelectContent>
-                  <SelectItem value="offline">오프라인</SelectItem>
-                  <SelectItem value="online">온라인</SelectItem>
-                </SelectContent>
-              </Select>
-            </div>
-
-            <div className="space-y-2">
-              <Label htmlFor="duration_minutes">기본 수업 시간 (분) *</Label>
-              <Input
-                id="duration_minutes"
-                name="duration_minutes"
-                type="number"
-                min="1"
-                max="1440"
-                step="1"
-                required
-                value={defaultDuration}
-                onChange={(e) => setDefaultDuration(e.target.value)}
-                aria-describedby="program-duration-help"
-              />
-              <p
-                id="program-duration-help"
-                className="text-muted-foreground text-xs"
-              >
-                예약 시 처음 선택되는 수업 길이입니다.
-              </p>
-            </div>
-
-            <fieldset className="space-y-2 md:col-span-2">
-              <legend>클래스 시간표</legend>
-              <label>
-                <input
-                  type="checkbox"
-                  checked={useTimetable}
-                  onChange={(e) => setUseTimetable(e.target.checked)}
-                />{" "}
-                요일별 시작 시각 사용
-              </label>
-              <div hidden={!useTimetable}>
-                <fieldset disabled={!useTimetable}>
-                  <ClassTimeGroups
-                    entries={defaultValues?.weekly_starts ?? []}
-                  />
-                </fieldset>
-              </div>
-              {!useTimetable && (
-                <>
-                  <input type="hidden" name="weekly_starts" value="null" />
-                  <p>조직 공통 예약 시간을 사용합니다.</p>
-                </>
               )}
-            </fieldset>
-            {!useTimetable && (
-              <div className="space-y-2">
-                <Label htmlFor="extra_durations">
-                  추가 허용 수업 길이 (분)
-                </Label>
-                <Input
-                  id="extra_durations"
-                  value={extraDurations}
-                  onChange={(e) => setExtraDurations(e.target.value)}
-                  placeholder="예: 60, 90, 120"
-                  aria-describedby="extra-durations-help"
-                />
-                <p
-                  id="extra-durations-help"
-                  className="text-muted-foreground text-xs"
-                >
-                  쉼표로 구분합니다. 기본 수업 시간은 자동으로 포함됩니다.
-                </p>
+              <input
+                ref={fileInputRef}
+                type="file"
+                name="cover_image"
+                accept="image/jpeg,image/png,image/webp"
+                className="hidden"
+                aria-label="커버 이미지 파일"
+                onChange={handleFileChange}
+              />
+            </section>
+
+            <section className={"card2 " + more}>
+              <h3>
+                <label htmlFor="location_address">수업 장소</label>
+              </h3>
+              <Input
+                id="location_address"
+                name="location_address"
+                defaultValue={defaultValues?.location_address}
+                placeholder="서울시 강남구 테헤란로 123, 4층"
+              />
+            </section>
+
+            <section className={"card2 " + more}>
+              <div className="hd">
+                <h3>커리큘럼</h3>
+                <button type="button" className="btn sm" onClick={addCurriculum}>
+                  <PlusIcon className="ic" aria-hidden="true" />
+                  회차 추가
+                </button>
               </div>
-            )}
-            <div className="space-y-2">
-              <Label htmlFor="total_sessions">총 회차</Label>
-              <Input
-                id="total_sessions"
-                name="total_sessions"
-                type="number"
-                min="1"
-                defaultValue={defaultValues?.total_sessions || 4}
-                aria-describedby="program-sessions-help"
-              />
-              <p
-                id="program-sessions-help"
-                className="text-muted-foreground text-xs"
-              >
-                클래스 소개용 회차입니다. 반복 예약은 이 횟수가 아닌 수강생의
-                수강 종료일까지 생성됩니다.
-              </p>
-            </div>
-
-            <div className="space-y-2">
-              <Label htmlFor="max_capacity">수업 정원 *</Label>
-              <Input
-                id="max_capacity"
-                name="max_capacity"
-                type="number"
-                min="1"
-                max="100"
-                required
-                defaultValue={defaultValues?.max_capacity ?? 5}
-                placeholder="5"
-                aria-describedby="program-capacity-help"
-              />
-              <p
-                id="program-capacity-help"
-                className="text-muted-foreground text-xs"
-              >
-                이 클래스의 같은 시간대 수업에 참여할 수 있는 최대 인원입니다.
-              </p>
-            </div>
-
-            <div className="space-y-2">
-              <Label htmlFor="price">가격 (원)</Label>
-              <Input
-                id="price"
-                name="price"
-                type="number"
-                min="0"
-                step="1000"
-                defaultValue={defaultValues?.price}
-                placeholder="0"
-              />
-            </div>
-          </div>
-
-          <div className="space-y-2">
-            <Label htmlFor="location_address">수업 장소 (오프라인)</Label>
-            <Input
-              id="location_address"
-              name="location_address"
-              defaultValue={defaultValues?.location_address}
-              placeholder="서울시 강남구 테헤란로 123, 4층"
-            />
+              {curriculum.map((item, index) => (
+                <div key={index} className="field six-cur-item">
+                  <div className="six-cur-head">
+                    <Label htmlFor={"curriculum-" + index}>
+                      {item.session}회차
+                    </Label>
+                    <button
+                      type="button"
+                      className="six-x"
+                      aria-label={item.session + "회차 삭제"}
+                      onClick={() => removeCurriculum(index)}
+                    >
+                      ×
+                    </button>
+                  </div>
+                  <Input
+                    id={"curriculum-" + index}
+                    value={item.title}
+                    onChange={(e) =>
+                      updateCurriculum(index, "title", e.target.value)
+                    }
+                    placeholder="회차 제목"
+                  />
+                  <Input
+                    aria-label={item.session + "회차 설명"}
+                    value={item.description || ""}
+                    onChange={(e) =>
+                      updateCurriculum(index, "description", e.target.value)
+                    }
+                    placeholder="설명 (선택)"
+                  />
+                </div>
+              ))}
+            </section>
           </div>
         </div>
 
-        {/* 클래스 소개 섹션 */}
-        <div className="space-y-4">
-          <h3 className="border-b pb-2 text-lg font-semibold">클래스 설명</h3>
-          <div className="space-y-2">
-            <Label htmlFor="description">상세 설명</Label>
-            <Textarea
-              id="description"
-              name="description"
-              defaultValue={defaultValues?.description}
-              placeholder="클래스에 대한 상세 설명을 입력하세요"
-              rows={4}
-            />
+        {mode === "edit" && (
+          <div className="infobox six-m six-edit-info">
+            <InfoIcon aria-hidden="true" />
+            타임·정원을 바꿔도 이미 잡힌 예약은 그대로예요 · 새 예약부터 적용
           </div>
-        </div>
+        )}
 
-        {/* 커리큘럼 섹션 */}
-        <div className="space-y-4">
-          <div className="flex items-center justify-between border-b pb-2">
-            <h3 className="text-lg font-semibold">커리큘럼</h3>
-            <Button
-              type="button"
-              variant="outline"
-              size="sm"
-              onClick={addCurriculum}
-            >
-              <PlusIcon className="mr-1 h-4 w-4" />
-              회차 추가
-            </Button>
+        <div className="m-dock six-m">
+          <div className="sum">
+            <b className="tnum">{summary.b}</b>
+            <span>{summary.sub}</span>
           </div>
-          {curriculum.map((item, index) => (
-            <div
-              key={index}
-              className="grid gap-4 rounded-lg border p-4 md:grid-cols-4"
-            >
-              <div className="space-y-2">
-                <Label>{item.session}회차</Label>
-                <Input
-                  value={item.title}
-                  onChange={(e) =>
-                    updateCurriculum(index, "title", e.target.value)
-                  }
-                  placeholder="회차 제목"
-                />
-              </div>
-              <div className="space-y-2 md:col-span-2">
-                <Label>설명</Label>
-                <Input
-                  value={item.description || ""}
-                  onChange={(e) =>
-                    updateCurriculum(index, "description", e.target.value)
-                  }
-                  placeholder="상세 설명 (선택)"
-                />
-              </div>
-              <div className="flex items-end">
-                <Button
-                  type="button"
-                  variant="ghost"
-                  size="sm"
-                  onClick={() => removeCurriculum(index)}
-                >
-                  <TrashIcon className="text-destructive h-4 w-4" />
-                </Button>
-              </div>
-            </div>
-          ))}
-        </div>
-
-        {/* 제출 버튼 */}
-        <div className="flex justify-end gap-4">
-          <Button
-            type="button"
-            variant="outline"
-            onClick={() => history.back()}
-          >
-            취소
-          </Button>
-          <Button type="submit" disabled={isSubmitting || instructorDialogOpen}>
-            {isSubmitting
-              ? "저장 중..."
-              : mode === "create"
-                ? "클래스 등록"
-                : "수정 완료"}
+          <Button type="submit" disabled={submitDisabled}>
+            {isSubmitting ? "저장 중..." : mode === "create" ? "등록" : "수정 완료"}
           </Button>
         </div>
       </fetcher.Form>
@@ -653,8 +770,9 @@ export default function ProgramForm({
               instructor,
             ]);
             setInstructorId(String(instructor.instructor_id));
+            setDirty(true);
             setInstructorNotice(
-              `${instructor.name} 강사를 추가하고 선택했습니다.`,
+              `${instructor.name} 강사를 추가하고 선택했어요.`,
             );
           }}
         />

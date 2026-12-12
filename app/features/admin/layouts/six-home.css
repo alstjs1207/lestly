@@ -1,0 +1,114 @@
+/* 시안 6 · home 화면 전용 (concept-six.css 뒤에 로드) */
+
+/* ---- Web home: timeline ---- */
+.concept-admin .desktop-home .tl {
+  padding-top: 0;
+}
+.concept-admin .desktop-home .tl-scroller {
+  padding-top: 6px;
+  margin-top: -6px;
+}
+.concept-admin .desktop-home .tl-axis span:last-child {
+  transform: none;
+}
+.concept-admin .desktop-home .tl-now b {
+  top: -2px;
+}
+.concept-admin .desktop-home .blk {
+  height: 57px;
+}
+.concept-admin .desktop-home .tl-axis span {
+  white-space: nowrap;
+}
+.concept-admin .desktop-home .blk .meta {
+  margin-top: 5px;
+  /* Narrow web widths: one clipped line instead of a half-hidden second line. */
+  flex: none;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.concept-admin .desktop-home .blk .muted {
+  color: var(--muted-foreground);
+}
+.concept-admin .desktop-home .tl-card > .hint {
+  padding: 8px 0;
+}
+
+/* ---- Web home: 확인할 일 ---- */
+.concept-admin .desktop-home .todo .txt {
+  display: block;
+  color: inherit;
+}
+.concept-admin .desktop-home .todo a.txt:hover b {
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
+.concept-admin .desktop-home .panel-head .link {
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+}
+
+/* ---- Web home: roster panel ---- */
+.concept-admin .desktop-home .rrow .seg > button {
+  height: 22px;
+  padding: 0 7px;
+  font-size: 11px;
+}
+.concept-admin .desktop-home .seg > button:disabled:not([aria-pressed="true"]) {
+  cursor: default;
+}
+.concept-admin .home-roster .panel-head .btn:disabled {
+  opacity: 0.5;
+}
+.concept-admin .home-roster-foot {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+.concept-admin .home-roster-foot .save {
+  margin-left: auto;
+  display: inline-flex;
+  align-items: center;
+  gap: 12px;
+}
+.concept-admin .home-roster-foot .link {
+  font-size: 12px;
+}
+
+/* Confirm dialog list (portaled) */
+body:has(.concept-admin) .home-att-list {
+  display: grid;
+  gap: 6px;
+  font-size: 13px;
+}
+body:has(.concept-admin) .home-att-list li {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+body:has(.concept-admin) .home-att-list .nm {
+  font-weight: 600;
+}
+
+/* ---- Mobile home ---- */
+@media (max-width: 767px) {
+  .concept-admin .mobile-home {
+    gap: 10px;
+  }
+  .concept-admin .mobile-home .m-pair .m-row > .ic.muted {
+    color: var(--muted-foreground);
+  }
+  .concept-admin .m-row.done .tm {
+    color: var(--muted-foreground);
+  }
+  .concept-admin .mobile-home .m-sec .r {
+    gap: 6px;
+  }
+  .concept-admin .mobile-home .m-pair .m-row:only-child {
+    grid-column: 1 / -1;
+  }
+}

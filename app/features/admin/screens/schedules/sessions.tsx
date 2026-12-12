@@ -79,7 +79,7 @@ export default function Sessions({
           이 날짜의 전체 회차
         </Link>
       )}
-      {!rows.length && <p>조회할 회차가 없습니다.</p>}
+      {!rows.length && <p>조회할 회차가 없어요.</p>}
       {rows.map((s) => {
         const key = new URLSearchParams({
           date,
@@ -125,7 +125,7 @@ export default function Sessions({
                     ))}
                   </ul>
                 ) : (
-                  <p>예약한 수강생이 없습니다.</p>
+                  <p>예약한 수강생이 없어요.</p>
                 )}
                 <h3>추가 가능한 수강생</h3>
                 {candidates.length ? (
@@ -135,7 +135,7 @@ export default function Sessions({
                     ))}
                   </ul>
                 ) : (
-                  <p>추가 가능한 수강생이 없습니다.</p>
+                  <p>추가 가능한 수강생이 없어요.</p>
                 )}
               </>
             )}

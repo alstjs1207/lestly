@@ -4,6 +4,7 @@ import { useFetcher } from "react-router";
 import { Button } from "~/core/components/ui/button";
 import {
   Dialog,
+  DialogClose,
   DialogContent,
   DialogDescription,
   DialogFooter,
@@ -51,7 +52,7 @@ export default function InlineInstructorDialog({
       }}
     >
       <DialogContent
-        className="admin-sheet"
+        className="admin-sheet six-cls-dialog"
         onCloseAutoFocus={(event) => {
           event.preventDefault();
           onCloseAutoFocus();
@@ -59,45 +60,44 @@ export default function InlineInstructorDialog({
       >
         <DialogHeader>
           <DialogTitle>강사 추가</DialogTitle>
-          <DialogDescription>
-            클래스 입력은 유지됩니다. 사진·경력·알림 계정은 강사 관리에서 추가할
-            수 있습니다.
+          <DialogDescription className="six-m">
+            추가하면 담당 강사로 바로 선택돼요. 입력하던 내용은 그대로예요.
           </DialogDescription>
         </DialogHeader>
         <fetcher.Form
           method="post"
           action="/api/admin/instructors/create"
-          className="space-y-4"
+          className="six-ins-dialog-form"
           onSubmit={(event) => {
             if (busy) event.preventDefault();
           }}
         >
           <input type="hidden" name="response_mode" value="inline" />
           {fetcher.data && "error" in fetcher.data && (
-            <p role="alert" className="text-destructive text-sm">
+            <p role="alert" className="errm">
               {fetcher.data.error}
             </p>
           )}
-          <fieldset disabled={busy} className="space-y-4">
-            <div className="space-y-2">
-              <Label htmlFor="inline-instructor-name">강사명 *</Label>
+          <fieldset disabled={busy} className="six-ins-dialog-fields">
+            <div className="field">
+              <Label htmlFor="inline-instructor-name">
+                강사명 <span className="req">*</span>
+              </Label>
               <Input
                 id="inline-instructor-name"
                 name="name"
                 required
                 placeholder="강사 이름"
+                autoComplete="off"
               />
             </div>
           </fieldset>
           <DialogFooter>
-            <Button
-              type="button"
-              variant="outline"
-              disabled={busy}
-              onClick={() => onOpenChange(false)}
-            >
-              취소
-            </Button>
+            <DialogClose asChild>
+              <Button type="button" variant="outline" disabled={busy}>
+                취소
+              </Button>
+            </DialogClose>
             <Button type="submit" disabled={busy}>
               {busy ? "추가 중..." : "추가하고 선택"}
             </Button>

@@ -12,6 +12,7 @@ import {
   parseStudentChangeImpact,
   studentLifecycleFailure,
 } from "../app/features/admin/lib/student-lifecycle.server.ts";
+import * as studentsFormat from "../app/features/admin/utils/students-format.ts";
 import {
   DEFAULT_STUDENT_TYPES,
   studentTypeLabelMap,
@@ -378,19 +379,11 @@ test("student detail exposes graduate/withdraw only where eligible and restore o
     {
       react: React,
       "react/jsx-runtime": jsxRuntime,
-      "lucide-react": names(
-        "CheckIcon ChevronLeftIcon ClipboardIcon EditIcon LinkIcon PhoneIcon",
-      ),
+      "lucide-react": names("CheckIcon CopyIcon LinkIcon PencilIcon"),
       "react-router": { Link: box },
-      "~/core/components/ui/badge": { Badge: box },
-      "~/core/components/ui/button": { Button: box },
-      "~/core/components/ui/card": names(
-        "Card CardContent CardDescription CardHeader CardTitle",
-      ),
-      "~/core/components/ui/table": names(
-        "Table TableBody TableCell TableHead TableHeader TableRow",
-      ),
       "~/core/lib/supa-client.server": {},
+      "../../components/mobile-nav": { MobileNav: box },
+      "../../utils/students-format": studentsFormat,
       "../../../organizations/student-types": { studentTypeLabelMap },
       "../../../organizations/student-types.server": {},
       "../../components/student-invite-dialog": { default: box },

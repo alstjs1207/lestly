@@ -1,10 +1,17 @@
-import { ChevronLeft, Search } from "lucide-react";
-import { type ReactNode, useEffect, useState } from "react";
+import { Check, Repeat, Search, Trash2 } from "lucide-react";
+import {
+  type CSSProperties,
+  type ReactNode,
+  useEffect,
+  useRef,
+  useState,
+} from "react";
 import { Link, useFetcher } from "react-router";
 
 import {
   Dialog,
   DialogContent,
+  DialogDescription,
   DialogHeader,
   DialogTitle,
 } from "~/core/components/ui/dialog";
@@ -14,8 +21,12 @@ import {
   type AdminSession,
   type BoardMember,
   attHref,
+  classTone,
   clock,
+  teacherLabel,
 } from "../utils/session-board";
+import { MobileNav } from "./mobile-nav";
+import { md, mdw, seriesText } from "./schedule-move-format";
 
 type Student = {
   id: string;
@@ -24,6 +35,8 @@ type Student = {
   type: string;
   reason: string;
 };
+export type Scope = "single" | "future";
+
 export function SessionRoster({
   session: s,
   students,
@@ -34,6 +47,8 @@ export function SessionRoster({
   onBack,
   onAction,
   moving,
+  series,
+  onToast,
 }: {
   session: AdminSession;
   students: Student[];
@@ -43,11 +58,10 @@ export function SessionRoster({
   moving: boolean;
   onFull: () => void;
   onBack: () => void;
-  onAction: (
-    kind: "move" | "cancel",
-    m: BoardMember,
-    scope: "single" | "future",
-  ) => void;
+  onAction: (kind: "move" | "cancel", m: BoardMember, scope: Scope) => void;
+  /** Future bookings in each member's recurring series (from this session). */
+  series?: Record<number, number>;
+  onToast?: (message: string) => void;
 }) {
   const mobile = useIsMobile();
   const f = useFetcher<{ success?: boolean; error?: string }>();
@@ -55,21 +69,30 @@ export function SessionRoster({
     [search, setSearch] = useState(""),
     [member, setMember] = useState<BoardMember | null>(null);
   const [repeat, setRepeat] = useState(false),
-    [scope, setScope] = useState<"single" | "future">("single");
-  useEffect(() => {
-    if (f.data?.success) {
-      setMarked([]);
-      setRepeat(false);
-    }
-  }, [f.data]);
+    [scope, setScope] = useState<Scope>("single");
+  const [fresh, setFresh] = useState<string[]>([]);
+  const sent = useRef<{ ids: string[]; repeat: boolean } | null>(null);
   const weekday = "일월화수목금토"[new Date(s.date + "T12:00:00Z").getUTCDay()];
-  const date =
-    Number(s.date.slice(5, 7)) +
-    "/" +
-    Number(s.date.slice(8)) +
-    "(" +
-    weekday +
-    ")";
+  const date = mdw(s.date);
+  useEffect(() => {
+    if (f.state !== "idle" || !f.data?.success || !sent.current) return;
+    const { ids, repeat: weekly } = sent.current;
+    sent.current = null;
+    setMarked([]);
+    setRepeat(false);
+    setFresh(ids);
+    onToast?.(
+      ids.length +
+        "명 추가했어요 · " +
+        md(s.date) +
+        (weekly ? "부터 매주 " + weekday : " 한 번만"),
+    );
+  }, [f.state, f.data]);
+  useEffect(() => {
+    if (!fresh.length) return;
+    const t = setTimeout(() => setFresh([]), 4000);
+    return () => clearTimeout(t);
+  }, [fresh]);
   const booked = s.members.filter((m) => !m.cancelled),
     ids = new Set(booked.map((m) => m.studentId));
   const byId = new Map(students.map((student) => [student.id, student]));
@@ -81,117 +104,125 @@ export function SessionRoster({
       (!!digits && !!byId.get(id)?.phone.replace(/\D/g, "").includes(digits))
     );
   }
-  const remaining = students.filter(
-    (c) => !ids.has(c.id) && matches(c.name, c.id),
-  );
+  const remaining = students
+    .filter((c) => !ids.has(c.id) && matches(c.name, c.id))
+    .sort((a, b) => Number(!!a.reason) - Number(!!b.reason));
   const selected = marked.filter(
     (id) => !byId.get(id)?.reason && byId.has(id) && !ids.has(id),
   );
   const locked = s.start <= now || moving || f.state !== "idle";
   const pendingCount = selected.length;
   const remainingSeats = Math.max(0, s.remaining - pendingCount);
-  const memberActions = member && (
-    <>
-      <p>
-        {s.title} · {date} {clock(s.start)}
-      </p>
-      {member?.recurring && (
-        <fieldset className="scope-options">
-          <legend>적용 범위</legend>
-          {(["single", "future"] as const).map((value) => (
-            <label key={value}>
-              <input
-                type="radio"
-                name="scope"
-                checked={scope === value}
-                onChange={() => setScope(value)}
-              />
-              {value === "single" ? "이 회차만" : "이 회차와 이후 회차"}
-            </label>
-          ))}
-        </fieldset>
-      )}
-      <div className="flex gap-2">
-        {(["move", "cancel"] as const).map((kind) => (
-          <button
-            key={kind}
-            className="btn"
-            onClick={() => {
-              if (member) onAction(kind, member, scope);
-              setMember(null);
-            }}
-          >
-            {kind === "move"
-              ? mobile
-                ? "회차 옮기기"
-                : "예약 수정"
-              : "예약 취소"}
-          </button>
+  const seatsLeft = (n: number) => (n ? n + "자리 남음" : "정원 마감");
+  const visibleBooked = booked.filter((m) => matches(m.name, m.studentId));
+  const kind = (m: BoardMember) =>
+    m.recurring ? "매주 " + weekday + " 반복 예약" : "이번만 예약";
+  const count = member ? series?.[member.id] : undefined;
+  function pickMember(m: BoardMember) {
+    setMarked([]);
+    setScope("single");
+    setMember(member?.id === m.id ? null : m);
+  }
+  function toggle(id: string) {
+    setMember(null);
+    setMarked(
+      selected.includes(id)
+        ? selected.filter((v) => v !== id)
+        : [...selected, id],
+    );
+  }
+  function act(kindOf: "move" | "cancel") {
+    if (member) onAction(kindOf, member, member.recurring ? scope : "single");
+    setMember(null);
+  }
+  const scopeOptions = (variant: "web" | "sheet") =>
+    member?.recurring && (
+      <div
+        className={variant === "web" ? "opts" : "sheet-opts"}
+        role="radiogroup"
+        aria-label="적용 범위"
+      >
+        {(["single", "future"] as const).map((value) => (
+          <label key={value} className={"opt" + (scope === value ? " on" : "")}>
+            <input
+              type="radio"
+              className="sr-only"
+              name={"scope-" + variant}
+              checked={scope === value}
+              onChange={() => setScope(value)}
+            />
+            <span className="rd" aria-hidden="true" />
+            <div>
+              <b>{value === "single" ? "이 회차만" : "이후 회차까지"}</b>
+              <small>
+                {value === "single"
+                  ? md(s.date) + " 1건"
+                  : variant === "web"
+                    ? count != null
+                      ? count + "건"
+                      : md(s.date) + "부터"
+                    : seriesText(s.date, count) + " · 지난 회차는 그대로"}
+              </small>
+            </div>
+          </label>
         ))}
       </div>
+    );
+  const addHidden = (
+    <>
+      {fields}
+      <input type="hidden" name="inline" value="1" />
+      {selected.map((id) => (
+        <input key={id} type="hidden" name="student_ids" value={id} />
+      ))}
+      <input type="hidden" name="is_recurring" value={String(repeat)} />
     </>
   );
-  return (
-    <section className="wk-roster schedule-roster" aria-label="회차 명단">
-      {full && (
-        <div className="m-nav mobile-schedule">
-          <button
-            className="ab"
-            aria-label="일정으로 돌아가기"
-            onClick={() => {
-              setSearch("");
-              onBack();
-            }}
-          >
-            <ChevronLeft className="ic" />
-          </button>
-          회차 명단
-        </div>
-      )}
-      <header className="wr-head mobile-schedule">
-        <i className="dot water" />
-        <div className="mid">
-          <b>
-            {s.title} · {date} {clock(s.start)}
-          </b>
-          <small>
-            {s.teacher} · <b>{s.booked + pendingCount}</b>/{s.capacity} ·{" "}
-            {remainingSeats ? remainingSeats + "자리 남음" : "정원 마감"}
-          </small>
-        </div>
-        {!full && (
-          <button className="btn sm soft mobile-schedule" onClick={onFull}>
-            전체 보기
-          </button>
-        )}
-      </header>
-      <header className="web-schedule web-roster-head">
+  const onAddSubmit = () => {
+    sent.current = { ids: selected, repeat };
+  };
+  const repeatLabel = (value: boolean) =>
+    value ? "매주 " + weekday + "요일" : "한 번만";
+  const pct = (n: number) =>
+    Math.min(100, (100 * n) / Math.max(1, s.capacity)) + "%";
+
+  /* ---------------- Web panel (canvas .rpanel) ---------------- */
+  const web = (
+    <div className="sch-web rp-roster">
+      <header className="rp-head">
         <h3>{s.title}</h3>
-        <p>
-          {date} {clock(s.start)}–{clock(s.end)} · {s.teacher}
-        </p>
-        <div className="seat-total">
-          <b>{s.booked + pendingCount}</b>/{s.capacity}명{" "}
-          {pendingCount > 0 && <em>+{pendingCount}</em>}
-          <strong>{remainingSeats}자리 남음</strong>
+        <div className="meta tnum">
+          {date} {clock(s.start)}–{clock(s.end)} · {teacherLabel(s.teacher)}
         </div>
-        <div className="seat-track" aria-hidden="true">
+      </header>
+      <div className="cap tnum">
+        <div className="top">
+          <b>{s.booked + pendingCount}</b>
+          <small>/{s.capacity}명</small>
+          {pendingCount > 0 && <span className="delta">+{pendingCount}</span>}
+          <span className="left">{seatsLeft(remainingSeats)}</span>
+        </div>
+        <div
+          className="seats"
+          aria-hidden="true"
+          style={{ "--n": Math.min(s.capacity, 10) } as CSSProperties}
+        >
           {Array.from({ length: s.capacity }, (_, i) => (
             <i
               key={i}
               className={
                 i < s.capacity - s.remaining
-                  ? "occupied"
+                  ? "in"
                   : i < s.capacity - remainingSeats
-                    ? "pending"
+                    ? "add"
                     : ""
               }
             />
           ))}
         </div>
-      </header>
-      <label className={"roster-search " + (full ? "" : "web-schedule")}>
-        <Search className="ic sm" />
+      </div>
+      <label className="input full rp-search">
+        <Search className="ic sm" aria-hidden="true" />
         <input
           type="search"
           aria-label="이름 또는 전화번호"
@@ -200,81 +231,277 @@ export function SessionRoster({
           onChange={(e) => setSearch(e.target.value)}
         />
       </label>
-      <div className="stu-group">예약됨 {s.booked}명</div>
-      <div className="ngrid">
-        {booked
-          .filter((m) => matches(m.name, m.studentId))
-          .map((m) => (
+      <div className="ppl-sec">
+        <div className="ppl-h">
+          예약됨<span>{s.booked}명</span>
+        </div>
+        <div className="ppl">
+          {visibleBooked.map((m) => (
             <button
+              type="button"
               key={m.id}
+              className={
+                "pp in" +
+                (member?.id === m.id ? " focus" : "") +
+                (fresh.includes(m.studentId) ? " new" : "")
+              }
               aria-pressed={member?.id === m.id}
               disabled={locked}
-              onClick={() => {
-                setMarked([]);
-                setScope("single");
-                setMember(m);
-              }}
+              onClick={() => pickMember(m)}
             >
-              {m.name}
+              <b>{m.name}</b>
               <small>{m.recurring ? "매주 " + weekday : "이번만"}</small>
             </button>
           ))}
+        </div>
       </div>
-      <div className="stu-group">수강 중 · 예약 안 됨</div>
-      <div className="ngrid">
-        {remaining.map((c) => (
-          <button
-            key={c.id}
-            className={
-              "free " + (c.reason ? "dis" : selected.includes(c.id) ? "on" : "")
-            }
-            aria-pressed={selected.includes(c.id)}
-            disabled={
-              locked ||
-              !!c.reason ||
-              (!selected.includes(c.id) && selected.length >= s.remaining)
-            }
-            onClick={() => {
-              setMember(null);
-              setMarked(
-                selected.includes(c.id)
-                  ? selected.filter((id) => id !== c.id)
-                  : [...selected, c.id],
+      {member ? (
+        <div className="ppl-h ppl-cut">수강 중 · 예약 안 됨</div>
+      ) : (
+        <div className="ppl-sec">
+          <div className="ppl-h">수강 중 · 예약 안 됨</div>
+          <div className="ppl">
+            {remaining.map((c) => {
+              const on = selected.includes(c.id);
+              return (
+                <button
+                  type="button"
+                  key={c.id}
+                  className={"pp " + (c.reason ? "dis" : on ? "add" : "out")}
+                  aria-pressed={on}
+                  disabled={
+                    locked ||
+                    !!c.reason ||
+                    (!on && selected.length >= s.remaining)
+                  }
+                  onClick={() => toggle(c.id)}
+                >
+                  <span className="mk" aria-hidden="true">
+                    {on && <Check className="ic" />}
+                  </span>
+                  <b>{c.name}</b>
+                  <small>{on ? "추가 예정" : c.reason || c.type}</small>
+                </button>
               );
-            }}
-          >
-            {c.name}
-            <small>
-              {!mobile && selected.includes(c.id)
-                ? "추가 예정"
-                : c.reason || c.type}
-            </small>
-          </button>
-        ))}
-      </div>
-      {!remaining.length && (
-        <p className="hint">
-          {search ? "검색 결과가 없습니다." : "미예약 수강생이 없습니다."}
-        </p>
+            })}
+          </div>
+          {!remaining.length && (
+            <p className="hint">
+              {search ? "검색 결과가 없어요" : "예약 안 된 수강생이 없어요"}
+            </p>
+          )}
+        </div>
       )}
       {s.start <= now && (
-        <Link className="btn" to={attHref(s)}>
+        <Link className="btn rp-att" to={attHref(s)}>
           출결 처리
         </Link>
       )}
-      {selected.length > 0 && (
+      {selected.length > 0 && !mobile && (
+        <f.Form
+          className="rp-add"
+          method="post"
+          action="/api/admin/schedules/create"
+          onSubmit={onAddSubmit}
+        >
+          {addHidden}
+          <div className="fbar">
+            <span className="hint">반복</span>
+            {[false, true].map((value) => (
+              <button
+                type="button"
+                key={String(value)}
+                className={"chipf" + (repeat === value ? " on" : "")}
+                aria-pressed={repeat === value}
+                onClick={() => setRepeat(value)}
+              >
+                {repeatLabel(value)}
+              </button>
+            ))}
+          </div>
+          <div className="diffbar tnum">
+            <span>{selected.length}명 선택</span>
+            <span className="sp" />
+            <button
+              type="button"
+              className="btn sm"
+              onClick={() => setMarked([])}
+            >
+              선택 해제
+            </button>
+            <button
+              className="btn primary sm"
+              disabled={locked || selected.length > s.remaining}
+            >
+              {selected.length}명 추가
+            </button>
+          </div>
+        </f.Form>
+      )}
+      {member && !mobile && (
+        <section className="actbox" aria-label={member.name + " 예약 변경"}>
+          <div className="row-between">
+            <span className="who">
+              <b>{member.name}</b>{" "}
+              <span className="mut">· {kind(member)}</span>
+            </span>
+            <button
+              type="button"
+              className="hint"
+              onClick={() => setMember(null)}
+            >
+              선택 해제
+            </button>
+          </div>
+          {scopeOptions("web")}
+          <div className="btns">
+            <button type="button" className="btn" onClick={() => act("move")}>
+              예약 수정
+            </button>
+            <button
+              type="button"
+              className="btn danger"
+              onClick={() => act("cancel")}
+            >
+              예약 취소
+            </button>
+          </div>
+        </section>
+      )}
+      {f.data?.error && <p role="alert">{f.data.error}</p>}
+    </div>
+  );
+
+  /* ---------------- Mobile roster (canvas wk-roster / m-sch-roster) ---- */
+  const nameTile = (m: BoardMember) => (
+    <button
+      type="button"
+      key={m.id}
+      className={
+        (member?.id === m.id ? "on " : "") +
+        (fresh.includes(m.studentId) ? "new" : "")
+      }
+      aria-pressed={member?.id === m.id}
+      disabled={locked}
+      onClick={() => pickMember(m)}
+    >
+      {m.name}
+      <small>{m.recurring ? "매주 " + weekday : "이번만"}</small>
+    </button>
+  );
+  const shown = full ? s.booked + pendingCount : s.booked;
+  const mob = (
+    <div className="sch-m m-roster">
+      {full ? (
+        <>
+          <MobileNav
+            title="회차 명단"
+            backLabel="일정으로 돌아가기"
+            onBack={() => {
+              setSearch("");
+              onBack();
+            }}
+          />
+          <div className="m-title rs-title">
+            <h1>
+              <i className={"dot " + classTone(s.program)} />
+              {s.title}
+            </h1>
+            <p className="tnum">
+              {date} {clock(s.start)}–{clock(s.end)} ·{" "}
+              {teacherLabel(s.teacher)}
+            </p>
+            <div className="meter tnum">
+              <span
+                className={
+                  "bar" + (remainingSeats === 0 ? " full" : "")
+                }
+                style={
+                  {
+                    "--p": pct(s.capacity - remainingSeats),
+                  } as CSSProperties
+                }
+              />
+              <span className="cnt">
+                <b>{s.booked + pendingCount}</b>/{s.capacity}
+                {pendingCount > 0 && (
+                  <span className="plus"> +{pendingCount}</span>
+                )}{" "}
+                · {seatsLeft(remainingSeats)}
+              </span>
+            </div>
+          </div>
+          <label className="input rs-search">
+            <Search className="ic sm" aria-hidden="true" />
+            <input
+              type="search"
+              aria-label="이름 또는 전화번호"
+              placeholder="이름 또는 전화번호"
+              value={search}
+              onChange={(e) => setSearch(e.target.value)}
+            />
+          </label>
+        </>
+      ) : (
+        <header className="wr-head">
+          <i className={"dot " + classTone(s.program)} />
+          <div className="mid">
+            <b>
+              {s.title} · {date} {clock(s.start)}
+            </b>
+            <small className="tnum">
+              {teacherLabel(s.teacher)} · <b>{shown}</b>/{s.capacity} ·{" "}
+              {seatsLeft(s.remaining)}
+            </small>
+          </div>
+          <button type="button" className="btn sm soft" onClick={onFull}>
+            전체 보기
+          </button>
+        </header>
+      )}
+      <div className="stu-group">예약됨 {s.booked}명</div>
+      <div className="ngrid">{visibleBooked.map(nameTile)}</div>
+      <div className="stu-group">수강 중 · 예약 안 됨</div>
+      <div className="ngrid">
+        {remaining.map((c) => {
+          const on = selected.includes(c.id);
+          return (
+            <button
+              type="button"
+              key={c.id}
+              className={"free " + (c.reason ? "dis" : on ? "on" : "")}
+              aria-pressed={on}
+              disabled={
+                locked || !!c.reason || (!on && selected.length >= s.remaining)
+              }
+              onClick={() => toggle(c.id)}
+            >
+              {c.name}
+              <small>{c.reason || c.type}</small>
+            </button>
+          );
+        })}
+      </div>
+      {!remaining.length && (
+        <p className="hint">
+          {search ? "검색 결과가 없어요" : "예약 안 된 수강생이 없어요"}
+        </p>
+      )}
+      {s.start <= now && (
+        <Link className="btn rs-att" to={attHref(s)}>
+          출결 처리
+        </Link>
+      )}
+      {selected.length > 0 && mobile && (
         <f.Form
           className="roster-dock"
           method="post"
           action="/api/admin/schedules/create"
+          onSubmit={onAddSubmit}
         >
-          {fields}
-          <input type="hidden" name="inline" value="1" />
-          {selected.map((id) => (
-            <input key={id} type="hidden" name="student_ids" value={id} />
-          ))}
+          {addHidden}
           <div>
-            <b>반복</b>
+            <span className="stu-group">반복</span>
             <span className="seg">
               {[false, true].map((value) => (
                 <button
@@ -283,14 +510,17 @@ export function SessionRoster({
                   aria-pressed={repeat === value}
                   onClick={() => setRepeat(value)}
                 >
-                  {value ? "매주 " + weekday + "요일" : "한 번만"}
+                  {repeatLabel(value)}
                 </button>
               ))}
             </span>
           </div>
-          <input type="hidden" name="is_recurring" value={String(repeat)} />
           <div>
-            <button type="button" onClick={() => setMarked([])}>
+            <button
+              type="button"
+              className="link"
+              onClick={() => setMarked([])}
+            >
               {selected.length}명 선택 · 선택 해제
             </button>
             <button
@@ -302,30 +532,43 @@ export function SessionRoster({
           </div>
         </f.Form>
       )}
-      {f.data?.error && <p role="alert">{f.data.error}</p>}
-      {f.data?.success && <p role="status">저장했습니다.</p>}
-      {member && !mobile && (
-        <section className="web-member-actions">
-          <div>
-            <b>
-              {member.name} · {member.recurring ? "반복 예약" : "단건 예약"}
-            </b>
-            <button onClick={() => setMember(null)}>선택 해제</button>
-          </div>
-          {memberActions}
-        </section>
-      )}
+      {f.data?.error && mobile && <p role="alert">{f.data.error}</p>}
+    </div>
+  );
+
+  return (
+    <section className="wk-roster schedule-roster" aria-label="회차 명단">
+      {web}
+      {mob}
       <Dialog
         open={mobile && !!member}
         onOpenChange={(open) => {
           if (!open) setMember(null);
         }}
       >
-        <DialogContent className="schedule-sheet">
+        <DialogContent className="schedule-sheet scope-sheet">
           <DialogHeader>
-            <DialogTitle>{member?.name} · 예약 변경</DialogTitle>
+            <DialogTitle>{member?.name}</DialogTitle>
+            <DialogDescription className="tnum">
+              {date} {clock(s.start)}–{clock(s.end)} ·{" "}
+              {member && kind(member)}
+            </DialogDescription>
           </DialogHeader>
-          {memberActions}
+          {scopeOptions("sheet")}
+          <div className="acts">
+            <button type="button" className="btn" onClick={() => act("move")}>
+              <Repeat className="ic" aria-hidden="true" />
+              옮기기
+            </button>
+            <button
+              type="button"
+              className="btn danger"
+              onClick={() => act("cancel")}
+            >
+              <Trash2 className="ic" aria-hidden="true" />
+              예약 취소
+            </button>
+          </div>
         </DialogContent>
       </Dialog>
     </section>

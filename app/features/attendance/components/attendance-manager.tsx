@@ -2,12 +2,16 @@ import type { Route } from "../screens/+types/attendance";
 import type { action } from "../screens/attendance";
 
 import {
+  CalendarIcon,
+  CheckIcon,
   ChevronLeftIcon,
   ChevronRightIcon,
-  ClipboardCheckIcon,
   HistoryIcon,
+  InfoIcon,
+  SquareCheckIcon,
+  XIcon,
 } from "lucide-react";
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import {
   Link,
   useBlocker,
@@ -17,8 +21,6 @@ import {
 } from "react-router";
 import { toast } from "sonner";
 
-import { Badge } from "~/core/components/ui/badge";
-import { Button } from "~/core/components/ui/button";
 import {
   Dialog,
   DialogContent,
@@ -27,19 +29,33 @@ import {
   DialogHeader,
   DialogTitle,
 } from "~/core/components/ui/dialog";
-import { Input } from "~/core/components/ui/input";
-import { Label } from "~/core/components/ui/label";
 import { toKSTDateString } from "~/features/schedules/utils/kst";
-import {
-  formatLearningDate,
-  formatLearningTime,
-  scheduleHours,
-  scheduleTimeRange,
-} from "~/features/schedules/utils/learning-records";
 
 import { type AttendanceStatus, attendanceLabels } from "../lib/attendance";
+import {
+  attendanceShortLabels,
+  civilAddDays,
+  civilDateLabel,
+  civilLongLabel,
+  civilWeekStart,
+  civilWeekday,
+  kstMonthDay,
+  kstMonthDayWeekday,
+  kstStamp,
+  kstTime,
+  kstTimeRange,
+  shortStatus,
+} from "../lib/format";
 
-type Lesson = Route.ComponentProps["loaderData"]["schedules"][number];
+type LoaderData = Route.ComponentProps["loaderData"];
+type Lesson = LoaderData["schedules"][number];
+
+const SEG_VALUES = ["PRESENT", "ABSENT", "PENDING"] as const;
+const SEG_TONE: Record<AttendanceStatus, string> = {
+  PRESENT: "on-present",
+  ABSENT: "on-absent",
+  PENDING: "on-pending",
+};
 
 export default function AttendanceManager({
   loaderData,
@@ -55,7 +71,11 @@ function AttendanceEditor({
   page,
   totalCount,
   now,
-}: Route.ComponentProps["loaderData"]) {
+  // Decorations may be missing (older loader payloads / tests).
+  pendingCount = null,
+  pendingDays = [],
+  daysOff = [],
+}: LoaderData) {
   const fetcher = useFetcher<typeof action>();
   const historyFetcher = useFetcher<{
     events: {
@@ -103,7 +123,7 @@ function AttendanceEditor({
     if (fetcher.state === "idle" && fetcher.data?.success) {
       setDraft({});
       setConfirm(false);
-      toast.success("출결을 저장했습니다.");
+      toast.success("출결을 저장했어요.");
     }
   }, [fetcher.state, fetcher.data]);
   const started = (s: Lesson) =>
@@ -113,6 +133,19 @@ function AttendanceEditor({
   );
   const counts = { PENDING: 0, PRESENT: 0, ABSENT: 0 };
   schedules.forEach((s) => counts[status(s)]++);
+  const markPresent = (lessons: Lesson[]) =>
+    setDraft((current) => ({
+      ...current,
+      ...Object.fromEntries(
+        lessons.map((s) => [
+          s.schedule_id,
+          {
+            status: "PRESENT" as const,
+            version: current[s.schedule_id]?.version ?? s.attendance_version,
+          },
+        ]),
+      ),
+    }));
   const setStatus = (s: Lesson, value: AttendanceStatus) =>
     setDraft((current) => ({
       ...current,
@@ -129,15 +162,11 @@ function AttendanceEditor({
     );
     setParams(next);
   }
-  const moveDate = (offset: number) =>
-    changeParams({
-      date: toKSTDateString(
-        new Date(Date.parse(`${date}T00:00:00+09:00`) + offset * 86400000),
-      ),
-      page: null,
-      view: null,
-    });
-  const weekday = (new Date(date + "T12:00:00Z").getUTCDay() + 6) % 7;
+  const goDate = (value: string) =>
+    changeParams({ date: value, page: null, view: null });
+  const moveDate = (offset: number) => goDate(civilAddDays(date, offset));
+  const today = toKSTDateString(new Date(now));
+  const weekStart = civilWeekStart(date);
   const groups = new Map<string, Lesson[]>();
   schedules.forEach((s) => {
     const group = `${s.program_id}|${s.start_time}|${s.end_time}`;
@@ -147,307 +176,376 @@ function AttendanceEditor({
     (acc, s) => ({ ...acc, [status(s)]: acc[status(s)] + 1 }),
     { PENDING: 0, PRESENT: 0, ABSENT: 0 },
   );
+  const summaryText = [
+    `${changes.length}건 변경`,
+    summary.PRESENT ? `출석 ${summary.PRESENT}` : "",
+    summary.ABSENT ? `결석 취소 ${summary.ABSENT}` : "",
+    summary.PENDING ? `미확인 ${summary.PENDING}` : "",
+  ]
+    .filter(Boolean)
+    .join(" · ");
   const totalPages = Math.max(1, Math.ceil(totalCount / 50));
+  const pastPending =
+    pendingOnly && !params.has("session") ? totalCount : pendingCount;
+  const historyEvents = [...(historyFetcher.data?.events ?? [])].sort(
+    (a, b) => a.version - b.version,
+  );
+  const historyTitle = historyLesson
+    ? `${historyLesson.student?.name ?? "수강생"} · ${kstMonthDayWeekday(historyLesson.start_time)} ${kstTimeRange(historyLesson.start_time, historyLesson.end_time)} ${historyLesson.program?.title ?? "클래스 미지정"}`
+    : "";
 
   return (
-    <div className="attendance-page mx-auto max-w-5xl space-y-6">
-      <div className="attendance-heading">
-        <h1 className="flex items-center gap-2 text-xl font-bold md:text-2xl">
-          <ClipboardCheckIcon className="text-primary size-6" />
-          <span className="md:hidden">출결</span>
-          <span className="hidden md:inline">출결 관리</span>
+    <div className="att6" data-view={pendingOnly ? "pending" : "day"}>
+      <div className="att-head">
+        <h1>
+          <span className="att-m">출결</span>
+          <span className="att-w">출결 관리</span>
         </h1>
-        <Button
-          variant="outline"
-          className="min-h-11"
+        <button
+          type="button"
+          className="btn soft att-bulk"
           disabled={busy || pending.length === 0}
-          onClick={() =>
-            setDraft((current) => ({
-              ...current,
-              ...Object.fromEntries(
-                pending.map((s) => [
-                  s.schedule_id,
-                  {
-                    status: "PRESENT",
-                    version:
-                      current[s.schedule_id]?.version ?? s.attendance_version,
-                  },
-                ]),
-              ),
-            }))
-          }
+          onClick={() => markPresent(pending)}
         >
           미확인 {pending.length}건 모두 출석
-        </Button>
-        <p className="text-muted-foreground mt-1 text-sm">
-          지난 수업도 출결을 입력할 수 있습니다. 결석자는 해당 예약만 취소하며
-          기록은 남습니다.
-        </p>
+        </button>
       </div>
-      <div className="flex flex-wrap items-end justify-between gap-4">
-        <div className="space-y-2">
-          <Label htmlFor="attendance-date">수업 날짜</Label>
-          <div className="flex flex-wrap items-center gap-2">
-            <Button
-              variant="outline"
-              size="icon"
-              className="size-11 shrink-0"
+
+      {/* Web filter bar */}
+      <div className="fbar att-w">
+        {pendingOnly ? (
+          <>
+            <button
+              type="button"
+              className="btn sm att-chev"
+              aria-label="이전 날짜"
+              disabled
+            >
+              <ChevronLeftIcon />
+            </button>
+            <PickDate
+              date={date}
+              disabled={busy}
+              onPick={goDate}
+              className="input att-pick att-pick-off"
+              label="날짜로 보기"
+            >
+              <CalendarIcon />
+              날짜로 보기
+            </PickDate>
+          </>
+        ) : (
+          <>
+            <button
+              type="button"
+              className="btn sm att-chev"
               aria-label="이전 날짜"
               disabled={busy || date <= "2000-01-01"}
               onClick={() => moveDate(-1)}
             >
               <ChevronLeftIcon />
-            </Button>
-            <Input
-              id="attendance-date"
-              type="date"
-              className="h-11 w-40"
-              value={date}
-              min="2000-01-01"
-              max="2100-12-31"
+            </button>
+            <PickDate
+              date={date}
               disabled={busy}
-              onChange={(e) => {
-                if (e.target.value)
-                  changeParams({
-                    date: e.target.value,
-                    page: null,
-                    view: null,
-                  });
-              }}
-            />
-            <Button
-              variant="outline"
-              size="icon"
-              className="size-11 shrink-0"
+              onPick={goDate}
+              className="input val att-pick tnum"
+              label={`수업 날짜 ${civilDateLabel(date)}, 날짜 선택`}
+            >
+              <CalendarIcon />
+              {civilDateLabel(date)}
+            </PickDate>
+            <button
+              type="button"
+              className="btn sm att-chev"
               aria-label="다음 날짜"
               disabled={busy || date >= "2100-12-31"}
               onClick={() => moveDate(1)}
             >
               <ChevronRightIcon />
-            </Button>
-            <Button
-              variant="ghost"
-              className="min-h-11"
+            </button>
+            <button
+              type="button"
+              className="btn sm"
               disabled={busy}
-              onClick={() =>
-                changeParams({
-                  date: toKSTDateString(new Date()),
-                  view: null,
-                  page: null,
-                })
-              }
+              onClick={() => goDate(today)}
             >
               오늘
-            </Button>
-          </div>
-        </div>
-        <Button
-          variant={pendingOnly ? "default" : "outline"}
-          className="min-h-11"
+            </button>
+          </>
+        )}
+        <span className="att-sp" />
+        {params.has("session") && (
+          <button
+            type="button"
+            className="chipf"
+            disabled={busy}
+            onClick={() => changeParams({ session: null, page: null })}
+          >
+            이 날짜의 전체 회차
+          </button>
+        )}
+        <button
+          type="button"
+          className={`chipf ${pendingOnly ? "on" : ""}`}
           aria-pressed={pendingOnly}
           disabled={busy}
           onClick={() =>
             changeParams({ view: pendingOnly ? null : "pending", page: null })
           }
         >
+          {pendingOnly && <CheckIcon />}
           지난 미확인 모아보기
-        </Button>
-      </div>
-      {!pendingOnly && (
-        <div className="six-att-week" aria-label="이번 주 날짜 선택">
-          {Array.from("월화수목금토일", (day, i) => {
-            const d = toKSTDateString(
-              new Date(
-                Date.parse(date + "T00:00:00+09:00") + (i - weekday) * 86400000,
-              ),
-            );
-            return (
-              <button
-                key={day}
-                type="button"
-                aria-label={d}
-                aria-pressed={d === date}
-                onClick={() =>
-                  changeParams({ date: d, page: null, view: null })
-                }
-              >
-                <small>{day}</small>
-                <b>{+d.slice(-2)}</b>
-              </button>
-            );
-          })}
-        </div>
-      )}
-      {params.has("session") && (
-        <button
-          className="btn"
-          onClick={() => changeParams({ session: null, page: null })}
-        >
-          이 날짜의 전체 회차
         </button>
-      )}
-      <div className="space-y-2 border-y py-3">
-        <div
-          className="flex flex-wrap gap-x-6 gap-y-2 text-sm"
-          aria-live="polite"
-        >
-          <span>
-            {pendingOnly ? "미확인 예약" : "예약"} 총{" "}
-            <strong>{totalCount}건</strong>
-          </span>
-          <span>출석 {counts.PRESENT}</span>
-          <span>결석 {counts.ABSENT}</span>
-          <span>미확인 {counts.PENDING}</span>
-        </div>
-        <p className="text-muted-foreground text-xs">
-          {pendingOnly
-            ? "수강 중인 수강생의 시작된 수업 중 미확인 예약만 오래된 순으로 표시합니다. "
-            : ""}
-          {totalCount > 50
-            ? "출결 상태와 일괄 처리는 현재 페이지 최대 50건 기준입니다. "
-            : ""}
-          출석으로 확인하고 종료된 수업만 참여 횟수·학습 시간에 반영됩니다.
-        </p>
       </div>
+
+      {/* Mobile date block */}
+      {!pendingOnly && (
+        <div className="att-date att-m tnum">
+          <div className="att-date-row">
+            <div className="att-date-t">
+              <b>{civilLongLabel(date)}</b>
+              {date === today ? (
+                <span className="badge-today">오늘</span>
+              ) : (
+                <button
+                  type="button"
+                  className="badge-today att-to-today"
+                  disabled={busy}
+                  onClick={() => goDate(today)}
+                >
+                  오늘로
+                </button>
+              )}
+            </div>
+            <div className="att-ab">
+              <button
+                type="button"
+                className="ab"
+                aria-label="이전 날짜"
+                disabled={busy || date <= "2000-01-01"}
+                onClick={() => moveDate(-1)}
+              >
+                <ChevronLeftIcon />
+              </button>
+              <button
+                type="button"
+                className="ab"
+                aria-label="다음 날짜"
+                disabled={busy || date >= "2100-12-31"}
+                onClick={() => moveDate(1)}
+              >
+                <ChevronRightIcon />
+              </button>
+              <PickDate
+                date={date}
+                disabled={busy}
+                onPick={goDate}
+                className="ab"
+                label="날짜 선택"
+              >
+                <CalendarIcon />
+              </PickDate>
+            </div>
+          </div>
+          <div className="att-week" role="group" aria-label="이번 주 날짜 선택">
+            {Array.from("월화수목금토일", (day, i) => {
+              const d = civilAddDays(weekStart, i);
+              const off = daysOff.includes(civilWeekday(d));
+              const pend = pendingDays.includes(d);
+              const cls = [
+                d < today && "past",
+                d === today && "today",
+                d === date && "sel",
+                off && "off",
+                pend && "pend",
+              ]
+                .filter(Boolean)
+                .join(" ");
+              return (
+                <button
+                  key={day}
+                  type="button"
+                  className={cls}
+                  aria-label={`${civilLongLabel(d)}${off ? " · 휴무" : ""}${pend ? " · 미확인 있음" : ""}`}
+                  aria-pressed={d === date}
+                  disabled={busy}
+                  onClick={() => goDate(d)}
+                >
+                  <small>{day}</small>
+                  <b>{+d.slice(-2)}</b>
+                  <i />
+                </button>
+              );
+            })}
+          </div>
+        </div>
+      )}
+
+      {/* Mobile view chips */}
+      <div className="m-chips att-m">
+        <button
+          type="button"
+          className={`chipf ${!pendingOnly ? "on" : ""}`}
+          aria-pressed={!pendingOnly}
+          disabled={busy}
+          onClick={() => changeParams({ view: null, page: null })}
+        >
+          날짜별
+        </button>
+        <button
+          type="button"
+          className={`chipf ${pendingOnly ? "on" : ""}`}
+          aria-pressed={pendingOnly}
+          disabled={busy}
+          onClick={() => changeParams({ view: "pending", page: null })}
+        >
+          지난 미확인
+          {pastPending !== null && <b>{pastPending}</b>}
+        </button>
+        {params.has("session") && (
+          <button
+            type="button"
+            className="chipf"
+            disabled={busy}
+            onClick={() => changeParams({ session: null, page: null })}
+          >
+            전체 회차
+          </button>
+        )}
+      </div>
+
+      {pendingOnly ? (
+        <>
+          <div className="a-strip tnum att-w" aria-live="polite">
+            <span>
+              미확인 예약 <b>{totalCount}</b>건
+            </span>
+            <div className="end">
+              <span className="hint">오래된 순</span>
+            </div>
+          </div>
+          <p className="hint att-m">수강 중 · 시작된 수업 · 오래된 순</p>
+        </>
+      ) : (
+        <div className="a-strip tnum" aria-live="polite">
+          <span>
+            예약<span className="att-w"> 총</span> <b>{totalCount}</b>
+            <span className="att-w">건</span>
+          </span>
+          <span>
+            출석 <b>{counts.PRESENT}</b>
+          </span>
+          <span>
+            결석 <b>{counts.ABSENT}</b>
+          </span>
+          <span className="warn">
+            미확인 <b>{counts.PENDING}</b>
+          </span>
+        </div>
+      )}
+      {totalCount > 50 && (
+        <p className="hint">
+          <InfoIcon />
+          출결 상태와 일괄 처리는 현재 페이지 최대 50건 기준이에요.
+        </p>
+      )}
+
       {schedules.length === 0 ? (
-        <div className="rounded-xl border border-dashed px-4 py-12 text-center">
+        <div className="att-empty">
           <p>
             {pendingOnly
               ? "수강 중인 수강생의 미확인 수업이 없습니다."
               : "이 날짜에 등록된 예약이 없습니다."}
           </p>
           {page > 1 && (
-            <Button variant="link" onClick={() => changeParams({ page: "1" })}>
+            <button
+              type="button"
+              className="link"
+              onClick={() => changeParams({ page: "1" })}
+            >
               첫 페이지로 이동
-            </Button>
+            </button>
           )}
         </div>
       ) : (
-        <div className="space-y-5">
-          {[...groups].map(([group, lessons]) => (
+        [...groups].map(([group, lessons]) => {
+          const first = lessons[0];
+          const title = first.program?.title ?? "클래스 미지정";
+          const day = pendingOnly
+            ? `${kstMonthDayWeekday(first.start_time)} `
+            : "";
+          const groupPending = lessons.filter(
+            (s) => started(s) && status(s) === "PENDING",
+          );
+          return (
             <section
               key={group}
-              aria-label={`${group} 출결`}
-              className="space-y-2"
+              className="att-group"
+              aria-label={`${day}${kstTimeRange(first.start_time, first.end_time)} ${title} 출결`}
             >
-              <h2 className="text-sm font-semibold">
-                {lessons[0].program?.title ?? "클래스 미지정"} ·{" "}
-                {formatLearningDate(lessons[0].start_time, true)} ·{" "}
-                {formatLearningTime(lessons[0].start_time)}{" "}
-                <span className="text-muted-foreground font-normal">
-                  {lessons.length}건
-                </span>
-                {lessons.some((s) => started(s) && status(s) === "PENDING") && (
+              <div className="att-group-h">
+                <h2>
+                  <span className="att-w">
+                    {day}
+                    {kstTimeRange(first.start_time, first.end_time)} · {title}
+                  </span>
+                  <span className="att-m">
+                    {day}
+                    {kstTime(first.start_time)} {title}
+                  </span>{" "}
+                  <span className="mut">· {lessons.length}건</span>
+                </h2>
+                {lessons.some(started) && (
                   <button
                     type="button"
-                    className="six-session-all"
-                    onClick={() => {
-                      setDraft((prev) => ({
-                        ...prev,
-                        ...Object.fromEntries(
-                          lessons
-                            .filter(
-                              (s) => started(s) && status(s) === "PENDING",
-                            )
-                            .map((s) => [
-                              s.schedule_id,
-                              {
-                                status: "PRESENT" as const,
-                                version:
-                                  prev[s.schedule_id]?.version ??
-                                  s.attendance_version,
-                              },
-                            ]),
-                        ),
-                      }));
-                    }}
+                    className="btn sm att-all"
+                    disabled={busy}
+                    // Shown for every started session (design); nothing to do
+                    // when no started booking is still 미확인.
+                    aria-disabled={groupPending.length === 0}
+                    onClick={() =>
+                      groupPending.length && markPresent(groupPending)
+                    }
                   >
+                    <SquareCheckIcon />
                     {totalPages > 1
-                      ? "이 페이지의 회차 미확인 모두 출석"
-                      : "이 회차 미확인 모두 출석"}
+                      ? "이 페이지의 회차 모두 출석"
+                      : "이 회차 모두 출석"}
                   </button>
                 )}
-              </h2>
-              <div className="six-att-grid">
+              </div>
+              <div className="att-grid">
                 {lessons.map((s) => {
                   const current = status(s),
                     editable = started(s),
                     changed =
                       draft[s.schedule_id] !== undefined &&
                       current !== s.attendance_status;
+                  const name = s.student?.name ?? "수강생";
                   return (
                     <div
                       key={s.schedule_id}
-                      className={`six-att-card ${changed ? "changed" : ""} ${!editable ? "locked" : ""}`}
+                      className={`att-card ${changed ? "sel" : ""} ${!editable ? "dim" : ""}`}
                     >
-                      <div className="flex flex-wrap items-start justify-between gap-3">
-                        <div className="min-w-0">
-                          <Link
-                            to={`/admin/students/${s.student_id}`}
-                            className="font-semibold hover:underline"
-                          >
-                            {s.student?.name ?? "수강생"}
-                          </Link>
-                          <p className="text-muted-foreground mt-0.5 text-xs break-words">
-                            {s.program?.title ?? "클래스 미지정"}
-                            {s.program?.instructor?.name
-                              ? ` · ${s.program.instructor.name}`
-                              : ""}
-                          </p>
-                          <p className="text-muted-foreground text-xs">
-                            {scheduleTimeRange(s)} · {scheduleHours(s)}시간
-                          </p>
-                        </div>
-                        <Badge
-                          variant={
-                            current === "ABSENT"
-                              ? "destructive"
-                              : current === "PRESENT"
-                                ? "default"
-                                : "secondary"
-                          }
+                      <div className="ac-h">
+                        <Link
+                          to={`/admin/students/${s.student_id}`}
+                          className="att-name"
                         >
-                          {current === "ABSENT" && changed
-                            ? "결석 · 취소 예정"
-                            : attendanceLabels[current]}
-                        </Badge>
-                      </div>
-                      <div className="flex flex-wrap items-center justify-between gap-2">
-                        <div
-                          role="group"
-                          aria-label={`${s.student?.name ?? "수강생"} ${s.schedule_id} 출결`}
-                          className="flex flex-wrap gap-1.5"
-                        >
-                          {(["PRESENT", "ABSENT", "PENDING"] as const).map(
-                            (value) => (
-                              <Button
-                                key={value}
-                                type="button"
-                                size="sm"
-                                className="min-h-11"
-                                variant={
-                                  current === value
-                                    ? value === "ABSENT"
-                                      ? "destructive"
-                                      : "default"
-                                    : "outline"
-                                }
-                                aria-pressed={current === value}
-                                disabled={busy || !editable}
-                                onClick={() => setStatus(s, value)}
-                              >
-                                {value === "ABSENT"
-                                  ? "결석"
-                                  : attendanceLabels[value]}
-                              </Button>
-                            ),
-                          )}
-                        </div>
-                        {s.attendance_updated_at && (
-                          <Button
-                            variant="ghost"
-                            size="sm"
-                            className="min-h-11"
+                          {name}
+                        </Link>
+                        {changed && current === "ABSENT" ? (
+                          <span className="st warn att-tag-cancel">
+                            저장하면 예약 취소
+                          </span>
+                        ) : !editable ? (
+                          <span className="att-tag">시작 전</span>
+                        ) : s.attendance_updated_at ? (
+                          <button
+                            type="button"
+                            className="link att-hist"
+                            aria-label={`${name} 출결 변경 이력`}
                             disabled={busy}
                             onClick={() => {
                               setHistoryLesson(s);
@@ -456,63 +554,72 @@ function AttendanceEditor({
                               );
                             }}
                           >
-                            <HistoryIcon className="mr-1 size-4" />
+                            <HistoryIcon />
                             이력
-                          </Button>
-                        )}
+                          </button>
+                        ) : null}
                       </div>
-                      {!editable && (
-                        <p className="text-muted-foreground text-xs">
-                          수업 시작 후 체크할 수 있습니다.
-                        </p>
-                      )}
-                      {s.attendance_updated_at && (
-                        <p className="text-muted-foreground text-xs">
-                          최근 처리{" "}
-                          {new Date(s.attendance_updated_at).toLocaleString(
-                            "ko-KR",
-                            { timeZone: "Asia/Seoul" },
-                          )}
-                        </p>
-                      )}
+                      <div
+                        role="group"
+                        aria-label={`${name} ${s.schedule_id} 출결`}
+                        className={`seg ${!editable ? "off" : ""}`}
+                      >
+                        {SEG_VALUES.map((value) => (
+                          <button
+                            key={value}
+                            type="button"
+                            className={current === value ? SEG_TONE[value] : ""}
+                            aria-pressed={current === value}
+                            disabled={busy || !editable}
+                            onClick={() => setStatus(s, value)}
+                          >
+                            {attendanceShortLabels[value]}
+                          </button>
+                        ))}
+                      </div>
                     </div>
                   );
                 })}
               </div>
             </section>
-          ))}
-        </div>
+          );
+        })
+      )}
+      {pendingOnly && schedules.length > 0 && (
+        <p className="hint att-m att-foot">
+          <InfoIcon />
+          미확인은 자동 결석되지 않아요
+        </p>
       )}
       {totalPages > 1 && (
-        <div className="flex items-center justify-center gap-3">
-          <Button
-            variant="outline"
+        <div className="att-pager">
+          <button
+            type="button"
+            className="btn sm"
             disabled={busy || page <= 1}
             onClick={() => changeParams({ page: String(page - 1) })}
           >
             이전
-          </Button>
-          <span className="text-sm">
+          </button>
+          <span className="tnum">
             {page} / {totalPages}
           </span>
-          <Button
-            variant="outline"
+          <button
+            type="button"
+            className="btn sm"
             disabled={busy || page >= totalPages}
             onClick={() => changeParams({ page: String(page + 1) })}
           >
             다음
-          </Button>
+          </button>
         </div>
       )}
       {fetcher.data && !fetcher.data.success && (
-        <div
-          className="text-destructive border-destructive/30 rounded-lg border p-3"
-          role="alert"
-        >
-          <p className="text-sm">{fetcher.data.error}</p>
-          <Button
-            variant="outline"
-            className="mt-2 min-h-11"
+        <div className="badbox att-error" role="alert">
+          <p>{fetcher.data.error}</p>
+          <button
+            type="button"
+            className="btn sm"
             disabled={busy || revalidator.state !== "idle"}
             onClick={() => {
               setDraft({});
@@ -521,90 +628,116 @@ function AttendanceEditor({
             }}
           >
             최신 명단 불러오기
-          </Button>
+          </button>
         </div>
       )}
-      <div
-        data-changed={changes.length > 0}
-        className="attendance-save bg-background flex flex-wrap items-center justify-between gap-3 rounded-xl border p-4 shadow-sm md:sticky md:bottom-3 md:z-20"
-      >
-        <div>
-          <p className="text-sm font-medium">
-            {changes.length
-              ? `${changes.length}건 변경 · 출석 ${summary.PRESENT} · 결석 취소 ${summary.ABSENT} · 미확인 ${summary.PENDING}`
-              : "출결을 체크해 주세요"}
-          </p>
-          <p className="text-muted-foreground mt-1 text-xs">
-            다른 날짜의 반복 예약은 유지됩니다.
-          </p>
-        </div>
-        <div className="flex flex-wrap gap-2">
-          {changes.length > 0 && (
-            <Button
-              variant="outline"
-              className="min-h-11"
+      {changes.length > 0 && (
+        <>
+          <div className="bulkbar att-w">
+            <span>{summaryText}</span>
+            <span className="sp" />
+            <button
+              type="button"
+              className="btn"
               disabled={busy}
               onClick={() => setDraft({})}
             >
               변경 취소
-            </Button>
-          )}
-          <Button
-            className="min-h-11"
-            disabled={busy || changes.length === 0}
-            onClick={() => setConfirm(true)}
-          >
-            {busy ? "저장 중…" : "저장 내용 확인"}
-          </Button>
-        </div>
-      </div>
+            </button>
+            <button
+              type="button"
+              className="btn primary"
+              disabled={busy}
+              onClick={() => setConfirm(true)}
+            >
+              {busy ? "저장 중…" : "저장 내용 확인"}
+            </button>
+          </div>
+          <div className="m-dock att-m">
+            <div className="sum">
+              <b className="tnum">{summaryText}</b>
+              <span>다른 날짜의 반복 예약은 유지돼요</span>
+            </div>
+            <button
+              type="button"
+              className="btn primary"
+              disabled={busy}
+              onClick={() => setConfirm(true)}
+            >
+              {busy ? "저장 중…" : "저장 내용 확인"}
+            </button>
+          </div>
+        </>
+      )}
       <Dialog
         open={confirm}
         onOpenChange={(open) => {
           if (!busy) setConfirm(open);
         }}
       >
-        <DialogContent>
+        <DialogContent className="admin-sheet att-dialog">
           <DialogHeader>
             <DialogTitle>출결과 예약 취소를 저장할까요?</DialogTitle>
-            <DialogDescription>
-              결석자의 해당 예약만 취소합니다. 과거 예약 정보와 변경 이력은
-              보존됩니다.
-            </DialogDescription>
+            <DialogDescription>{changes.length}건이 바뀌어요</DialogDescription>
           </DialogHeader>
-          <div className="max-h-72 space-y-2 overflow-y-auto text-sm">
+          <div
+            className="tbl att-w att-confirm-tbl"
+            style={{ "--cols": "1fr 1.2fr 1fr" } as React.CSSProperties}
+          >
+            <div className="tr th">
+              <span>수강생</span>
+              <span>회차</span>
+              <span>변경</span>
+            </div>
             {changes.map((s) => (
-              <div
-                key={s.schedule_id}
-                className="flex flex-wrap justify-between gap-2 border-b py-2"
-              >
-                <span>
-                  {s.student?.name ?? "수강생"} ·{" "}
-                  {formatLearningDate(s.start_time)}{" "}
-                  {formatLearningTime(s.start_time)}
+              <div key={s.schedule_id} className="tr">
+                <span>{s.student?.name ?? "수강생"}</span>
+                <span className="tnum">
+                  {kstMonthDay(s.start_time)} {kstTime(s.start_time)}{" "}
+                  {s.program?.title ?? "클래스 미지정"}
                 </span>
-                <span>{attendanceLabels[status(s)]}</span>
+                <span>
+                  <ChangeLabel from={s.attendance_status} to={status(s)} />
+                </span>
               </div>
             ))}
           </div>
-          <p className="text-muted-foreground text-sm">
-            변경하지 않은 예약은 그대로 유지됩니다. 결석을 출석·미확인으로
-            정정하면 해당 예약이 복구됩니다.
+          <div className="att-m att-confirm-list">
+            {changes.map((s) => (
+              <div key={s.schedule_id} className="rec-info">
+                <span>
+                  {s.student?.name ?? "수강생"} · {kstMonthDay(s.start_time)}{" "}
+                  {kstTime(s.start_time)} {s.program?.title ?? "클래스 미지정"}{" "}
+                  · <ChangeLabel from={s.attendance_status} to={status(s)} />
+                </span>
+              </div>
+            ))}
+          </div>
+          <div className="infobox att-w">
+            <InfoIcon />
+            결석을 출석·미확인으로 정정하면 예약이 복구돼요.
+          </div>
+          <p className="hint att-m">
+            <InfoIcon />
+            결석을 출석·미확인으로 정정하면 예약이 복구돼요
           </p>
           {fetcher.data && !fetcher.data.success && (
-            <p className="text-destructive text-sm" role="alert">
+            <p className="errm" role="alert">
               {fetcher.data.error}
             </p>
           )}
           <DialogFooter>
-            <Button
-              variant="outline"
+            <button
+              type="button"
+              className="btn"
               disabled={busy}
               onClick={() => setConfirm(false)}
             >
               다시 확인
-            </Button>
-            <Button
+            </button>
+            <button
+              type="button"
+              className="btn primary"
               disabled={busy}
               onClick={() =>
                 fetcher.submit(
@@ -618,7 +751,7 @@ function AttendanceEditor({
               }
             >
               {busy ? "저장 중…" : "확인 후 저장"}
-            </Button>
+            </button>
           </DialogFooter>
         </DialogContent>
       </Dialog>
@@ -628,46 +761,75 @@ function AttendanceEditor({
           if (!open) setHistoryLesson(null);
         }}
       >
-        <DialogContent>
-          <DialogHeader>
-            <DialogTitle>출결 변경 이력</DialogTitle>
-            <DialogDescription>
-              {historyLesson?.student?.name} ·{" "}
-              {historyLesson &&
-                formatLearningDate(historyLesson.start_time, true)}{" "}
-              수업
-            </DialogDescription>
-          </DialogHeader>
-          <div className="max-h-80 space-y-3 overflow-y-auto text-sm">
-            {historyFetcher.state !== "idle" ? (
-              <p role="status">이력을 불러오는 중…</p>
-            ) : historyFetcher.data?.error ? (
-              <p role="alert">{historyFetcher.data.error}</p>
-            ) : historyFetcher.data?.events.length ? (
-              historyFetcher.data.events.map((event) => (
-                <div key={event.event_id} className="space-y-1 border-b pb-3">
-                  <p>
-                    {
-                      attendanceLabels[
-                        event.previous_status as AttendanceStatus
-                      ]
-                    }{" "}
-                    → {attendanceLabels[event.status as AttendanceStatus]}
-                  </p>
-                  <p className="text-muted-foreground text-xs">
-                    {event.actor_name || "관리자"} ·{" "}
-                    {new Date(event.recorded_at).toLocaleString("ko-KR", {
-                      timeZone: "Asia/Seoul",
-                    })}
-                  </p>
-                </div>
-              ))
-            ) : (
-              <p>기록된 변경 이력이 없습니다.</p>
-            )}
+        <DialogContent className="admin-sheet att-dialog att-history">
+          <div className="att-dialog-head">
+            <DialogHeader>
+              <DialogTitle>출결 변경 이력</DialogTitle>
+              <DialogDescription className="tnum">{historyTitle}</DialogDescription>
+            </DialogHeader>
+            <button
+              type="button"
+              className="att-x att-w"
+              aria-label="닫기"
+              onClick={() => setHistoryLesson(null)}
+            >
+              <XIcon />
+            </button>
           </div>
+          {historyFetcher.state !== "idle" ? (
+            <p className="hint" role="status">
+              이력을 불러오는 중…
+            </p>
+          ) : historyFetcher.data?.error ? (
+            <p className="errm" role="alert">
+              {historyFetcher.data.error}
+            </p>
+          ) : historyEvents.length ? (
+            <>
+              <div
+                className="tbl att-w"
+                style={
+                  { "--cols": "1fr 1fr 0.8fr 1fr" } as React.CSSProperties
+                }
+              >
+                <div className="tr th">
+                  <span>이전</span>
+                  <span>이후</span>
+                  <span>처리자</span>
+                  <span>시각</span>
+                </div>
+                {historyEvents.map((event) => (
+                  <div key={event.event_id} className="tr">
+                    <span>{shortStatus(event.previous_status)}</span>
+                    <span>{shortStatus(event.status)}</span>
+                    <span>{event.actor_name || "관리자"}</span>
+                    <span className="tnum">{kstStamp(event.recorded_at)}</span>
+                  </div>
+                ))}
+              </div>
+              <div className="att-m att-confirm-list">
+                {historyEvents.map((event) => (
+                  <div key={event.event_id} className="rec-info tnum">
+                    <HistoryIcon />
+                    {shortStatus(event.previous_status)} →{" "}
+                    {shortStatus(event.status)} ·{" "}
+                    {event.actor_name || "관리자"} ·{" "}
+                    {kstStamp(event.recorded_at)}
+                  </div>
+                ))}
+              </div>
+            </>
+          ) : (
+            <p className="hint">기록된 변경 이력이 없습니다.</p>
+          )}
           <DialogFooter>
-            <Button onClick={() => setHistoryLesson(null)}>확인</Button>
+            <button
+              type="button"
+              className="btn"
+              onClick={() => setHistoryLesson(null)}
+            >
+              닫기
+            </button>
           </DialogFooter>
         </DialogContent>
       </Dialog>
@@ -677,28 +839,99 @@ function AttendanceEditor({
           if (!open && blocker.state === "blocked") blocker.reset();
         }}
       >
-        <DialogContent>
+        <DialogContent className="admin-sheet att-dialog">
           <DialogHeader>
             <DialogTitle>저장하지 않은 출결이 있습니다</DialogTitle>
             <DialogDescription>
-              이동하면 현재 체크한 변경 사항이 사라집니다.
+              이동하면 체크한 변경 사항이 사라져요.
             </DialogDescription>
           </DialogHeader>
           <DialogFooter>
-            <Button
-              variant="outline"
+            <button
+              type="button"
+              className="btn"
               onClick={() => blocker.state === "blocked" && blocker.reset()}
             >
               계속 체크
-            </Button>
-            <Button
+            </button>
+            <button
+              type="button"
+              className="btn primary"
               onClick={() => blocker.state === "blocked" && blocker.proceed()}
             >
               변경 취소 후 이동
-            </Button>
+            </button>
           </DialogFooter>
         </DialogContent>
       </Dialog>
     </div>
+  );
+}
+
+/** A button that opens the native date picker of a visually hidden input. */
+function PickDate({
+  date,
+  disabled,
+  onPick,
+  className,
+  label,
+  children,
+}: {
+  date: string;
+  disabled: boolean;
+  onPick: (date: string) => void;
+  className: string;
+  label: string;
+  children: React.ReactNode;
+}) {
+  const input = useRef<HTMLInputElement>(null);
+  return (
+    <span className="att-pickwrap">
+      <button
+        type="button"
+        className={className}
+        aria-label={label}
+        disabled={disabled}
+        onClick={() => {
+          const el = input.current;
+          if (!el) return;
+          try {
+            el.showPicker();
+          } catch {
+            el.focus();
+            el.click();
+          }
+        }}
+      >
+        {children}
+      </button>
+      <input
+        ref={input}
+        type="date"
+        className="att-native"
+        aria-hidden="true"
+        tabIndex={-1}
+        value={date}
+        min="2000-01-01"
+        max="2100-12-31"
+        disabled={disabled}
+        onChange={(e) => {
+          if (e.target.value && e.target.value !== date) onPick(e.target.value);
+        }}
+      />
+    </span>
+  );
+}
+
+function ChangeLabel({ from, to }: { from: string; to: AttendanceStatus }) {
+  return (
+    <>
+      {shortStatus(from)} →{" "}
+      {to === "ABSENT" ? (
+        <b className="att-cancel">{attendanceLabels.ABSENT}</b>
+      ) : (
+        attendanceShortLabels[to]
+      )}
+    </>
   );
 }

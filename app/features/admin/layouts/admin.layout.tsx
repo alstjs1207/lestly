@@ -1,4 +1,10 @@
 import "./concept-six.css";
+import "./six-home.css";
+import "./six-schedules.css";
+import "./six-attendance.css";
+import "./six-students.css";
+import "./six-classes.css";
+import "./six-settings.css";
 
 import type { ShouldRevalidateFunctionArgs } from "react-router";
 
@@ -24,7 +30,7 @@ export async function loader({ request }: Route.LoaderArgs) {
 
   // Get profile, organization, and notifications setting in parallel
   const now = new Date();
-  const [profile, organization, notificationsEnabled, pending] =
+  const [profile, organization, notificationsEnabled, pending, classes, staff] =
     await Promise.all([
       getAuthenticatedProfile(client, adminUser.user.id),
       getOrganization(client, { organizationId: adminUser.organizationId }),
@@ -38,6 +44,16 @@ export async function loader({ request }: Route.LoaderArgs) {
         .eq("attendance_status", "PENDING")
         .gte("start_time", toKSTDateString(now) + "T00:00:00+09:00")
         .lte("start_time", now.toISOString()),
+      // ··· menu counts (canvas m-more-pop: "활성 N", "N명").
+      client
+        .from("programs")
+        .select("program_id", { count: "exact", head: true })
+        .eq("organization_id", adminUser.organizationId)
+        .eq("status", "ACTIVE"),
+      client
+        .from("instructors")
+        .select("instructor_id", { count: "exact", head: true })
+        .eq("organization_id", adminUser.organizationId),
     ]);
 
   return {
@@ -52,6 +68,10 @@ export async function loader({ request }: Route.LoaderArgs) {
     organizationName: organization?.name ?? "조직",
     notificationsEnabled,
     pending: pending.count ?? 0,
+    menuCounts: {
+      programs: classes.error ? null : classes.count,
+      instructors: staff.error ? null : staff.count,
+    },
   };
 }
 
@@ -85,6 +105,7 @@ export default function AdminLayout({ loaderData }: Route.ComponentProps) {
         name={loaderData.user.name}
         notifications={loaderData.notificationsEnabled}
         pending={loaderData.pending}
+        counts={loaderData.menuCounts}
       />
       <main className="six-main">
         <Outlet context={{ organization: loaderData.organizationName }} />

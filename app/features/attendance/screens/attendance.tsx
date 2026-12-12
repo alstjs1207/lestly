@@ -13,7 +13,11 @@ import {
   attendanceFailure,
   parseAttendanceChanges,
 } from "../lib/attendance";
-import { getAttendanceSchedules, saveAttendance } from "../queries.server";
+import {
+  getAttendanceMarks,
+  getAttendanceSchedules,
+  saveAttendance,
+} from "../queries.server";
 
 // Keep a local route component so React Router's build transform supplies
 // loaderData through withComponentProps during both SSR and client navigation.
@@ -48,16 +52,37 @@ export async function loader({ request }: Route.LoaderArgs) {
     Number.isFinite(Date.parse(end))
       ? { program: +id, start, end }
       : undefined;
-  const result = await getAttendanceSchedules(client, {
-    organizationId,
-    date,
-    pendingOnly,
-    session,
-    page,
-    now,
-  });
+  const [result, marks] = await Promise.all([
+    getAttendanceSchedules(client, {
+      organizationId,
+      date,
+      pendingOnly,
+      session,
+      page,
+      now,
+    }),
+    // Decorations only (count chip, week-strip dots, 휴무 days): never block
+    // the roster when they fail.
+    getAttendanceMarks(client, {
+      organizationId,
+      date,
+      now,
+    }).catch((error) => {
+      console.error("Failed to load attendance marks", error);
+      return null;
+    }),
+  ]);
   return data(
-    { ...result, date, pendingOnly, page, now: now.toISOString() },
+    {
+      ...result,
+      date,
+      pendingOnly,
+      page,
+      now: now.toISOString(),
+      pendingCount: marks?.pendingCount ?? null,
+      pendingDays: marks?.pendingDays ?? [],
+      daysOff: marks?.daysOff ?? [],
+    },
     { headers },
   );
 }

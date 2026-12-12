@@ -643,12 +643,6 @@
       ]
     },
     {
-      "path": "app/features/admin/components/booking-time-settings.tsx",
-      "domains": [
-        "organization-settings"
-      ]
-    },
-    {
       "path": "app/features/admin/components/booking-window-fields.tsx",
       "domains": [
         "organization-settings"
@@ -665,6 +659,13 @@
       "domains": [
         "catalog",
         "recurring-schedules"
+      ]
+    },
+    {
+      "path": "app/features/admin/components/home-attendance.tsx",
+      "domains": [
+        "platform",
+        "student-management"
       ]
     },
     {
@@ -687,7 +688,21 @@
       ]
     },
     {
+      "path": "app/features/admin/components/mobile-nav.tsx",
+      "domains": [
+        "platform",
+        "student-management"
+      ]
+    },
+    {
       "path": "app/features/admin/components/month-board.tsx",
+      "domains": [
+        "platform",
+        "student-management"
+      ]
+    },
+    {
+      "path": "app/features/admin/components/open-day-wheel.tsx",
       "domains": [
         "platform",
         "student-management"
@@ -700,10 +715,38 @@
       ]
     },
     {
+      "path": "app/features/admin/components/schedule-create-form.tsx",
+      "domains": [
+        "platform",
+        "student-management"
+      ]
+    },
+    {
       "path": "app/features/admin/components/schedule-form.tsx",
       "domains": [
         "booking",
         "recurring-schedules"
+      ]
+    },
+    {
+      "path": "app/features/admin/components/schedule-move-editor.tsx",
+      "domains": [
+        "platform",
+        "student-management"
+      ]
+    },
+    {
+      "path": "app/features/admin/components/schedule-move-format.ts",
+      "domains": [
+        "platform",
+        "student-management"
+      ]
+    },
+    {
+      "path": "app/features/admin/components/schedule-toast.tsx",
+      "domains": [
+        "platform",
+        "student-management"
       ]
     },
     {
@@ -723,6 +766,13 @@
       "path": "app/features/admin/components/settings-view.tsx",
       "domains": [
         "organization-settings"
+      ]
+    },
+    {
+      "path": "app/features/admin/components/six-icons.tsx",
+      "domains": [
+        "platform",
+        "student-management"
       ]
     },
     {
@@ -788,6 +838,42 @@
     },
     {
       "path": "app/features/admin/layouts/concept-six.css",
+      "domains": [
+        "access-control"
+      ]
+    },
+    {
+      "path": "app/features/admin/layouts/six-attendance.css",
+      "domains": [
+        "access-control"
+      ]
+    },
+    {
+      "path": "app/features/admin/layouts/six-classes.css",
+      "domains": [
+        "access-control"
+      ]
+    },
+    {
+      "path": "app/features/admin/layouts/six-home.css",
+      "domains": [
+        "access-control"
+      ]
+    },
+    {
+      "path": "app/features/admin/layouts/six-schedules.css",
+      "domains": [
+        "access-control"
+      ]
+    },
+    {
+      "path": "app/features/admin/layouts/six-settings.css",
+      "domains": [
+        "access-control"
+      ]
+    },
+    {
+      "path": "app/features/admin/layouts/six-students.css",
       "domains": [
         "access-control"
       ]
@@ -1019,7 +1105,35 @@
       ]
     },
     {
+      "path": "app/features/admin/utils/classes-format.ts",
+      "domains": [
+        "platform",
+        "student-management"
+      ]
+    },
+    {
+      "path": "app/features/admin/utils/home-format.ts",
+      "domains": [
+        "platform",
+        "student-management"
+      ]
+    },
+    {
+      "path": "app/features/admin/utils/instructor-accounts.server.ts",
+      "domains": [
+        "platform",
+        "student-management"
+      ]
+    },
+    {
       "path": "app/features/admin/utils/mobile-calendar.ts",
+      "domains": [
+        "platform",
+        "student-management"
+      ]
+    },
+    {
+      "path": "app/features/admin/utils/schedule-move.server.ts",
       "domains": [
         "platform",
         "student-management"
@@ -1040,8 +1154,21 @@
       ]
     },
     {
+      "path": "app/features/admin/utils/settings-format.ts",
+      "domains": [
+        "organization-settings"
+      ]
+    },
+    {
       "path": "app/features/admin/utils/student-schedule-overview.ts",
       "domains": [
+        "student-management"
+      ]
+    },
+    {
+      "path": "app/features/admin/utils/students-format.ts",
+      "domains": [
+        "platform",
         "student-management"
       ]
     },
@@ -1129,6 +1256,12 @@
     },
     {
       "path": "app/features/attendance/lib/attendance.ts",
+      "domains": [
+        "attendance"
+      ]
+    },
+    {
+      "path": "app/features/attendance/lib/format.ts",
       "domains": [
         "attendance"
       ]
@@ -3353,6 +3486,12 @@
       "domains": [
         "booking",
         "organization-settings"
+      ]
+    },
+    {
+      "path": "tests/booking-settings-rules-card.test.ts",
+      "domains": [
+        "booking"
       ]
     },
     {

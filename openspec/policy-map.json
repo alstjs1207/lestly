@@ -852,7 +852,7 @@
           "anchors": [
             {
               "path": "app/features/admin/components/settings-view.tsx",
-              "contains": "forceMount"
+              "contains": "data-mobile-tab"
             }
           ]
         }

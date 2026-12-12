@@ -1,6 +1,6 @@
 import type { Route } from "./+types/calendar";
 
-import { ChevronLeft, ChevronRight, Plus } from "lucide-react";
+import { ChevronLeft, ChevronRight, Info, Plus, Repeat } from "lucide-react";
 import { useEffect, useState } from "react";
 import { Link, data, useFetcher, useSearchParams } from "react-router";
 
@@ -17,7 +17,17 @@ import makeServerClient from "~/core/lib/supa-client.server";
 import { toKSTDateString } from "~/features/schedules/utils/kst";
 
 import { DaySessions, MonthBoard } from "../../components/month-board";
-import { SessionRoster } from "../../components/session-roster";
+import { MoveEditor } from "../../components/schedule-move-editor";
+import {
+  md,
+  mdw,
+  ordinalWeek,
+} from "../../components/schedule-move-format";
+import {
+  ScheduleToast,
+  useScheduleToast,
+} from "../../components/schedule-toast";
+import { type Scope, SessionRoster } from "../../components/session-roster";
 import { WeekBoard } from "../../components/week-board";
 import { requireAdminRole } from "../../guards.server";
 import {
@@ -29,6 +39,10 @@ import {
   sessionKey,
   validDay,
 } from "../../utils/session-board";
+import {
+  readProgramMeta,
+  readSeriesCounts,
+} from "../../utils/schedule-move.server";
 import {
   readSessionBoard,
   readSessionStudents,
@@ -66,21 +80,29 @@ export async function loader({ request }: Route.LoaderArgs) {
   const selected = board.sessions.find(
     (s) => sessionKey(s) === params.get("session"),
   );
-  const candidates = selected
-    ? await readSessionStudents(
-        client,
-        organizationId,
-        selected,
-        now.toISOString(),
-        board.programs.some((p) => p.id === selected.program && p.active),
-      )
-    : [];
+  const [candidates, series, meta] = await Promise.all([
+    selected
+      ? readSessionStudents(
+          client,
+          organizationId,
+          selected,
+          now.toISOString(),
+          board.programs.some((p) => p.id === selected.program && p.active),
+        )
+      : [],
+    selected
+      ? readSeriesCounts(client, organizationId, selected)
+      : ({} as Record<number, number>),
+    readProgramMeta(client, organizationId),
+  ]);
   headers.set("Cache-Control", "private, no-store");
   return data(
     {
       ...board,
       selected,
       candidates,
+      series,
+      meta,
       first,
       last,
       day,
@@ -93,38 +115,62 @@ export async function loader({ request }: Route.LoaderArgs) {
 }
 type Mode = {
   kind: "move" | "cancel";
-  scope: "single" | "future";
+  scope: Scope;
   source: AdminSession;
   member: BoardMember;
+  /** Future bookings in the member's series (for "이후 회차까지"). */
+  series?: number;
 };
+/** 을/를 after a Korean name: "한소리를", "김하린을". */
+function objectParticle(name: string) {
+  const code = name.charCodeAt(name.length - 1) - 0xac00;
+  return code >= 0 && code <= 11171 && code % 28 ? "을" : "를";
+}
 export default function Calendar({ loaderData: d }: Route.ComponentProps) {
   const [p, set] = useSearchParams(),
     [mode, setMode] = useState<Mode | null>(null),
-    [target, setTarget] = useState<AdminSession | null>(null);
-  const [message, setMessage] = useState("");
+    [target, setTarget] = useState<AdminSession | null>(null),
+    [confirm, setConfirm] = useState(false),
+    [moved, setMoved] = useState<string>();
+  const toast = useScheduleToast();
   const f = useFetcher<{ success: boolean; error?: string }>(),
     busy = f.state !== "idle";
   const [done, setDone] = useState(f.data);
   useEffect(() => {
     if (f.state === "idle" && f.data && f.data !== done) {
       setDone(f.data);
-      if (f.data.success) {
-        if (target && mode?.kind === "move") {
-          go({
-            view: d.monthly ? "month" : "week",
-            date: target.date,
-            session: sessionKey(target),
-            roster: d.monthly ? "full" : null,
-          });
-        }
-        setMessage(
-          mode?.kind === "move" ? "회차를 옮겼습니다." : "예약을 취소했습니다.",
-        );
+      if (f.data.success && mode) {
+        const name = mode.member.name;
+        if (mode.kind === "move" && target) {
+          toast.show(
+            name +
+              objectParticle(name) +
+              " " +
+              mdw(target.date) +
+              " " +
+              clock(target.start) +
+              "로 옮겼어요",
+          );
+          setMoved(sessionKey(target));
+        } else
+          toast.show(
+            name +
+              " " +
+              md(mode.source.date) +
+              (mode.scope === "future" ? "부터" : "") +
+              " 예약을 취소했어요",
+          );
         setMode(null);
         setTarget(null);
+        setConfirm(false);
       }
     }
   }, [f.state, f.data, done]);
+  useEffect(() => {
+    if (!moved) return;
+    const t = setTimeout(() => setMoved(undefined), 3000);
+    return () => clearTimeout(t);
+  }, [moved]);
   function go(values: Record<string, string | null>) {
     const next = new URLSearchParams(p);
     next.delete("roster");
@@ -135,30 +181,35 @@ export default function Calendar({ loaderData: d }: Route.ComponentProps) {
       else next.delete(k);
     }
     set(next, { preventScrollReset: values.roster !== "full" });
-    setMessage("");
   }
+  const moving = mode?.kind === "move";
   const program = p.get("class") ?? "",
-    rows = d.sessions.filter((s) => !program || s.program === Number(program));
+    rows = d.sessions.filter(
+      (s) => moving || !program || s.program === Number(program),
+    );
   const sel = d.selected,
     selected =
       sel && rows.some((s) => sessionKey(s) === sessionKey(sel))
         ? sel
         : undefined;
   const possible = (s: AdminSession) =>
-    !mode ||
-    mode.kind !== "move" ||
+    !moving ||
     (s.start > d.now &&
       s.remaining > 0 &&
       d.programs.some((p) => p.id === s.program && p.active) &&
       sessionKey(mode.source) !== sessionKey(s));
   function choose(s: AdminSession) {
     if (!possible(s)) return;
-    setMessage("");
-    if (mode?.kind === "move") {
+    if (moving) {
       setTarget(s);
       return;
     }
     go({ date: s.date, session: sessionKey(s) });
+  }
+  function stop() {
+    setMode(null);
+    setTarget(null);
+    setConfirm(false);
   }
   const dates = Array.from(
     {
@@ -191,29 +242,88 @@ export default function Calendar({ loaderData: d }: Route.ComponentProps) {
   const weekThursday = addDays(d.first, 3);
   const weekNumber = Math.ceil(Number(weekThursday.slice(8)) / 7);
   const weekMonth = Number(weekThursday.slice(5, 7));
-  const range =
-    Number(d.first.slice(5, 7)) +
-    "/" +
-    Number(d.first.slice(8)) +
-    "–" +
-    (d.last.slice(0, 7) === d.first.slice(0, 7)
-      ? ""
-      : Number(d.last.slice(5, 7)) + "/") +
+  const sameMonth = d.last.slice(0, 7) === d.first.slice(0, 7);
+  const lastLabel =
+    (sameMonth ? "" : Number(d.last.slice(5, 7)) + "/") +
     Number(d.last.slice(8));
+  const monthLabel = Number(d.day.slice(0, 4)) + "년 " + monthNumber + "월";
+  const webLabel = d.monthly
+    ? monthLabel
+    : weekMonth +
+      "월 " +
+      ordinalWeek(weekNumber) +
+      " 주 · " +
+      md(d.first) +
+      " – " +
+      lastLabel;
+  const mobileLabel = d.monthly
+    ? monthLabel
+    : weekMonth + "월 " + weekNumber + "주 · " + md(d.first) + "–" + lastLabel;
   const dayRows = rows.filter((s) => s.date === d.day);
   function openDay(day: string, sessions: AdminSession[], mobile: boolean) {
-    if (mobile && sessions.length === 1 && !mode)
+    if (moving) {
+      go({ date: day, session: null });
+      return;
+    }
+    if (mobile && sessions.length === 1)
       go({ date: day, session: sessionKey(sessions[0]), roster: "full" });
     else go({ date: day, session: null });
   }
+  const when = (s: AdminSession) => mdw(s.date) + " " + clock(s.start);
+  const scopeLabel = (m: Mode) =>
+    m.scope === "single"
+      ? "이 회차만"
+      : "이후 회차까지";
+  const scopeCount = (m: Mode) =>
+    m.scope === "single"
+      ? "1건"
+      : m.series != null
+        ? m.series + "건"
+        : md(m.source.date) + "부터";
+  const moveScreen = moving && d.monthly;
+  const editor = (variant: "web" | "mobile") =>
+    mode && (
+      <MoveEditor
+        variant={variant}
+        source={mode.source}
+        member={mode.member}
+        scope={mode.scope}
+        onScope={(scope) => setMode({ ...mode, scope })}
+        sessions={d.sessions}
+        programs={d.programs}
+        meta={d.meta}
+        days={
+          variant === "mobile"
+            ? dates
+            : d.monthly
+              ? Array.from({ length: 7 }, (_, i) =>
+                  addDays(monday(mode.source.date), i),
+                )
+              : dates
+        }
+        month={d.day}
+        today={d.today}
+        daysOff={d.daysOff}
+        target={target}
+        onTarget={setTarget}
+        possible={possible}
+        series={mode.series}
+        onClose={stop}
+        onSave={() => setConfirm(true)}
+        onMonth={(n) => go({ date: monthStart(d.day, n), session: null })}
+      />
+    );
   return (
     <div
       className={
         "six-ui pg six-calendar" +
         (full ? " full-roster" : "") +
-        (d.monthly ? " month-view" : "")
+        (d.monthly ? " month-view" : "") +
+        (moving ? " moving" : "") +
+        (moveScreen ? " move-screen" : "")
       }
     >
+      <ScheduleToast message={toast.message} />
       <header className="pg-head">
         <h1>
           일정<span className="web-schedule"> 관리</span>
@@ -226,7 +336,7 @@ export default function Calendar({ loaderData: d }: Route.ComponentProps) {
             <Plus className="ic sm" />
             일정 등록
           </Link>
-          <span className="seg2">
+          <span className="seg2" role="group" aria-label="보기">
             {[false, true].map((month) => (
               <button
                 type="button"
@@ -243,70 +353,92 @@ export default function Calendar({ loaderData: d }: Route.ComponentProps) {
           </span>
         </div>
       </header>
-      <div className="sc-bar">
+      <div className="sc-bar sch-m">
         <button
+          type="button"
           className="ab"
           aria-label="이전 기간"
           onClick={() => go({ date: from(-1), session: null })}
         >
           <ChevronLeft className="ic" />
         </button>
-        <b>
-          {d.monthly
-            ? Number(d.day.slice(0, 4)) + "년 " + monthNumber + "월"
-            : weekMonth + "월 " + weekNumber + "주 · " + range}
-        </b>
+        <b className="tnum">{mobileLabel}</b>
         <button
+          type="button"
           className="ab"
           aria-label="다음 기간"
           onClick={() => go({ date: from(1), session: null })}
         >
           <ChevronRight className="ic" />
         </button>
-        <button
-          className="btn today-filter"
-          onClick={() => go({ date: d.today, session: null })}
-        >
-          오늘
-        </button>
-        <select
-          className={
-            "schedule-class " + (mode?.kind === "move" ? "" : "web-schedule")
-          }
-          aria-label="클래스 필터"
-          value={program}
-          onChange={(e) => go({ class: e.target.value || null, session: null })}
-        >
-          <option value="">전체 클래스</option>
-          {d.programs.map((c) => (
-            <option key={c.id} value={c.id}>
-              {c.title}
-            </option>
-          ))}
-        </select>
-        {program && !mode && (
+        {program && !moving && (
           <button
-            className="btn sm mobile-schedule"
+            type="button"
+            className="btn sm"
             onClick={() => go({ class: null, session: null })}
           >
             필터 해제
           </button>
         )}
+        <button
+          type="button"
+          className="btn today-filter"
+          onClick={() => go({ date: d.today, session: null })}
+        >
+          오늘
+        </button>
       </div>
-      {mode?.kind === "move" && (
-        <div className="six-notice">
-          {mode.member.name} · 옮길 회차를 선택하세요.
-          <button className="btn" onClick={() => setMode(null)}>
-            취소
-          </button>
-        </div>
-      )}
+      <div className="fbar sc-fbar sch-web">
+        <button
+          type="button"
+          className="btn sm"
+          aria-label="이전 기간"
+          onClick={() => go({ date: from(-1), session: null })}
+        >
+          <ChevronLeft className="ic sm" />
+        </button>
+        <span className="input val tnum sc-range">{webLabel}</span>
+        <button
+          type="button"
+          className="btn sm"
+          aria-label="다음 기간"
+          onClick={() => go({ date: from(1), session: null })}
+        >
+          <ChevronRight className="ic sm" />
+        </button>
+        <button
+          type="button"
+          className="btn sm"
+          onClick={() => go({ date: d.today, session: null })}
+        >
+          오늘
+        </button>
+        <span className="sp" />
+        <span className="input select val sc-class">
+          <select
+            aria-label="클래스 필터"
+            value={moving ? "" : program}
+            disabled={moving}
+            onChange={(e) =>
+              go({ class: e.target.value || null, session: null })
+            }
+          >
+            <option value="">전체 클래스</option>
+            {d.programs.map((c) => (
+              <option key={c.id} value={c.id}>
+                {c.title}
+              </option>
+            ))}
+          </select>
+        </span>
+      </div>
       <div className="sc-wrap">
         <div className="six-board">
           {d.monthly ? (
             <MonthBoard
               dates={dates}
               sessions={rows}
+              programs={d.programs}
               day={d.day}
               today={d.today}
               daysOff={d.daysOff}
@@ -319,92 +451,184 @@ export default function Calendar({ loaderData: d }: Route.ComponentProps) {
               sessions={rows}
               now={d.now}
               daysOff={d.daysOff}
-              selected={selected && sessionKey(selected)}
+              selected={
+                moving
+                  ? target
+                    ? sessionKey(target)
+                    : undefined
+                  : selected && sessionKey(selected)
+              }
               onSelect={choose}
               canSelect={possible}
+              from={moving ? sessionKey(mode.source) : undefined}
+              moved={moved}
             />
           )}
         </div>
         <aside
           className={
-            "schedule-panel" + (!selected && !d.monthly ? " no-selection" : "")
+            "schedule-panel" +
+            (!selected && !d.monthly && !moving ? " no-selection" : "") +
+            (moving ? " editing" : "")
           }
         >
-          {d.monthly && !selected && (
-            <DaySessions
-              date={d.day}
-              rows={dayRows}
-              possible={possible}
-              select={(s) => {
-                if (mode?.kind === "move") {
-                  choose(s);
-                  return;
-                }
-                const mobile = window.matchMedia("(max-width:767px)").matches;
-                go({
-                  date: s.date,
-                  session: sessionKey(s),
-                  view: mobile ? "month" : "week",
-                  roster: mobile ? "full" : null,
-                });
-              }}
-            />
-          )}
-          {selected ? (
-            <SessionRoster
-              key={sessionKey(selected)}
-              session={selected}
-              students={d.candidates}
-              full={full}
-              now={d.now}
-              fields={fields(selected)}
-              moving={!!mode}
-              onFull={() => go({ roster: "full" })}
-              onBack={() =>
-                go({ session: d.monthly ? null : sessionKey(selected) })
-              }
-              onAction={(kind, member, scope) => {
-                setMode({ kind, source: selected, member, scope });
-                setTarget(null);
-                if (kind === "move") {
-                  go({
-                    view: d.monthly ? "month" : "week",
-                    date: selected.date,
-                    session: d.monthly ? null : sessionKey(selected),
-                    class: d.monthly ? String(selected.program) : program,
-                  });
-                }
-              }}
-            />
+          {moving ? (
+            <>
+              <div className="sch-web">{editor("web")}</div>
+              {d.monthly ? (
+                <div className="sch-m">{editor("mobile")}</div>
+              ) : (
+                <section className="sch-m mv-panel" aria-label="예약 옮기기">
+                  <header className="wr-head">
+                    <Repeat className="ic" aria-hidden="true" />
+                    <div className="mid">
+                      <b>
+                        {mode.member.name} 옮기기 · {scopeLabel(mode)}
+                      </b>
+                      <small>보드에서 옮길 칸을 골라요</small>
+                    </div>
+                    <button type="button" className="btn sm" onClick={stop}>
+                      그만두기
+                    </button>
+                  </header>
+                  <div className="mv-route tnum">
+                    <div>
+                      <small>지금</small>
+                      <b>{when(mode.source)}</b>
+                      <span>{mode.source.title}</span>
+                    </div>
+                    <ChevronRight className="ic" aria-hidden="true" />
+                    <div className={target ? "to" : "to empty"}>
+                      <small>옮길 곳</small>
+                      <b>{target ? when(target) : "칸을 골라요"}</b>
+                      <span>
+                        {target
+                          ? target.title +
+                            " · " +
+                            target.booked +
+                            "/" +
+                            target.capacity
+                          : "보드에서 선택"}
+                      </span>
+                    </div>
+                  </div>
+                  <p className="hint">
+                    <Info className="ic sm" aria-hidden="true" />
+                    점선 칸이 지금 예약 · 흐린 칸(마감·진행 중·지난 회차)은 못
+                    골라요 · 다른 클래스 칸도 고를 수 있어요
+                  </p>
+                  <div className="m-dock">
+                    <div className="sum">
+                      <b className="tnum">
+                        {when(mode.source)} →{" "}
+                        {target ? when(target) : "칸을 골라요"}
+                      </b>
+                      <span>
+                        {mode.member.name} · {scopeLabel(mode)}{" "}
+                        {scopeCount(mode)}
+                      </span>
+                    </div>
+                    <button
+                      type="button"
+                      className="btn primary"
+                      disabled={!target}
+                      onClick={() => setConfirm(true)}
+                    >
+                      옮기기
+                    </button>
+                  </div>
+                </section>
+              )}
+            </>
           ) : (
-            !d.monthly && (
-              <p className="hint">
-                칸을 누르면 그 회차 명단이 열려요 · 빈 칸(–)은 타임이 없는 날
-              </p>
-            )
+            <>
+              {d.monthly && !selected && (
+                <DaySessions
+                  date={d.day}
+                  rows={dayRows}
+                  programs={d.programs}
+                  possible={possible}
+                  select={(s) => {
+                    const mobile = window.matchMedia(
+                      "(max-width:767px)",
+                    ).matches;
+                    go({
+                      date: s.date,
+                      session: sessionKey(s),
+                      view: mobile ? "month" : "week",
+                      roster: mobile ? "full" : null,
+                    });
+                  }}
+                />
+              )}
+              {selected ? (
+                <SessionRoster
+                  key={sessionKey(selected)}
+                  session={selected}
+                  students={d.candidates}
+                  full={full}
+                  now={d.now}
+                  fields={fields(selected)}
+                  moving={!!mode}
+                  series={d.series}
+                  onToast={toast.show}
+                  onFull={() => go({ roster: "full" })}
+                  onBack={() =>
+                    go({ session: d.monthly ? null : sessionKey(selected) })
+                  }
+                  onAction={(kind, member, scope) => {
+                    setMode({
+                      kind,
+                      source: selected,
+                      member,
+                      scope,
+                      series: d.series?.[member.id],
+                    });
+                    setTarget(null);
+                    if (kind === "cancel") setConfirm(true);
+                    else if (!d.monthly && p.get("roster") === "full")
+                      go({ session: sessionKey(selected) });
+                  }}
+                />
+              ) : (
+                !d.monthly && (
+                  <p className="hint sc-empty-hint">
+                    <Info className="ic sm" aria-hidden="true" />
+                    <span>
+                      칸을 누르면<span className="sch-m"> 보드 아래에</span> 그
+                      회차 명단이 열려요 · 빈 칸(–)은 타임이 없는 날
+                    </span>
+                  </p>
+                )
+              )}
+            </>
           )}
         </aside>
       </div>
-      <p role="status">{message}</p>
-      {f.data?.error && !mode && <p role="alert">{f.data.error}</p>}
       <Dialog
-        open={!!mode && (mode.kind === "cancel" || !!target)}
+        open={!!mode && confirm}
         onOpenChange={(open) => {
           if (!open && !busy) {
-            setMode(null);
-            setTarget(null);
+            setConfirm(false);
+            if (mode?.kind === "cancel") setMode(null);
           }
         }}
       >
-        <DialogContent className="schedule-sheet">
+        <DialogContent className="schedule-sheet sch-confirm">
           <DialogHeader>
             <DialogTitle>
-              {mode?.kind === "move" ? "예약 이동" : "예약 취소"} 확인
+              {mode?.kind === "move"
+                ? "예약을 옮길까요?"
+                : "예약을 취소할까요?"}
             </DialogTitle>
             <DialogDescription>
-              {mode?.member.name} · {mode?.source.title} · {mode?.source.date}{" "}
-              {mode && clock(mode.source.start)}
-              {target && " → " + target.date + " " + clock(target.start)}
+              {mode &&
+                mode.member.name +
+                  " · " +
+                  scopeLabel(mode) +
+                  " " +
+                  scopeCount(mode) +
+                  (mode.scope === "future" ? " · 지난 회차는 그대로" : "")}
             </DialogDescription>
           </DialogHeader>
           {mode && (
@@ -423,30 +647,57 @@ export default function Calendar({ loaderData: d }: Route.ComponentProps) {
                 name="student_id"
                 value={mode.member.studentId}
               />
-              {target && fields(target)}
+              {mode.kind === "move" && target && fields(target)}
               <input
                 type="hidden"
                 name={mode.kind === "move" ? "update_scope" : "delete_scope"}
                 value={mode.scope}
               />
-              <p>
-                {mode.scope === "future" ? "이 회차와 이후 회차" : "이 회차만"}
-              </p>
-              {f.data?.error && <p role="alert">{f.data.error}</p>}
+              <div className="mv-route tnum">
+                <div>
+                  <small>
+                    {mode.kind === "move" ? "지금" : "취소할 예약"}
+                  </small>
+                  <b>{when(mode.source)}</b>
+                  <span>{mode.source.title}</span>
+                </div>
+                {mode.kind === "move" && target && (
+                  <>
+                    <ChevronRight className="ic" aria-hidden="true" />
+                    <div className="to">
+                      <small>옮길 곳</small>
+                      <b>{when(target)}</b>
+                      <span>{target.title}</span>
+                    </div>
+                  </>
+                )}
+              </div>
+              {f.data?.error && (
+                <p className="errm" role="alert">
+                  {f.data.error}
+                </p>
+              )}
               <DialogFooter>
                 <Button
                   type="button"
                   variant="outline"
                   disabled={busy}
                   onClick={() => {
-                    setMode(null);
-                    setTarget(null);
+                    setConfirm(false);
+                    if (mode.kind === "cancel") setMode(null);
                   }}
                 >
                   닫기
                 </Button>
-                <Button disabled={busy}>
-                  {mode.kind === "move" ? "이동 확정" : "예약 취소 확정"}
+                <Button
+                  variant={mode.kind === "move" ? "default" : "destructive"}
+                  disabled={busy || (mode.kind === "move" && !target)}
+                >
+                  {busy
+                    ? "처리 중…"
+                    : mode.kind === "move"
+                      ? "옮기기"
+                      : "예약 취소"}
                 </Button>
               </DialogFooter>
             </f.Form>

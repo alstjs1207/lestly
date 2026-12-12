@@ -1,16 +1,5 @@
-import {
-  Bell,
-  BookOpen,
-  CalendarDays,
-  Check,
-  Ellipsis,
-  GraduationCap,
-  House,
-  Settings,
-  Users,
-  X,
-} from "lucide-react";
-import { useLayoutEffect, useRef } from "react";
+import { CircleUser, LogOut } from "lucide-react";
+import { useLayoutEffect, useRef, useState } from "react";
 import { Link, NavLink, useLocation, useNavigation } from "react-router";
 
 import LogoutMenuItem from "~/core/components/logout-menu-item";
@@ -18,28 +7,68 @@ import {
   DropdownMenu,
   DropdownMenuContent,
   DropdownMenuItem,
+  DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from "~/core/components/ui/dropdown-menu";
 import { NotificationBell } from "~/features/notifications/components/notification-bell";
 
+import {
+  BellIcon,
+  BookIcon,
+  CalendarIcon,
+  CheckSquareIcon,
+  CloseIcon,
+  GearIcon,
+  HomeIcon,
+  InstructorIcon,
+  MoreIcon,
+  UsersIcon,
+} from "./six-icons";
+
+const ATTENDANCE = "/admin/attendance",
+  NOTIFICATIONS = "/admin/notifications";
 const entries = [
-  { to: "/admin", label: "홈화면", short: "홈", Icon: House },
+  { to: "/admin", label: "홈화면", short: "홈", Icon: HomeIcon },
   {
     to: "/admin/schedules",
     label: "일정 관리",
     short: "일정",
-    Icon: CalendarDays,
+    Icon: CalendarIcon,
   },
-  { to: "/admin/attendance", label: "출결 관리", short: "출결", Icon: Check },
-  { to: "/admin/students", label: "수강생 관리", short: "수강생", Icon: Users },
-  { to: "/admin/programs", label: "클래스 관리", Icon: BookOpen },
-  { to: "/admin/instructors", label: "강사 관리", Icon: GraduationCap },
-  { to: "/admin/notifications", label: "알림 관리", Icon: Bell },
-  { to: "/admin/settings", label: "설정", Icon: Settings },
+  {
+    to: ATTENDANCE,
+    label: "출결 관리",
+    short: "출결",
+    Icon: CheckSquareIcon,
+  },
+  {
+    to: "/admin/students",
+    label: "수강생 관리",
+    short: "수강생",
+    Icon: UsersIcon,
+  },
+  { to: "/admin/programs", label: "클래스 관리", Icon: BookIcon },
+  { to: "/admin/instructors", label: "강사 관리", Icon: InstructorIcon },
+  { to: NOTIFICATIONS, label: "알림 관리", Icon: BellIcon },
+  { to: "/admin/settings", label: "설정", Icon: GearIcon },
 ];
 const mainTabs = entries.slice(0, 4);
 
-function MobileAdminMenu({ menu }: { menu: typeof entries }) {
+type MenuCounts = { programs?: number | null; instructors?: number | null };
+
+function MobileAdminMenu({
+  menu,
+  counts,
+}: {
+  menu: typeof entries;
+  counts?: MenuCounts;
+}) {
+  const countOf = (to: string) =>
+    to === "/admin/programs" && counts?.programs != null
+      ? "활성 " + counts.programs
+      : to === "/admin/instructors" && counts?.instructors != null
+        ? counts.instructors + "명"
+        : null;
   const { pathname } = useLocation();
   const navigation = useNavigation();
   const path = navigation.location?.pathname ?? pathname;
@@ -48,6 +77,9 @@ function MobileAdminMenu({ menu }: { menu: typeof entries }) {
   );
   const activeIndex = primaryIndex < 0 ? mainTabs.length : primaryIndex;
   const barRef = useRef<HTMLElement>(null);
+  const [moreOpen, setMoreOpen] = useState(false);
+  // Closing by tap/click should not leave a focus ring on the ··· trigger.
+  const closedByPointer = useRef(false);
 
   useLayoutEffect(() => {
     const bar = barRef.current;
@@ -85,14 +117,14 @@ function MobileAdminMenu({ menu }: { menu: typeof entries }) {
           </span>
         </NavLink>
       ))}
-      <DropdownMenu>
+      <DropdownMenu open={moreOpen} onOpenChange={setMoreOpen}>
         <DropdownMenuTrigger
-          aria-label="더보기"
+          aria-label={moreOpen ? "메뉴 닫기" : "더보기"}
           className="tab-button more-toggle"
           data-selected={activeIndex === mainTabs.length}
         >
-          <Ellipsis className="ic closed-icon" />
-          <X className="ic open-icon" />
+          <MoreIcon className="ic closed-icon" />
+          <CloseIcon className="ic open-icon" />
           <span className="tab-label" aria-hidden="true">
             <span>더보기</span>
           </span>
@@ -101,20 +133,36 @@ function MobileAdminMenu({ menu }: { menu: typeof entries }) {
           className="six-more"
           side="top"
           align="end"
-          sideOffset={14}
+          alignOffset={-8}
+          sideOffset={24}
+          onPointerDown={() => (closedByPointer.current = true)}
+          onPointerDownOutside={() => (closedByPointer.current = true)}
+          onCloseAutoFocus={(event) => {
+            if (closedByPointer.current) event.preventDefault();
+            closedByPointer.current = false;
+          }}
         >
           {menu.slice(4).map(({ to, label, Icon }) => (
             <DropdownMenuItem key={to} asChild>
               <Link to={to}>
                 <Icon />
                 {label}
+                {countOf(to) && <span className="r">{countOf(to)}</span>}
               </Link>
             </DropdownMenuItem>
           ))}
+          {/* Not in the canvas menu; kept after a divider until the account entry point is decided. */}
+          <DropdownMenuSeparator />
           <DropdownMenuItem asChild>
-            <Link to="/admin/account">계정 설정</Link>
+            <Link to="/admin/account">
+              <CircleUser />
+              계정 설정
+            </Link>
           </DropdownMenuItem>
-          <LogoutMenuItem>로그아웃</LogoutMenuItem>
+          <LogoutMenuItem>
+            <LogOut />
+            로그아웃
+          </LogoutMenuItem>
         </DropdownMenuContent>
       </DropdownMenu>
     </nav>
@@ -127,14 +175,16 @@ export function AdminNavigation({
   notifications,
   pending,
   organizationId,
+  counts,
 }: {
   organizationId: string;
+  counts?: MenuCounts;
   org: string;
   name: string;
   notifications: boolean;
   pending: number;
 }) {
-  const menu = entries.filter((e) => notifications || e.Icon !== Bell);
+  const menu = entries.filter((e) => notifications || e.to !== NOTIFICATIONS);
   const account = (
     <DropdownMenu>
       <DropdownMenuTrigger className="a-user">
@@ -172,7 +222,7 @@ export function AdminNavigation({
             >
               <Icon className="ic" />
               {label}
-              {Icon === Check && pending > 0 && (
+              {to === ATTENDANCE && pending > 0 && (
                 <span className="cnt">{pending}</span>
               )}
             </NavLink>
@@ -188,7 +238,7 @@ export function AdminNavigation({
           )}
         </div>
       </aside>
-      <MobileAdminMenu menu={menu} />
+      <MobileAdminMenu menu={menu} counts={counts} />
     </>
   );
 }

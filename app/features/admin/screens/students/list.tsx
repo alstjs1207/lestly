@@ -1,32 +1,18 @@
 import type { Route } from "./+types/list";
 
 import {
+  ChevronLeftIcon,
   ChevronRightIcon,
   LinkIcon,
+  PlusIcon,
   SearchIcon,
   UserPlusIcon,
 } from "lucide-react";
-import { useState } from "react";
-import {
-  Link,
-  data,
-  useFetcher,
-  useNavigate,
-  useSearchParams,
-} from "react-router";
+import { useEffect, useRef, useState } from "react";
+import { Link, data, useSearchParams } from "react-router";
 
-import { Badge } from "~/core/components/ui/badge";
 import { Button } from "~/core/components/ui/button";
-import {
-  Dialog,
-  DialogContent,
-  DialogDescription,
-  DialogFooter,
-  DialogHeader,
-  DialogTitle,
-} from "~/core/components/ui/dialog";
 import { EmptyState } from "~/core/components/ui/empty-state";
-import { Input } from "~/core/components/ui/input";
 import {
   Select,
   SelectContent,
@@ -34,14 +20,6 @@ import {
   SelectTrigger,
   SelectValue,
 } from "~/core/components/ui/select";
-import {
-  Table,
-  TableBody,
-  TableCell,
-  TableHead,
-  TableHeader,
-  TableRow,
-} from "~/core/components/ui/table";
 import makeServerClient from "~/core/lib/supa-client.server";
 
 import { studentTypeLabelMap } from "../../../organizations/student-types";
@@ -50,6 +28,11 @@ import StudentInviteDialog from "../../components/student-invite-dialog";
 import { StudentTotalHours } from "../../components/student-total-hours";
 import { requireAdminRole } from "../../guards.server";
 import { getStudentsPaginated, getStudentsTotalHours } from "../../queries";
+import {
+  formatStudentPhone,
+  monthDay,
+  studentStateLabels,
+} from "../../utils/students-format";
 
 export async function loader({ request }: Route.LoaderArgs) {
   const [client, headers] = makeServerClient(request);
@@ -102,62 +85,59 @@ export async function loader({ request }: Route.LoaderArgs) {
   );
 }
 
-const stateLabels: Record<
-  string,
-  { label: string; variant: "success" | "secondary" | "destructive" }
-> = {
-  NORMAL: { label: "수강 중", variant: "success" },
-  GRADUATE: { label: "수강 종료", variant: "secondary" },
-  DELETED: { label: "탈퇴", variant: "destructive" },
-};
-
 const mobileStateFilters = [
-  { value: "all", label: "전체" },
   { value: "NORMAL", label: "수강 중" },
   { value: "GRADUATE", label: "수강 종료" },
   { value: "DELETED", label: "탈퇴" },
 ];
 
-function formatPhoneNumber(value: string | null) {
-  if (!value) return "연락처 없음";
-  const digits = value.replace(/\D/g, "");
-  if (digits.length === 11) {
-    return digits.replace(/(\d{3})(\d{4})(\d{4})/, "$1-$2-$3");
-  }
-  if (digits.length === 10) {
-    return digits.replace(/(\d{3})(\d{3})(\d{4})/, "$1-$2-$3");
-  }
-  return value;
+function pageWindow(current: number, total: number) {
+  if (total <= 7) return Array.from({ length: total }, (_, i) => i + 1);
+  const pages = new Set([1, total, current - 1, current, current + 1]);
+  const sorted = [...pages]
+    .filter((page) => page >= 1 && page <= total)
+    .sort((a, b) => a - b);
+  const out: (number | "gap")[] = [];
+  sorted.forEach((page, index) => {
+    if (index && page - sorted[index - 1] > 1) out.push("gap");
+    out.push(page);
+  });
+  return out;
 }
 
 export default function StudentListScreen({
   loaderData,
 }: Route.ComponentProps) {
   const typeLabels = studentTypeLabelMap(loaderData.studentTypes);
-  const mobileTypeFilters = loaderData.studentTypes.map((type) => ({
+  const typeFilters = loaderData.studentTypes.map((type) => ({
     value: type.code,
     label: type.label + (type.is_active ? "" : " (사용 중지)"),
   }));
-  const { students, totalCount, totalPages, currentPage, totalHours } =
+  const { students, totalCount, totalPages, currentPage, totalHours, today } =
     loaderData;
   const [searchParams, setSearchParams] = useSearchParams();
   const [inviteStudent, setInviteStudent] = useState<{
     id: string;
     name: string;
   } | null>(null);
-  const navigate = useNavigate();
-  const activeFilterCount = [
-    searchParams.get("state"),
-    searchParams.get("type"),
-  ].filter(Boolean).length;
+  const searchRef = useRef<HTMLInputElement>(null);
+  // The mobile design uses a shorter placeholder.
+  useEffect(() => {
+    if (searchRef.current && window.matchMedia("(max-width: 767px)").matches)
+      searchRef.current.placeholder = "이름 또는 전화번호";
+  });
+  const stateValue = searchParams.get("state") || "NORMAL";
+  const typeValue = searchParams.get("type") || "all";
   const hasSearchOrFilters = Boolean(
-    searchParams.get("search") || activeFilterCount,
+    searchParams.get("search") ||
+      searchParams.get("state") ||
+      searchParams.get("type"),
   );
 
   const handleSearch = (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();
     const formData = new FormData(e.currentTarget);
-    const search = formData.get("search") as string;
+    const search = String(formData.get("search") ?? "").trim();
     const newParams = new URLSearchParams(searchParams);
     if (search) {
       newParams.set("search", search);
@@ -170,11 +150,7 @@ export default function StudentListScreen({
 
   const handleStateFilter = (value: string) => {
     const newParams = new URLSearchParams(searchParams);
-    if (value && value !== "all") {
-      newParams.set("state", value);
-    } else {
-      newParams.set("state", "all");
-    }
+    newParams.set("state", value && value !== "all" ? value : "all");
     newParams.set("page", "1");
     setSearchParams(newParams);
   };
@@ -190,125 +166,157 @@ export default function StudentListScreen({
     setSearchParams(newParams);
   };
 
+  const goToPage = (page: number) => {
+    const newParams = new URLSearchParams(searchParams);
+    newParams.set("page", String(page));
+    setSearchParams(newParams);
+  };
+
   const clearSearchAndFilters = () => {
     setSearchParams(new URLSearchParams());
   };
 
+  const openInvite = (student: { profile_id: string; name: string }) =>
+    setInviteStudent({ id: student.profile_id, name: student.name });
+
+  const empty = (
+    <EmptyState
+      icon={hasSearchOrFilters ? SearchIcon : UserPlusIcon}
+      title={
+        hasSearchOrFilters
+          ? "조건에 맞는 수강생이 없어요."
+          : "아직 등록된 수강생이 없어요."
+      }
+      description={
+        hasSearchOrFilters
+          ? "검색어나 필터를 바꾸거나 초기화해 보세요."
+          : "이름·전화번호·유형을 입력하면 등록할 수 있어요."
+      }
+      action={
+        hasSearchOrFilters ? (
+          <Button variant="outline" onClick={clearSearchAndFilters}>
+            필터 초기화
+          </Button>
+        ) : (
+          <Button asChild>
+            <Link to="/admin/students/new">수강생 등록</Link>
+          </Button>
+        )
+      }
+      compact
+    />
+  );
+
+  const firstIndex = totalCount ? (currentPage - 1) * 20 + 1 : 0;
+  const lastIndex = Math.min(currentPage * 20, totalCount);
+
   return (
-    <div className="students-index space-y-6">
-      <div className="flex flex-wrap items-center justify-between gap-3">
+    <div className="six-ui pg six-stu stu-list">
+      <div className="pg-head stu-w">
         <div>
-          <h1 className="text-xl font-bold md:text-2xl">
-            수강생<span className="hidden md:inline"> 관리</span>
-          </h1>
-          <p className="text-muted-foreground mt-0.5 text-sm">
-            <span className="md:hidden">
-              {mobileStateFilters.find(
-                (f) => f.value === (searchParams.get("state") || "NORMAL"),
-              )?.label ?? "전체"}{" "}
-              {totalCount}명
-            </span>
-            <span className="hidden md:inline">
-              총 {totalCount}명의 수강생이 등록되어 있습니다.
-            </span>
-          </p>
+          <h1>수강생 관리</h1>
+          <p>총 {totalCount}명의 수강생이 등록되어 있어요.</p>
         </div>
-        <div className="flex items-center gap-2">
-          <Button
-            variant="outline"
-            className="hidden min-h-11 shrink-0 rounded-full px-4 md:inline-flex"
-            asChild
-          >
-            <Link to="/admin/students/bulk">일괄 등록</Link>
-          </Button>
-          <Button
-            className="min-h-11 shrink-0 rounded-full px-4 shadow-sm"
-            asChild
-          >
-            <Link to="/admin/students/new">
-              <UserPlusIcon className="mr-1.5 h-4 w-4" />
-              <span>
-                <span className="hidden md:inline">수강생 </span>등록
-              </span>
-            </Link>
-          </Button>
+        <div className="actions">
+          <Link className="btn" to="/admin/students/bulk">
+            일괄 등록
+          </Link>
+          <Link className="btn primary" to="/admin/students/new">
+            <PlusIcon className="ic" aria-hidden="true" />
+            수강생 등록
+          </Link>
         </div>
       </div>
 
-      <div className="bg-background/95 sticky top-0 z-20 -mx-4 space-y-3 border-y px-4 py-3 backdrop-blur md:static md:mx-0 md:flex md:items-center md:gap-3 md:space-y-0 md:border-0 md:bg-transparent md:p-0">
-        <form onSubmit={handleSearch} className="flex gap-2 md:flex-1">
-          <div className="relative min-w-0 flex-1 md:max-w-72">
-            <SearchIcon className="text-muted-foreground absolute top-1/2 left-3 h-4 w-4 -translate-y-1/2" />
-            <Input
+      <div className="row-between stu-m stu-mhead">
+        <div className="m-title">
+          <h1>수강생</h1>
+          <p>
+            {mobileStateFilters.find((f) => f.value === stateValue)?.label ??
+              "전체"}{" "}
+            {totalCount}명
+          </p>
+        </div>
+        <Link className="m-plus" to="/admin/students/new">
+          <PlusIcon className="ic" aria-hidden="true" />
+          등록
+        </Link>
+      </div>
+
+      <div className="fbar stu-filters">
+        <form role="search" onSubmit={handleSearch} className="stu-search">
+          <label className="input wide">
+            <SearchIcon className="ic sm" aria-hidden="true" />
+            <input
               key={searchParams.get("search") || "empty-search"}
+              ref={searchRef}
               name="search"
+              type="search"
+              enterKeyHint="search"
+              aria-label="이름 또는 전화번호 검색"
               placeholder="이름 또는 전화번호 검색"
               defaultValue={searchParams.get("search") || ""}
-              className="h-11 w-full pl-9 md:h-9"
             />
-          </div>
-          <Button
-            type="submit"
-            variant="secondary"
-            className="min-h-11 md:min-h-9"
-          >
-            검색
-          </Button>
+          </label>
         </form>
 
-        <div className="hidden gap-2 md:flex">
-          <Select
-            value={searchParams.get("state") || "NORMAL"}
-            onValueChange={handleStateFilter}
+        <Select value={stateValue} onValueChange={handleStateFilter}>
+          <SelectTrigger
+            className="input select stu-w"
+            aria-label="상태"
+            data-val={stateValue !== "all" ? "" : undefined}
           >
-            <SelectTrigger className="h-11 w-full md:h-9 md:w-32">
-              <SelectValue placeholder="상태" />
-            </SelectTrigger>
-            <SelectContent>
-              <SelectItem value="all">전체 상태</SelectItem>
-              <SelectItem value="NORMAL">수강 중</SelectItem>
-              <SelectItem value="GRADUATE">수강 종료</SelectItem>
-              <SelectItem value="DELETED">탈퇴</SelectItem>
-            </SelectContent>
-          </Select>
+            <SelectValue placeholder="상태" />
+          </SelectTrigger>
+          <SelectContent>
+            <SelectItem value="all">전체 상태</SelectItem>
+            <SelectItem value="NORMAL">수강 중</SelectItem>
+            <SelectItem value="GRADUATE">수강 종료</SelectItem>
+            <SelectItem value="DELETED">탈퇴</SelectItem>
+          </SelectContent>
+        </Select>
 
-          <Select
-            value={searchParams.get("type") || "all"}
-            onValueChange={handleTypeFilter}
+        <Select value={typeValue} onValueChange={handleTypeFilter}>
+          <SelectTrigger
+            className="input select stu-w"
+            aria-label="유형"
+            data-val={typeValue !== "all" ? "" : undefined}
           >
-            <SelectTrigger className="h-11 w-full md:h-9 md:w-32">
-              <SelectValue placeholder="유형" />
-            </SelectTrigger>
-            <SelectContent>
-              <SelectItem value="all">전체 유형</SelectItem>
-              {mobileTypeFilters.map(({ value, label }) => (
-                <SelectItem key={value} value={value}>
-                  {label}
-                </SelectItem>
-              ))}
-            </SelectContent>
-          </Select>
-        </div>
+            <SelectValue placeholder="유형" />
+          </SelectTrigger>
+          <SelectContent>
+            <SelectItem value="all">전체 유형</SelectItem>
+            {typeFilters.map(({ value, label }) => (
+              <SelectItem key={value} value={value}>
+                {label}
+              </SelectItem>
+            ))}
+          </SelectContent>
+        </Select>
 
-        <div className="catalog-filters md:hidden" aria-label="수강생 필터">
+        <div className="m-chips stu-m" role="group" aria-label="수강생 필터">
           {mobileStateFilters.map((f) => (
             <button
+              type="button"
               className="chipf"
               key={f.value}
-              aria-pressed={(searchParams.get("state") || "NORMAL") === f.value}
-              onClick={() => handleStateFilter(f.value)}
+              aria-pressed={stateValue === f.value}
+              onClick={() =>
+                handleStateFilter(stateValue === f.value ? "all" : f.value)
+              }
             >
               {f.label}
             </button>
           ))}
           <select
-            className="chipf"
+            className="chipf stu-type-chip"
             aria-label="수강생 유형"
-            value={searchParams.get("type") || "all"}
+            data-on={typeValue !== "all" ? "" : undefined}
+            value={typeValue}
             onChange={(e) => handleTypeFilter(e.target.value)}
           >
             <option value="all">유형</option>
-            {mobileTypeFilters.map((f) => (
+            {typeFilters.map((f) => (
               <option key={f.value} value={f.value}>
                 {f.label}
               </option>
@@ -316,240 +324,202 @@ export default function StudentListScreen({
           </select>
         </div>
       </div>
-      <div className="space-y-3 md:hidden">
+
+      <div className="stu-cards stu-m">
         {students.length === 0 ? (
-          <div className="bg-card rounded-xl border">
-            <EmptyState
-              icon={hasSearchOrFilters ? SearchIcon : UserPlusIcon}
-              title={
-                hasSearchOrFilters
-                  ? "조건에 맞는 수강생이 없습니다."
-                  : "아직 등록된 수강생이 없습니다."
-              }
-              description={
-                hasSearchOrFilters
-                  ? "검색어나 필터를 바꾸거나 초기화해 보세요."
-                  : "이름·전화번호·지역·유형을 입력하면 등록할 수 있습니다."
-              }
-              action={
-                hasSearchOrFilters ? (
-                  <Button variant="outline" onClick={clearSearchAndFilters}>
-                    필터 초기화
-                  </Button>
-                ) : (
-                  <Button asChild>
-                    <Link to="/admin/students/new">수강생 등록</Link>
-                  </Button>
-                )
-              }
-            />
-          </div>
+          <div className="m-sect">{empty}</div>
         ) : (
-          students.map((student) => (
-            <article className="six-student-row" key={student.profile_id}>
-              <Link to={"/admin/students/" + student.profile_id}>
-                <span className="six-student-avatar">
+          students.map((student) => {
+            const endingSoon =
+              student.state === "NORMAL" &&
+              student.class_end_date &&
+              student.class_end_date >= today &&
+              Date.parse(student.class_end_date) - Date.parse(today) <=
+                30 * 86400000;
+            const canInvite =
+              student.state === "NORMAL" && !student.auth_user_id;
+            return (
+              <article className="m-card stu-card" key={student.profile_id}>
+                <span className="avatar" aria-hidden="true">
                   {student.name.slice(0, 1)}
                 </span>
-                <span>
-                  <b>{student.name}</b>
-                  {student.state === "NORMAL" &&
-                    student.class_end_date &&
-                    student.class_end_date >= loaderData.today &&
-                    Date.parse(student.class_end_date) -
-                      Date.parse(loaderData.today) <=
-                      30 * 86400000 && <em>곧 종료</em>}
-                  <small>
+                <div className="mid">
+                  <b>
+                    <Link
+                      className="stu-stretch"
+                      to={"/admin/students/" + student.profile_id}
+                    >
+                      {student.name}
+                    </Link>
+                    {endingSoon && <span className="st warn">곧 종료</span>}
+                  </b>
+                  <small className="tnum">
                     {student.type
                       ? typeLabels[student.type] || student.type
-                      : "유형 미지정"}{" "}
-                    ·{" "}
-                    {student.class_start_date &&
-                    student.class_start_date > loaderData.today
-                      ? student.class_start_date.slice(5) + " 시작"
-                      : student.class_end_date
-                        ? "수강 ~" + student.class_end_date.slice(5)
-                        : stateLabels[student.state]?.label}
+                      : "유형 미지정"}
+                    {" · "}
+                    {student.state === "NORMAL" &&
+                    student.class_start_date &&
+                    student.class_start_date > today
+                      ? monthDay(student.class_start_date) + " 시작"
+                      : student.state === "NORMAL" && student.class_end_date
+                        ? "수강 ~" + monthDay(student.class_end_date)
+                        : studentStateLabels[student.state]}
                   </small>
-                </span>
-              </Link>
-              {student.state === "NORMAL" && !student.auth_user_id ? (
-                <button
-                  type="button"
-                  className="btn"
-                  aria-label={student.name + " 초대 링크"}
-                  onClick={() =>
-                    setInviteStudent({
-                      id: student.profile_id,
-                      name: student.name,
-                    })
-                  }
-                >
-                  <LinkIcon size={14} />
-                  초대
-                </button>
-              ) : (
-                <ChevronRightIcon aria-hidden="true" size={15} />
-              )}
-            </article>
-          ))
+                </div>
+                {canInvite && (
+                  <button
+                    type="button"
+                    className={
+                      "lnk" +
+                      (inviteStudent?.id === student.profile_id ? " on" : "")
+                    }
+                    aria-label={student.name + " 초대 링크"}
+                    onClick={() => openInvite(student)}
+                  >
+                    <LinkIcon className="ic sm" aria-hidden="true" />
+                    초대
+                  </button>
+                )}
+              </article>
+            );
+          })
         )}
       </div>
 
-      <div className="hidden overflow-x-auto rounded-xl border md:block">
-        <Table>
-          <TableHeader>
-            <TableRow>
-              {[
-                "이름",
-                "상태",
-                "유형",
-                "전화번호",
-                "등록일",
-                "총 수강시간",
-              ].map((t) => (
-                <TableHead key={t}>{t}</TableHead>
-              ))}
-              <TableHead className="w-20"></TableHead>
-            </TableRow>
-          </TableHeader>
-          <TableBody>
-            {students.length === 0 ? (
-              <TableRow>
-                <TableCell colSpan={7} className="p-0">
-                  <EmptyState
-                    icon={hasSearchOrFilters ? SearchIcon : UserPlusIcon}
-                    title={
-                      hasSearchOrFilters
-                        ? "조건에 맞는 수강생이 없습니다."
-                        : "아직 등록된 수강생이 없습니다."
+      <div
+        className="tbl stu-w stu-table"
+        role="table"
+        aria-label="수강생 목록"
+      >
+        <div className="tr th" role="row">
+          {["이름", "상태", "유형", "전화번호", "등록일", "총 수강시간"].map(
+            (t) => (
+              <span role="columnheader" key={t}>
+                {t}
+              </span>
+            ),
+          )}
+          <span role="columnheader">
+            <span className="sr-only">이동</span>
+          </span>
+        </div>
+        {students.length === 0 ? (
+          <div className="tr stu-empty" role="row">
+            <span role="cell">{empty}</span>
+          </div>
+        ) : (
+          students.map((student) => {
+            const canInvite =
+              student.state === "NORMAL" && !student.auth_user_id;
+            const inviting = inviteStudent?.id === student.profile_id;
+            return (
+              <div
+                className={"tr" + (inviting ? " sel" : "")}
+                role="row"
+                key={student.profile_id}
+              >
+                <span role="cell">
+                  <Link
+                    className="nm stu-stretch"
+                    to={"/admin/students/" + student.profile_id}
+                  >
+                    {student.name}
+                  </Link>
+                </span>
+                <span role="cell">
+                  <span
+                    className={
+                      "st " +
+                      (student.state === "NORMAL"
+                        ? "ok"
+                        : student.state === "DELETED"
+                          ? "bad"
+                          : "off")
                     }
-                    description={
-                      hasSearchOrFilters
-                        ? "검색어나 필터를 바꾸거나 초기화해 보세요."
-                        : "수강생을 등록하면 이곳에서 관리할 수 있습니다."
-                    }
-                    compact
+                  >
+                    {studentStateLabels[student.state] || student.state}
+                  </span>
+                </span>
+                <span role="cell">
+                  {student.type
+                    ? typeLabels[student.type] || student.type
+                    : "-"}
+                </span>
+                <span role="cell" className="tnum">
+                  {formatStudentPhone(student.phone) || "-"}
+                </span>
+                <span role="cell" className="tnum mut">
+                  {student.created_at?.slice(0, 10) || "-"}
+                </span>
+                <span role="cell" className="tnum">
+                  <StudentTotalHours
+                    totals={totalHours}
+                    studentId={student.profile_id}
                   />
-                </TableCell>
-              </TableRow>
-            ) : (
-              students.map((student) => (
-                <TableRow
-                  key={student.profile_id}
-                  className="hover:bg-muted/50 cursor-pointer"
-                  onClick={() =>
-                    navigate(`/admin/students/${student.profile_id}`)
-                  }
-                >
-                  <TableCell className="font-medium">
-                    <Link to={"/admin/students/" + student.profile_id}>
-                      {student.name}
-                    </Link>
-                  </TableCell>
-                  <TableCell>
-                    <Badge
-                      variant={stateLabels[student.state]?.variant || "default"}
+                </span>
+                <span role="cell" className="r stu-row-end">
+                  {canInvite && (
+                    <button
+                      type="button"
+                      className={"stu-inv" + (inviting ? " inv-trigger" : "")}
+                      aria-label={`${student.name} 초대 링크 만들기`}
+                      onClick={() => openInvite(student)}
                     >
-                      {stateLabels[student.state]?.label || student.state}
-                    </Badge>
-                  </TableCell>
-                  <TableCell>
-                    {student.type
-                      ? typeLabels[student.type] || student.type
-                      : "-"}
-                  </TableCell>
-                  <TableCell className="hidden text-sm md:table-cell">
-                    {student.phone ? (
-                      <a
-                        href={`tel:${student.phone.replace(/\D/g, "")}`}
-                        className="font-medium hover:underline"
-                        onClick={(event) => event.stopPropagation()}
-                      >
-                        {formatPhoneNumber(student.phone)}
-                      </a>
-                    ) : (
-                      "-"
-                    )}
-                  </TableCell>
-                  <TableCell className="hidden md:table-cell">
-                    {new Date(student.created_at).toLocaleDateString("ko-KR")}
-                  </TableCell>{" "}
-                  <TableCell className="hidden md:table-cell">
-                    <StudentTotalHours
-                      totals={totalHours}
-                      studentId={student.profile_id}
-                    />
-                  </TableCell>
-                  <TableCell>
-                    <div className="flex gap-1">
-                      {student.state === "NORMAL" && !student.auth_user_id && (
-                        <Button
-                          variant="ghost"
-                          size="sm"
-                          className="min-h-11 min-w-11"
-                          aria-label={`${student.name} 초대 링크 생성`}
-                          onClick={(e) => {
-                            e.stopPropagation();
-                            setInviteStudent({
-                              id: student.profile_id,
-                              name: student.name,
-                            });
-                          }}
-                        >
-                          <LinkIcon className="h-4 w-4" />
-                        </Button>
-                      )}
-                      <Button
-                        variant="ghost"
-                        size="sm"
-                        className="min-h-11"
-                        asChild
-                        onClick={(e) => e.stopPropagation()}
-                      >
-                        <Link to={`/admin/students/${student.profile_id}`}>
-                          상세
-                        </Link>
-                      </Button>
-                    </div>
-                  </TableCell>
-                </TableRow>
-              ))
-            )}
-          </TableBody>
-        </Table>
+                      <LinkIcon className="ic sm" aria-hidden="true" />
+                    </button>
+                  )}
+                  <ChevronRightIcon className="ic sm" aria-hidden="true" />
+                </span>
+              </div>
+            );
+          })
+        )}
       </div>
 
-      {totalPages > 1 && (
-        <div className="flex items-center justify-center gap-2">
-          <Button
-            variant="outline"
-            size="sm"
-            disabled={currentPage === 1}
-            onClick={() => {
-              const newParams = new URLSearchParams(searchParams);
-              newParams.set("page", String(currentPage - 1));
-              setSearchParams(newParams);
-            }}
-          >
-            이전
-          </Button>
-          <span className="text-muted-foreground text-sm">
-            {currentPage} / {totalPages}
+      {totalCount > 0 && (
+        <nav className="pager stu-pager" aria-label="페이지">
+          <span className="tnum">
+            {firstIndex}–{lastIndex} / {totalCount}명
           </span>
-          <Button
-            variant="outline"
-            size="sm"
-            disabled={currentPage === totalPages}
-            onClick={() => {
-              const newParams = new URLSearchParams(searchParams);
-              newParams.set("page", String(currentPage + 1));
-              setSearchParams(newParams);
-            }}
-          >
-            다음
-          </Button>
-        </div>
+          {totalPages > 1 && (
+            <span className="pgn">
+              <button
+                type="button"
+                aria-label="이전 페이지"
+                disabled={currentPage <= 1}
+                onClick={() => goToPage(currentPage - 1)}
+              >
+                <ChevronLeftIcon className="ic sm" aria-hidden="true" />
+              </button>
+              {pageWindow(currentPage, totalPages).map((page, index) =>
+                page === "gap" ? (
+                  <span key={"gap" + index} aria-hidden="true">
+                    …
+                  </span>
+                ) : (
+                  <button
+                    type="button"
+                    key={page}
+                    className="tnum"
+                    aria-current={page === currentPage ? "page" : undefined}
+                    onClick={() => goToPage(page)}
+                  >
+                    {page}
+                  </button>
+                ),
+              )}
+              <button
+                type="button"
+                aria-label="다음 페이지"
+                disabled={currentPage >= totalPages}
+                onClick={() => goToPage(currentPage + 1)}
+              >
+                <ChevronRightIcon className="ic sm" aria-hidden="true" />
+              </button>
+            </span>
+          )}
+        </nav>
       )}
 
       {inviteStudent && (

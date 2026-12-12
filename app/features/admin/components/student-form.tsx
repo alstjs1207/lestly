@@ -1,15 +1,21 @@
-import { AlertCircleIcon } from "lucide-react";
-import { useState } from "react";
-import { useFetcher } from "react-router";
-
 import {
-  Alert,
-  AlertDescription,
-  AlertTitle,
-} from "~/core/components/ui/alert";
+  ChevronRightIcon,
+  CircleAlertIcon,
+  TriangleAlertIcon,
+} from "lucide-react";
+import { useEffect, useId, useRef, useState } from "react";
+import { Link, useFetcher } from "react-router";
+
 import { Button } from "~/core/components/ui/button";
+import {
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogFooter,
+  DialogHeader,
+  DialogTitle,
+} from "~/core/components/ui/dialog";
 import { Input } from "~/core/components/ui/input";
-import { Label } from "~/core/components/ui/label";
 import {
   Select,
   SelectContent,
@@ -23,11 +29,19 @@ import {
   type StudentTypeOption,
   getDefaultStudentType,
 } from "../../organizations/student-types";
+import { kstMonthDay } from "../utils/students-format";
+import { MobileNav } from "./mobile-nav";
 import StudentCourseDates from "./student-course-dates";
 
 interface StudentFormProps {
   mode: "create" | "edit";
   studentTypes: StudentTypeOption[];
+  /** Page title (web h1 and mobile nav). */
+  title: string;
+  /** Where 취소 and the mobile back button go. */
+  backTo: string;
+  /** Mobile nav right label (student name on the edit screen). */
+  navRight?: string;
   defaultValues?: {
     profile_id?: string;
     email?: string;
@@ -59,31 +73,42 @@ type StudentFormField =
 type StudentFormActionData = {
   success: false;
   error?: string;
-  confirmation?: { token: string; cancel_count: number };
+  confirmation?: { token: string; cancel_count: number; dates?: string[] };
   fieldErrors?: Partial<Record<StudentFormField, string[]>>;
 };
 
 function FieldError({ errors }: { errors?: string[] }) {
   if (!errors?.length) return null;
   return (
-    <p
-      className="text-destructive flex items-start gap-1.5 text-xs"
-      role="alert"
-    >
-      <AlertCircleIcon
-        className="mt-0.5 size-3.5 shrink-0"
-        aria-hidden="true"
-      />
+    <p className="errm" role="alert">
       {errors[0]}
     </p>
   );
+}
+
+function formatPhoneInput(value: string) {
+  const raw = value.replace(/\D/g, "").slice(0, 11);
+  const prefix = raw.startsWith("02") ? 2 : 3;
+  const tail = raw.slice(prefix);
+  return [
+    raw.slice(0, prefix),
+    tail.length > 4 ? tail.slice(0, -4) : tail,
+    tail.length > 4 ? tail.slice(-4) : "",
+  ]
+    .filter(Boolean)
+    .join("-");
 }
 
 export default function StudentForm({
   mode,
   defaultValues,
   studentTypes,
+  title,
+  backTo,
+  navRight,
 }: StudentFormProps) {
+  const formId = useId();
+  const formRef = useRef<HTMLFormElement>(null);
   const availableTypes = studentTypes.filter(
     (type) =>
       type.is_active || (mode === "edit" && type.code === defaultValues?.type),
@@ -91,6 +116,56 @@ export default function StudentForm({
   const fetcher = useFetcher<StudentFormActionData>();
   const isSubmitting = fetcher.state !== "idle";
   const [color, setColor] = useState(defaultValues?.color || "#3B82F6");
+  const fieldErrors = fetcher.data?.fieldErrors;
+  const confirmation = fetcher.data?.confirmation;
+  const hasMoreErrors = Boolean(
+    fieldErrors?.region || fieldErrors?.birth_date || fieldErrors?.color,
+  );
+  // Start expanded when the student already has optional info, so saved
+  // guardian/region values are visible on mobile without an extra tap.
+  const [moreOpen, setMoreOpen] = useState(() =>
+    Boolean(
+      defaultValues?.region ||
+        defaultValues?.birth_date ||
+        defaultValues?.parent_name ||
+        defaultValues?.parent_phone ||
+        defaultValues?.description,
+    ),
+  );
+  const showMore = moreOpen || hasMoreErrors;
+
+  // Mobile dock summary: 필수 4개 (이름·전화번호·유형·종료일).
+  const defaultType =
+    defaultValues?.type || getDefaultStudentType(studentTypes) || "";
+  const [filled, setFilled] = useState({
+    name: Boolean(defaultValues?.name),
+    phone: Boolean(defaultValues?.phone),
+    type: Boolean(defaultType),
+    end: Boolean(defaultValues?.class_end_date),
+  });
+  // A field rejected by the server counts as missing until it is edited again.
+  const [editedSinceResult, setEditedSinceResult] = useState<string[]>([]);
+  useEffect(() => {
+    setEditedSinceResult([]);
+  }, [fetcher.data]);
+  const rejected = (field: StudentFormField) =>
+    Boolean(fieldErrors?.[field]?.length) && !editedSinceResult.includes(field);
+  const filledCount = [
+    filled.name && !rejected("name"),
+    filled.phone && !rejected("phone"),
+    filled.type && !rejected("type"),
+    filled.end && !rejected("class_end_date"),
+  ].filter(Boolean).length;
+
+  // Confirmation sheet for an end-date change that cancels bookings.
+  const [endValue, setEndValue] = useState(defaultValues?.class_end_date || "");
+  const [confirmOpen, setConfirmOpen] = useState(false);
+  useEffect(() => {
+    if (confirmation) setConfirmOpen(true);
+  }, [confirmation]);
+  useEffect(() => {
+    if (isSubmitting) setConfirmOpen(false);
+  }, [isSubmitting]);
 
   const randomizeColor = () => {
     const hex =
@@ -106,251 +181,353 @@ export default function StudentForm({
       ? "/api/admin/students/create"
       : `/api/admin/students/${defaultValues?.profile_id}/update`;
 
+  const submitLabel = isSubmitting
+    ? "저장 중…"
+    : mode === "create"
+      ? "수강생 등록"
+      : confirmation
+        ? "확인하고 저장"
+        : "수정 완료";
+  const dockLabel = isSubmitting
+    ? "저장 중…"
+    : mode === "create"
+      ? "등록"
+      : confirmation
+        ? "확인하고 저장"
+        : "수정 완료";
+
   return (
-    <fetcher.Form method="post" action={actionUrl} className="space-y-6">
-      {fetcher.data?.error && !fetcher.data.confirmation && (
-        <Alert variant="destructive">
-          <AlertCircleIcon />
-          <AlertTitle>저장하지 못했습니다</AlertTitle>
-          <AlertDescription>{fetcher.data.error}</AlertDescription>
-        </Alert>
+    <div className="six-ui pg six-stu stu-form">
+      <MobileNav back={backTo} title={title} right={navRight ?? ""} />
+
+      <div className="pg-head stu-w">
+        <div>
+          <h1>{title}</h1>
+        </div>
+        <div className="actions">
+          <Link className="btn" to={backTo}>
+            취소
+          </Link>
+          <button
+            type="submit"
+            form={formId}
+            className={"btn primary" + (isSubmitting ? " dis" : "")}
+            disabled={isSubmitting}
+          >
+            {submitLabel}
+          </button>
+        </div>
+      </div>
+
+      {fetcher.data?.error && !confirmation && (
+        <div className="badbox" role="alert">
+          <CircleAlertIcon aria-hidden="true" />
+          <span>
+            <b>저장하지 못했어요.</b> {fetcher.data.error}
+          </span>
+        </div>
       )}
 
-      {fetcher.data?.confirmation && (
-        <>
+      <fetcher.Form
+        id={formId}
+        ref={formRef}
+        method="post"
+        action={actionUrl}
+        className="card2 stu-form-card"
+        onChange={(event) => {
+          const form = event.currentTarget;
+          const changed = (event.target as HTMLInputElement).name;
+          if (changed && !editedSinceResult.includes(changed))
+            setEditedSinceResult((current) => [...current, changed]);
+          const value = (name: string) =>
+            String(new FormData(form).get(name) ?? "").trim();
+          setFilled((current) => ({
+            ...current,
+            name: Boolean(value("name")),
+            phone: Boolean(value("phone")),
+            end: Boolean(value("class_end_date")),
+          }));
+        }}
+      >
+        {confirmation && (
           <input
             type="hidden"
             name="lifecycle_confirmation"
-            value={fetcher.data.confirmation.token}
+            value={confirmation.token}
           />
-          <Alert>
-            <AlertTitle>예약 자동 취소 확인</AlertTitle>
-            <AlertDescription>
-              예정 예약 {fetcher.data.confirmation.cancel_count}건이 취소됩니다.
-              완료된 수업은 유지됩니다. 아래 ‘확인하고 저장’을 누르면 변경과
-              취소를 함께 처리합니다.
-            </AlertDescription>
-          </Alert>
-        </>
-      )}
+        )}
+        <div className="stu-fgrid">
+          <div className="field stu-o-name">
+            <label htmlFor="name">
+              이름{" "}
+              <span className="req" aria-hidden="true">
+                *
+              </span>
+            </label>
+            <Input
+              id="name"
+              name="name"
+              required
+              defaultValue={defaultValues?.name}
+              placeholder="이름"
+              aria-invalid={Boolean(fieldErrors?.name?.length)}
+            />
+            <FieldError errors={fieldErrors?.name} />
+          </div>
 
-      <div className="grid gap-6 md:grid-cols-2">
-        <div className="space-y-2">
-          <Label htmlFor="name">이름 *</Label>
-          <Input
-            id="name"
-            name="name"
-            required
-            defaultValue={defaultValues?.name}
-            placeholder="수강생 이름"
-            aria-invalid={Boolean(fetcher.data?.fieldErrors?.name?.length)}
-          />
-          <FieldError errors={fetcher.data?.fieldErrors?.name} />
-        </div>
-
-        <div className="space-y-2">
-          <Label htmlFor="phone">전화번호 *</Label>
-          <Input
-            id="phone"
-            name="phone"
-            type="tel"
-            required
-            defaultValue={defaultValues?.phone}
-            onChange={(e) => {
-              const raw = e.currentTarget.value.replace(/\D/g, "").slice(0, 11);
-              const prefix = raw.startsWith("02") ? 2 : 3;
-              const tail = raw.slice(prefix);
-              e.currentTarget.value = [
-                raw.slice(0, prefix),
-                tail.length > 4 ? tail.slice(0, -4) : tail,
-                tail.length > 4 ? tail.slice(-4) : "",
-              ]
-                .filter(Boolean)
-                .join("-");
-            }}
-            placeholder="010-1234-5678"
-            autoComplete="tel"
-            aria-invalid={Boolean(fetcher.data?.fieldErrors?.phone?.length)}
-          />
-          <FieldError errors={fetcher.data?.fieldErrors?.phone} />
-        </div>
-
-        <div className="space-y-2">
-          <Label htmlFor="type">유형 *</Label>
-          <Select
-            name="type"
-            defaultValue={
-              defaultValues?.type || getDefaultStudentType(studentTypes)
-            }
-            required
-          >
-            <SelectTrigger id="type">
-              <SelectValue placeholder="유형 선택" />
-            </SelectTrigger>
-            <SelectContent>
-              {availableTypes.map((type) => (
-                <SelectItem key={type.code} value={type.code}>
-                  {type.label}
-                  {!type.is_active ? " (현재 유형 · 사용 중지)" : ""}
-                </SelectItem>
-              ))}
-            </SelectContent>
-          </Select>
-          <FieldError errors={fetcher.data?.fieldErrors?.type} />
-        </div>
-
-        <StudentCourseDates
-          creating={mode === "create"}
-          startDate={defaultValues?.class_start_date}
-          endDate={defaultValues?.class_end_date}
-          errors={fetcher.data?.fieldErrors}
-        />
-
-        <details
-          className="six-optional md:col-span-2"
-          open={Boolean(
-            fetcher.data?.fieldErrors?.email ||
-              fetcher.data?.fieldErrors?.region ||
-              fetcher.data?.fieldErrors?.birth_date,
-          )}
-        >
-          <summary>추가 정보 (선택)</summary>
-          <div className="grid gap-4 md:grid-cols-2">
-            {" "}
-            <div className="space-y-2">
-              <Label htmlFor="email">
-                이메일{" "}
-                <span className="text-muted-foreground text-xs">(선택)</span>
-              </Label>
-              <Input
-                id="email"
-                name="email"
-                type="email"
-                defaultValue={defaultValues?.email}
-                placeholder="student@example.com"
-                aria-invalid={Boolean(fetcher.data?.fieldErrors?.email?.length)}
-              />
-              <FieldError errors={fetcher.data?.fieldErrors?.email} />
-              <p className="text-muted-foreground text-xs">
-                선택 연락처입니다. 이메일 없이 등록할 수 있으며, 등록 후 초대
-                링크를 복사해 카카오톡으로 전달하면 카카오 계정이 연결됩니다. 첫
-                연결 시 카카오에서 인증된 이메일을 제공하면 빈 이메일 항목을
-                자동으로 채웁니다.
+          <div className="field stu-o-phone">
+            <label htmlFor="phone">
+              전화번호{" "}
+              <span className="req" aria-hidden="true">
+                *
+              </span>
+            </label>
+            <Input
+              id="phone"
+              name="phone"
+              type="tel"
+              inputMode="numeric"
+              className="tnum"
+              required
+              defaultValue={defaultValues?.phone}
+              onChange={(e) => {
+                e.currentTarget.value = formatPhoneInput(e.currentTarget.value);
+              }}
+              placeholder="010-1234-5678"
+              autoComplete="tel"
+              aria-invalid={Boolean(fieldErrors?.phone?.length)}
+              aria-describedby={
+                fieldErrors?.phone?.length ? undefined : "phone-help"
+              }
+            />
+            {fieldErrors?.phone?.length ? (
+              <FieldError errors={fieldErrors.phone} />
+            ) : (
+              <p id="phone-help" className="help stu-m">
+                숫자만 입력하면 하이픈이 붙어요
               </p>
-            </div>
-            <div className="space-y-2">
-              <Label htmlFor="region">지역</Label>
+            )}
+          </div>
+
+          <div className="field stu-o-type">
+            <label htmlFor="type">
+              유형{" "}
+              <span className="req" aria-hidden="true">
+                *
+              </span>
+            </label>
+            <Select
+              name="type"
+              defaultValue={defaultType || undefined}
+              required
+              onValueChange={(value) => {
+                setFilled((current) => ({ ...current, type: Boolean(value) }));
+                setEditedSinceResult((current) => [...current, "type"]);
+              }}
+            >
+              <SelectTrigger
+                id="type"
+                className="w-full"
+                aria-invalid={Boolean(fieldErrors?.type?.length)}
+              >
+                <SelectValue placeholder="유형 선택" />
+              </SelectTrigger>
+              <SelectContent>
+                {availableTypes.map((type) => (
+                  <SelectItem key={type.code} value={type.code}>
+                    {type.label}
+                    {!type.is_active ? " (현재 유형 · 사용 중지)" : ""}
+                  </SelectItem>
+                ))}
+              </SelectContent>
+            </Select>
+            <FieldError errors={fieldErrors?.type} />
+          </div>
+
+          <StudentCourseDates
+            creating={mode === "create"}
+            startDate={defaultValues?.class_start_date}
+            endDate={defaultValues?.class_end_date}
+            errors={fieldErrors}
+            onEndChange={(value) => {
+              setEndValue(value);
+              setFilled((current) => ({ ...current, end: Boolean(value) }));
+              setEditedSinceResult((current) => [...current, "class_end_date"]);
+            }}
+          />
+
+          <div className="field stu-o-email">
+            <label htmlFor="email">
+              이메일 <span className="optl">선택</span>
+            </label>
+            <Input
+              id="email"
+              name="email"
+              type="email"
+              defaultValue={defaultValues?.email}
+              placeholder="이메일"
+              autoComplete="email"
+              aria-invalid={Boolean(fieldErrors?.email?.length)}
+            />
+            <FieldError errors={fieldErrors?.email} />
+          </div>
+
+          <button
+            type="button"
+            className="hint stu-more-toggle stu-m"
+            aria-expanded={showMore}
+            aria-controls={formId + "-more"}
+            onClick={() => setMoreOpen((open) => !open)}
+          >
+            <ChevronRightIcon className="ic sm" aria-hidden="true" />
+            지역 · 생년월일 · 보호자 · 캘린더 색상 · 설명
+          </button>
+
+          <div
+            id={formId + "-more"}
+            className="stu-more"
+            data-open={showMore ? "" : undefined}
+          >
+            <div className="field stu-o-region">
+              <label htmlFor="region">
+                지역 <span className="optl">선택</span>
+              </label>
               <Input
                 id="region"
                 name="region"
                 defaultValue={defaultValues?.region}
-                placeholder="서울, 경기 등"
-                aria-invalid={Boolean(
-                  fetcher.data?.fieldErrors?.region?.length,
-                )}
+                placeholder="예: 서울 마포구"
+                aria-invalid={Boolean(fieldErrors?.region?.length)}
               />
-              <FieldError errors={fetcher.data?.fieldErrors?.region} />
+              <FieldError errors={fieldErrors?.region} />
             </div>
-            <div className="space-y-2">
-              <Label htmlFor="birth_date">생년월일</Label>
+            <div className="field stu-o-birth">
+              <label htmlFor="birth_date">
+                생년월일 <span className="optl">선택</span>
+              </label>
               <Input
                 id="birth_date"
                 name="birth_date"
                 type="date"
+                className="tnum"
                 defaultValue={defaultValues?.birth_date}
-                aria-invalid={Boolean(
-                  fetcher.data?.fieldErrors?.birth_date?.length,
-                )}
+                aria-invalid={Boolean(fieldErrors?.birth_date?.length)}
               />
-              <FieldError errors={fetcher.data?.fieldErrors?.birth_date} />
+              <FieldError errors={fieldErrors?.birth_date} />
             </div>
-          </div>
-        </details>
-        <details
-          className="rounded-lg border p-4 md:col-span-2"
-          open={Boolean(
-            defaultValues?.parent_name || defaultValues?.parent_phone,
-          )}
-        >
-          <summary className="cursor-pointer text-sm font-medium">
-            보호자 정보 (선택)
-          </summary>
-          <p className="text-muted-foreground mt-2 text-xs">
-            보호자 연락이 필요한 경우에만 입력하세요. 기존에 등록된 정보는
-            유지됩니다.
-          </p>
-          <div className="mt-4 grid gap-4 md:grid-cols-2">
-            <div className="space-y-2">
-              <Label htmlFor="parent_name">보호자 이름</Label>
-              <Input
-                id="parent_name"
-                name="parent_name"
-                defaultValue={defaultValues?.parent_name}
-                placeholder="보호자 이름"
-              />
-            </div>
-
-            <div className="space-y-2">
-              <Label htmlFor="parent_phone">보호자 연락처</Label>
-              <Input
-                id="parent_phone"
-                name="parent_phone"
-                type="tel"
-                defaultValue={defaultValues?.parent_phone}
-                placeholder="010-1234-5678"
-              />
-            </div>
-          </div>
-        </details>
-
-        <div className="space-y-2">
-          <Label htmlFor="color">캘린더 색상</Label>
-          <div className="flex items-center gap-2">
-            <Input
-              id="color"
-              name="color"
-              type="color"
-              value={color}
-              onChange={(e) => setColor(e.target.value)}
-              className="h-10 w-20"
-            />
-            <Button
-              type="button"
-              variant="outline"
-              size="sm"
-              onClick={randomizeColor}
+            <div
+              className="field stu-o-parent"
+              role="group"
+              aria-labelledby={formId + "-parent"}
             >
-              랜덤
-            </Button>
+              <label id={formId + "-parent"} htmlFor="parent_name">
+                보호자 정보 <span className="optl">선택</span>
+              </label>
+              <div className="fgrid stu-parent">
+                <Input
+                  id="parent_name"
+                  name="parent_name"
+                  aria-label="보호자 이름"
+                  defaultValue={defaultValues?.parent_name}
+                  placeholder="보호자 이름"
+                />
+                <Input
+                  id="parent_phone"
+                  name="parent_phone"
+                  type="tel"
+                  className="tnum"
+                  aria-label="보호자 연락처"
+                  defaultValue={defaultValues?.parent_phone}
+                  placeholder="보호자 연락처"
+                />
+              </div>
+            </div>
+            <div className="field stu-o-color">
+              <label htmlFor="color">캘린더 색상</label>
+              <div className="fbar">
+                <input
+                  id="color"
+                  name="color"
+                  type="color"
+                  className="stu-swatch"
+                  value={color}
+                  onChange={(e) => setColor(e.target.value)}
+                  aria-invalid={Boolean(fieldErrors?.color?.length)}
+                />
+                <button
+                  type="button"
+                  className="btn sm"
+                  onClick={randomizeColor}
+                >
+                  랜덤
+                </button>
+              </div>
+              <FieldError errors={fieldErrors?.color} />
+            </div>
+            <div className="field stu-o-desc">
+              <label htmlFor="description">설명</label>
+              <Textarea
+                id="description"
+                name="description"
+                defaultValue={defaultValues?.description}
+                placeholder="메모"
+                rows={3}
+              />
+            </div>
           </div>
         </div>
-      </div>
 
-      <div className="space-y-2">
-        <Label htmlFor="description">설명</Label>
-        <Textarea
-          id="description"
-          name="description"
-          defaultValue={defaultValues?.description}
-          placeholder="수강생에 대한 메모나 설명을 입력하세요"
-          rows={4}
-        />
-      </div>
+        <div className="m-dock stu-m">
+          <div className="sum">
+            <b className="tnum">필수 4개 중 {filledCount}개</b>
+            <span>이름·전화번호·유형·종료일</span>
+          </div>
+          <Button type="submit" disabled={isSubmitting}>
+            {dockLabel}
+          </Button>
+        </div>
+      </fetcher.Form>
 
-      <div className="flex justify-end gap-4">
-        <Button type="button" variant="outline" onClick={() => history.back()}>
-          취소
-        </Button>
-        <Button type="submit" disabled={isSubmitting}>
-          {isSubmitting
-            ? "저장 중..."
-            : mode === "create"
-              ? "수강생 등록"
-              : fetcher.data?.confirmation
-                ? "확인하고 저장"
-                : "수정 완료"}
-        </Button>
-      </div>
-    </fetcher.Form>
+      {confirmation && (
+        <Dialog open={confirmOpen} onOpenChange={setConfirmOpen}>
+          <DialogContent className="admin-sheet stu-state">
+            <DialogHeader>
+              <DialogTitle>예약 자동 취소 확인</DialogTitle>
+              <DialogDescription className="tnum">
+                수업 종료일 {defaultValues?.class_end_date || "없음"} →{" "}
+                {endValue || "없음"}
+              </DialogDescription>
+            </DialogHeader>
+            <div className="badbox">
+              <TriangleAlertIcon aria-hidden="true" />
+              <span className="tnum">
+                종료일 뒤 예약 {confirmation.cancel_count}건
+                {confirmation.dates?.length
+                  ? `(${confirmation.dates.map((d) => kstMonthDay(d)).join(", ")})`
+                  : ""}
+                이 취소돼요
+              </span>
+            </div>
+            <DialogFooter>
+              <Button
+                type="button"
+                variant="outline"
+                onClick={() => setConfirmOpen(false)}
+              >
+                다시 수정
+              </Button>
+              <Button
+                type="submit"
+                form={formId}
+                variant="destructive"
+                disabled={isSubmitting}
+              >
+                확인하고 저장
+              </Button>
+            </DialogFooter>
+          </DialogContent>
+        </Dialog>
+      )}
+    </div>
   );
 }

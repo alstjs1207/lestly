@@ -210,7 +210,7 @@ function InnerLayout({ children }: { children: React.ReactNode }) {
       <body className="h-full">
         {children}
         <PushSessionSync />
-        <Toaster richColors position="bottom-right" />
+        <Toaster richColors position="bottom-right" theme={theme ?? "system"} />
         <ScrollRestoration nonce={data?.nonce} />
         <Scripts nonce={data?.nonce} />
         {import.meta.env.VITE_GOOGLE_TAG_ID &&

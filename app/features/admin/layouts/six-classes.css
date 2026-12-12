@@ -1,0 +1,1064 @@
+/* 시안 6 · classes 화면 전용 (concept-six.css 뒤에 로드)
+   Class (programs) and instructor screens: list, detail, form, dialogs.
+   Every rule is scoped to .six-cls (page root) or .six-cls-dialog (portal). */
+
+/* ---- Web / mobile switches ---- */
+@media (max-width: 767px) {
+  .concept-admin .six-cls .six-w,
+  body:has(.concept-admin) .six-cls-dialog .six-w {
+    display: none !important;
+  }
+}
+@media (min-width: 768px) {
+  .concept-admin .six-cls .six-m,
+  body:has(.concept-admin) .six-cls-dialog .six-m {
+    display: none !important;
+  }
+}
+
+/* ---- Shared pieces (canvas values) ---- */
+.concept-admin .six-cls .mut,
+body:has(.concept-admin) .six-cls-dialog .mut {
+  color: var(--muted-foreground);
+}
+.concept-admin .six-cls .tnum {
+  font-variant-numeric: tabular-nums;
+}
+.concept-admin .six-cls .fbar {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+.concept-admin .six-cls .six-split {
+  display: grid;
+  gap: 14px;
+  min-height: 0;
+}
+.concept-admin .six-cls .six-split[data-cols="detail"] {
+  grid-template-columns: 1.2fr 1fr;
+  align-items: start;
+}
+.concept-admin .six-cls .six-split[data-cols="form"] {
+  grid-template-columns: 1.3fr 1fr;
+  flex: 1;
+}
+.concept-admin .six-cls .six-col {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  min-height: 0;
+  min-width: 0;
+}
+.concept-admin .six-cls .card2 {
+  border-radius: 14px;
+  border: 1px solid var(--border);
+  background: var(--card);
+  padding: 16px 18px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  min-height: 0;
+  min-width: 0;
+}
+.concept-admin .six-cls .six-col > .card2 {
+  flex: none;
+}
+.concept-admin .six-cls .card2 h3 {
+  font-size: 15px;
+  font-weight: 700;
+  line-height: 1.45;
+  letter-spacing: normal;
+}
+.concept-admin .six-cls .card2 .hd {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+.concept-admin .six-cls .card2 .hd .sub {
+  font-size: 12px;
+  color: var(--muted-foreground);
+}
+.concept-admin .six-cls .fgrid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 14px 16px;
+}
+.concept-admin .six-cls .fgrid .span2 {
+  grid-column: span 2;
+}
+.concept-admin .six-cls .six-label {
+  font-size: 12.5px;
+  font-weight: 700;
+  color: var(--secondary-foreground);
+  display: flex;
+  gap: 6px;
+  align-items: center;
+}
+.concept-admin .six-cls .field > [data-slot="label"],
+body:has(.concept-admin) .six-cls-dialog .field > [data-slot="label"] {
+  display: flex;
+  gap: 6px;
+  align-items: center;
+  line-height: 1.45;
+}
+.concept-admin .six-cls .six-label {
+  line-height: 1.45;
+}
+/* .kv margins (1em block, 40px dd indent) now come from the foundation rule. */
+.concept-admin .six-cls .six-h3-gap {
+  margin-top: 4px;
+}
+.concept-admin .six-cls .six-cls-note {
+  font-size: 12.5px;
+  color: var(--muted-foreground);
+}
+.concept-admin .six-cls .six-pre {
+  white-space: pre-wrap;
+}
+.concept-admin .six-cls .six-cur {
+  font-size: 12.5px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+.concept-admin .six-cls .six-cls-blocked {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+.concept-admin .six-cls .six-form-error {
+  margin: 0;
+}
+.concept-admin .six-cls .six-x {
+  flex: none;
+  width: 22px;
+  height: 22px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 6px;
+  font-size: 14px;
+  color: var(--muted-foreground);
+}
+.concept-admin .six-cls .six-x:hover {
+  background: var(--muted);
+  color: var(--foreground);
+}
+.concept-admin .six-cls .upl .thumb {
+  object-fit: cover;
+}
+.concept-admin .six-cls .upl .six-thumb-round {
+  width: 56px;
+  height: 56px;
+  border-radius: 50%;
+}
+.concept-admin .six-cls .six-upl-acts {
+  gap: 6px;
+}
+/* 수업 장소: the label inside the card title reads as the h3 itself. */
+.concept-admin .six-cls .card2 h3 > label {
+  display: block;
+  font: inherit;
+  line-height: inherit;
+}
+.concept-admin .six-cls .six-ins-info {
+  font-size: 12px;
+  margin-top: 1px;
+}
+.concept-admin .six-cls .avatar {
+  flex: none;
+}
+.concept-admin .six-cls .card2 .fbar > div > b {
+  font-size: 14px;
+}
+
+/* Native selects drawn as canvas `.input.select` (caret ▾). */
+.concept-admin .six-cls select.input {
+  appearance: none;
+  -webkit-appearance: none;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='8' height='5' viewBox='0 0 8 5'%3E%3Cpath d='M0 0h8L4 5z' fill='%23807a74'/%3E%3C/svg%3E");
+  background-repeat: no-repeat;
+  background-position: right 12px center;
+  background-size: 7px 4px;
+  padding-right: 28px;
+  color: var(--foreground);
+  font: inherit;
+  font-size: 13px;
+  cursor: pointer;
+}
+
+/* ---- Lists (web table rows are links) ---- */
+.concept-admin .six-cls .tbl a.tr {
+  color: inherit;
+  text-decoration: none;
+  font-weight: 400;
+}
+.concept-admin .six-cls .tbl a.tr.dim {
+  color: var(--muted-foreground);
+}
+.concept-admin .six-cls .tbl a.tr:hover {
+  background: color-mix(in oklab, var(--muted) 55%, transparent);
+}
+.concept-admin .six-cls .tbl .chev {
+  display: flex;
+  align-items: center;
+}
+.concept-admin .six-cls .tbl .six-cls-empty {
+  justify-content: center;
+  color: var(--muted-foreground);
+  display: flex;
+}
+.concept-admin .six-cls .six-ellipsis {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.concept-admin .six-cls .six-ins-photo {
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  object-fit: cover;
+}
+.concept-admin .six-cls .six-cls-filter {
+  width: auto;
+  min-width: 0;
+  height: 36px;
+  gap: 0;
+  padding: 0 12px;
+}
+/* Select triggers use the canvas ▾ caret instead of the lucide chevron. */
+.concept-admin .six-cls [data-slot="select-trigger"] > svg {
+  display: none;
+}
+.concept-admin .six-cls [data-slot="select-trigger"]::after {
+  content: "▾";
+  margin-left: auto;
+  padding-left: 14px;
+  font-size: 10px;
+  color: var(--muted-foreground);
+}
+
+/* ---- Web 타임 (detail): day groups × time boxes ---- */
+.concept-admin .six-cls .tbox-grp {
+  display: grid;
+  grid-template-columns: 64px 1fr;
+  gap: 12px;
+  align-items: start;
+  padding: 10px 0;
+  border-top: 1px solid var(--border);
+}
+.concept-admin .six-cls .hd + .tbox-grp {
+  border-top: 0;
+  padding-top: 0;
+}
+.concept-admin .six-cls .tbox-grp .dl {
+  font-size: 12.5px;
+  font-weight: 700;
+  padding-top: 8px;
+}
+.concept-admin .six-cls .tbox-grp .dl small {
+  display: block;
+  font-size: 11px;
+  font-weight: 500;
+  color: var(--muted-foreground);
+}
+.concept-admin .six-cls :is(.tboxes, .tg-boxes) {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 8px;
+}
+.concept-admin .six-cls .tbox {
+  border-radius: 12px;
+  padding: 9px 12px;
+  background: var(--accent);
+  box-shadow: inset 0 0 0 1px var(--pine-edge);
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+.concept-admin .six-cls .tbox b {
+  font-size: 14.5px;
+  font-weight: 700;
+  white-space: nowrap;
+}
+.concept-admin .six-cls .tbox .n {
+  font-size: 11.5px;
+  font-weight: 600;
+  color: var(--muted-foreground);
+}
+.concept-admin .six-cls .tbox small {
+  font-size: 11.5px;
+  color: var(--muted-foreground);
+  white-space: nowrap;
+}
+.concept-admin .six-cls .tbox small i {
+  font-style: normal;
+}
+
+/* ---- Web 타임 editor (form) ---- */
+.concept-admin .six-cls .six-tg {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+.concept-admin .six-cls .tg-edit {
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  padding: 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  background: var(--background);
+}
+.concept-admin .six-cls .tg-edit .top {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-size: 12px;
+  font-weight: 600;
+}
+.concept-admin .six-cls .tg-edit .top .sp {
+  flex: 1;
+}
+.concept-admin .six-cls .tg-edit .top .del {
+  color: var(--muted-foreground);
+  font-weight: 500;
+  font-size: 12px;
+  white-space: nowrap;
+}
+.concept-admin .six-cls .tg-edit .dayck.sm > button {
+  width: 26px;
+  height: 26px;
+  border-radius: 8px;
+  font-size: 11.5px;
+}
+.concept-admin .six-cls .tbox.ed {
+  background: var(--card);
+  box-shadow: inset 0 0 0 1px var(--border);
+  gap: 4px;
+}
+.concept-admin .six-cls .tbox.ed .r {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+.concept-admin .six-cls .tbox.ed .r .x {
+  color: var(--muted-foreground);
+  font-size: 12px;
+  line-height: 1.45;
+  padding: 0 2px;
+  margin-right: -2px;
+}
+.concept-admin .six-cls .tbox.ed select.input {
+  height: 32px;
+  padding: 0 24px 0 10px;
+  background-position: right 10px center;
+  width: 100%;
+}
+.concept-admin .six-cls .six-tg-add-time {
+  grid-column: 1 / -1;
+  justify-self: start;
+  /* canvas: separate row in .tg-edit (gap 10), not inside the 8px box grid */
+  margin-top: 2px;
+}
+/* "수업 시간 (분) *": keep the trailing space before the star like the canvas. */
+.concept-admin .six-cls .six-dur > [data-slot="label"] > span:first-child {
+  white-space: pre;
+}
+.concept-admin .six-cls .tg-add {
+  border: 1.5px dashed var(--border);
+  border-radius: 12px;
+  height: 38px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  font-size: 12.5px;
+  font-weight: 600;
+  color: var(--muted-foreground);
+}
+.concept-admin .six-cls .six-tg-common {
+  margin: 0;
+}
+
+/* ---- Web form fields ---- */
+.concept-admin .six-cls .six-cf-main {
+  align-self: stretch;
+}
+.concept-admin .six-cls .six-ins-field .fbar {
+  flex-wrap: nowrap;
+}
+.concept-admin .six-cls .six-ins-field [data-slot="select-trigger"] {
+  flex: 1;
+  width: auto;
+}
+.concept-admin .six-cls .six-ins-field .btn.sm {
+  flex: none;
+}
+.concept-admin .six-cls.six-cls-form .field .fbar .chipf {
+  height: 30px;
+}
+.concept-admin .six-cls.six-cls-form .field .fbar .chipf[aria-pressed="true"] {
+  background: var(--accent);
+}
+.concept-admin .six-cls .six-cur-item {
+  gap: 6px;
+}
+/* Curriculum row head keeps the canvas label line (18px); × overhangs it. */
+.concept-admin .six-cls .six-cur-head {
+  height: 18px;
+}
+.concept-admin .six-cls .six-cur-head > [data-slot="label"] {
+  line-height: 1.45;
+}
+.concept-admin .six-cls .six-cur-head > .six-x {
+  margin: -2px 0;
+}
+.concept-admin .six-cls .six-cur-head,
+.concept-admin .six-cls .six-career-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+}
+.concept-admin .six-cls .six-career {
+  gap: 6px;
+}
+.concept-admin .six-cls .six-career-row {
+  position: relative;
+}
+.concept-admin .six-cls .six-career-row input {
+  padding-right: 34px;
+}
+.concept-admin .six-cls .six-career-row .six-x {
+  position: absolute;
+  right: 7px;
+  top: 50%;
+  translate: 0 -50%;
+}
+@media (min-width: 768px) {
+  /* Canvas: only field-label stars are red; the 타임 card title star is ink. */
+  .concept-admin .six-cls .six-tg-card h3 .req {
+    color: inherit;
+  }
+  .concept-admin .six-cls textarea {
+    line-height: 1.45;
+  }
+  /* Form pages fill the viewport so the left card stretches (canvas .split). */
+  .concept-admin .six-cls:is(.six-cls-form, .six-ins-form) {
+    min-height: 100dvh;
+  }
+}
+.concept-admin .six-cls textarea {
+  resize: none;
+}
+.concept-admin .six-cls .six-career-add {
+  align-self: flex-start;
+}
+.concept-admin .six-cls.six-ins-form #info {
+  field-sizing: fixed;
+  height: 76px;
+  min-height: 76px;
+  font-size: 13px;
+  padding: 9px 12px;
+}
+.concept-admin .six-cls.six-cls-form #description {
+  min-height: 76px;
+  font-size: 13px;
+}
+@media (max-width: 767px) {
+  /* Same 16px as the other mobile fields (no iOS focus zoom). */
+  .concept-admin .six-cls.six-cls-form #description {
+    font-size: 16px;
+  }
+}
+.concept-admin .six-cls .six-dur-box {
+  position: relative;
+}
+.concept-admin .six-cls input[type="number"] {
+  appearance: textfield;
+  -moz-appearance: textfield;
+}
+.concept-admin .six-cls input[type="number"]::-webkit-inner-spin-button,
+.concept-admin .six-cls input[type="number"]::-webkit-outer-spin-button {
+  -webkit-appearance: none;
+  margin: 0;
+}
+
+/* ---- Dialogs (class delete, inline instructor) ---- */
+body:has(.concept-admin) .six-cls-dialog .badbox svg {
+  width: 13px;
+  height: 13px;
+  flex: none;
+  margin-top: 2px;
+}
+body:has(.concept-admin) .six-cls-dialog .six-ins-dialog-form,
+body:has(.concept-admin) .six-cls-dialog .six-ins-dialog-fields {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  border: 0;
+  margin: 0;
+  padding: 0;
+  min-width: 0;
+}
+body:has(.concept-admin) .six-cls-dialog [data-slot="label"] {
+  display: flex;
+  gap: 6px;
+  align-items: center;
+}
+
+/* ======================================================================
+   Mobile (390)
+   ====================================================================== */
+@media (max-width: 767px) {
+  .concept-admin .six-cls.pg {
+    gap: 10px;
+  }
+  .concept-admin .six-cls .m-nav .r {
+    display: flex;
+    align-items: center;
+    gap: 4px;
+  }
+  .concept-admin .six-cls .m-nav .m-nav-title {
+    flex: 1;
+  }
+  .concept-admin .six-cls .m-nav .m-plus {
+    margin: 0;
+    height: 32px;
+  }
+  .concept-admin .six-cls [data-slot="select-trigger"]::after {
+    content: none;
+  }
+  .concept-admin .six-cls [data-slot="select-trigger"],
+  .concept-admin .six-cls [data-slot="select-trigger"] > span {
+    font-size: 13px;
+  }
+  .concept-admin .six-cls .m-nav .m-plus .ic {
+    width: 16px;
+    height: 16px;
+  }
+  .concept-admin .six-cls .m-nav .btn.sm {
+    height: 28px;
+    font-size: 12px;
+  }
+  .concept-admin .six-cls .m-chips {
+    display: flex;
+    gap: 6px;
+    overflow-x: auto;
+  }
+  .concept-admin .six-cls .m-chips .chipf {
+    flex: none;
+  }
+  .concept-admin .six-cls .six-cls-cards {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+  .concept-admin .six-cls a.m-card {
+    color: inherit;
+    text-decoration: none;
+  }
+  .concept-admin .six-cls .m-card .dot {
+    width: 10px;
+    height: 10px;
+  }
+  .concept-admin .six-cls .m-card .mid b {
+    font-weight: 700;
+  }
+  .concept-admin .six-cls .m-card .mid b .st {
+    font-weight: 600;
+  }
+  .concept-admin .six-cls .m-card > .ic {
+    color: var(--foreground);
+  }
+  .concept-admin .six-cls .six-cls-empty {
+    font-size: 13px;
+    color: var(--muted-foreground);
+    padding: 24px 0;
+    text-align: center;
+  }
+
+  /* Detail */
+  .concept-admin .six-cls .m-title h1 .dot {
+    width: 10px;
+    height: 10px;
+  }
+  .concept-admin .six-cls .m-sect h4 {
+    margin: 0;
+  }
+  .concept-admin .six-cls .six-h4-note {
+    font-size: 12px;
+    font-weight: 500;
+    color: var(--muted-foreground);
+  }
+  .concept-admin .six-cls .m-sect .kv dd {
+    min-width: 0;
+    overflow-wrap: anywhere;
+  }
+  .concept-admin .six-cls .six-kv-row {
+    display: contents;
+  }
+  .concept-admin .six-cls .six-kv-row dt a {
+    color: inherit;
+  }
+  .concept-admin .six-cls .six-line {
+    display: block;
+  }
+  .concept-admin .six-cls .six-cur-line {
+    font-size: 13px;
+  }
+  .concept-admin .six-cls .slot-list {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+  }
+  .concept-admin .six-cls .slot-row {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+  }
+  .concept-admin .six-cls .slot-row + .slot-row {
+    padding-top: 12px;
+    border-top: 1px solid var(--border);
+  }
+  .concept-admin .six-cls .slot-row > b {
+    display: flex;
+    align-items: baseline;
+    gap: 6px;
+    font-size: 15px;
+  }
+  .concept-admin .six-cls .slot-row > b small {
+    font-size: 11.5px;
+    font-weight: 500;
+    color: var(--muted-foreground);
+  }
+  .concept-admin .six-cls .slot-days {
+    display: grid;
+    grid-template-columns: repeat(7, 1fr);
+    gap: 4px;
+  }
+  .concept-admin .six-cls .slot-days span {
+    height: 30px;
+    border-radius: 8px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 12px;
+    font-weight: 600;
+    background: var(--primary);
+    box-shadow: inset 0 0 0 1px var(--primary-edge);
+    color: var(--foreground);
+  }
+  .concept-admin .six-cls .slot-days span.no {
+    background: transparent;
+    box-shadow: inset 0 0 0 1px var(--border);
+    color: var(--muted-foreground);
+    font-weight: 500;
+  }
+  .concept-admin .six-cls .hint svg {
+    width: 13px;
+    height: 13px;
+    flex: none;
+  }
+  .concept-admin .six-cls-detail > .hint {
+    align-items: flex-start;
+  }
+  .concept-admin .six-cls-detail > .hint svg {
+    margin-top: 2px;
+  }
+  .concept-admin .six-cls .six-ins-id {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+  }
+  .concept-admin .six-cls .six-ins-id .avatar {
+    width: 52px;
+    height: 52px;
+    font-size: 18px;
+  }
+
+  /* Forms: one flat grid; fields keep the canvas order via `order`. */
+  .concept-admin .six-cls.six-cls-form {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    column-gap: 16px;
+    row-gap: 10px;
+    align-items: start;
+    padding-bottom: calc(110px + env(safe-area-inset-bottom, 0px));
+  }
+  .concept-admin .six-cls-form > *,
+  .concept-admin .six-cls-form .six-cf-main > *,
+  .concept-admin .six-cls-form .fgrid > *,
+  .concept-admin .six-cls-form .six-cf-side > * {
+    grid-column: 1 / -1;
+    order: 30;
+  }
+  .concept-admin .six-cls-form :is(.six-split, .six-cf-main, .fgrid, .six-cf-side) {
+    display: contents;
+  }
+  .concept-admin .six-cls-form > .six-mnav {
+    order: -2;
+  }
+  .concept-admin .six-cls-form > .six-form-error {
+    order: -1;
+  }
+  .concept-admin .six-cls-form [data-o="1"] {
+    order: 1;
+  }
+  .concept-admin .six-cls-form .fgrid > [data-o="2"] {
+    order: 2;
+    grid-column: auto;
+  }
+  .concept-admin .six-cls-form .fgrid > [data-o="3"] {
+    order: 3;
+    grid-column: auto;
+  }
+  .concept-admin .six-cls-form .fgrid > [data-o="4"] {
+    order: 4;
+    grid-column: 1;
+  }
+  .concept-admin .six-cls-form .fgrid > [data-o="5"] {
+    order: 5;
+    grid-column: 2;
+  }
+  .concept-admin .six-cls-form .six-cf-side > [data-o="6"] {
+    order: 6;
+  }
+  .concept-admin .six-cls-form .six-cf-side > .six-more-toggle {
+    order: 7;
+  }
+  .concept-admin .six-cls-form .six-more-item {
+    order: 8;
+  }
+  .concept-admin .six-cls-form .six-more-item:not(.open) {
+    display: none;
+  }
+  .concept-admin .six-cls-form > .six-edit-info {
+    order: 9;
+  }
+  .concept-admin .six-cls-form > .m-dock {
+    order: 40;
+  }
+  .concept-admin .six-cls-form .infobox svg {
+    width: 13px;
+    height: 13px;
+    flex: none;
+    margin-top: 2px;
+  }
+  .concept-admin .six-cls-form .six-ins-field .fbar {
+    display: block;
+  }
+  .concept-admin .six-cls-form .six-ins-field [data-slot="select-trigger"] {
+    width: 100%;
+  }
+  .concept-admin .six-cls-form .six-dur-box input {
+    padding-right: 64px;
+  }
+  .concept-admin .six-cls-form .dur-h {
+    position: absolute;
+    right: 12px;
+    top: 50%;
+    translate: 0 -50%;
+    font-size: 12px;
+    font-weight: 600;
+    color: var(--muted-foreground);
+    pointer-events: none;
+  }
+  .concept-admin .six-cls-form .durq {
+    display: flex;
+    gap: 4px;
+  }
+  .concept-admin .six-cls-form .durq button {
+    flex: 1;
+    height: 28px;
+    border-radius: 8px;
+    border: 1px solid var(--border);
+    background: var(--muted);
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 12px;
+    font-weight: 700;
+    color: var(--secondary-foreground);
+    white-space: nowrap;
+  }
+  .concept-admin .six-cls-form .durq button.rst {
+    flex: none;
+    padding: 0 8px;
+    background: var(--card);
+    color: var(--muted-foreground);
+    font-weight: 600;
+  }
+  .concept-admin .six-cls-form .six-more-toggle {
+    justify-self: start;
+    text-align: left;
+    background: none;
+    border: 0;
+    padding: 0;
+  }
+  .concept-admin .six-cls-form .six-more-toggle svg {
+    width: 13px;
+    height: 13px;
+    flex: none;
+    transition: transform 0.15s;
+  }
+  .concept-admin .six-cls-form .six-more-toggle[aria-expanded="true"] svg {
+    transform: rotate(90deg);
+  }
+
+  /* 타임 on mobile: a plain field with canvas .tgrp groups. */
+  .concept-admin .six-cls-form .six-tg-card {
+    border: 0;
+    border-radius: 0;
+    background: none;
+    padding: 0;
+    gap: 6px;
+  }
+  .concept-admin .six-cls-form .six-tg-card h3 {
+    font-size: 12.5px;
+    font-weight: 700;
+    color: var(--secondary-foreground);
+    line-height: inherit;
+    display: flex;
+    gap: 6px;
+  }
+  .concept-admin .six-cls-form .six-tg-card .hd .sub {
+    font-size: 11.5px;
+    margin-top: 6px;
+  }
+  .concept-admin .six-cls .six-tg {
+    gap: 8px;
+  }
+  /* Canvas mobile groups have no delete link; clearing the days empties a group. */
+  .concept-admin .six-cls .tg-edit .top .del {
+    display: none;
+  }
+  .concept-admin .six-cls .tg-edit {
+    background: var(--card);
+    padding: 10px;
+    gap: 8px;
+  }
+  .concept-admin .six-cls .tg-edit .top .lbl {
+    display: none;
+  }
+  .concept-admin .six-cls .tg-edit .dayck.sm {
+    gap: 6px;
+  }
+  .concept-admin .six-cls .tg-edit .dayck.sm > button {
+    width: 30px;
+    height: 30px;
+    font-size: 12px;
+    border-radius: 8px;
+  }
+  .concept-admin .six-cls .tg-boxes {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    align-items: center;
+  }
+  .concept-admin .six-cls .tbox.ed {
+    height: 30px;
+    border-radius: 8px;
+    background: var(--muted);
+    box-shadow: none;
+    padding: 0 9px;
+    flex-direction: row;
+    align-items: center;
+    gap: 4px;
+    font-size: 12.5px;
+  }
+  .concept-admin .six-cls .tbox.ed .r {
+    display: contents;
+  }
+  .concept-admin .six-cls .tbox.ed .r .n {
+    display: none;
+  }
+  .concept-admin .six-cls .tbox.ed .r .x {
+    display: none;
+  }
+  .concept-admin .six-cls .tbox.ed select.input {
+    height: 30px;
+    width: auto;
+    field-sizing: content;
+    min-width: 0;
+    padding: 0;
+    border: 0;
+    background: none;
+    font-size: 12.5px;
+    font-weight: 700;
+  }
+  .concept-admin .six-cls .tbox.ed small {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    font-size: 12.5px;
+    color: var(--foreground);
+  }
+  .concept-admin .six-cls .tbox.ed small i {
+    font-size: 10px;
+    color: var(--muted-foreground);
+  }
+  .concept-admin .six-cls .six-tg-add-time,
+  .concept-admin .six-cls .six-career-add {
+    height: auto;
+    margin-top: 0;
+    border: 0;
+    background: none;
+    padding: 0;
+    gap: 2px;
+    font-size: 12px;
+    font-weight: 600;
+    color: var(--accent-foreground);
+  }
+  .concept-admin .six-cls .six-tg-add-time .ic,
+  .concept-admin .six-cls .six-career-add .ic {
+    width: 13px;
+    height: 13px;
+  }
+  .concept-admin .six-cls .tg-add {
+    border: 0;
+    height: auto;
+    justify-content: flex-start;
+    gap: 2px;
+    font-size: 12px;
+    color: var(--accent-foreground);
+  }
+
+  /* Instructor form: one column of fields. */
+  .concept-admin .six-cls.six-ins-form {
+    padding-bottom: calc(110px + env(safe-area-inset-bottom, 0px));
+  }
+  .concept-admin .six-ins-form :is(.six-split, .six-cf-main, .fgrid, .six-col, .six-sns) {
+    display: contents;
+  }
+  .concept-admin .six-ins-form .six-photo {
+    border: 0;
+    border-radius: 0;
+    background: none;
+    padding: 0;
+    gap: 6px;
+  }
+  .concept-admin .six-ins-form .six-photo h3 {
+    font-size: 12.5px;
+    font-weight: 700;
+    line-height: inherit;
+  }
+  .concept-admin .six-ins-form .upl {
+    padding: 8px;
+  }
+  .concept-admin .six-ins-form .upl .six-thumb-round {
+    width: 40px;
+    height: 40px;
+  }
+  .concept-admin .six-cls.six-ins-form #info {
+    height: auto;
+    min-height: 36px;
+    field-sizing: content;
+    /* Same 16px as the other mobile fields (no iOS focus zoom). */
+    font-size: 16px;
+    line-height: 21px;
+    padding: 6.5px 12px;
+  }
+  .concept-admin .six-cls .six-upl-overlay {
+    position: relative;
+  }
+  .concept-admin .six-cls .six-upl-overlay .six-upl-acts {
+    margin: 0;
+  }
+  .concept-admin .six-cls .six-upl-overlay .six-upl-pick {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    opacity: 0;
+  }
+  .concept-admin .six-cls .six-upl-overlay .six-upl-remove {
+    position: relative;
+    z-index: 1;
+    margin-left: 8px;
+  }
+  .concept-admin .six-cls .six-upl-overlay > div {
+    display: flex;
+    align-items: center;
+  }
+
+  /* Sheets */
+  body:has(.concept-admin) .six-cls-dialog .six-ins-dialog-form {
+    gap: 12px;
+  }
+
+  /* Dark */
+  html.dark .concept-admin .six-cls .slot-days span:not(.no) {
+    color: #231e1e;
+  }
+  html.dark .concept-admin .six-cls .tbox.ed small {
+    color: var(--foreground);
+  }
+}
+
+/* Wide web: detail columns size to their 타임 boxes like the canvas grid. */
+@media (min-width: 1100px) {
+  .concept-admin .six-cls .six-split[data-cols="detail"] > .six-col {
+    min-width: auto;
+  }
+}
+
+/* Narrow web (768–1099): two-column cards and the 8-column class table do not
+   fit beside the sidebar, so cards stack and the table drops 난이도·등록일. */
+@media (min-width: 768px) and (max-width: 1099px) {
+  .concept-admin .six-cls .six-split:is([data-cols="detail"], [data-cols="form"]) {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .concept-admin .six-cls-list .tbl {
+    --cols: minmax(0, 1.4fr) 70px minmax(0, 1fr) 96px 56px 32px !important;
+  }
+  .concept-admin .six-cls-list .tbl .tr > :is(:nth-child(4), :nth-child(7)) {
+    display: none;
+  }
+}
+
+/* Cover crops (CAT-005): mobile (390:300) and PC (1200:400) crops of the
+   public class page. Web: side by side with columns sized by the two ratios
+   (1.3 : 3) so both crops share one height. Mobile: stacked, the portrait-ish
+   mobile crop kept narrow so it reads as a phone-width preview. */
+.concept-admin .six-cls .six-cover-previews {
+  display: grid;
+  grid-template-columns: minmax(0, 1.3fr) minmax(0, 3fr);
+  align-items: end;
+  gap: 12px;
+  margin-top: 12px;
+}
+.concept-admin .six-cls .six-cover-previews figure {
+  display: grid;
+  gap: 6px;
+  min-width: 0;
+  margin: 0;
+}
+.concept-admin .six-cls .six-cover-previews figcaption {
+  font-size: 12px;
+  font-weight: 500;
+  line-height: 1.4;
+  color: var(--muted-foreground);
+}
+.concept-admin .six-cls .six-cover-previews img {
+  display: block;
+  width: 100%;
+  height: auto;
+  object-fit: cover;
+  object-position: center;
+  border-radius: 8px;
+  border: 1px solid var(--border);
+  background: var(--muted);
+}
+@media (max-width: 767px) {
+  .concept-admin .six-cls .six-cover-previews {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 10px;
+  }
+  .concept-admin .six-cls .six-cover-previews figure:first-child img {
+    width: min(100%, 180px);
+  }
+}

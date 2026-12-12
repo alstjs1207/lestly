@@ -1,0 +1,759 @@
+/* 시안 6 · settings 화면 전용 (concept-six.css 뒤에 로드) */
+
+/* ---- Page: one scrolling page, sticky title + anchor chips ---- */
+.concept-admin .six-main > .six-settings {
+  display: flex;
+  flex-direction: column;
+  padding-top: 0;
+}
+.concept-admin .six-settings .set-top {
+  position: sticky;
+  top: 0;
+  z-index: 20;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  padding: 22px 0 14px;
+  background: var(--background);
+}
+.concept-admin .six-settings .set-cards {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+.concept-admin .six-settings .set-card {
+  scroll-margin-top: 112px;
+}
+.concept-admin .six-settings .set-last {
+  min-height: calc(100dvh - 112px);
+}
+.concept-admin .six-settings .fbar {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+.concept-admin .six-settings .row-between {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+.concept-admin .six-settings .mut {
+  color: var(--muted-foreground);
+}
+.concept-admin .six-settings .set-nav .chipf {
+  height: 30px;
+  min-height: 0;
+  box-sizing: border-box;
+  /* Beat the legacy nav[aria-label="설정 영역 바로가기"] a rule (12px, 5px 12px). */
+  padding: 0 12px;
+  font-size: 12.5px;
+  cursor: pointer;
+  text-decoration: none;
+  color: var(--secondary-foreground);
+}
+.concept-admin .six-settings .set-nav .chipf.on {
+  background: var(--accent);
+  border-color: var(--pine-edge);
+  color: var(--foreground);
+}
+.concept-admin
+  .six-settings
+  :is(.chipf, .dayck > label, .btn, button):focus-visible,
+.concept-admin .six-settings :is(.chipf, .dayck > label):has(:focus-visible) {
+  outline: 2px solid var(--ring);
+  outline-offset: 2px;
+}
+
+/* Web / mobile copy and control variants. */
+.concept-admin .six-settings :is(.set-m, .set-m-flex, .set-save-m) {
+  display: none;
+}
+
+/* ---- Card (.card2 + .hd) ---- */
+.concept-admin .six-settings .card2 {
+  border-radius: 14px;
+  border: 1px solid var(--border);
+  background: var(--card);
+  padding: 16px 18px;
+}
+.concept-admin .six-settings .card2 > form {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+.concept-admin .six-settings .card2 .hd {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+.concept-admin .six-settings .card2 .hd h3 {
+  font-size: 15px;
+  font-weight: 700;
+  line-height: 1.45;
+  letter-spacing: normal;
+}
+.concept-admin .six-settings .card2 .hd .sub {
+  font-size: 12px;
+  line-height: 1.45;
+  color: var(--muted-foreground);
+}
+.concept-admin .six-settings .card2 .hd .btn {
+  flex: none;
+  cursor: pointer;
+}
+.concept-admin .six-settings .btn.primary {
+  border-color: var(--primary-edge, var(--primary));
+}
+.concept-admin .six-settings .btn:disabled {
+  cursor: default;
+  opacity: 0.6;
+}
+.concept-admin .six-settings .set-body {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+.concept-admin .six-settings .set-feedback:empty {
+  display: none;
+}
+.concept-admin .six-settings .set-feedback p {
+  font-size: 12px;
+}
+.concept-admin .six-settings .set-feedback .errm {
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--destructive);
+}
+.concept-admin .six-settings .set-ok {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-weight: 600;
+  color: var(--success-muted-foreground);
+}
+.concept-admin .six-settings .set-ok svg {
+  width: 14px;
+  height: 14px;
+}
+
+/* ---- Fields ---- */
+.concept-admin .six-settings .fgrid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 14px 16px;
+}
+.concept-admin .six-settings .fgrid.set-org {
+  grid-template-columns: 1fr 2fr;
+}
+.concept-admin .six-settings .field {
+  min-width: 0;
+}
+.concept-admin .six-settings .field > label,
+.concept-admin .six-settings .set-legend {
+  font-size: 12.5px;
+  font-weight: 700;
+  line-height: 1.45;
+  color: var(--secondary-foreground);
+  display: flex;
+  gap: 6px;
+  align-items: center;
+}
+.concept-admin .six-settings .field .req {
+  color: var(--destructive);
+}
+.concept-admin .six-settings .field .optl {
+  font-weight: 500;
+  color: var(--muted-foreground);
+}
+.concept-admin .six-settings .field .help {
+  font-size: 11.5px;
+  line-height: 1.45;
+  color: var(--muted-foreground);
+}
+.concept-admin .six-settings .field .errm {
+  font-size: 11.5px;
+  font-weight: 600;
+  color: var(--destructive);
+}
+.concept-admin .six-settings fieldset.field {
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+.concept-admin .six-settings .set-legend {
+  float: left;
+  width: 100%;
+  padding: 0;
+}
+.concept-admin .six-settings .input {
+  font: inherit;
+  font-size: 13px;
+  line-height: 1.45;
+  outline: none;
+}
+/* `font: inherit` above resets font-variant. Web canvas number fields are
+   .tnum (180, 10, 매월 25일, 60, 24 시간, 11/17 ~ 12/31); mobile ones are not. */
+@media (min-width: 768px) {
+  .concept-admin .six-settings :is(.tnum, .set-num, input[type="number"]) {
+    font-variant-numeric: tabular-nums;
+  }
+}
+.concept-admin .six-settings :is(input, textarea, output).input,
+.concept-admin .six-settings .input :is(input) {
+  color: var(--foreground);
+}
+.concept-admin .six-settings :is(input.input, textarea.input):focus-visible,
+.concept-admin .six-settings span.input:focus-within,
+.concept-admin .six-settings .input.select.open {
+  border-color: var(--foreground);
+  box-shadow: 0 0 0 3px var(--muted);
+}
+.concept-admin .six-settings textarea.set-org-desc {
+  display: block;
+  height: 36px;
+  min-height: 36px;
+  padding: 8px 12px;
+  resize: none;
+  overflow: hidden;
+  white-space: nowrap;
+}
+/* An .input box with a bare <input> inside (prefix / suffix text). */
+.concept-admin .six-settings .input > input {
+  flex: 1;
+  min-width: 2ch;
+  width: 100%;
+  height: 100%;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  font: inherit;
+  outline: none;
+}
+.concept-admin .six-settings input[type="number"] {
+  appearance: textfield;
+  -moz-appearance: textfield;
+}
+.concept-admin .six-settings input[type="number"]::-webkit-inner-spin-button,
+.concept-admin .six-settings input[type="number"]::-webkit-outer-spin-button {
+  appearance: none;
+  margin: 0;
+}
+.concept-admin .six-settings .set-web-flex > input {
+  flex: none;
+  width: auto;
+  field-sizing: content;
+}
+.concept-admin .six-settings .set-web-flex {
+  gap: 4px;
+}
+.concept-admin .six-settings .set-web-flex > .set-suffix {
+  margin-left: -4px;
+}
+.concept-admin .six-settings .input .dur-h {
+  margin-left: auto;
+  flex: none;
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--muted-foreground);
+}
+.concept-admin .six-settings output.input {
+  display: flex;
+}
+
+/* 새 클래스 기본값 quick steps (mobile canvas .durq). */
+.concept-admin .six-settings .durq {
+  display: none;
+  gap: 4px;
+}
+.concept-admin .six-settings .durq button {
+  flex: 1;
+  height: 28px;
+  border-radius: 8px;
+  border: 1px solid var(--border);
+  background: var(--muted);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--secondary-foreground);
+  white-space: nowrap;
+  cursor: pointer;
+}
+.concept-admin .six-settings .durq button.rst {
+  flex: none;
+  padding: 0 8px;
+  background: var(--card);
+  color: var(--muted-foreground);
+  font-weight: 600;
+}
+
+/* 예약 규칙: inline "수업 시작 [60] 분 전까지" and hours. */
+.concept-admin .six-settings .set-inline {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 14px;
+}
+.concept-admin .six-settings .set-lead > input.input {
+  width: 90px;
+  font-size: 13px;
+}
+.concept-admin .six-settings .set-chips-row .chipf {
+  cursor: pointer;
+}
+.concept-admin .six-settings .set-hours {
+  gap: 4px;
+}
+.concept-admin .six-settings .set-hours > input {
+  flex: none;
+  width: auto;
+  min-width: 2ch;
+  field-sizing: content;
+}
+.concept-admin .six-settings .set-hours.off {
+  opacity: 0.5;
+}
+
+/* ---- 휴무 요일 ---- */
+.concept-admin .six-settings .dayck > label {
+  position: relative;
+  cursor: pointer;
+}
+.concept-admin .six-settings .set-days-tools {
+  justify-content: flex-end;
+}
+.concept-admin .six-settings .set-days-tools .hint {
+  font-size: 12px;
+  line-height: 1.45;
+  color: var(--muted-foreground);
+}
+.concept-admin .six-settings .btn.sm {
+  cursor: pointer;
+  line-height: 1.45;
+}
+
+/* ---- 수강생 유형 (.tbl) ---- */
+.concept-admin .six-settings .set-types {
+  --cols: 1fr 70px 70px 70px;
+}
+.concept-admin .six-settings .set-types .tr:not(.th) {
+  font-size: 13px;
+}
+.concept-admin .six-settings .set-types .input {
+  height: 36px;
+}
+.concept-admin .six-settings .set-type-off {
+  flex: 1;
+  min-width: 0;
+  white-space: nowrap;
+}
+.concept-admin .six-settings .input > input.set-type-input-off {
+  flex: none;
+  width: auto;
+  max-width: 70%;
+  field-sizing: content;
+}
+.concept-admin .six-settings .input:has(> .set-type-input-off) {
+  gap: 4px;
+}
+.concept-admin .six-settings .set-types button:disabled {
+  opacity: 1;
+}
+.concept-admin
+  .six-settings
+  .set-types
+  :is(.toggle, .set-type-default button, .set-type-order button) {
+  border: 0;
+  padding: 0;
+  cursor: pointer;
+}
+.concept-admin .six-settings .set-types .toggle:disabled {
+  cursor: default;
+}
+.concept-admin .six-settings .set-type-default button {
+  display: inline-flex;
+  align-items: center;
+  min-height: 24px;
+  background: transparent;
+  font: inherit;
+}
+.concept-admin .six-settings .set-type-default button:disabled {
+  cursor: default;
+}
+.concept-admin .six-settings .set-type-default .mut {
+  padding: 0 4px;
+}
+.concept-admin .six-settings .set-type-order {
+  display: flex;
+  align-items: center;
+  gap: 2px;
+}
+.concept-admin .six-settings .set-type-order button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 14px;
+  height: 24px;
+  background: transparent;
+  color: var(--muted-foreground);
+  font-size: 13px;
+}
+.concept-admin .six-settings .set-type-order button:disabled {
+  cursor: default;
+}
+.concept-admin .six-settings .set-type-order button svg {
+  width: 13px;
+  height: 13px;
+}
+.concept-admin .six-settings .set-types-tools .btn svg {
+  width: 16px;
+  height: 16px;
+}
+
+/* ---- Mobile (canvas m-settings: .m-nav, wrapping .m-chips, .m-sect) ---- */
+@media (max-width: 767px) {
+  .concept-admin .six-settings :is(.set-web, .set-save-web) {
+    display: none;
+  }
+  .concept-admin .six-settings :is(.set-web-flex) {
+    display: none;
+  }
+  .concept-admin .six-settings .set-m {
+    display: revert;
+  }
+  .concept-admin .six-settings :is(.set-save-m) {
+    display: inline;
+  }
+  .concept-admin .six-settings .set-m-flex {
+    display: inline-flex;
+  }
+  .concept-admin .six-main > .six-settings {
+    gap: 0;
+    padding-top: 0;
+  }
+  /* Canvas .m-body: 6px top, 10px gap between m-nav, chips and the card. */
+  .concept-admin .six-settings .set-top {
+    gap: 10px;
+    padding: 6px 0 10px;
+  }
+  .concept-admin .six-settings .set-head {
+    display: none;
+  }
+  .concept-admin .six-settings .set-nav {
+    gap: 6px;
+  }
+  .concept-admin .six-settings .set-cards {
+    gap: 10px;
+  }
+  .concept-admin .six-settings .set-card {
+    scroll-margin-top: 138px;
+  }
+  /* SET-003: one section at a time on mobile, all kept mounted. */
+  .concept-admin .six-settings[data-mobile-tab="organization"] .set-cards > :not(#organization) {
+    display: none;
+  }
+  .concept-admin .six-settings[data-mobile-tab="class-defaults"] .set-cards > :not(#class-defaults) {
+    display: none;
+  }
+  .concept-admin .six-settings[data-mobile-tab="booking-window"] .set-cards > :not(#booking-window) {
+    display: none;
+  }
+  .concept-admin .six-settings[data-mobile-tab="booking-rules"] .set-cards > :not(#booking-rules) {
+    display: none;
+  }
+  .concept-admin .six-settings[data-mobile-tab="booking-days"] .set-cards > :not(#booking-days) {
+    display: none;
+  }
+  .concept-admin .six-settings[data-mobile-tab="student-types"] .set-cards > :not(.set-last) {
+    display: none;
+  }
+  /* The scroll room below the last card is a web-only anchor aid. */
+  .concept-admin .six-settings .set-last {
+    min-height: 0;
+  }
+  /* Mobile highlights the shown section (.m-on), never the scroll-spy one. */
+  .concept-admin .six-settings .set-nav .chipf.on:not(.m-on) {
+    background: var(--card);
+    border-color: var(--border);
+    color: var(--secondary-foreground);
+  }
+  .concept-admin .six-settings .set-nav .chipf.m-on {
+    background: var(--accent);
+    border-color: var(--pine-edge);
+    color: var(--foreground);
+  }
+  /* ThemeSwitcher (decision: kept) sits small in the m-nav right slot. */
+  .concept-admin .six-settings .m-nav .r [data-testid="theme-switcher"] {
+    width: 30px;
+    height: 30px;
+    min-width: 0;
+    min-height: 0;
+    border-radius: 9px;
+    border: 1px solid var(--border);
+    background: var(--card);
+    color: var(--muted-foreground);
+  }
+  .concept-admin .six-settings .m-nav .r [data-testid="theme-switcher"] svg {
+    width: 15px;
+    height: 15px;
+  }
+  .concept-admin .six-settings .card2 {
+    border-radius: var(--r-md, 18px);
+    padding: 14px 16px;
+  }
+  .concept-admin .six-settings .card2 > form {
+    gap: 10px;
+  }
+  .concept-admin .six-settings .card2 .hd h3 {
+    font-size: 13.5px;
+  }
+  /* Canvas h4: the sub sits on a second 13.5px line (19.575px line box). */
+  .concept-admin .six-settings .card2 .hd .sub {
+    font-size: 11.5px;
+    font-weight: 500;
+    line-height: 19.575px;
+  }
+  .concept-admin .six-settings .set-body {
+    gap: 10px;
+  }
+  /* 조직 정보: .m-form, 42px / 14px inputs. */
+  .concept-admin .six-settings .fgrid.set-org {
+    grid-template-columns: 1fr;
+    gap: 12px;
+  }
+  .concept-admin .six-settings .set-org .input {
+    height: 42px;
+    font-size: 14px;
+  }
+  .concept-admin .six-settings textarea.set-org-desc {
+    padding: 10px 12px;
+  }
+  .concept-admin .six-settings .set-defaults .durq {
+    display: flex;
+  }
+  /* 신청 마감 reads as one input box: "수업 시작 60분 전까지". */
+  .concept-admin .six-settings .set-lead {
+    height: 36px;
+    gap: 0;
+    padding: 0 12px;
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    background: var(--card);
+    font-size: 13px;
+  }
+  .concept-admin .six-settings .set-lead:focus-within {
+    border-color: var(--foreground);
+    box-shadow: 0 0 0 3px var(--muted);
+  }
+  .concept-admin .six-settings .set-lead > span:first-child {
+    margin-right: 4px;
+  }
+  .concept-admin .six-settings .set-lead > input.input {
+    width: auto;
+    min-width: 2ch;
+    height: 100%;
+    padding: 0;
+    border: 0;
+    border-radius: 0;
+    background: transparent;
+    box-shadow: none;
+    field-sizing: content;
+  }
+  .concept-admin .six-settings .set-chips-row {
+    gap: 6px;
+  }
+  .concept-admin .six-settings .set-hours.off {
+    display: none;
+  }
+  /* 휴무 요일: day row, then hint left / buttons right. */
+  .concept-admin .six-settings .set-days {
+    flex-direction: column;
+    align-items: stretch;
+  }
+  .concept-admin .six-settings .set-days-tools {
+    justify-content: space-between;
+  }
+  /* 수강생 유형: rows of [input][toggle][기본/–], no table chrome. */
+  .concept-admin .six-settings .set-types {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    border: 0;
+    border-radius: 0;
+    background: transparent;
+    overflow: visible;
+  }
+  .concept-admin .six-settings .set-types .tr.th,
+  .concept-admin .six-settings .set-types .tr > span.set-type-order {
+    display: none;
+  }
+  .concept-admin .six-settings .set-types .tr {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    min-height: 0;
+    padding: 0;
+    border: 0;
+  }
+  .concept-admin .six-settings .set-types .tr > .set-type-name {
+    flex: 1;
+    min-width: 0;
+  }
+  .concept-admin .six-settings .set-types .input {
+    height: 42px;
+    font-size: 14px;
+  }
+  .concept-admin .six-settings .set-type-default {
+    width: 44px;
+    display: flex;
+    justify-content: center;
+  }
+  /* Canvas: the 기본 pill keeps its own 47px; "–" sits in a 44px slot. */
+  .concept-admin .six-settings .set-type-default:has(.st) {
+    width: auto;
+  }
+  .concept-admin .six-settings .set-type-default .mut {
+    font-size: 14px;
+    line-height: 1.45;
+  }
+  .concept-admin .six-settings .set-types .tr > [role="cell"] {
+    display: flex;
+    align-items: center;
+  }
+  .concept-admin .six-settings .set-types-tools {
+    margin-top: 2px;
+  }
+  .concept-admin .six-settings .set-type-add {
+    height: auto;
+    padding: 0;
+    border: 0;
+    background: transparent;
+    gap: 2px;
+    color: var(--foreground);
+  }
+  .concept-admin .six-settings .set-types-tools .set-type-add svg {
+    width: 13px;
+    height: 13px;
+  }
+  html.dark .concept-admin .six-settings .set-type-add {
+    color: var(--primary);
+  }
+  .concept-admin .six-settings .set-type-reload:not(.err) {
+    display: none;
+  }
+
+  /* 다음 달 오픈일 wheel (canvas .wheel.inline). */
+  .concept-admin .six-settings .set-wheel {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+  .concept-admin .six-settings .input.select {
+    cursor: pointer;
+    text-align: left;
+  }
+  .concept-admin .six-settings .input.select.open::after {
+    content: "▴";
+  }
+  .concept-admin .six-settings .wheel {
+    position: relative;
+    height: 150px;
+    margin-top: -2px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 14px;
+    overflow: hidden;
+    -webkit-mask-image: linear-gradient(
+      transparent,
+      #000 22%,
+      #000 78%,
+      transparent
+    );
+    mask-image: linear-gradient(transparent, #000 22%, #000 78%, transparent);
+  }
+  .concept-admin .six-settings .wheel .band {
+    position: absolute;
+    left: 0;
+    right: 0;
+    top: 50%;
+    height: 38px;
+    margin-top: -19px;
+    border-radius: 10px;
+    background: var(--muted);
+  }
+  .concept-admin .six-settings .wheel :is(.pre, .suf) {
+    position: relative;
+    font-size: 17px;
+    font-weight: 600;
+    color: var(--foreground);
+  }
+  .concept-admin .six-settings .wheel .col {
+    position: relative;
+    width: 64px;
+    height: 150px;
+    padding: 60px 0;
+    overflow-y: auto;
+    scroll-snap-type: y mandatory;
+    scrollbar-width: none;
+    overscroll-behavior: contain;
+    outline: none;
+  }
+  .concept-admin .six-settings .wheel .col::-webkit-scrollbar {
+    display: none;
+  }
+  .concept-admin .six-settings .wheel .col span {
+    height: 30px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    scroll-snap-align: center;
+    font-size: 17px;
+    color: var(--muted-foreground);
+    cursor: pointer;
+  }
+  .concept-admin .six-settings .wheel .col span.on {
+    font-size: 22px;
+    font-weight: 700;
+    color: var(--foreground);
+  }
+  /* Canvas rows next to the 38px centre row sit ~3px further out. */
+  .concept-admin .six-settings .wheel .col span.f1 {
+    transform: translateY(-3px) perspective(200px) rotateX(18deg);
+    opacity: 0.75;
+  }
+  .concept-admin .six-settings .wheel .col span.f2 {
+    transform: perspective(200px) rotateX(36deg) scale(0.94);
+    opacity: 0.5;
+  }
+  .concept-admin .six-settings .wheel .col span.f3 {
+    transform: perspective(200px) rotateX(54deg) scale(0.88);
+    opacity: 0.3;
+  }
+  .concept-admin .six-settings .wheel .col span.f1.dn {
+    transform: translateY(3px) perspective(200px) rotateX(-18deg);
+  }
+  .concept-admin .six-settings .wheel .col span.f2.dn {
+    transform: perspective(200px) rotateX(-36deg) scale(0.94);
+  }
+  .concept-admin .six-settings .wheel .col span.f3.dn {
+    transform: perspective(200px) rotateX(-54deg) scale(0.88);
+  }
+  .concept-admin .six-settings .wheel:has(.col:focus-visible) .band {
+    box-shadow: 0 0 0 2px var(--ring);
+  }
+  .concept-admin .six-settings .dgrid-note {
+    font-size: 11.5px;
+    line-height: 1.45;
+    color: var(--muted-foreground);
+    text-align: center;
+  }
+}
