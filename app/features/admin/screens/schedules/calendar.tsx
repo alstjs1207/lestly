@@ -446,6 +446,11 @@ export default function Calendar({ loaderData: d }: Route.ComponentProps) {
             />
           ) : (
             <WeekBoard
+              programs={
+                moving
+                  ? undefined
+                  : d.programs.filter((p) => !program || p.id === Number(program))
+              }
               first={d.first}
               today={d.today}
               sessions={rows}
@@ -591,7 +596,7 @@ export default function Calendar({ loaderData: d }: Route.ComponentProps) {
                   }}
                 />
               ) : (
-                !d.monthly && (
+                !d.monthly && rows.length > 0 && (
                   <p className="hint sc-empty-hint">
                     <Info className="ic sm" aria-hidden="true" />
                     <span>

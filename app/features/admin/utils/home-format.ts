@@ -14,9 +14,10 @@ export function mdw(day: string) {
   );
 }
 
-/** "내일" for tomorrow, otherwise null (later days use "M/D(요일)"). */
+/** Relative labels for the next two days in the home cards. */
 export function relDay(day: string, today: string) {
-  return day === addDays(today, 1) ? "내일" : null;
+  if (day === addDays(today, 1)) return "내일";
+  return day === addDays(today, 2) ? "모레" : null;
 }
 
 /** Week range: "11/16 – 22" (same month) or "11/30 – 12/6". `tight` drops the spaces. */

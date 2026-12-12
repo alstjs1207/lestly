@@ -58,6 +58,62 @@ export const attHref = (s: AdminSession) =>
 export function phase(s: AdminSession, now: string) {
   return s.end <= now ? "종료" : s.start <= now ? "진행 중" : "예정";
 }
+export type BoardProgram = {
+  id: number;
+  title: string;
+  active: boolean;
+  weeklyStarts: string[] | null;
+  durationMinutes: number;
+};
+
+type WeekRow = {
+  program: number;
+  title: string;
+  label: string;
+  duration: number;
+  cells: Map<string, AdminSession>;
+};
+
+/** Keep timetable labels separate from the sessions that can open a roster. */
+export function weekRows(
+  sessions: AdminSession[],
+  dates: string[],
+  programs: BoardProgram[] = [],
+) {
+  const rows = new Map<string, WeekRow>();
+  const represented = new Set<number>();
+  function row(program: number, title: string, start: string, duration: number) {
+    const key = [program, start, duration].join("|");
+    let result = rows.get(key);
+    if (!result) {
+      result = { program, title, label: start, duration, cells: new Map() };
+      rows.set(key, result);
+      represented.add(program);
+    }
+    return result;
+  }
+  for (const s of sessions) {
+    if (!dates.includes(s.date)) continue;
+    const duration = (Date.parse(s.end) - Date.parse(s.start)) / 60000;
+    row(s.program, s.title, clock(s.start), duration).cells.set(s.date, s);
+  }
+  for (const p of programs) {
+    if (!p.active) continue;
+    for (const entry of p.weeklyStarts ?? []) {
+      row(p.id, p.title, entry.slice(2), p.durationMinutes);
+    }
+    // A class using common booking hours has no fixed session time.
+    if (!represented.has(p.id)) row(p.id, p.title, "", 0);
+  }
+  return [...rows.entries()].sort(([, a], [, b]) =>
+    Number(!a.label) - Number(!b.label) ||
+    a.label.localeCompare(b.label) ||
+    a.title.localeCompare(b.title, "ko") ||
+    a.program - b.program ||
+    a.duration - b.duration,
+  );
+}
+
 export function homeCards(
   sessions: AdminSession[],
   today: string,

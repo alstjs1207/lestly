@@ -12,6 +12,7 @@ import {
   sessionKey,
   teacherLabel,
   validDay,
+  weekRows,
 } from "../app/features/admin/utils/session-board.ts";
 
 const day = "2026-12-11",
@@ -97,4 +98,28 @@ test("classTone cycles water/draw by program id", () => {
   assert.equal(classTone(2), "draw");
   assert.equal(classTone(3), "water");
   assert.equal(classToneVar(2), "--cls-draw");
+});
+
+test("weekly timetable rows retain real intervals and never fabricate sessions", () => {
+  const regular = session(1, "01:00", "02:00"),
+    longer = session(1, "01:00", "03:00"),
+    other = session(2, "01:00", "02:00"),
+    archived = session(3, "02:00", "03:00"),
+    outside = session(4, "01:00", "02:00", "2026-12-18");
+  const programs = [1, 2, 3, 4].map((id) => ({
+    id,
+    title: "class",
+    active: id !== 3,
+    weeklyStarts: id === 4 ? null : ["1@10:00", "5@10:00"],
+    durationMinutes: 60,
+  }));
+  const rows = weekRows([longer, regular, other, archived, outside], [day], programs)
+    .map(([, row]) => row);
+  assert.deepEqual(rows.map((row) => [row.program, row.label, row.cells.get(day)]), [
+    [1, "10:00", regular],
+    [1, "10:00", longer],
+    [2, "10:00", other],
+    [3, "11:00", archived],
+    [4, "", undefined],
+  ]);
 });

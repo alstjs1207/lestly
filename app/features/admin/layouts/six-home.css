@@ -99,6 +99,16 @@ body:has(.concept-admin) .home-att-list .nm {
   .concept-admin .mobile-home {
     gap: 10px;
   }
+  .concept-admin .mobile-home .tb.compact {
+    grid-template-columns: minmax(68px, 1.7fr) repeat(7, minmax(0, 1fr));
+  }
+  .concept-admin .mobile-home .home-class-name {
+    max-width: 100%;
+    font-size: 10px;
+    line-height: 1.2;
+    text-align: center;
+    overflow-wrap: anywhere;
+  }
   .concept-admin .mobile-home .m-pair .m-row > .ic.muted {
     color: var(--muted-foreground);
   }

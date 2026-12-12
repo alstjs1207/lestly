@@ -3,12 +3,13 @@ import { Link } from "react-router";
 
 import {
   type AdminSession,
+  type BoardProgram,
   addDays,
   classTone,
-  clock,
   phase,
   sessionHref,
   sessionKey,
+  weekRows,
 } from "../utils/session-board";
 
 /**
@@ -54,6 +55,7 @@ export const shortTitle = (title: string) => title.trim().split(/\s+/)[0] ?? tit
 
 export function WeekBoard({
   sessions,
+  programs,
   first,
   today,
   now,
@@ -66,6 +68,7 @@ export function WeekBoard({
   moved,
 }: {
   sessions: AdminSession[];
+  programs?: BoardProgram[];
   first: string;
   today: string;
   now: string;
@@ -80,28 +83,7 @@ export function WeekBoard({
   moved?: string;
 }) {
   const dates = Array.from({ length: 7 }, (_, i) => addDays(first, i));
-  const rows = new Map<
-    string,
-    {
-      label: string;
-      title: string;
-      program: number;
-      cells: Map<string, AdminSession>;
-    }
-  >();
-  for (const s of sessions) {
-    if (!dates.includes(s.date)) continue;
-    const key = [clock(s.start), s.title, s.program, clock(s.end)].join("|");
-    if (!rows.has(key))
-      rows.set(key, {
-        label: clock(s.start),
-        title: s.title,
-        program: s.program,
-        cells: new Map(),
-      });
-    rows.get(key)!.cells.set(s.date, s);
-  }
-  const sorted = [...rows.entries()].sort(([a], [b]) => a.localeCompare(b));
+  const sorted = weekRows(sessions, dates, programs);
   const isOff = (i: number) => daysOff.includes((i + 1) % 7);
   const cellLabel = (s: AdminSession, time: string) =>
     s.date +
@@ -148,11 +130,15 @@ export function WeekBoard({
       {sorted.map(([k, r]) => (
         <Fragment key={k}>
           <div className="tb-rh">
-            <b>{r.label}</b>
-            {!compact && (
+            {r.label && <b>{r.label}</b>}
+            {compact ? (
+              <small className="home-class-name" title={r.title}>
+                {r.title}
+              </small>
+            ) : (
               <small>
                 <i className={"dot " + classTone(r.program)} />
-                {shortTitle(r.title)}
+                {r.label ? shortTitle(r.title) : r.title}
               </small>
             )}
           </div>
@@ -245,7 +231,7 @@ export function WeekBoard({
     return (
       <div className="six-week mini">
         {board}
-        {!rows.size && (
+        {!sorted.length && (
           <p className="six-empty">이 주에 예정된 수업이 없어요.</p>
         )}
       </div>
@@ -265,9 +251,9 @@ export function WeekBoard({
           <div className="rl">
             <b>
               <i className={"dot " + classTone(r.program)} />
-              {r.label}
+              {r.label || r.title}
             </b>
-            <small>{r.title}</small>
+            {r.label && <small>{r.title}</small>}
           </div>
           {dates.map((d, i) => {
             const s = r.cells.get(d);
@@ -355,7 +341,7 @@ export function WeekBoard({
     <div className="six-week wk-v2">
       <div className="sch-web">{web}</div>
       <div className="sch-m">{board}</div>
-      {!rows.size && (
+      {!sessions.length && (
         <p className="six-empty">이 주에 예정된 수업이 없어요.</p>
       )}
     </div>

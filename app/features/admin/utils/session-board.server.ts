@@ -135,6 +135,8 @@ export async function readSessionBoard(
       id: p.program_id,
       title: p.title,
       active: p.status === "ACTIVE",
+      weeklyStarts: p.weekly_starts,
+      durationMinutes: p.duration_minutes,
     })),
   };
 }

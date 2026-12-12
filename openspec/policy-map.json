@@ -684,6 +684,7 @@
           "id": "SER-005",
           "sources": [
             "app/features/admin/utils/session-board.server.ts",
+            "app/features/admin/screens/dashboard.tsx",
             "app/features/admin/utils/session-board.ts",
             "app/features/admin/screens/schedules/calendar.tsx",
             "app/features/admin/components/week-board.tsx",

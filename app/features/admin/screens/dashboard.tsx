@@ -787,6 +787,7 @@ export default function Dashboard({ loaderData: d }: Route.ComponentProps) {
         </div>
         <WeekBoard
           compact
+          programs={d.selected.programs}
           sessions={d.selected.sessions}
           first={d.week}
           today={d.today}

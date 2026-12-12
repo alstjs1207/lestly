@@ -282,6 +282,44 @@ async function calendarMarkup(values, search = "") {
   );
   return html.split("<script")[0];
 }
+// Exercise the home route with a selected week containing no sessions.
+const programs = [
+  { id: 1, title: session.title, active: true, weeklyStarts: ["2@10:00", "6@10:00"], durationMinutes: 60 },
+  { id: 2, title: "자율 예약반", active: true, weeklyStarts: null, durationMinutes: 60 },
+  { id: 3, title: "빈 시간표반", active: true, weeklyStarts: [], durationMinutes: 60 },
+  { id: 4, title: "보관된 반", active: false, weeklyStarts: ["1@09:00"], durationMinutes: 60 },
+];
+async function mobileHome(week, sessions, classes = programs) {
+  const board = { sessions, programs: classes, daysOff: [0] };
+  const html = await render("features/admin/screens/dashboard", "/admin", {
+    now: calendarData.now, today: date, week, board, selected: board,
+    count: 0, endingMonth: "2027-01", ending: 0, endingNames: "",
+  });
+  return html.split('class="mobile-home m-body"')[1].split("<script")[0];
+}
+const emptyWeek = await mobileHome("2026-11-30", []);
+assert.match(emptyWeek, /예정된 수업이 없어요/);
+assert.match(emptyWeek, /자율 예약반/);
+assert.match(emptyWeek, /빈 시간표반/);
+assert.match(emptyWeek, /토요 정규반/);
+assert.equal(emptyWeek.match(/class="tb-rh"/g)?.length, 3);
+assert.equal(emptyWeek.match(/class="tc off"/g)?.length, 3);
+assert.equal(emptyWeek.match(/class="tc none"/g)?.length, 18);
+assert.doesNotMatch(emptyWeek, /보관된 반|href="\/admin\/schedules\?date=/);
+const withSession = await mobileHome(calendarData.first, [session]);
+assert.equal(withSession.match(/class="tb-rh"/g)?.length, 3);
+assert.match(withSession, /aria-label="2026-12-12 토요 정규반 10:00 예약 1명, 남은 4자리"/);
+assert.match(await mobileHome(calendarData.first, [], []), /이 주에 예정된 수업이 없어요/);
+
+const filtered = await calendarMarkup(
+  { sessions: [], selected: undefined, programs },
+  "?class=2",
+);
+const grid = filtered.split('class="six-week wk-v2"')[1].split("<aside")[0];
+assert.match(grid, /자율 예약반/);
+assert.doesNotMatch(grid, /토요 정규반|보관된 반|aria-pressed=/);
+assert.match(grid, /이 주에 예정된 수업이 없어요/);
+
 const week = await calendarMarkup({});
 assert.match(week, /aria-label="2026-12-12 토요 정규반 명단"/);
 assert.match(week, /예약됨 1명/);
