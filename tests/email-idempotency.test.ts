@@ -56,7 +56,7 @@ test("real email cron isolates actual SDK idempotency headers from other notific
       import.meta.url,
     ),
     {
-      "@sentry/node": { captureException() {} },
+      "@sentry/core": { captureException() {} },
       "react-router": {
         data: (data: unknown, init?: unknown) => ({ data, init }),
       },

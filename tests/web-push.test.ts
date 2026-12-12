@@ -35,7 +35,7 @@ function setup({
       import.meta.url,
     ),
     {
-      "@sentry/react-router": {
+      "@sentry/core": {
         captureMessage: (message: string) => captured.push(message),
       },
       "web-push": {

@@ -15,7 +15,7 @@
  */
 import type { Route } from "./+types/mailer";
 
-import * as Sentry from "@sentry/node";
+import * as Sentry from "@sentry/core";
 import { data } from "react-router";
 
 import adminClient from "~/core/lib/supa-admin-client.server";

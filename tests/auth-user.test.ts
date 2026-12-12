@@ -173,3 +173,30 @@ test("temporary Auth failures do not trigger a second verification or authorize 
     );
   }
 });
+
+test("preview timing preserves the status, response body, cookies and cache directives", async (t) => {
+  const previous = process.env.VERCEL_ENV;
+  process.env.VERCEL_ENV = "preview";
+  t.after(() => {
+    if (previous === undefined) delete process.env.VERCEL_ENV;
+    else process.env.VERCEL_ENV = previous;
+  });
+  const headers = new Headers({
+    "Cache-Control": "no-store",
+    "Server-Timing": "existing;dur=1",
+  });
+  headers.append("Set-Cookie", "a=1; Path=/");
+  headers.append("Set-Cookie", "b=2; Path=/");
+  const response = await withAuthRequest(
+    new Request("https://lestly.test"),
+    async () => new Response("body", { status: 202, headers }),
+  );
+  assert.equal(response.status, 202);
+  assert.equal(await response.text(), "body");
+  assert.equal(response.headers.get("cache-control"), "no-store");
+  assert.deepEqual(response.headers.getSetCookie(), headers.getSetCookie());
+  assert.match(
+    response.headers.get("server-timing") ?? "",
+    /existing;dur=1, app;dur=\d+/,
+  );
+});

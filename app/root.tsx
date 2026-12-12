@@ -14,7 +14,7 @@ import "./app.css";
 
 import type { Route } from "./+types/root";
 
-import * as Sentry from "@sentry/react-router";
+import * as Sentry from "@sentry/core";
 import { randomBytes } from "node:crypto";
 import NProgress from "nprogress";
 import nProgressStyles from "nprogress/nprogress.css?url";

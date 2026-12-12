@@ -12,7 +12,6 @@
  * - Multi-language support (English, Spanish, Korean)
  */
 
-import * as Sentry from "@sentry/react-router";
 import i18next from "i18next";
 import LanguageDetector from "i18next-browser-languagedetector";
 import { StrictMode, startTransition } from "react";
@@ -41,6 +40,7 @@ import ko from "./locales/ko";
 async function hydrate() {
   // Initialize Sentry for error monitoring (only when MODE=debug)
   if (import.meta.env.VITE_SENTRY_DSN && import.meta.env.VITE_MODE === "debug") {
+    const Sentry = await import("@sentry/react-router");
     Sentry.init({
       dsn: import.meta.env.VITE_SENTRY_DSN,
       // Capture all replays for errors

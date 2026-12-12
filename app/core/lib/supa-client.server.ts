@@ -31,37 +31,62 @@ const clientCache = new WeakMap<Request, [SupabaseClient<Database>, Headers]>();
 
 type AuthRequest = {
   request: Request;
+  upstream?: { longestMs: number };
   cookies: Map<string, string>;
   cacheHeaders: Headers;
   cookieValues: Map<string, string>;
 };
 const authRequest = new AsyncLocalStorage<AuthRequest>();
 
+let firstPreviewRequest = true;
+
 // Route loaders receive separate Request objects even within a single navigation.
 export async function withAuthRequest(
   request: Request,
   next: () => Promise<Response>,
 ) {
+  const preview =
+    process.env.VERCEL_ENV === "preview" ||
+    process.env.VERCEL_GIT_COMMIT_REF === "preview";
   const scope: AuthRequest = {
+    upstream: preview ? { longestMs: 0 } : undefined,
     request,
     cookies: new Map(),
     cookieValues: new Map(),
     cacheHeaders: new Headers(),
   };
+  const started = preview ? performance.now() : 0;
+  const first = preview && firstPreviewRequest;
+  if (preview) firstPreviewRequest = false;
   const response = await authRequest.run(scope, next);
-  if (!scope.cookies.size) return response;
+  if (!scope.cookies.size && !preview) return response;
 
   const headers = new Headers(response.headers);
-  const existing = headers.getSetCookie();
-  headers.delete("Set-Cookie");
-  for (const cookie of existing) {
-    if (!scope.cookies.has(cookie.slice(0, cookie.indexOf("="))))
-      headers.append("Set-Cookie", cookie);
+  if (preview) {
+    headers.append(
+      "Server-Timing",
+      `app;dur=${Math.round(performance.now() - started)}`,
+    );
+    if (scope.upstream?.longestMs) {
+      headers.append(
+        "Server-Timing",
+        `supabase-max;dur=${Math.round(scope.upstream.longestMs)}`,
+      );
+    }
+    if (first) headers.append("Server-Timing", "first-request");
   }
-  for (const cookie of scope.cookies.values())
-    headers.append("Set-Cookie", cookie);
-  headers.set("Cache-Control", "private, no-store");
-  scope.cacheHeaders.forEach((value, name) => headers.set(name, value));
+  if (scope.cookies.size) {
+    const existing = headers.getSetCookie();
+    headers.delete("Set-Cookie");
+    for (const cookie of existing) {
+      if (!scope.cookies.has(cookie.slice(0, cookie.indexOf("="))))
+        headers.append("Set-Cookie", cookie);
+    }
+    for (const cookie of scope.cookies.values())
+      headers.append("Set-Cookie", cookie);
+    headers.set("Cache-Control", "private, no-store");
+    scope.cacheHeaders.forEach((value, name) => headers.set(name, value));
+  }
   return new Response(response.body, {
     status: response.status,
     statusText: response.statusText,
@@ -123,14 +148,28 @@ export default function makeServerClient(
 
   const headers = new Headers();
   let refreshUnavailable = false;
+  const fetchSession = sessionFetch((status) => {
+    refreshUnavailable = status === 429 || status >= 500;
+  });
+  const timings = scope?.upstream;
   const client = createServerClient<Database>(
     process.env.SUPABASE_URL!,
     process.env.SUPABASE_ANON_KEY!,
     {
       global: {
-        fetch: sessionFetch((status) => {
-          refreshUnavailable = status === 429 || status >= 500;
-        }),
+        fetch: timings
+          ? async (input, init) => {
+              const start = performance.now();
+              try {
+                return await fetchSession(input, init);
+              } finally {
+                timings.longestMs = Math.max(
+                  timings.longestMs,
+                  performance.now() - start,
+                );
+              }
+            }
+          : fetchSession,
       },
       cookies: {
         getAll() {

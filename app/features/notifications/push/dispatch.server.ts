@@ -1,6 +1,6 @@
 import type { PushScope } from "./store.server";
 
-import * as Sentry from "@sentry/react-router";
+import * as Sentry from "@sentry/core";
 
 import { getPushConfig } from "./config.server";
 import {

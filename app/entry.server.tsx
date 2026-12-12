@@ -20,7 +20,7 @@ import type {
 } from "react-router";
 
 import { createReadableStreamFromReadable } from "@react-router/node";
-import * as Sentry from "@sentry/node";
+import * as Sentry from "@sentry/core";
 import { createInstance } from "i18next";
 import { isbot } from "isbot";
 import { PassThrough } from "node:stream";

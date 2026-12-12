@@ -35,7 +35,7 @@ function setup(initFailure?: Error) {
     {
       "react/jsx-runtime": jsxRuntime,
       "@react-router/node": { createReadableStreamFromReadable },
-      "@sentry/node": { captureException() {} },
+      "@sentry/core": { captureException() {} },
       i18next: { createInstance: () => i18n },
       isbot: { isbot: () => false },
       "node:stream": { PassThrough },

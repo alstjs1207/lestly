@@ -1,7 +1,8 @@
-import * as Sentry from "@sentry/react-router";
-
 if (process.env.SENTRY_DSN) {
-  const { nodeProfilingIntegration } = await import("@sentry/profiling-node");
+  const [Sentry, { nodeProfilingIntegration }] = await Promise.all([
+    import("@sentry/react-router"),
+    import("@sentry/profiling-node"),
+  ]);
   Sentry.init({
     dsn: process.env.SENTRY_DSN,
     integrations: [nodeProfilingIntegration()],
