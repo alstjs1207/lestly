@@ -26,9 +26,8 @@ import { getActiveStudents } from "../../queries";
 export async function loader({ request }: Route.LoaderArgs) {
   const [client] = makeServerClient(request);
   const { organizationId } = await requireAdminRole(client);
-  const bookingPolicy = await getBookingPolicy(client, { organizationId });
-
-  const [students, programs, disabledBookingDays] = await Promise.all([
+  const [bookingPolicy, students, programs, disabledBookingDays] = await Promise.all([
+    getBookingPolicy(client, { organizationId }),
     getActiveStudents(client, { organizationId }),
     getActivePrograms(client, { organizationId }),
     getDisabledBookingDays(client, { organizationId }).catch(() => []),

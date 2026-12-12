@@ -17,9 +17,7 @@ import type { Route } from "./+types/mailer";
 
 import * as Sentry from "@sentry/node";
 import { data } from "react-router";
-import WelcomeEmail from "transactional-emails/emails/welcome";
 
-import resendClient from "~/core/lib/resend-client.server";
 import adminClient from "~/core/lib/supa-admin-client.server";
 import { isWorkerAuthorized } from "~/core/lib/worker-auth.server";
 
@@ -89,6 +87,10 @@ export async function action({ request }: Route.LoaderArgs) {
     // Process different email templates
     if (template === "welcome") {
       // Send welcome email using the Resend client
+      const [{ default: WelcomeEmail }, { default: resendClient }] = await Promise.all([
+        import("transactional-emails/emails/welcome"),
+        import("~/core/lib/resend-client.server"),
+      ]);
       const { error } = await resendClient.emails.send({
         // Make sure this domain is the Resend domain.
         from: "Lestly <hello@mail.lestly.io>",

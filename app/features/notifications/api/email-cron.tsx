@@ -11,8 +11,6 @@ import type { Route } from "./+types/email-cron";
 
 import * as Sentry from "@sentry/node";
 import { data } from "react-router";
-import { Resend } from "resend";
-import NotificationEmail from "transactional-emails/emails/notification";
 
 import adminClient from "~/core/lib/supa-admin-client.server";
 import { isWorkerAuthorized } from "~/core/lib/worker-auth.server";
@@ -207,6 +205,10 @@ export async function action({ request }: Route.ActionArgs) {
         // Send email
         // This SDK version stores idempotency headers on its client instance.
         // Isolate each keyed send from other transactional email requests.
+        const [{ Resend }, { default: NotificationEmail }] = await Promise.all([
+          import("resend"),
+          import("transactional-emails/emails/notification"),
+        ]);
         const { error: sendError } = await new Resend(
           process.env.RESEND_API_KEY,
         ).emails.send(

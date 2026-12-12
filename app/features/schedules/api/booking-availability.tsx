@@ -62,28 +62,26 @@ export async function loader({ request }: Route.LoaderArgs) {
     toKSTDateString(parseDateString(date)) !== date
   )
     return data({ key, slots: null, bookingPolicy }, { status: 400, headers });
-  const [disabledTimes, disabledDays] = await Promise.all([
+  const inWindow = isBookingDateInWindow(
+    date,
+    bookingPolicy.bookingWindow,
+    new Date(),
+  );
+  const [disabledTimes, disabledDays, availability] = await Promise.all([
     bookingPolicy.weeklyStarts
       ? []
       : getDisabledBookingTimes(client, { organizationId }),
     getDisabledBookingDays(client, { organizationId }),
+    inWindow
+      ? client.rpc("get_student_program_booking_availability", {
+          p_organization_id: organizationId,
+          p_program_id: programId,
+          p_date: date,
+          p_minutes: minutes,
+        })
+      : { data: [], error: null },
   ]);
-  // Still return the newest policy when a previously open date has closed,
-  // so open booking panels can explain the updated range and block submission.
-  if (!isBookingDateInWindow(date, bookingPolicy.bookingWindow, new Date()))
-    return data(
-      { key, slots: [], disabledTimes, disabledDays, bookingPolicy },
-      { headers },
-    );
-  const { data: slots, error: availabilityError } = await client.rpc(
-    "get_student_program_booking_availability",
-    {
-      p_organization_id: organizationId,
-      p_program_id: programId,
-      p_date: date,
-      p_minutes: minutes,
-    },
-  );
+  const { data: slots, error: availabilityError } = availability;
   if (availabilityError)
     return data(
       { key, slots: null, disabledTimes, disabledDays, bookingPolicy },

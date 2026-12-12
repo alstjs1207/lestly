@@ -1,7 +1,6 @@
 import type { PushScope } from "./store.server";
 
 import * as Sentry from "@sentry/react-router";
-import webpush from "web-push";
 
 import { getPushConfig } from "./config.server";
 import {
@@ -42,6 +41,7 @@ export async function dispatchPushQueue(scope?: PushScope) {
         }
         let sendError: unknown;
         try {
+          const { default: webpush } = await import("web-push");
           await webpush.sendNotification(
             {
               endpoint: target.endpoint,

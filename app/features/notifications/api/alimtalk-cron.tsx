@@ -137,6 +137,7 @@ export async function action({ request }: Route.ActionArgs) {
             program_id,
             student_id,
             start_time,
+            student:profiles!schedules_student_id_profiles_profile_id_fk(name,phone,contact_email),
             programs:programs!schedules_program_id_programs_program_id_fk(title),
             organizations(name)
           `,
@@ -148,11 +149,7 @@ export async function action({ request }: Route.ActionArgs) {
 
         for (const schedule of schedules || []) {
           // Get student info with email
-          const { data: student } = await adminClient
-            .from("profiles")
-            .select("name, phone, contact_email")
-            .eq("profile_id", schedule.student_id)
-            .single();
+          const student = schedule.student;
 
           if (!student) continue;
           if (!student.phone && alimtalkEnabled) continue;
@@ -260,6 +257,7 @@ export async function action({ request }: Route.ActionArgs) {
           program_id,
           student_id,
           start_time,
+          student:profiles!schedules_student_id_profiles_profile_id_fk(name,phone,contact_email),
           programs:programs!schedules_program_id_programs_program_id_fk(title),
           organizations(name)
         `,
@@ -280,11 +278,7 @@ export async function action({ request }: Route.ActionArgs) {
       const { data: defaultSchedules } = await query;
 
       for (const schedule of defaultSchedules || []) {
-        const { data: student } = await adminClient
-          .from("profiles")
-          .select("name, phone, contact_email")
-          .eq("profile_id", schedule.student_id)
-          .single();
+        const student = schedule.student;
 
         if (!student?.phone) continue;
 

@@ -4,18 +4,15 @@ import type { Database } from "database.types";
 import { fetchAllRows } from "~/core/lib/query-utils";
 import { getDisabledBookingDays } from "~/features/app-settings/queries";
 import { toKSTDateString } from "~/features/schedules/utils/kst";
-import { peakConcurrentCount } from "~/features/schedules/utils/schedule-validation";
+import { buildPeakOccupancy } from "~/features/schedules/utils/schedule-validation";
 
 import { type AdminSession, addDays } from "./session-board";
 
-export async function readSessionBoard(
+export function readBoardCatalog(
   client: SupabaseClient<Database>,
   org: string,
-  first: string,
-  last: string,
-  today: string,
 ) {
-  const [programs, bookings, daysOff] = await Promise.all([
+  return Promise.all([
     fetchAllRows((a, b) =>
       client
         .from("programs")
@@ -26,6 +23,20 @@ export async function readSessionBoard(
         .order("program_id")
         .range(a, b),
     ),
+    getDisabledBookingDays(client, { organizationId: org }),
+  ]);
+}
+
+export async function readSessionBoard(
+  client: SupabaseClient<Database>,
+  org: string,
+  first: string,
+  last: string,
+  today: string,
+  catalog = readBoardCatalog(client, org),
+) {
+  const [[programs, daysOff], bookings] = await Promise.all([
+    catalog,
     fetchAllRows((a, b) =>
       client
         .from("schedules")
@@ -39,7 +50,6 @@ export async function readSessionBoard(
         .order("schedule_id")
         .range(a, b),
     ),
-    getDisabledBookingDays(client, { organizationId: org }),
   ]);
   const sessions = new Map<string, AdminSession>();
   const byId = new Map(programs.map((p) => [p.program_id, p]));
@@ -114,15 +124,16 @@ export async function readSessionBoard(
       recurring: !!(b.rrule || b.parent_schedule_id),
     });
   }
-  for (const s of sessions.values())
-    s.remaining = Math.max(
-      0,
-      s.capacity -
-        peakConcurrentCount(
-          { startTime: new Date(s.start), endTime: new Date(s.end) },
-          intervals.get(s.program) ?? [],
-        ),
-    );
+  const occupancy = new Map(
+    [...intervals].map(([program, rows]) => [program, buildPeakOccupancy(rows)]),
+  );
+  for (const session of sessions.values()) {
+    const used = occupancy.get(session.program)?.(
+      Date.parse(session.start),
+      Date.parse(session.end),
+    ) ?? 0;
+    session.remaining = Math.max(0, session.capacity - used);
+  }
   return {
     sessions: [...sessions.values()].sort(
       (a, b) =>

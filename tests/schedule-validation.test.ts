@@ -2,6 +2,8 @@ import assert from "node:assert/strict";
 import test from "node:test";
 
 import {
+  buildPeakOccupancy,
+  peakConcurrentCount,
   shiftScheduleOccurrences,
   validateScheduleCandidatesAgainstExisting,
 } from "../app/features/schedules/utils/schedule-validation.ts";
@@ -122,4 +124,26 @@ test("batch validation rejects an overlapping schedule for the same student", ()
 
   assert.equal(result.allowed, false);
   assert.equal(result.reason, "student_conflict");
+});
+
+test("board occupancy matches the reservation sweep across touching, nested and empty windows", () => {
+  const interval = (a: number, b: number) => ({
+    startTime: new Date(a),
+    endTime: new Date(b),
+  });
+  const rows = [
+    [3, 8],
+    [8, 17],
+    [3, 17],
+    [4, 6],
+    [4, 6],
+    [20, 21],
+  ].map(([a, b]) => interval(a, b));
+  const indexed = buildPeakOccupancy(rows);
+  for (let a = 0; a < 23; a++) {
+    for (let b = a + 1; b <= 24; b++) {
+      assert.equal(indexed(a, b), peakConcurrentCount(interval(a, b), rows));
+    }
+  }
+  assert.equal(buildPeakOccupancy([])(3, 9), 0);
 });

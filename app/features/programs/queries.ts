@@ -26,9 +26,11 @@ export async function getPrograms(
   let query = client
     .from("programs")
     .select(
-      "*, instructor:instructors!programs_instructor_id_instructors_instructor_id_fk(*)",
+      "*, instructor:instructors!programs_instructor_id_instructors_instructor_id_fk(*), bookings:schedules!schedules_program_id_programs_program_id_fk(count)",
     )
-    .eq("organization_id", organizationId);
+    .eq("organization_id", organizationId)
+    .eq("bookings.organization_id", organizationId)
+    .is("bookings.cancelled_at", null);
 
   if (statusFilter) {
     query = query.eq("status", statusFilter);
@@ -158,42 +160,12 @@ export async function hasSchedules(
   client: SupabaseClient<Database>,
   { programId }: { programId: number },
 ): Promise<boolean> {
-  const { count, error } = await client
-    .from("schedules")
-    .select("*", { count: "exact", head: true })
-    .eq("program_id", programId);
-
-  if (error) {
-    throw error;
-  }
-
-  return (count ?? 0) > 0;
-}
-
-/**
- * Count schedules by program for an organization
- */
-export async function countSchedulesByProgram(
-  client: SupabaseClient<Database>,
-  { organizationId }: { organizationId: string },
-): Promise<Record<number, number>> {
   const { data, error } = await client
     .from("schedules")
-    .select("program_id")
-    .is("cancelled_at", null)
-    .eq("organization_id", organizationId)
-    .not("program_id", "is", null);
+    .select("schedule_id")
+    .eq("program_id", programId)
+    .limit(1);
 
-  if (error) {
-    throw error;
-  }
-
-  const counts: Record<number, number> = {};
-  for (const schedule of data) {
-    if (schedule.program_id) {
-      counts[schedule.program_id] = (counts[schedule.program_id] || 0) + 1;
-    }
-  }
-
-  return counts;
+  if (error) throw error;
+  return !!data?.length;
 }

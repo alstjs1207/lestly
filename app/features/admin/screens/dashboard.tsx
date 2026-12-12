@@ -52,7 +52,10 @@ import {
 } from "../utils/session-board";
 import { coversHomeWeek } from "../utils/home-week";
 import type { loader as calendarLoader } from "./schedules/calendar";
-import { readSessionBoard } from "../utils/session-board.server";
+import {
+  readBoardCatalog,
+  readSessionBoard,
+} from "../utils/session-board.server";
 
 export { revalidateHomeWeek as shouldRevalidate } from "../utils/home-week";
 
@@ -71,8 +74,9 @@ export async function loader({ request }: Route.LoaderArgs) {
   until.setUTCMonth(until.getUTCMonth() + 1);
   const last = addDays(today, 14);
   const ranges = [{ first, last }];
+  const catalog = readBoardCatalog(client, org);
   const [board, count, ending, later] = await Promise.all([
-    readSessionBoard(client, org, first, last, today),
+    readSessionBoard(client, org, first, last, today, catalog),
     client
       .from("organization_members")
       .select("profile_id", { count: "exact", head: true })
@@ -107,13 +111,13 @@ export async function loader({ request }: Route.LoaderArgs) {
     const d = toKSTDateString(new Date(later.data[0].start_time));
     ranges.push({ first: d, last: addDays(d, 7) });
     board.sessions.push(
-      ...(await readSessionBoard(client, org, d, addDays(d, 7), today))
+      ...(await readSessionBoard(client, org, d, addDays(d, 7), today, catalog))
         .sessions,
     );
   }
   const selected = coversHomeWeek(ranges, week)
     ? null
-    : await readSessionBoard(client, org, week, addDays(week, 6), today);
+    : await readSessionBoard(client, org, week, addDays(week, 6), today, catalog);
   headers.set("Cache-Control", "private, no-store");
   return data(
     {

@@ -56,6 +56,55 @@ export function peakConcurrentCount(
   return peak;
 }
 
+/** Index the active seats between consecutive booking boundaries for repeated window queries. */
+export function buildPeakOccupancy(
+  intervals: Pick<ScheduleCandidate, "startTime" | "endTime">[],
+) {
+  const deltas = new Map<number, number>();
+  for (const { startTime, endTime } of intervals) {
+    if (!(endTime > startTime)) continue;
+    const start = startTime.getTime();
+    const end = endTime.getTime();
+    deltas.set(start, (deltas.get(start) ?? 0) + 1);
+    deltas.set(end, (deltas.get(end) ?? 0) - 1);
+  }
+  const times = [...deltas.keys()].sort((a, b) => a - b);
+  const size = times.length;
+  const peaks = new Int32Array(2 * size);
+  let active = 0;
+  for (const [i, time] of times.entries()) {
+    active += deltas.get(time)!;
+    peaks[size + i] = active;
+  }
+  for (let i = size - 1; i > 0; i--) {
+    peaks[i] = Math.max(peaks[2 * i], peaks[2 * i + 1]);
+  }
+  function upperBound(time: number) {
+    let low = 0;
+    let high = size;
+    while (low < high) {
+      const mid = Math.floor((low + high) / 2);
+      if (times[mid] <= time) low = mid + 1;
+      else high = mid;
+    }
+    return low;
+  }
+  return (start: number, end: number) => {
+    if (end <= start || !size) return 0;
+    // Date timestamps are integer milliseconds. Exclude changes exactly at end.
+    let left = size + Math.max(0, upperBound(start) - 1);
+    let right = size + upperBound(end - 1);
+    let peak = 0;
+    while (left < right) {
+      if (left % 2) peak = Math.max(peak, peaks[left++]);
+      if (right % 2) peak = Math.max(peak, peaks[--right]);
+      left = Math.floor(left / 2);
+      right = Math.floor(right / 2);
+    }
+    return peak;
+  };
+}
+
 /**
  * Shift a recurring series relative to the edited occurrence while preserving
  * the spacing between every occurrence. All shifted rows use the newly selected

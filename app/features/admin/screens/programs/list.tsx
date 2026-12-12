@@ -11,10 +11,7 @@ import {
   SelectValue,
 } from "~/core/components/ui/select";
 import makeServerClient from "~/core/lib/supa-client.server";
-import {
-  countSchedulesByProgram,
-  getPrograms,
-} from "~/features/programs/queries";
+import { getPrograms } from "~/features/programs/queries";
 
 import { MobileNav } from "../../components/mobile-nav";
 import { requireAdminRole } from "../../guards.server";
@@ -37,13 +34,13 @@ export async function loader({ request }: Route.LoaderArgs) {
     | "ARCHIVED"
     | undefined;
 
-  const [programs, scheduleCounts] = await Promise.all([
-    getPrograms(client, {
-      organizationId,
-      statusFilter: statusFilter || undefined,
-    }),
-    countSchedulesByProgram(client, { organizationId }),
-  ]);
+  const programs = await getPrograms(client, {
+    organizationId,
+    statusFilter: statusFilter || undefined,
+  });
+  const scheduleCounts = Object.fromEntries(
+    programs.map((p) => [p.program_id, p.bookings[0]?.count ?? 0]),
+  );
 
   return {
     programs,
