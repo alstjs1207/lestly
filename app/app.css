@@ -192,9 +192,6 @@ body {
   #nprogress .bar {
     @apply bg-primary!;
   }
-  #nprogress .spinner-icon {
-    @apply border-t-primary! border-l-primary!;
-  }
 }
 
 /* FullCalendar popover */

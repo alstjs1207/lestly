@@ -271,9 +271,8 @@ function InnerLayout({ children }: { children: React.ReactNode }) {
 export default function App() {
   const navigation = useNavigation();
 
-  // Initialize NProgress with spinner for better UX during navigation
   useEffect(() => {
-    NProgress.configure({ showSpinner: true });
+    NProgress.configure({ showSpinner: false });
   }, []);
 
   // Show/hide progress bar based on navigation state
