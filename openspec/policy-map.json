@@ -753,11 +753,12 @@
         {
           "id": "ATT-001",
           "sources": [
+            "app/features/admin/layouts/six-attendance.css",
             "app/features/attendance/lib/attendance.ts",
             "sql/migrations/0027_attendance.sql",
             "sql/migrations/0036_class_booking_policy.sql"
           ],
-          "tests": ["tests/attendance.test.ts", "sql/checks/attendance.mjs"],
+          "tests": ["tests/attendance.test.ts", "tests/admin-schedule-dock-browser.mjs", "sql/checks/attendance.mjs"],
           "verification": "automated",
           "anchors": [
             {

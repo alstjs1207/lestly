@@ -341,6 +341,7 @@ body:has(.concept-admin) .att-dialog .infobox > svg {
   .concept-admin .six-main > .att6 {
     gap: 9px;
     min-height: 0;
+    touch-action: pan-y pinch-zoom;
   }
   .concept-admin .att6 .att-head {
     align-items: center;
@@ -407,6 +408,15 @@ body:has(.concept-admin) .att-dialog .infobox > svg {
     display: inline-flex;
     align-items: center;
     justify-content: center;
+  }
+
+  /* The native picker anchors to the rightmost icon. A wider intrinsic
+     input must extend into the page, not beyond its right edge. */
+  .concept-admin .att6 .att-native {
+    left: auto;
+    right: 0;
+    width: 1px;
+    min-width: 0;
   }
 
   /* Week strip (canvas .att-week) */
@@ -482,7 +492,7 @@ body:has(.concept-admin) .att-dialog .infobox > svg {
   .concept-admin .att6 .m-chips {
     display: flex;
     gap: 6px;
-    overflow: hidden;
+    flex-wrap: wrap;
   }
   .concept-admin .att6 .m-chips .chipf b {
     font-weight: 900;
@@ -505,6 +515,8 @@ body:has(.concept-admin) .att-dialog .infobox > svg {
     gap: 10px;
   }
   .concept-admin .att6 .att-group-h h2 {
+    min-width: 0;
+    overflow-wrap: anywhere;
     font-size: 13.5px;
     font-weight: 700;
   }
@@ -513,6 +525,7 @@ body:has(.concept-admin) .att-dialog .infobox > svg {
     font-weight: 500;
   }
   .concept-admin .att6 .att-group-h .att-all {
+    flex: none;
     height: auto;
     padding: 0;
     border: 0;
@@ -584,6 +597,9 @@ body:has(.concept-admin) .att-dialog .infobox > svg {
   }
   /* The portal sits outside .concept-admin; the canvas sheet uses tnum where
      marked (the web modal does not). */
+  body:has(.concept-admin) .att-dialog {
+    overflow-wrap: anywhere;
+  }
   body:has(.concept-admin) .att-dialog .tnum {
     font-variant-numeric: tabular-nums;
   }

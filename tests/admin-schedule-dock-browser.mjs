@@ -75,7 +75,7 @@ const fixtures = {
     date, pendingOnly: false, page: 1, totalCount: 1, now: date + "T12:00:00Z",
     schedules: [{
       schedule_id: 1, attendance_status: "PENDING", attendance_version: 0,
-      program_id: 1, program: programs[0], student_id: "a", student: { name: "윤채원" },
+      program_id: 1, program: { ...programs[0], title: "AdvancedMakeupMasterclass".repeat(3) }, student_id: "a", student: { name: "윤채원" },
       start_time: date + "T01:00:00Z", end_time: date + "T02:00:00Z",
     }],
   },
@@ -113,6 +113,9 @@ const routes = Object.fromEntries(
               if (id === "features/admin/layouts/admin.layout") {
                 const { notice, headers } = await readAdminNotice(request);
                 return data({ ...fixtures[id], notice }, { headers });
+              }
+              if (id === "features/attendance/screens/attendance") {
+                return { ...fixtures[id], pendingOnly: new URL(request.url).searchParams.get("view") === "pending" };
               }
               return id === "features/admin/screens/schedules/calendar" ? calendarFixture(request) : fixtures[id] ?? {};
             } }
@@ -230,11 +233,39 @@ try {
   await pickerPage.reload();
   assert.equal(await notice.count(), 0);
   await pickerPage.goto(origin + "/admin/attendance");
+  // Some mobile date pickers have an intrinsic width larger than the calendar icon.
+  await pickerPage.locator(".att-m .att-native").evaluate(input => { input.style.minWidth = "120px"; });
+  for (const width of [320, 375, 390, 430]) {
+    await pickerPage.setViewportSize({ width, height: 844 });
+    const pageWidths = await pickerPage.evaluate(() => {
+      const elements = [...document.querySelectorAll(".att6 *")];
+      return {
+        width: document.documentElement.scrollWidth,
+        outside: elements.filter(el => el.getBoundingClientRect().right > document.documentElement.clientWidth + 1)
+          .slice(0, 12).map(el => el.className),
+      };
+    });
+    assert.deepEqual(pageWidths, { width, outside: [] });
+    assert.equal(await pickerPage.evaluate(() => {
+      window.scrollTo({ left: 100, behavior: "instant" });
+      return window.scrollX;
+    }), 0);
+  }
+  await pickerPage.setViewportSize({ width: 320, height: 480 });
+  const nativeDate = pickerPage.locator(".att-m .att-native");
+  await nativeDate.evaluate(input => { input.showPicker = () => { input.dataset.opened = "yes"; }; });
+  await pickerPage.getByRole("button", { name: "날짜 선택", exact: true }).click();
+  assert.equal(await nativeDate.getAttribute("data-opened"), "yes");
+  await pickerPage.goto(origin + "/admin/attendance?view=pending");
+  await pickerPage.locator(".att6[data-view=pending]").waitFor();
+  assert.equal(await pickerPage.evaluate(() => document.documentElement.scrollWidth), 320);
   await pickerPage.getByRole("button", { name: "결석", exact: true }).click();
   await pickerPage.locator(".m-dock.att-m button").click();
+  assert.equal(await pickerPage.evaluate(() => document.documentElement.scrollWidth), 320);
   await pickerPage.getByRole("button", { name: "확인 후 저장" }).click();
   await notice.getByText("출결 1건을 저장했어요 · 윤채원 예약 1건 취소").waitFor();
   await notice.waitFor({ state: "hidden", timeout: 5000 });
+  await pickerPage.setViewportSize({ width: 390, height: 844 });
   await pickerPage.goto(origin + "/admin/programs/1/edit");
   await trigger.click();
   const sheet = pickerPage.getByRole("dialog");
