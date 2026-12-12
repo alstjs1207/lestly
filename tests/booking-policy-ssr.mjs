@@ -322,6 +322,7 @@ assert.doesNotMatch(grid, /토요 정규반|보관된 반|aria-pressed=/);
 assert.match(grid, /이 주에 예정된 수업이 없어요/);
 
 const week = await calendarMarkup({});
+assert.match(week, /<small><i class="dot water"><\/i>토요 정규반<\/small>/);
 assert.match(week, /aria-label="2026-12-12 토요 정규반 명단"/);
 assert.match(week, /예약됨 1명/);
 assert.match(week, /예약 회원<small>매주 토/);
@@ -332,6 +333,7 @@ const month = await calendarMarkup({ monthly: true, selected: undefined });
 // Mobile (.sch-m) and web (.sch-web) month grids both render.
 assert.match(month, /class="mcal tnum sch-m"/);
 assert.match(month, /class="mo tnum sch-web"/);
+assert.match(month, /<span class="nm">토요 정규반<\/span>/);
 assert.match(month, /회차 1개 · 수강생 1명/);
 const roster = await calendarMarkup({ monthly: true }, "?roster=full");
 assert.match(roster, /full-roster month-view/);

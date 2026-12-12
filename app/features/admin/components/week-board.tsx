@@ -50,9 +50,6 @@ export function Meter({
     />
   );
 }
-/** "드로잉 기초" → "드로잉": the mobile board row header shows the first word. */
-export const shortTitle = (title: string) => title.trim().split(/\s+/)[0] ?? title;
-
 export function WeekBoard({
   sessions,
   programs,
@@ -139,7 +136,7 @@ export function WeekBoard({
             ) : (
               <small>
                 <i className={"dot " + classTone(r.program)} />
-                {r.label ? shortTitle(r.title) : r.title}
+                {r.title}
               </small>
             )}
           </div>

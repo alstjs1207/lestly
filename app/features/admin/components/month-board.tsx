@@ -9,7 +9,6 @@ import {
   teacherLabel,
 } from "../utils/session-board";
 import { topic } from "./schedule-move-format";
-import { shortTitle } from "./week-board";
 
 export function dayLabel(day: string) {
   return new Intl.DateTimeFormat("ko-KR", {
@@ -131,7 +130,7 @@ export function MonthBoard({
             {groups.map((g) => (
               <span className="ln" key={g.id} title={g.title}>
                 <i className={"dot " + classTone(g.id)} />
-                <span className="nm">{shortTitle(g.title)}</span>
+                <span className="nm">{g.title}</span>
                 {g.count}
               </span>
             ))}
