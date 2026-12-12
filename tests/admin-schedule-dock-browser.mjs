@@ -1,6 +1,6 @@
 // Run after npm run build. Serve the built routes with local data to exercise
 // real CSS, hydration, scrolling and pointer hit testing without an account.
-import { chromium } from "@playwright/test";
+import { chromium, webkit } from "@playwright/test";
 import { createRequestHandler } from "@react-router/express";
 import express from "express";
 import assert from "node:assert/strict";
@@ -86,7 +86,10 @@ let browser;
 try {
   await once(server, "listening");
   const origin = `http://127.0.0.1:${server.address().port}`;
-  browser = await chromium.launch({ channel: process.env.PLAYWRIGHT_CHANNEL });
+  browser =
+    process.env.PLAYWRIGHT_BROWSER === "webkit"
+      ? await webkit.launch()
+      : await chromium.launch({ channel: process.env.PLAYWRIGHT_CHANNEL });
   const page = await browser.newPage({ isMobile: true, hasTouch: true });
   await page.route("**/*", (route) =>
     new URL(route.request().url()).origin === origin
@@ -131,6 +134,39 @@ try {
     await last.tap();
     assert.equal(await last.getAttribute("aria-pressed"), "true");
   }
+  // A native date editor can have a wider intrinsic size than its icon.
+  const dateInput = page.locator(".sf-date-jump input");
+  await dateInput.evaluate((input) => {
+    input.style.minWidth = "90px";
+  });
+  const widths = await page.evaluate(() => ({
+    document: document.documentElement.scrollWidth,
+    page: document
+      .querySelector(".schedule-create-page")
+      .getBoundingClientRect().right,
+    dock: document.querySelector(".sf-dock").getBoundingClientRect().right,
+  }));
+  assert.deepEqual(widths, { document: 390, page: 390, dock: 390 });
+  const dateIcon = page.locator(".sf-date-jump svg");
+  await dateIcon.scrollIntoViewIfNeeded();
+  assert.ok(
+    await dateIcon.evaluate((icon) => {
+      const box = icon.getBoundingClientRect();
+      return document
+        .elementFromPoint(box.x + box.width / 2, box.y + box.height / 2)
+        ?.matches('input[type="date"]');
+    }),
+  );
+  const search = page.locator('.sf-roster input[type="search"]');
+  assert.ok(
+    await search.evaluate(
+      (el) => parseFloat(getComputedStyle(el).fontSize) >= 16,
+    ),
+  );
+  const farDate = page.locator(".prow .dpill").last();
+  await farDate.tap();
+  assert.equal(await farDate.getAttribute("aria-pressed"), "true");
+  assert.equal(await page.evaluate(() => window.scrollX), 0);
   await page.goto(origin + "/admin/schedules/1/edit");
   const editDock = page.locator(".registration-dock");
   const tabs = page.locator(".tabbar");
