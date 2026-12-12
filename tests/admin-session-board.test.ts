@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import test from "node:test";
-import { createElement, Fragment } from "react";
+import React, { createElement } from "react";
 import * as jsxRuntime from "react/jsx-runtime";
 import { renderToStaticMarkup } from "react-dom/server";
 import { Link, MemoryRouter } from "react-router";
@@ -217,7 +217,7 @@ test("weekly boards show a seat meter only for sessions with applicants", () => 
   const { WeekBoard } = loadMockedModule<typeof import("../app/features/admin/components/week-board")>(
     new URL("../app/features/admin/components/week-board.tsx", import.meta.url),
     {
-      react: { Fragment },
+      react: React,
       "react/jsx-runtime": jsxRuntime,
       "react-router": { Link },
       "../utils/session-board": sessionBoard,

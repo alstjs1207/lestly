@@ -58,6 +58,12 @@ function calendarFixture(request) {
   };
 }
 const fixtures = {
+  "features/admin/screens/dashboard": {
+    now: date + "T00:59:30.000Z", today: date, week: "2026-12-07", defaultWeek: "2026-12-07",
+    board: { sessions, programs: [{ id: 1, title: classTitle, active: true }], daysOff: [] },
+    ranges: [{ first: "2026-12-07", last: "2026-12-13" }], selected: null,
+    count: 0, endingMonth: "2027-01", ending: 0, endingNames: "",
+  },
   "features/admin/layouts/admin.layout": {
     user: { name: "관리자" },
     organizationId: "fixture",
@@ -312,6 +318,36 @@ try {
       await choices.waitFor();
     }
   }
+  // The two Saturday sessions share a start but end at 11:00 and 13:00.
+  await pickerPage.setViewportSize({ width: 390, height: 844 });
+  await pickerPage.clock.install({ time: new Date(date + "T00:59:30Z") });
+  await pickerPage.goto(origin + "/admin?week=2026-12-07");
+  const homeBoard = pickerPage.locator(".mobile-home .six-week");
+  await homeBoard.locator(".tc.multi").waitFor();
+  assert.equal(await homeBoard.locator(".live").count(), 0);
+  await pickerPage.clock.fastForward(31_000);
+  async function checkLiveRing(board, heading, cell) {
+    await board.locator(heading + ".live").waitFor();
+    const getRing = selector => board.locator(selector + ".live").evaluate(el => {
+      const css = getComputedStyle(el, "::after");
+      return [css.borderColor, css.borderWidth, css.borderStyle];
+    });
+    const ring = await getRing(heading);
+    assert.deepEqual(ring.slice(1), ["2px", "solid"]);
+    assert.deepEqual(await getRing(cell), ring);
+    assert.match(await board.locator(cell + ".live").getAttribute("aria-label"), /진행 중/);
+  }
+  await checkLiveRing(homeBoard, ".tb-rh", ".tc");
+  await pickerPage.goto(origin + "/admin/schedules?date=" + date);
+  const schedule = pickerPage.locator(".six-board");
+  await checkLiveRing(schedule, ".tb-rh", ".tc");
+  await pickerPage.clock.fastForward(3_600_000);
+  await pickerPage.setViewportSize({ width: 1280, height: 844 });
+  await pickerPage.evaluate(() => document.documentElement.classList.add("dark"));
+  await checkLiveRing(schedule, ".rl", ".cell");
+  await pickerPage.clock.fastForward(7_200_000);
+  await schedule.locator(".cell.past").waitFor();
+  assert.equal(await schedule.locator(".live").count(), 0);
   await pickerPage.close();
   // A native date editor can have a wider intrinsic size than its icon.
   const dateInput = page.locator(".sf-date-jump input");

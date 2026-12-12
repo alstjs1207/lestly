@@ -1,4 +1,4 @@
-import { type CSSProperties, Fragment } from "react";
+import { type CSSProperties, Fragment, useEffect, useState } from "react";
 import { Link } from "react-router";
 
 import {
@@ -7,7 +7,6 @@ import {
   addDays,
   classTone,
   groupOccupancy,
-  phase,
   sessionGroupKey,
   sessionHref,
   sessionKey,
@@ -52,6 +51,36 @@ export function Meter({
     />
   );
 }
+/** Hydrate with the loader clock, then refresh only when a session changes phase. */
+function useBoardTime(now: string, sessions: AdminSession[]) {
+  const [time, setTime] = useState(() => Date.parse(now));
+  useEffect(() => {
+    let timer: number | undefined;
+    function refresh() {
+      window.clearTimeout(timer);
+      const current = Date.now();
+      setTime(current);
+      let next = Infinity;
+      for (const session of sessions) {
+        for (const timestamp of [session.start, session.end]) {
+          const boundary = Date.parse(timestamp);
+          if (boundary > current && boundary < next) next = boundary;
+        }
+      }
+      if (Number.isFinite(next)) {
+        timer = window.setTimeout(refresh, Math.min(next - current, 2_147_483_647));
+      }
+    }
+    refresh();
+    document.addEventListener("visibilitychange", refresh);
+    return () => {
+      window.clearTimeout(timer);
+      document.removeEventListener("visibilitychange", refresh);
+    };
+  }, [now, sessions]);
+  return time;
+}
+
 export function WeekBoard({
   sessions,
   programs,
@@ -86,6 +115,12 @@ export function WeekBoard({
   const dates = Array.from({ length: 7 }, (_, i) => addDays(first, i));
   const sorted = weekRows(sessions, dates, programs);
   const isOff = (i: number) => daysOff.includes((i + 1) % 7);
+  const time = useBoardTime(now, sessions);
+  const liveSessions = new Set(sessions.filter(s => Date.parse(s.start) <= time && time < Date.parse(s.end)));
+  const liveRows = new Set(sorted.filter(([, row]) =>
+    [...row.cells.values()].some(slots => slots.some(s => liveSessions.has(s))),
+  ).map(([key]) => key));
+
   function cell(
     row: (typeof sorted)[number][1],
     date: string,
@@ -108,10 +143,8 @@ export function WeekBoard({
     const firstSlot = slots[0];
     const multi = slots.length > 1;
     const { booked, capacity, remaining } = groupOccupancy(slots);
-    const latest = slots.reduce((a, b) => (a.end > b.end ? a : b));
-    const status = phase(latest, now);
-    const live = status === "진행 중",
-      past = status === "종료";
+    const live = slots.some(s => liveSessions.has(s));
+    const past = slots.every(s => Date.parse(s.end) <= time);
     const matches = (key?: string) =>
       !!key && slots.some((s) => sessionKey(s) === key);
     const active = matches(selected) || sessionGroupKey(firstSlot) === selected;
@@ -141,6 +174,7 @@ export function WeekBoard({
       "명, 남은 " +
       remaining +
       "자리" +
+      (live ? ", 진행 중" : "") +
       (multi ? ", 회차 " + slots.length + "개" : "");
     const body = (
       <>
@@ -251,7 +285,7 @@ export function WeekBoard({
       })}
       {sorted.map(([k, r]) => (
         <Fragment key={k}>
-          <div className="tb-rh">
+          <div className={liveRows.has(k) ? "tb-rh live" : "tb-rh"}>
             {r.label && <b>{r.label}</b>}
             {compact ? (
               <small className="home-class-name" title={r.title}>
@@ -290,7 +324,7 @@ export function WeekBoard({
       ))}
       {sorted.map(([k, r]) => (
         <Fragment key={k}>
-          <div className="rl">
+          <div className={liveRows.has(k) ? "rl live" : "rl"}>
             <b>
               <i className={"dot " + classTone(r.program)} />
               {r.label || r.title}

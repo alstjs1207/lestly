@@ -1760,36 +1760,8 @@ body:has(.concept-admin) {
     font-size: 13px;
   }
   .concept-admin .wk-v2 .tc.live {
-    position: relative;
-    z-index: 1;
     background: var(--card);
     color: var(--foreground);
-    border-color: var(--now);
-    box-shadow:
-      inset 0 0 0 1px var(--now),
-      inset 0 0 8px rgb(240 106 106 / 0.35),
-      0 0 10px 1px rgb(240 106 106 / 0.45);
-    animation: live-glow 1.8s ease-in-out infinite;
-  }
-  @keyframes live-glow {
-    0%,
-    100% {
-      box-shadow:
-        inset 0 0 0 1px var(--now),
-        inset 0 0 6px rgb(240 106 106 / 0.25),
-        0 0 6px 0 rgb(240 106 106 / 0.3);
-    }
-    50% {
-      box-shadow:
-        inset 0 0 0 1px var(--now),
-        inset 0 0 10px rgb(240 106 106 / 0.45),
-        0 0 14px 2px rgb(240 106 106 / 0.6);
-    }
-  }
-  @media (prefers-reduced-motion: reduce) {
-    .concept-admin .wk-v2 .tc.live {
-      animation: none;
-    }
   }
   .concept-admin .wk-v2 .tc.sel {
     background: var(--primary);
@@ -4894,4 +4866,21 @@ body:has(.concept-admin) .six-more [data-slot="dropdown-menu-separator"] {
   .concept-admin .six-main:has(.registration-dock) {
     --dock-space: calc(var(--above-mobile-tabs) + 6px);
   }
+}
+
+/* The class label and its active time share a ring. Keep selection and seat
+   colors on the underlying cell, including when a live session is selected. */
+.concept-admin .six-week :is(.tb-rh, .rl, .tc, .cell).live {
+  position: relative;
+}
+.concept-admin .six-week :is(.tb-rh, .rl, .tc, .cell).live::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border: 2px solid var(--now);
+  border-radius: inherit;
+  pointer-events: none;
+}
+.concept-admin .six-week :is(.tc, .cell).live.sel::after {
+  inset: 2px;
 }
