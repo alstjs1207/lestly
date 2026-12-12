@@ -103,12 +103,12 @@ function adminRoute(update = false) {
 test("admin creation uses the selected minute length and rejects missing, unlisted or malformed values before writing", async () => {
   const f = adminRoute();
   assert.equal(
-    (await f.run({ duration_minutes: "40" })).url,
-    "/admin/schedules",
+    (await f.run({ duration_minutes: "40", date: "2026-12-19" })).url,
+    "/admin/schedules?date=2026-12-19&view=week",
   );
   assert.equal(f.writes[0].name, "create_admin_booking_batch");
   assert.equal(f.writes[0].args.p_minutes, 40);
-  assert.equal(f.writes[0].args.p_date, "2099-01-01");
+  assert.equal(f.writes[0].args.p_date, "2026-12-19");
   assert.deepEqual(Array.from(f.writes[0].args.p_times), ["09:50"]);
   for (const values of [
     {},
@@ -123,6 +123,15 @@ test("admin creation uses the selected minute length and rejects missing, unlist
     );
   assert.equal(f.writes.length, 1);
 });
+test("weekly registration returns to the first booked date and inline registration stays in the roster", async () => {
+  const route = adminRoute();
+  const form = { date: "2026-12-20", duration_minutes: "40", is_recurring: "true" };
+  assert.equal((await route.run(form)).url, "/admin/schedules?date=2026-12-20&view=week");
+  const inline = await route.run({ ...form, inline: "1" });
+  assert.equal(inline.url, undefined);
+  assert.equal(inline.body.success, true);
+});
+
 test("editing an existing removed duration preserves its exact length without allowing another unlisted length", async () => {
   const f = adminRoute(true);
   assert.equal(
