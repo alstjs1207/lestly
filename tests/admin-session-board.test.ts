@@ -15,6 +15,8 @@ import {
   weekRows,
 } from "../app/features/admin/utils/session-board.ts";
 
+import { coversHomeWeek, revalidateHomeWeek } from "../app/features/admin/utils/home-week.ts";
+
 const day = "2026-12-11",
   now = "2026-12-11T05:00:00.000Z";
 function session(
@@ -122,4 +124,35 @@ test("weekly timetable rows retain real intervals and never fabricate sessions",
     [3, "11:00", archived],
     [4, "", undefined],
   ]);
+});
+
+test("week reuse requires all seven days, including when ranges touch", () => {
+  const week = "2026-12-14";
+  const first = { first: "2026-12-07", last: "2026-12-19" };
+  assert.ok(!coversHomeWeek([first], week));
+  assert.ok(
+    coversHomeWeek([first, { first: "2026-12-20", last: "2026-12-24" }], week),
+  );
+  assert.ok(
+    !coversHomeWeek([first, { first: "2026-12-21", last: "2026-12-30" }], week),
+  );
+  assert.ok(coversHomeWeek([first], "2026-12-07"));
+});
+test("only a home week link skips revalidation; refresh and writes still reload", () => {
+  const check = (from: string, to: string, formMethod?: "POST") =>
+    revalidateHomeWeek({
+      currentUrl: new URL(from, "https://example.test"),
+      nextUrl: new URL(to, "https://example.test"),
+      formMethod,
+      currentParams: {},
+      nextParams: {},
+      defaultShouldRevalidate: true,
+    });
+  const w = "/admin?week=2026-12-14";
+  assert.equal(check("/admin", w), false);
+  assert.equal(check(w, "/admin"), false);
+  assert.equal(check(w, w), true);
+  assert.equal(check("/admin", w, "POST"), true);
+  assert.equal(check("/admin?lang=en", w), true);
+  assert.equal(check("/admin/schedules", w), true);
 });

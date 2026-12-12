@@ -50,6 +50,8 @@ import NotFound from "./core/screens/404";
 import AppError from "./core/screens/app-error";
 import { PushSessionSync } from "./features/notifications/components/push-session-sync";
 
+export { revalidateHomeWeek as shouldRevalidate } from "./features/admin/utils/home-week";
+
 export const links: Route.LinksFunction = () => [
   { rel: "icon", href: "/favicon.ico" },
   { rel: "manifest", href: "/manifest.webmanifest" },

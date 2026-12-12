@@ -39,10 +39,7 @@ import {
   sessionKey,
   validDay,
 } from "../../utils/session-board";
-import {
-  readProgramMeta,
-  readSeriesCounts,
-} from "../../utils/schedule-move.server";
+import { readSeriesCounts } from "../../utils/schedule-move.server";
 import {
   readSessionBoard,
   readSessionStudents,
@@ -80,7 +77,7 @@ export async function loader({ request }: Route.LoaderArgs) {
   const selected = board.sessions.find(
     (s) => sessionKey(s) === params.get("session"),
   );
-  const [candidates, series, meta] = await Promise.all([
+  const [candidates, series] = await Promise.all([
     selected
       ? readSessionStudents(
           client,
@@ -93,7 +90,6 @@ export async function loader({ request }: Route.LoaderArgs) {
     selected
       ? readSeriesCounts(client, organizationId, selected)
       : ({} as Record<number, number>),
-    readProgramMeta(client, organizationId),
   ]);
   headers.set("Cache-Control", "private, no-store");
   return data(
@@ -102,7 +98,6 @@ export async function loader({ request }: Route.LoaderArgs) {
       selected,
       candidates,
       series,
-      meta,
       first,
       last,
       day,
@@ -291,7 +286,6 @@ export default function Calendar({ loaderData: d }: Route.ComponentProps) {
         onScope={(scope) => setMode({ ...mode, scope })}
         sessions={d.sessions}
         programs={d.programs}
-        meta={d.meta}
         days={
           variant === "mobile"
             ? dates

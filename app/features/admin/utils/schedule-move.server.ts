@@ -5,32 +5,6 @@ import { fetchAllRows } from "~/core/lib/query-utils";
 
 import type { AdminSession } from "./session-board";
 
-/** Class cards in the move editor: capacity and teacher per program. */
-export type ProgramMeta = {
-  id: number;
-  capacity: number;
-  teacher: string;
-};
-
-export async function readProgramMeta(
-  client: SupabaseClient<Database>,
-  org: string,
-): Promise<ProgramMeta[]> {
-  const { data, error } = await client
-    .from("programs")
-    .select(
-      "program_id,max_capacity,instructor:instructors!programs_instructor_id_instructors_instructor_id_fk(name)",
-    )
-    .eq("organization_id", org)
-    .order("program_id");
-  if (error) return [];
-  return (data ?? []).map((p) => ({
-    id: p.program_id,
-    capacity: p.max_capacity,
-    teacher: p.instructor?.name ?? "강사 미지정",
-  }));
-}
-
 /**
  * How many bookings "이후 회차까지" would touch for each recurring member of
  * the session: live bookings of the same series and student from this

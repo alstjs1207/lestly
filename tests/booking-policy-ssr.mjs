@@ -292,9 +292,10 @@ const programs = [
 async function mobileHome(week, sessions, classes = programs) {
   const board = { sessions, programs: classes, daysOff: [0] };
   const html = await render("features/admin/screens/dashboard", "/admin", {
-    now: calendarData.now, today: date, week, board, selected: board,
+    now: calendarData.now, today: date, week, board, selected: week === calendarData.first ? null : board,
+    ranges: [{ first: calendarData.first, last: "2026-12-26" }],
     count: 0, endingMonth: "2027-01", ending: 0, endingNames: "",
-  });
+  }, "?week=" + week);
   return html.split('class="mobile-home m-body"')[1].split("<script")[0];
 }
 const emptyWeek = await mobileHome("2026-11-30", []);

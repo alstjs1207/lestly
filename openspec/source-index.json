@@ -1119,6 +1119,13 @@
       ]
     },
     {
+      "path": "app/features/admin/utils/home-week.ts",
+      "domains": [
+        "platform",
+        "student-management"
+      ]
+    },
+    {
       "path": "app/features/admin/utils/instructor-accounts.server.ts",
       "domains": [
         "platform",

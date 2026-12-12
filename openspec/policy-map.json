@@ -683,6 +683,8 @@
         {
           "id": "SER-005",
           "sources": [
+            "app/features/admin/utils/home-week.ts",
+            "app/features/admin/components/schedule-move-editor.tsx",
             "app/features/admin/utils/session-board.server.ts",
             "app/features/admin/screens/dashboard.tsx",
             "app/features/admin/utils/session-board.ts",

@@ -135,6 +135,8 @@ export async function readSessionBoard(
       id: p.program_id,
       title: p.title,
       active: p.status === "ACTIVE",
+      capacity: p.max_capacity,
+      teacher: p.instructor?.name ?? "강사 미지정",
       weeklyStarts: p.weekly_starts,
       durationMinutes: p.duration_minutes,
     })),

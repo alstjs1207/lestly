@@ -13,8 +13,13 @@ import { MobileNav } from "./mobile-nav";
 import { md, mdw, topic, weekdayOf } from "./schedule-move-format";
 import type { Scope } from "./session-roster";
 
-type Program = { id: number; title: string; active: boolean };
-type Meta = { id: number; capacity: number; teacher: string };
+type Program = {
+  id: number;
+  title: string;
+  active: boolean;
+  capacity: number;
+  teacher: string;
+};
 
 /**
  * Booking move editor (web SC-5 in the roster panel, mobile 월5 screen):
@@ -29,7 +34,6 @@ export function MoveEditor({
   onScope,
   sessions,
   programs,
-  meta,
   days,
   month,
   today,
@@ -49,7 +53,6 @@ export function MoveEditor({
   onScope: (scope: Scope) => void;
   sessions: AdminSession[];
   programs: Program[];
-  meta: Meta[];
   /** Web: the board week. Mobile: the month grid (Monday-first). */
   days: string[];
   /** Mobile: any day of the shown month. */
@@ -74,14 +77,6 @@ export function MoveEditor({
   const active = programs
     .filter((p) => p.active || p.id === source.program)
     .sort((a, b) => a.title.localeCompare(b.title, "ko"));
-  const info = (id: number) => {
-    const m = meta.find((x) => x.id === id);
-    const any = sessions.find((s) => s.program === id);
-    return {
-      capacity: m?.capacity ?? any?.capacity,
-      teacher: m?.teacher ?? any?.teacher ?? "",
-    };
-  };
   const dayOff = (day: string) =>
     daysOff.includes(new Date(day + "T12:00:00Z").getUTCDay());
   const tiles = sessions
@@ -139,9 +134,7 @@ export function MoveEditor({
               <span>
                 <i className={"dot " + classTone(p.id)} /> {p.title}
               </span>
-              {info(p.id).capacity != null && (
-                <small>정원 {info(p.id).capacity}</small>
-              )}
+              <small>정원 {p.capacity}</small>
             </button>
           ))}
         </div>
@@ -246,7 +239,7 @@ export function MoveEditor({
 
   /* ---------------- Mobile 월5 ---------------- */
   const anchor = (month ?? source.date).slice(0, 7);
-  const teacher = info(program).teacher;
+  const teacher = programs.find((p) => p.id === program)?.teacher;
   const programDays = (day: string) =>
     sessions.filter((s) => s.program === program && s.date === day);
   return (
@@ -277,9 +270,7 @@ export function MoveEditor({
                 <i className={"dot " + classTone(p.id)} />
                 {p.title}
               </b>
-              {info(p.id).capacity != null && (
-                <small className="tnum">정원 {info(p.id).capacity}</small>
-              )}
+              <small className="tnum">정원 {p.capacity}</small>
             </button>
           ))}
         </div>

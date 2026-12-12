@@ -3,8 +3,15 @@ import type { CSSProperties } from "react";
 import type { Route } from "./+types/dashboard";
 
 import { ChevronLeft, ChevronRight, Plus } from "lucide-react";
-import { useEffect } from "react";
-import { Link, data, useOutletContext, useRevalidator } from "react-router";
+import { useCallback, useEffect, useState } from "react";
+import {
+  Link,
+  data,
+  useFetcher,
+  useOutletContext,
+  useRevalidator,
+  useSearchParams,
+} from "react-router";
 
 import makeServerClient from "~/core/lib/supa-client.server";
 import { toKSTDateString } from "~/features/schedules/utils/kst";
@@ -43,7 +50,11 @@ import {
   teacherLabel,
   validDay,
 } from "../utils/session-board";
+import { coversHomeWeek } from "../utils/home-week";
+import type { loader as calendarLoader } from "./schedules/calendar";
 import { readSessionBoard } from "../utils/session-board.server";
+
+export { revalidateHomeWeek as shouldRevalidate } from "../utils/home-week";
 
 export async function loader({ request }: Route.LoaderArgs) {
   const [client, headers] = makeServerClient(request);
@@ -58,11 +69,10 @@ export async function loader({ request }: Route.LoaderArgs) {
   nextMonth.setUTCMonth(nextMonth.getUTCMonth() + 1);
   const until = new Date(nextMonth);
   until.setUTCMonth(until.getUTCMonth() + 1);
-  const [board, selected, count, ending, later] = await Promise.all([
-    readSessionBoard(client, org, first, addDays(today, 14), today),
-    week === first
-      ? null
-      : readSessionBoard(client, org, week, addDays(week, 6), today),
+  const last = addDays(today, 14);
+  const ranges = [{ first, last }];
+  const [board, count, ending, later] = await Promise.all([
+    readSessionBoard(client, org, first, last, today),
     client
       .from("organization_members")
       .select("profile_id", { count: "exact", head: true })
@@ -95,11 +105,15 @@ export async function loader({ request }: Route.LoaderArgs) {
     later.data?.[0]
   ) {
     const d = toKSTDateString(new Date(later.data[0].start_time));
+    ranges.push({ first: d, last: addDays(d, 7) });
     board.sessions.push(
       ...(await readSessionBoard(client, org, d, addDays(d, 7), today))
         .sessions,
     );
   }
+  const selected = coversHomeWeek(ranges, week)
+    ? null
+    : await readSessionBoard(client, org, week, addDays(week, 6), today);
   headers.set("Cache-Control", "private, no-store");
   return data(
     {
@@ -107,7 +121,8 @@ export async function loader({ request }: Route.LoaderArgs) {
       today,
       week,
       board,
-      selected: selected ?? board,
+      selected,
+      ranges,
       count: count.count ?? 0,
       endingMonth: nextMonth.toISOString().slice(0, 7),
       ending: ending.count ?? 0,
@@ -489,6 +504,84 @@ function TodoList({
   );
 }
 
+type DashboardData = Route.ComponentProps["loaderData"];
+type HomeBoard = DashboardData["board"];
+
+// Mount a fetcher only while a missing week is loading. The calendar's index
+// loader already returns one authorized week with its classes and days off.
+function LoadHomeWeek({
+  week,
+  onLoaded,
+}: {
+  week: string;
+  onLoaded: (week: string, board: HomeBoard) => void;
+}) {
+  const { load, data: result } = useFetcher<typeof calendarLoader>();
+  useEffect(() => {
+    void load("/admin/schedules?index&date=" + week);
+  }, [load, week]);
+  useEffect(() => {
+    if (result?.first === week) onLoaded(week, result);
+  }, [result, week, onLoaded]);
+  return <div role="status">주간 일정을 불러오는 중…</div>;
+}
+
+function HomeWeek({ data: d }: { data: DashboardData }) {
+  const [params] = useSearchParams();
+  const week = monday(validDay(params.get("week"), d.today));
+  const [visited, setVisited] = useState(() => new Map<string, HomeBoard>());
+  const board = coversHomeWeek(d.ranges, week)
+    ? d.board
+    : (week === d.week && d.selected) || visited.get(week);
+  const remember = useCallback(
+    (week: string, { sessions, programs, daysOff }: HomeBoard) => {
+      setVisited((previous) =>
+        new Map(previous).set(week, { sessions, programs, daysOff }),
+      );
+    },
+    [],
+  );
+  return (
+    <>
+      <div className="m-sec">
+        주간 타임
+        <span className="r">
+          <Link
+            preventScrollReset
+            className="ab"
+            aria-label="이전 주"
+            to={"?week=" + addDays(week, -7)}
+          >
+            <ChevronLeft className="ic sm" />
+          </Link>
+          <span className="tnum">{weekRange(week)}</span>
+          <Link
+            preventScrollReset
+            className="ab"
+            aria-label="다음 주"
+            to={"?week=" + addDays(week, 7)}
+          >
+            <ChevronRight className="ic sm" />
+          </Link>
+        </span>
+      </div>
+      {board ? (
+        <WeekBoard
+          compact
+          programs={board.programs}
+          sessions={board.sessions}
+          first={week}
+          today={d.today}
+          now={d.now}
+          daysOff={board.daysOff}
+        />
+      ) : (
+        <LoadHomeWeek key={week} week={week} onLoaded={remember} />
+      )}
+    </>
+  );
+}
+
 export default function Dashboard({ loaderData: d }: Route.ComponentProps) {
   const org = useOutletContext<{ organization: string }>()?.organization;
   const revalidator = useRevalidator();
@@ -765,35 +858,7 @@ export default function Dashboard({ loaderData: d }: Route.ComponentProps) {
             })}
           </div>
         )}
-        <div className="m-sec">
-          주간 타임
-          <span className="r">
-            <Link
-              className="ab"
-              aria-label="이전 주"
-              to={"?week=" + addDays(d.week, -7)}
-            >
-              <ChevronLeft className="ic sm" />
-            </Link>
-            <span className="tnum">{weekRange(d.week)}</span>
-            <Link
-              className="ab"
-              aria-label="다음 주"
-              to={"?week=" + addDays(d.week, 7)}
-            >
-              <ChevronRight className="ic sm" />
-            </Link>
-          </span>
-        </div>
-        <WeekBoard
-          compact
-          programs={d.selected.programs}
-          sessions={d.selected.sessions}
-          first={d.week}
-          today={d.today}
-          now={d.now}
-          daysOff={d.selected.daysOff}
-        />
+        <HomeWeek key={d.now} data={d} />
       </div>
     </div>
   );
