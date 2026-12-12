@@ -4,6 +4,7 @@ import { ChevronLeft, ChevronRight, Info, Plus, Repeat } from "lucide-react";
 import { useEffect, useState } from "react";
 import { Link, data, useFetcher, useSearchParams } from "react-router";
 
+import { reserveMobileDockSpace } from "~/features/admin/components/mobile-dock-space";
 import { Button } from "~/core/components/ui/button";
 import {
   Dialog,
@@ -516,7 +517,7 @@ export default function Calendar({ loaderData: d }: Route.ComponentProps) {
                     점선 칸이 지금 예약 · 흐린 칸(마감·진행 중·지난 회차)은 못
                     골라요 · 다른 클래스 칸도 고를 수 있어요
                   </p>
-                  <div className="m-dock">
+                  <div ref={reserveMobileDockSpace} className="m-dock">
                     <div className="sum">
                       <b className="tnum">
                         {when(mode.source)} →{" "}

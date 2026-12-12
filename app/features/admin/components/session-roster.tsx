@@ -8,6 +8,7 @@ import {
 } from "react";
 import { Link, useFetcher } from "react-router";
 
+import { reserveMobileDockSpace } from "~/features/admin/components/mobile-dock-space";
 import {
   Dialog,
   DialogContent,
@@ -494,6 +495,7 @@ export function SessionRoster({
       )}
       {selected.length > 0 && mobile && (
         <f.Form
+          ref={reserveMobileDockSpace}
           className="roster-dock"
           method="post"
           action="/api/admin/schedules/create"

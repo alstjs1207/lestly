@@ -683,6 +683,7 @@
         {
           "id": "SER-005",
           "sources": [
+            "app/features/admin/components/mobile-dock-space.ts",
             "app/features/admin/utils/home-week.ts",
             "app/features/admin/components/mobile-screen-loading.tsx",
             "app/features/admin/api/schedules/registration-day.ts",
@@ -700,6 +701,7 @@
             "app/features/admin/screens/schedules/sessions.tsx"
           ],
           "tests": [
+            "tests/admin-schedule-dock-browser.mjs",
             "tests/registration-roster.test.ts",
             "tests/admin-session-board.test.ts",
             "tests/booking-policy-ssr.mjs",

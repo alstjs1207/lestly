@@ -2,6 +2,7 @@ import { CalendarDaysIcon, Clock3Icon, UsersIcon } from "lucide-react";
 import { useEffect, useMemo, useState } from "react";
 import { useFetcher } from "react-router";
 
+import { reserveMobileDockSpace } from "~/features/admin/components/mobile-dock-space";
 import { Button } from "~/core/components/ui/button";
 import {
   Dialog,
@@ -242,7 +243,7 @@ export default function ScheduleForm({
       <fetcher.Form
         method="post"
         action={actionUrl}
-        className="space-y-6 pb-36 md:pb-0"
+        className="space-y-6"
       >
         {existingProgramInactive && (
           <p role="status" className="text-muted-foreground text-sm">
@@ -778,7 +779,7 @@ export default function ScheduleForm({
           </div>
         )}
 
-        <div className="registration-dock bg-card/95 fixed inset-x-0 bottom-16 z-30 border-t px-4 py-3 backdrop-blur md:static md:flex md:justify-end md:gap-3 md:border-0 md:bg-transparent md:p-0">
+        <div ref={reserveMobileDockSpace} className="registration-dock bg-card/95 fixed inset-x-0 z-30 border-t px-4 py-3 backdrop-blur md:static md:flex md:justify-end md:gap-3 md:border-0 md:bg-transparent md:p-0">
           <div className="mb-3 min-w-0 md:hidden">
             <div className="text-muted-foreground flex items-center gap-3 text-xs">
               <span className="flex min-w-0 items-center gap-1">

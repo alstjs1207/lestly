@@ -230,6 +230,9 @@ for (const [path, names] of Object.entries({
       dom(k === "Button" ? "button" : k === "Input" ? "input" : "div"),
     ]),
   );
+deps["~/features/admin/components/mobile-dock-space"] = await import(
+  "../app/features/admin/components/mobile-dock-space.ts"
+);
 deps["../utils/session-board"] = await import(
   "../app/features/admin/utils/session-board.ts"
 );

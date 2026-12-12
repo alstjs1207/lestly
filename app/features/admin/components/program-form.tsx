@@ -8,6 +8,7 @@ import {
 import { useRef, useState } from "react";
 import { Link, useFetcher } from "react-router";
 
+import { reserveMobileDockSpace } from "~/features/admin/components/mobile-dock-space";
 import { Button } from "~/core/components/ui/button";
 import { Input } from "~/core/components/ui/input";
 import { Label } from "~/core/components/ui/label";
@@ -748,7 +749,7 @@ export default function ProgramForm({
           </div>
         )}
 
-        <div className="m-dock six-m">
+        <div ref={reserveMobileDockSpace} className="m-dock six-m">
           <div className="sum">
             <b className="tnum">{summary.b}</b>
             <span>{summary.sub}</span>

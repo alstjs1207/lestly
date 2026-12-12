@@ -1,3 +1,4 @@
+import { reserveMobileDockSpace } from "~/features/admin/components/mobile-dock-space";
 import { ChevronLeft, ChevronRight, Info } from "lucide-react";
 import { type CSSProperties, useEffect, useState } from "react";
 
@@ -423,7 +424,7 @@ export function MoveEditor({
           </span>
         </div>
       )}
-      <div className="m-dock">
+      <div ref={reserveMobileDockSpace} className="m-dock">
         <div className="sum">
           <b className="tnum">
             {when(source)} → {target ? when(target) : "타임을 골라요"}

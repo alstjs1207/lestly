@@ -342,10 +342,6 @@ body:has(.concept-admin) .att-dialog .infobox > svg {
     gap: 9px;
     min-height: 0;
   }
-  /* Room for the fixed save dock. */
-  .concept-admin .six-main > .att6:has(> .m-dock) {
-    padding-bottom: calc(108px + env(safe-area-inset-bottom, 0px));
-  }
   .concept-admin .att6 .att-head {
     align-items: center;
   }

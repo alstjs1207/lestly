@@ -8,6 +8,7 @@ import {
 } from "react";
 import { Link, useFetcher } from "react-router";
 
+import { reserveMobileDockSpace } from "~/features/admin/components/mobile-dock-space";
 import { Button } from "~/core/components/ui/button";
 import {
   Dialog,
@@ -618,7 +619,7 @@ export function ScheduleCreateForm({
           )}
         </section>
 
-        <div className="m-dock sf-dock">
+        <div ref={reserveMobileDockSpace} className="m-dock sf-dock">
           <div className="sum">
             <b className="tnum">{summary}</b>
             <span>

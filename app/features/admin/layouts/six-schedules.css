@@ -1280,16 +1280,10 @@
     flex: none;
     margin-top: 2px;
   }
-  .concept-admin .six-calendar.moving:not(.move-screen) {
-    padding-bottom: calc(110px + env(safe-area-inset-bottom, 0px));
-  }
 
   /* 월5 move screen */
   .concept-admin .six-calendar.move-screen :is(.pg-head, .sc-bar, .six-board) {
     display: none;
-  }
-  .concept-admin .six-calendar.move-screen {
-    padding-bottom: calc(110px + env(safe-area-inset-bottom, 0px));
   }
   .concept-admin .six-calendar .m-edit {
     display: flex;
@@ -1841,7 +1835,7 @@ body:has(.concept-admin) .sch-confirm .errm {
     display: flex;
     flex-direction: column;
     gap: 0;
-    padding: 6px 18px calc(110px + env(safe-area-inset-bottom, 0px));
+    padding: 6px 18px 16px;
   }
   .concept-admin .schedule-create-page > * {
     margin: 0 !important;

@@ -687,7 +687,6 @@ body:has(.concept-admin) .six-cls-dialog [data-slot="label"] {
     column-gap: 16px;
     row-gap: 10px;
     align-items: start;
-    padding-bottom: calc(110px + env(safe-area-inset-bottom, 0px));
   }
   .concept-admin .six-cls-form > *,
   .concept-admin .six-cls-form .six-cf-main > *,
@@ -928,9 +927,6 @@ body:has(.concept-admin) .six-cls-dialog [data-slot="label"] {
   }
 
   /* Instructor form: one column of fields. */
-  .concept-admin .six-cls.six-ins-form {
-    padding-bottom: calc(110px + env(safe-area-inset-bottom, 0px));
-  }
   .concept-admin .six-ins-form :is(.six-split, .six-cf-main, .fgrid, .six-col, .six-sns) {
     display: contents;
   }

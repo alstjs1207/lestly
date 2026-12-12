@@ -695,6 +695,13 @@
       ]
     },
     {
+      "path": "app/features/admin/components/mobile-dock-space.ts",
+      "domains": [
+        "platform",
+        "student-management"
+      ]
+    },
+    {
       "path": "app/features/admin/components/mobile-nav.tsx",
       "domains": [
         "platform",
@@ -3433,6 +3440,12 @@
       "domains": [
         "access-control",
         "notifications"
+      ]
+    },
+    {
+      "path": "tests/admin-schedule-dock-browser.mjs",
+      "domains": [
+        "booking"
       ]
     },
     {

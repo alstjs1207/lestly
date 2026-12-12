@@ -6,6 +6,7 @@ import {
 import { useEffect, useId, useRef, useState } from "react";
 import { Link, useFetcher } from "react-router";
 
+import { reserveMobileDockSpace } from "~/features/admin/components/mobile-dock-space";
 import { Button } from "~/core/components/ui/button";
 import {
   Dialog,
@@ -477,7 +478,7 @@ export default function StudentForm({
           </div>
         </div>
 
-        <div className="m-dock stu-m">
+        <div ref={reserveMobileDockSpace} className="m-dock stu-m">
           <div className="sum">
             <b className="tnum">필수 4개 중 {filledCount}개</b>
             <span>이름·전화번호·유형·종료일</span>

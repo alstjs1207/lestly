@@ -19,6 +19,7 @@ import {
   useRevalidator,
   useSearchParams,
 } from "react-router";
+import { reserveMobileDockSpace } from "~/features/admin/components/mobile-dock-space";
 import { toast } from "sonner";
 
 import {
@@ -653,7 +654,7 @@ function AttendanceEditor({
               {busy ? "저장 중…" : "저장 내용 확인"}
             </button>
           </div>
-          <div className="m-dock att-m">
+          <div ref={reserveMobileDockSpace} className="m-dock att-m">
             <div className="sum">
               <b className="tnum">{summaryText}</b>
               <span>다른 날짜의 반복 예약은 유지돼요</span>

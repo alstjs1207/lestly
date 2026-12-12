@@ -563,7 +563,6 @@ body:has(.concept-admin) :is(.stu-invite, .stu-state) :is(.infobox, .badbox) {
   }
   .concept-admin .six-stu.stu-form.pg {
     gap: 11px;
-    padding-bottom: calc(96px + env(safe-area-inset-bottom, 0px));
   }
 
   /* -- List -- */

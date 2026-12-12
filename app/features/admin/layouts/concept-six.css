@@ -1508,7 +1508,7 @@ body:has(.concept-admin) {
   }
   .concept-admin .tabbar {
     flex: none;
-    height: 60px;
+    height: var(--mobile-tab-height);
     margin: 6px 16px 24px;
     padding: 8px;
     display: flex;
@@ -1996,8 +1996,13 @@ body:has(.concept-admin) {
     overflow: visible;
     padding: 6px 18px 16px;
   }
+  .concept-admin {
+    --mobile-tab-height: 60px;
+    --mobile-tab-bottom: max(24px, env(safe-area-inset-bottom, 0px));
+    --above-mobile-tabs: calc(var(--mobile-tab-height) + var(--mobile-tab-bottom) + 6px);
+  }
   .concept-admin .six-main {
-    padding-bottom: calc(96px + env(safe-area-inset-bottom, 0px));
+    padding-bottom: calc(var(--above-mobile-tabs) + 6px);
   }
   /* Canvas .m-body: content starts 6px below the status bar, 18px sides. */
   .concept-admin .six-main > :not(.six-ui),
@@ -2022,7 +2027,7 @@ body:has(.concept-admin) {
     right: 0;
     z-index: 35;
     max-width: 480px;
-    margin: 6px auto max(24px, env(safe-area-inset-bottom, 0px));
+    margin: 6px auto var(--mobile-tab-bottom);
     width: calc(100% - 32px);
     display: flex;
   }
@@ -2189,7 +2194,7 @@ body:has(.concept-admin) {
   .concept-admin:has(.six-class-select) .tabbar {
     display: none;
   }
-  .concept-admin:has(.six-class-select) .bottom-16 {
+  .concept-admin:has(.six-class-select) .registration-dock {
     bottom: env(safe-area-inset-bottom, 0px);
   }
 }
@@ -2690,9 +2695,6 @@ body:has(.concept-admin) {
   }
   html.dark .concept-admin .roster-dock {
     background: rgb(23 20 19 / 96%);
-  }
-  .concept-admin .six-calendar:has(.roster-dock) {
-    padding-bottom: calc(7rem + env(safe-area-inset-bottom, 0px));
   }
   .concept-admin:has(.roster-dock) .tabbar,
   .concept-admin:has(.full-roster) .tabbar {
@@ -4519,8 +4521,7 @@ body:has(.concept-admin) .six-more [data-slot="dropdown-menu-separator"] {
   .concept-admin:not([data-keep-menu]):has(.six-main [data-hide-tabbar], .six-main .m-dock) .tabbar {
     display: none;
   }
-  .concept-admin:not([data-keep-menu]):has(.six-main [data-hide-tabbar], .six-main .m-dock)
-    .six-main {
+  .concept-admin:not([data-keep-menu]) .six-main:has([data-hide-tabbar]):not(:has(.m-dock, .roster-dock, .registration-dock)) {
     padding-bottom: env(safe-area-inset-bottom, 0px);
   }
   .concept-admin .m-dock {
@@ -4781,10 +4782,28 @@ body:has(.concept-admin) .six-more [data-slot="dropdown-menu-separator"] {
     display: flex;
   }
   .concept-admin[data-keep-menu] .six-main .m-dock {
-    bottom: calc(66px + max(24px, env(safe-area-inset-bottom, 0px)));
+    bottom: var(--above-mobile-tabs);
     padding-bottom: 14px;
     border-bottom: 1px solid var(--border);
     z-index: 33;
+  }
+  .concept-admin[data-keep-menu] .six-main,
+  .concept-admin .six-main:has(.registration-dock) {
+    --dock-estimate: calc(112px + var(--above-mobile-tabs));
+  }
+  .concept-admin .registration-dock {
+    bottom: var(--above-mobile-tabs);
+  }
+  .concept-admin .six-main:has(.m-dock, .roster-dock, .registration-dock) {
+    --dock-space: calc(var(--mobile-dock-clearance, var(--dock-estimate, 112px)) + 12px);
+    padding-bottom: var(--dock-space);
+  }
+  .concept-admin .six-main :where(button, input, select, textarea, a[href], [tabindex]) {
+    scroll-margin-bottom: var(--dock-space, var(--above-mobile-tabs));
+  }
+  .concept-admin :is(.m-dock, .roster-dock, .registration-dock) {
+    max-height: 45dvh;
+    overflow-y: auto;
   }
   body:has(.mobile-screen-loading) #nprogress {
     display: none;
@@ -4859,5 +4878,20 @@ body:has(.concept-admin) .six-more [data-slot="dropdown-menu-separator"] {
 @media (prefers-reduced-motion: reduce) {
   .concept-admin .mobile-screen-loading [data-slot="skeleton"] {
     animation: none;
+  }
+}
+
+/* On short landscape or keyboard-sized viewports, stacking two fixed bars can
+   leave less than one input row. Keep the menu pinned and scroll actions with the form. */
+@media (max-width: 767px) and (max-height: 360px) {
+  .concept-admin[data-keep-menu] .six-main .m-dock,
+  .concept-admin .registration-dock {
+    position: static;
+    max-height: none;
+    overflow: visible;
+  }
+  .concept-admin[data-keep-menu] .six-main:has(.m-dock),
+  .concept-admin .six-main:has(.registration-dock) {
+    --dock-space: calc(var(--above-mobile-tabs) + 6px);
   }
 }
