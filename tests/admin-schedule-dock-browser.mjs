@@ -1,6 +1,8 @@
 // Run after npm run build. Serve the built routes with local data to exercise
 // real CSS, hydration, scrolling and pointer hit testing without an account.
 import { chromium, webkit } from "@playwright/test";
+import { data, redirect } from "react-router";
+import { adminNoticeHeaders, readAdminNotice } from "../app/features/admin/lib/admin-notice.server.ts";
 import { createRequestHandler } from "@react-router/express";
 import express from "express";
 import assert from "node:assert/strict";
@@ -63,6 +65,15 @@ const fixtures = {
     notificationsEnabled: false,
     pending: 0,
   },
+  "features/attendance/screens/attendance": {
+    date, pendingOnly: false, page: 1, totalCount: 1, now: date + "T12:00:00Z",
+    schedules: [{
+      schedule_id: 1, attendance_status: "PENDING", attendance_version: 0,
+      program_id: 1, program: programs[0], student_id: "a", student: { name: "윤채원" },
+      start_time: date + "T01:00:00Z", end_time: date + "T02:00:00Z",
+    }],
+  },
+  "features/admin/screens/programs/detail": { program: { ...programs[0], status: "ACTIVE" }, hasSchedules: false },
   "features/admin/screens/programs/edit": { program: { ...programs[0], status: "ACTIVE" }, instructors: [] },
   "features/admin/screens/schedules/create": {
     students,
@@ -92,11 +103,29 @@ const routes = Object.fromEntries(
       module: {
         ...route.module,
         ...(id !== "root" && route.module.loader
-          ? { loader: ({ request }) => id === "features/admin/screens/schedules/calendar"
-            ? calendarFixture(request) : fixtures[id] ?? {} }
+          ? { loader: async ({ request }) => {
+              if (id === "features/admin/layouts/admin.layout") {
+                const { notice, headers } = await readAdminNotice(request);
+                return data({ ...fixtures[id], notice }, { headers });
+              }
+              return id === "features/admin/screens/schedules/calendar" ? calendarFixture(request) : fixtures[id] ?? {};
+            } }
           : {}),
         ...(route.module.action
-          ? { action: () => new Response(null, { status: 405 }) }
+          ? { action: async ({ request }) => {
+              if (id === "features/admin/api/programs/update") {
+                const form = await request.formData();
+                const destination = "/admin/programs/1";
+                return redirect(destination, await adminNoticeHeaders(destination, form.get("title") + " 수정했어요 · 새 예약부터 적용"));
+              }
+              if (id === "features/attendance/screens/attendance") {
+                return data({ success: true, changed: (await request.json()).length, error: null });
+              }
+              if (id === "features/admin/api/schedules/create") {
+                return data({ success: false, error: "겹치는 예약이 있습니다." }, { status: 400 });
+              }
+              return new Response(null, { status: 405 });
+            } }
           : {}),
       },
     },
@@ -158,11 +187,49 @@ try {
     await last.tap();
     assert.equal(await last.getAttribute("aria-pressed"), "true");
   }
+  const chosenStudent = page.locator('.sf-roster [aria-pressed="true"]').last();
+  await page.getByRole("button", { name: "등록", exact: true }).click();
+  await page.getByRole("alert").filter({ hasText: "겹치는 예약이 있습니다." }).waitFor();
+  assert.equal(await chosenStudent.count(), 1);
+  assert.equal(await page.locator(".sch-toast").count(), 0);
   const pickerPage = await browser.newPage({ viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true });
   await pickerPage.route("**/*", route =>
     new URL(route.request().url()).origin === origin ? route.continue() : route.abort());
   await pickerPage.goto(origin + "/admin/programs/1/edit");
   const trigger = pickerPage.getByRole("button", { name: "묶음 1 1회차 시작 시각" });
+  const back = pickerPage.getByRole("link", { name: "뒤로", exact: true });
+  const newSlot = pickerPage.getByRole("button", { name: "2회차 삭제" });
+  await pickerPage.getByRole("button", { name: "회차 추가", exact: true }).click();
+  await back.click();
+  const leave = pickerPage.getByRole("dialog", { name: "저장하지 않고 나갈까요?" });
+  await leave.getByText("바꾼 내용(11:00 회차 추가)은 저장되지 않아요").waitFor();
+  await leave.getByRole("button", { name: "계속 수정" }).click();
+  await newSlot.click();
+  await back.click();
+  await pickerPage.waitForURL("**/admin/programs/1");
+  await pickerPage.goBack();
+  await pickerPage.locator('input[name="title"]').fill("테스트반");
+  await back.click();
+  await leave.getByRole("button", { name: "나가기", exact: true }).click();
+  await pickerPage.waitForURL("**/admin/programs/1");
+  await pickerPage.goBack();
+  await pickerPage.locator('input[name="title"]').fill("테스트반");
+  await pickerPage.getByRole("button", { name: "수정 완료", exact: true }).click();
+  await pickerPage.waitForURL("**/admin/programs/1");
+  const notice = pickerPage.locator(".sch-toast");
+  await notice.getByText("테스트반 수정했어요 · 새 예약부터 적용").waitFor();
+  assert.equal(await notice.count(), 1);
+  await notice.click();
+  await notice.waitFor({ state: "hidden" });
+  await pickerPage.reload();
+  assert.equal(await notice.count(), 0);
+  await pickerPage.goto(origin + "/admin/attendance");
+  await pickerPage.getByRole("button", { name: "결석", exact: true }).click();
+  await pickerPage.locator(".m-dock.att-m button").click();
+  await pickerPage.getByRole("button", { name: "확인 후 저장" }).click();
+  await notice.getByText("출결 1건을 저장했어요 · 윤채원 예약 1건 취소").waitFor();
+  await notice.waitFor({ state: "hidden", timeout: 5000 });
+  await pickerPage.goto(origin + "/admin/programs/1/edit");
   await trigger.click();
   const sheet = pickerPage.getByRole("dialog");
   await sheet.getByRole("button", { name: "18:00" }).click();

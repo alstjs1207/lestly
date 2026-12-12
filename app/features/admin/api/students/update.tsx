@@ -1,5 +1,6 @@
 import type { Route } from "./+types/update";
 
+import { adminNoticeHeaders } from "../../lib/admin-notice.server";
 import { data, redirect } from "react-router";
 
 import { requireMethod } from "~/core/lib/guards.server";
@@ -50,7 +51,8 @@ export async function action({ request, params }: Route.ActionArgs) {
       },
       studentId,
     );
-    return redirect(`/admin/students/${studentId}`);
+    const destination = `/admin/students/${studentId}`;
+    return redirect(destination, await adminNoticeHeaders(destination, values.name + " 수강생 정보를 수정했어요"));
   } catch (error) {
     console.error("Failed to update student", error);
     const { status, ...failure } = studentSaveFailure(error);

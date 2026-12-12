@@ -14,6 +14,7 @@ import {
 } from "~/core/components/ui/dialog";
 
 import { STUDENT_INVITE_TTL_DAYS } from "../lib/student-invite";
+import { useAdminNotice } from "./schedule-toast";
 import { shortInviteUrl } from "../utils/students-format";
 
 export default function StudentInviteDialog({
@@ -37,6 +38,14 @@ export default function StudentInviteDialog({
   useEffect(() => {
     if (urlFocused) urlRef.current?.select();
   }, [urlFocused]);
+  const showNotice = useAdminNotice();
+  const handled = useRef(fetcher.data);
+  useEffect(() => {
+    if (fetcher.state === "idle" && fetcher.data?.success && fetcher.data !== handled.current) {
+      handled.current = fetcher.data;
+      showNotice(student.name + " 초대 링크를 발급했어요");
+    }
+  }, [fetcher.state, fetcher.data, student.name, showNotice]);
   const inviteUrl = fetcher.data?.success ? fetcher.data.inviteUrl : undefined;
   const busy = fetcher.state !== "idle";
   const action = `/api/admin/students/${student.id}/invite`;

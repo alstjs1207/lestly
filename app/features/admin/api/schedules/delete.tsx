@@ -1,5 +1,6 @@
 import type { Route } from "./+types/delete";
 
+import { adminNoticeHeaders } from "../../lib/admin-notice.server";
 import { data, redirect } from "react-router";
 
 import { requireMethod } from "~/core/lib/guards.server";
@@ -61,5 +62,6 @@ export async function action({ request, params }: Route.ActionArgs) {
   }
 
   if (formData.get("inline") === "1") return data({ success: true });
-  return redirect("/admin/schedules");
+  const destination = "/admin/schedules";
+  return redirect(destination, await adminNoticeHeaders(destination, "일정을 삭제했어요"));
 }

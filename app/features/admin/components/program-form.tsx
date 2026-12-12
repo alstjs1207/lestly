@@ -5,10 +5,11 @@ import {
   UploadIcon,
   XIcon,
 } from "lucide-react";
-import { useRef, useState } from "react";
-import { Link, useFetcher } from "react-router";
+import { useEffect, useLayoutEffect, useReducer, useRef, useState } from "react";
+import { Link, useBlocker, useFetcher } from "react-router";
 
 import { reserveMobileDockSpace } from "~/features/admin/components/mobile-dock-space";
+import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from "~/core/components/ui/dialog";
 import { Button } from "~/core/components/ui/button";
 import { Input } from "~/core/components/ui/input";
 import { Label } from "~/core/components/ui/label";
@@ -29,6 +30,7 @@ import {
   timeGroupValues,
 } from "./class-time-groups";
 import InlineInstructorDialog from "./inline-instructor-dialog";
+import { useAdminNotice } from "./schedule-toast";
 import { MobileNav } from "./mobile-nav";
 
 interface CurriculumItem {
@@ -86,8 +88,12 @@ export default function ProgramForm({
   const isSubmitting = fetcher.state !== "idle";
   const fileInputRef = useRef<HTMLInputElement>(null);
   const instructorAddRef = useRef<HTMLButtonElement>(null);
+  const formRef = useRef<HTMLFormElement>(null);
+  const original = useRef<string | null>(null);
+  const [, markChanged] = useReducer((version: number) => version + 1, 0);
   const [dirty, setDirty] = useState(false);
   const [moreOpen, setMoreOpen] = useState(false);
+  const [level, setLevel] = useState(defaultValues?.level ?? "");
   const [status, setStatus] = useState(defaultValues?.status || "DRAFT");
   const [locationType, setLocationType] = useState(
     defaultValues?.location_type || "offline",
@@ -100,7 +106,7 @@ export default function ProgramForm({
   );
   const [addedInstructors, setAddedInstructors] = useState<Instructor[]>([]);
   const [instructorDialogOpen, setInstructorDialogOpen] = useState(false);
-  const [instructorNotice, setInstructorNotice] = useState("");
+  const showNotice = useAdminNotice();
   const availableInstructors = [
     ...instructors,
     ...addedInstructors.filter(
@@ -142,6 +148,38 @@ export default function ProgramForm({
   );
   const [coverImageFile, setCoverImageFile] = useState<File | null>(null);
 
+  // Compare the submitted fields and unfinished timetable groups. Undoing
+  // an edit should also clear the leave prompt.
+  useLayoutEffect(() => {
+    if (mode !== "edit" || !formRef.current) return;
+    const fields = new FormData(formRef.current);
+    // Radix mounts the native select options after hydration. Use their
+    // controlled values so that mounting them does not count as an edit.
+    fields.delete("level");
+    fields.delete("status");
+    fields.delete("cover_image");
+    const snapshot = JSON.stringify([
+      [...fields],
+      level,
+      status,
+      coverImageFile && [coverImageFile.name, coverImageFile.lastModified, coverImageFile.size],
+      timeGroups.map(group => [[...group.days].sort(), group.times]),
+    ]);
+    original.current ??= snapshot;
+    const changed = original.current !== snapshot;
+    if (dirty !== changed) setDirty(changed);
+  });
+  useEffect(() => {
+    if (!dirty) return;
+    const prevent = (event: BeforeUnloadEvent) => {
+      event.preventDefault();
+      event.returnValue = "";
+    };
+    window.addEventListener("beforeunload", prevent);
+    return () => window.removeEventListener("beforeunload", prevent);
+  }, [dirty]);
+  const blocker = useBlocker(mode === "edit" && dirty && !isSubmitting);
+  const newTimes = timeGroups.flatMap(group => group.times.slice(group.savedSlots)).filter(Boolean);
   const handleFileChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
     if (file) {
@@ -155,7 +193,6 @@ export default function ProgramForm({
   };
 
   const handleRemoveImage = () => {
-    setDirty(true);
     setCoverImagePreview(null);
     setCoverImageFile(null);
     if (fileInputRef.current) {
@@ -170,14 +207,12 @@ export default function ProgramForm({
 
   // 커리큘럼 추가/삭제
   const addCurriculum = () => {
-    setDirty(true);
     setCurriculum([
       ...curriculum,
       { session: curriculum.length + 1, title: "", description: "" },
     ]);
   };
   const removeCurriculum = (index: number) => {
-    setDirty(true);
     setCurriculum(curriculum.filter((_, i) => i !== index));
   };
   const updateCurriculum = (
@@ -211,11 +246,12 @@ export default function ProgramForm({
   return (
     <>
       <fetcher.Form
+        ref={formRef}
         method="post"
         action={actionUrl}
         encType="multipart/form-data"
         className="six-ui pg six-cls six-cls-form"
-        onChange={() => setDirty(true)}
+        onChange={() => markChanged()}
       >
         <MobileNav
           title={mode === "create" ? "클래스 등록" : "클래스 수정"}
@@ -318,7 +354,6 @@ export default function ProgramForm({
                   value={status}
                   onValueChange={(value) => {
                     setStatus(value);
-                    setDirty(true);
                   }}
                   required
                 >
@@ -337,8 +372,8 @@ export default function ProgramForm({
                 <Label htmlFor="level">난이도</Label>
                 <Select
                   name="level"
-                  defaultValue={defaultValues?.level || ""}
-                  onValueChange={() => setDirty(true)}
+                  value={level}
+                  onValueChange={setLevel}
                 >
                   <SelectTrigger id="level">
                     <SelectValue placeholder="난이도 선택" />
@@ -364,8 +399,6 @@ export default function ProgramForm({
                         return;
                       }
                       setInstructorId(value === "unassigned" ? "" : value);
-                      setInstructorNotice("");
-                      setDirty(true);
                     }}
                   >
                     <SelectTrigger id="instructor_id">
@@ -404,11 +437,6 @@ export default function ProgramForm({
                     강사 추가
                   </button>
                 </div>
-                {instructorNotice && (
-                  <p role="status" className="help">
-                    {instructorNotice}
-                  </p>
-                )}
               </div>
             </div>
 
@@ -436,7 +464,6 @@ export default function ProgramForm({
                       aria-pressed={locationType === value}
                       onClick={() => {
                         setLocationType(value);
-                        setDirty(true);
                       }}
                     >
                       {label}
@@ -514,7 +541,6 @@ export default function ProgramForm({
                             Math.min(1440, (durationNumber || 0) + add),
                           ),
                         );
-                        setDirty(true);
                       }}
                     >
                       {label}
@@ -599,11 +625,11 @@ export default function ProgramForm({
                 </div>
               </div>
               <ClassTimeGroups
+                editing={mode === "edit"}
                 entries={timetableEntries}
                 groups={timeGroups}
                 onGroupsChange={(groups) => {
                   setTimeGroups(groups);
-                  setDirty(true);
                 }}
                 duration={durationNumber}
               />
@@ -759,6 +785,22 @@ export default function ProgramForm({
           </Button>
         </div>
       </fetcher.Form>
+      <Dialog open={blocker.state === "blocked"} onOpenChange={open => {
+        if (!open && blocker.state === "blocked") blocker.reset();
+      }}>
+        <DialogContent className="schedule-sheet scope-sheet">
+          <DialogHeader>
+            <DialogTitle>저장하지 않고 나갈까요?</DialogTitle>
+            <DialogDescription>
+              {newTimes.length === 1 ? `바꾼 내용(${newTimes[0]} 회차 추가)은 저장되지 않아요` : "바꾼 내용은 저장되지 않아요"}
+            </DialogDescription>
+          </DialogHeader>
+          <div className="acts">
+            <button type="button" className="btn" onClick={() => blocker.reset?.()}>계속 수정</button>
+            <button type="button" className="btn danger" onClick={() => blocker.proceed?.()}>나가기</button>
+          </div>
+        </DialogContent>
+      </Dialog>
       {instructorDialogOpen && (
         <InlineInstructorDialog
           onOpenChange={setInstructorDialogOpen}
@@ -771,9 +813,8 @@ export default function ProgramForm({
               instructor,
             ]);
             setInstructorId(String(instructor.instructor_id));
-            setDirty(true);
-            setInstructorNotice(
-              `${instructor.name} 강사를 추가하고 선택했어요.`,
+            showNotice(
+              `${instructor.name} 강사를 추가하고 선택했어요`,
             );
           }}
         />

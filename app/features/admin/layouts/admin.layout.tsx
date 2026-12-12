@@ -10,7 +10,7 @@ import type { ShouldRevalidateFunctionArgs } from "react-router";
 
 import type { Route } from "./+types/admin.layout";
 
-import { Outlet, useLocation, useNavigation } from "react-router";
+import { data, Outlet, useLocation, useNavigation } from "react-router";
 
 import { useIsMobile } from "~/core/hooks/use-mobile";
 import { getAuthenticatedProfile } from "~/core/lib/authenticated-profile.server";
@@ -20,6 +20,8 @@ import { getNotificationsEnabled } from "~/features/app-settings/queries";
 import { getOrganization } from "~/features/organizations/queries";
 import { toKSTDateString } from "~/features/schedules/utils/kst";
 
+import { readAdminNotice } from "../lib/admin-notice.server";
+import { AdminNoticeProvider } from "../components/schedule-toast";
 import { AdminNavigation } from "../components/admin-navigation";
 import {
   MobileScreenLoading,
@@ -61,7 +63,9 @@ export async function loader({ request }: Route.LoaderArgs) {
         .eq("organization_id", adminUser.organizationId),
     ]);
 
-  return {
+  const { notice, headers } = await readAdminNotice(request);
+  return data({
+    notice,
     user: {
       name: profile?.name ?? adminUser.user.user_metadata?.name ?? "",
       email: adminUser.user.email,
@@ -77,7 +81,7 @@ export async function loader({ request }: Route.LoaderArgs) {
       programs: classes.error ? null : classes.count,
       instructors: staff.error ? null : staff.count,
     },
-  };
+  }, { headers });
 }
 
 export function shouldRevalidate({
@@ -115,22 +119,24 @@ export default function AdminLayout({ loaderData }: Route.ComponentProps) {
     /^\/admin\/(students|programs|instructors|settings)(\/|$)/.test(pathname);
   return (
     <div className="concept-admin" data-keep-menu={showMenu ? "" : undefined}>
-      <AdminNavigation
-        organizationId={loaderData.organizationId}
-        org={loaderData.organizationName}
-        name={loaderData.user.name}
-        notifications={loaderData.notificationsEnabled}
-        pending={loaderData.pending}
-        counts={loaderData.menuCounts}
-      />
-      {screen && (
-        <main className="six-main">
-          <MobileScreenLoading screen={screen} />
+      <AdminNoticeProvider notice={loaderData.notice}>
+        <AdminNavigation
+          organizationId={loaderData.organizationId}
+          org={loaderData.organizationName}
+          name={loaderData.user.name}
+          notifications={loaderData.notificationsEnabled}
+          pending={loaderData.pending}
+          counts={loaderData.menuCounts}
+        />
+        {screen && (
+          <main className="six-main">
+            <MobileScreenLoading screen={screen} />
+          </main>
+        )}
+        <main className="six-main" hidden={!!screen}>
+          <Outlet context={{ organization: loaderData.organizationName }} />
         </main>
-      )}
-      <main className="six-main" hidden={!!screen}>
-        <Outlet context={{ organization: loaderData.organizationName }} />
-      </main>
+      </AdminNoticeProvider>
     </div>
   );
 }

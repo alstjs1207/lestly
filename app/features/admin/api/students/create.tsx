@@ -6,6 +6,7 @@
  */
 import type { Route } from "./+types/create";
 
+import { adminNoticeHeaders } from "../../lib/admin-notice.server";
 import { data, redirect } from "react-router";
 
 import { requireMethod } from "~/core/lib/guards.server";
@@ -44,7 +45,8 @@ export async function action({ request }: Route.ActionArgs) {
 
   try {
     const profileId = await saveManagedStudent(client, organizationId, values);
-    return redirect(`/admin/students/${profileId}`);
+    const destination = `/admin/students/${profileId}`;
+    return redirect(destination, await adminNoticeHeaders(destination, values.name + " 수강생을 등록했어요"));
   } catch (error) {
     console.error("Failed to create student", error);
     const { status, ...failure } = studentSaveFailure(error);

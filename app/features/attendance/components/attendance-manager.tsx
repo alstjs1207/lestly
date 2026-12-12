@@ -20,7 +20,7 @@ import {
   useSearchParams,
 } from "react-router";
 import { reserveMobileDockSpace } from "~/features/admin/components/mobile-dock-space";
-import { toast } from "sonner";
+import { useAdminNotice } from "~/features/admin/components/schedule-toast";
 
 import {
   Dialog,
@@ -78,6 +78,8 @@ function AttendanceEditor({
   daysOff = [],
 }: LoaderData) {
   const fetcher = useFetcher<typeof action>();
+  const showNotice = useAdminNotice();
+  const pendingNotice = useRef<string | null>(null);
   const historyFetcher = useFetcher<{
     events: {
       event_id: number;
@@ -121,12 +123,13 @@ function AttendanceEditor({
     return () => window.removeEventListener("beforeunload", prevent);
   }, [changes.length]);
   useEffect(() => {
-    if (fetcher.state === "idle" && fetcher.data?.success) {
+    if (fetcher.state === "idle" && fetcher.data?.success && "changed" in fetcher.data && pendingNotice.current !== null) {
       setDraft({});
       setConfirm(false);
-      toast.success("출결을 저장했어요.");
+      showNotice(`출결 ${fetcher.data.changed}건을 저장했어요` + pendingNotice.current);
+      pendingNotice.current = null;
     }
-  }, [fetcher.state, fetcher.data]);
+  }, [fetcher.state, fetcher.data, showNotice]);
   const started = (s: Lesson) =>
     Date.parse(s.start_time) <= Math.max(Date.parse(now), Date.now());
   const pending = schedules.filter(
@@ -740,7 +743,10 @@ function AttendanceEditor({
               type="button"
               className="btn primary"
               disabled={busy}
-              onClick={() =>
+              onClick={() => {
+                const absent = changes.filter(s => status(s) === "ABSENT");
+                const who = absent.length === 1 ? (absent[0].student?.name ?? "") : "";
+                pendingNotice.current = absent.length ? ` · ${who ? who + " " : ""}예약 ${absent.length}건 취소` : "";
                 fetcher.submit(
                   changes.map((s) => ({
                     schedule_id: s.schedule_id,
@@ -748,8 +754,8 @@ function AttendanceEditor({
                     status: status(s),
                   })),
                   { method: "post", encType: "application/json" },
-                )
-              }
+                );
+              }}
             >
               {busy ? "저장 중…" : "확인 후 저장"}
             </button>

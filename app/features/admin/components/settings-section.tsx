@@ -1,7 +1,8 @@
 import type { FormEvent, ReactNode } from "react";
 
-import { CheckCircle2Icon } from "lucide-react";
-import { useState } from "react";
+import { useAdminNotice } from "./schedule-toast";
+import { objectLabel } from "./schedule-move-format";
+import { useEffect, useState } from "react";
 import { useFetcher } from "react-router";
 
 import type { SettingsSectionId } from "~/features/app-settings/settings-sections";
@@ -87,7 +88,7 @@ export function SettingsSection({
         </fieldset>
         <SettingsFeedback
           error={feedback ? error : null}
-          success={feedback && saved ? `${title}을 저장했어요.` : null}
+          success={feedback && saved ? objectLabel(title) + " 저장했어요" : null}
         />
       </form>
     </section>
@@ -143,16 +144,15 @@ export function SettingsFeedback({
   error?: string | null;
   success?: string | null;
 }) {
+  const show = useAdminNotice();
+  useEffect(() => {
+    if (success && !error) show(success);
+  }, [success, error, show]);
   return (
     <div aria-live="polite" className="set-feedback">
       {error ? (
         <p role="alert" className="errm">
           {error}
-        </p>
-      ) : success ? (
-        <p role="status" className="set-ok">
-          <CheckCircle2Icon aria-hidden="true" />
-          {success}
         </p>
       ) : null}
     </div>

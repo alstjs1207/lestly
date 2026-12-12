@@ -1,31 +1,39 @@
 import { Check } from "lucide-react";
-import { useCallback, useEffect, useState } from "react";
+import { createContext, useCallback, useContext, useEffect, useRef, useState, type ReactNode } from "react";
 
-/** Dark top toast from the canvas (`.toast`): "2명 추가했어요 · …". */
-export function useScheduleToast(ms = 3200) {
-  const [message, setMessage] = useState("");
-  const [tick, setTick] = useState(0);
+const NoticeContext = createContext<(message: string) => void>(() => {});
+export const useAdminNotice = () => useContext(NoticeContext);
+
+export function AdminNoticeProvider({ children, notice }: {
+  children: ReactNode;
+  notice?: { id: string; message: string } | null;
+}) {
+  const [current, setCurrent] = useState<{ message: string } | null>(null);
+  const show = useCallback((message: string) => setCurrent({ message }), []);
+  const seen = useRef<string | undefined>(undefined);
   useEffect(() => {
-    if (!message) return;
-    const t = setTimeout(() => setMessage(""), ms);
-    return () => clearTimeout(t);
-  }, [message, tick, ms]);
-  const show = useCallback((text: string) => {
-    setMessage(text);
-    setTick((n) => n + 1);
-  }, []);
-  return { message, show };
-}
-
-export function ScheduleToast({ message }: { message: string }) {
+    if (notice && notice.id !== seen.current) {
+      seen.current = notice.id;
+      show(notice.message);
+    }
+  }, [notice, show]);
+  useEffect(() => {
+    if (!current) return;
+    const timer = setTimeout(() => setCurrent(null), 3200);
+    return () => clearTimeout(timer);
+  }, [current]);
   return (
-    <div className="sch-toast-region" role="status" aria-live="polite">
-      {message && (
-        <div className="sch-toast">
-          <Check className="ic sm" aria-hidden="true" />
-          {message}
-        </div>
-      )}
-    </div>
+    <NoticeContext.Provider value={show}>
+      {children}
+      <div className="sch-toast-region" role="status" aria-live="polite" aria-atomic="true">
+        {current && (
+          <button type="button" className="sch-toast" onClick={() => setCurrent(null)}
+            aria-label={current.message + " · 닫기"}>
+            <Check className="ic sm" aria-hidden="true" />
+            <span>{current.message}</span>
+          </button>
+        )}
+      </div>
+    </NoticeContext.Provider>
   );
 }

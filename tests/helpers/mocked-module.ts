@@ -2,6 +2,15 @@ import { readFileSync } from "node:fs";
 import { Script } from "node:vm";
 import ts from "typescript";
 
+import * as noticeHeaders from "../../app/features/admin/lib/admin-notice.server.ts";
+import * as scheduleFormat from "../../app/features/admin/components/schedule-move-format.ts";
+
+// These helpers format text and response cookies without contacting a service.
+const localHelpers: Record<string, unknown> = {
+  "../../lib/admin-notice.server": noticeHeaders,
+  "../../components/schedule-move-format": scheduleFormat,
+};
+
 /** Run the real handler source with explicit dependencies and no runtime network access. */
 export function loadMockedModule<T>(
   sourceUrl: URL,
@@ -37,6 +46,7 @@ export function loadMockedModule<T>(
     console: { error() {}, log() {} },
     require(id: string) {
       if (!Object.hasOwn(dependencies, id)) {
+        if (Object.hasOwn(localHelpers, id)) return localHelpers[id];
         throw new Error(`Unmocked dependency: ${id}`);
       }
       return dependencies[id];

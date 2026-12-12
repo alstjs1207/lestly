@@ -1,5 +1,6 @@
 import type { Route } from "./+types/delete";
 
+import { adminNoticeHeaders } from "../../lib/admin-notice.server";
 import { data, redirect } from "react-router";
 
 import { requireMethod } from "~/core/lib/guards.server";
@@ -65,5 +66,6 @@ export async function action({ request, params }: Route.ActionArgs) {
       { status: 500, headers },
     );
   }
-  return redirect("/admin/students", { headers });
+  const destination = "/admin/students";
+  return redirect(destination, await adminNoticeHeaders(destination, "수강생을 탈퇴 처리했어요", headers));
 }

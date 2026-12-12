@@ -1,5 +1,6 @@
 import type { Route } from "./+types/update";
 
+import { adminNoticeHeaders } from "../../lib/admin-notice.server";
 import { data, redirect } from "react-router";
 
 import { requireMethod } from "~/core/lib/guards.server";
@@ -197,5 +198,6 @@ export async function action({ request }: Route.ActionArgs) {
     );
   }
 
-  return redirect("/admin/settings");
+  const destination = "/admin/settings";
+  return redirect(destination, await adminNoticeHeaders(destination, "설정을 저장했어요"));
 }

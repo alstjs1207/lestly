@@ -19,10 +19,10 @@ import {
   groupWeeklyStarts,
 } from "../utils/classes-format";
 
-/** Select value that removes the slot (the mobile chip has no × button). */
+/** Select value that removes the slot. */
 const REMOVE = "__remove";
 
-export type TimeGroup = { days: number[]; times: string[] };
+export type TimeGroup = { days: number[]; times: string[]; savedSlots: number };
 
 /** 10-minute start options (00:00–23:50). */
 const TIME_OPTIONS = Array.from({ length: 144 }, (_, i) => {
@@ -201,7 +201,9 @@ function StartTimePicker({
 
 export function initialTimeGroups(entries: readonly string[] | null) {
   const groups = groupWeeklyStarts(entries ?? []);
-  return groups.length ? groups : [{ days: [], times: ["09:00"] }];
+  return (groups.length ? groups : [{ days: [], times: ["09:00"] }]).map(group => ({
+    ...group, savedSlots: group.times.length,
+  }));
 }
 
 export function timeGroupValues(groups: TimeGroup[]) {
@@ -241,11 +243,13 @@ function nextTime(times: string[], duration: number) {
  */
 export function ClassTimeGroups({
   entries,
+  editing,
   groups,
   onGroupsChange,
   duration,
 }: {
   entries: readonly string[] | null;
+  editing: boolean;
   groups: TimeGroup[];
   onGroupsChange: (groups: TimeGroup[]) => void;
   duration: number;
@@ -310,20 +314,21 @@ export function ClassTimeGroups({
           <div className="tg-boxes tnum">
             {g.times.map((t, j) => {
               const end = t ? endTime(t, duration) : "";
+              const added = editing && j >= g.savedSlots;
+              const remove = () => update(i, {
+                ...g,
+                times: g.times.filter((_, k) => k !== j),
+                savedSlots: g.savedSlots - (j < g.savedSlots ? 1 : 0),
+              });
               return (
-                <div className="tbox ed" key={j}>
+                <div className={"tbox ed" + (added ? " new" : "")} key={j}>
                   <div className="r">
                     <span className="n">{j + 1}회차</span>
                     <button
                       type="button"
                       className="x"
                       aria-label={j + 1 + "회차 삭제"}
-                      onClick={() =>
-                        update(i, {
-                          ...g,
-                          times: g.times.filter((_, k) => k !== j),
-                        })
-                      }
+                      onClick={remove}
                     >
                       ×
                     </button>
@@ -349,12 +354,7 @@ export function ClassTimeGroups({
                           times: g.times.map((old, k) => (k === j ? v : old)),
                         })
                       }
-                      remove={() =>
-                        update(i, {
-                          ...g,
-                          times: g.times.filter((_, k) => k !== j),
-                        })
-                      }
+                      remove={remove}
                     />
                   ) : (
                     <select
@@ -364,17 +364,11 @@ export function ClassTimeGroups({
                       }
                       required
                       value={t}
-                      onChange={(e) =>
-                        update(i, {
-                          ...g,
-                          times:
-                            e.target.value === REMOVE
-                              ? g.times.filter((_, k) => k !== j)
-                              : g.times.map((v, k) =>
-                                  k === j ? e.target.value : v,
-                                ),
-                        })
-                      }
+                      onChange={(e) => {
+                        const value = e.target.value;
+                        if (value === REMOVE) remove();
+                        else update(i, { ...g, times: g.times.map((v, k) => k === j ? value : v) });
+                      }}
                     >
                       <option value="" disabled>
                         시작 시각
@@ -416,7 +410,7 @@ export function ClassTimeGroups({
         type="button"
         className="tg-add"
         onClick={() =>
-          onGroupsChange([...groups, { days: [], times: ["09:00"] }])
+          onGroupsChange([...groups, { days: [], times: ["09:00"], savedSlots: 0 }])
         }
       >
         <PlusIcon className="ic sm" aria-hidden="true" />

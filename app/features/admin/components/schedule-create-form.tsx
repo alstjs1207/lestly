@@ -1,4 +1,4 @@
-import { CalendarDays, Clock, Search } from "lucide-react";
+import { CalendarDays, CircleAlert, Clock, Search } from "lucide-react";
 import {
   type CSSProperties,
   useEffect,
@@ -9,16 +9,6 @@ import {
 import { Link, useFetcher } from "react-router";
 
 import { reserveMobileDockSpace } from "~/features/admin/components/mobile-dock-space";
-import { Button } from "~/core/components/ui/button";
-import {
-  Dialog,
-  DialogContent,
-  DialogDescription,
-  DialogFooter,
-  DialogHeader,
-  DialogTitle,
-} from "~/core/components/ui/dialog";
-
 import {
   type BookingPolicy,
   DEFAULT_BOOKING_POLICY,
@@ -82,10 +72,9 @@ export function ScheduleCreateForm({
 }) {
   const fetcher = useFetcher<{ success: boolean; error?: string }>();
   const busy = fetcher.state !== "idle";
-  const [error, setError] = useState<string | null>(null);
+  const errorBox = useRef<HTMLDivElement>(null);
   useEffect(() => {
-    if (fetcher.data && !fetcher.data.success && fetcher.data.error)
-      setError(fetcher.data.error);
+    if (fetcher.data?.error) errorBox.current?.focus();
   }, [fetcher.data]);
   const [programId, setProgramId] = useState(
     String(programs[0]?.program_id ?? ""),
@@ -243,6 +232,15 @@ export function ScheduleCreateForm({
         action="/api/admin/schedules/create"
         className="sf-new"
       >
+        {fetcher.data?.error && (
+          <div className="badbox" role="alert" tabIndex={-1} ref={errorBox}>
+            <CircleAlert className="ic sm" aria-hidden="true" />
+            <div>
+              <strong>등록하지 못했어요</strong>
+              <p>{fetcher.data.error} 고른 내용은 그대로예요.</p>
+            </div>
+          </div>
+        )}
         <input type="hidden" name="program_id" value={programId} />
         <input type="hidden" name="date" value={date} />
         <input
@@ -636,19 +634,6 @@ export function ScheduleCreateForm({
           </button>
         </div>
       </fetcher.Form>
-      <Dialog open={!!error} onOpenChange={() => setError(null)}>
-        <DialogContent className="schedule-sheet">
-          <DialogHeader>
-            <DialogTitle>등록하지 못했어요</DialogTitle>
-            <DialogDescription className="whitespace-pre-line">
-              {error}
-            </DialogDescription>
-          </DialogHeader>
-          <DialogFooter>
-            <Button onClick={() => setError(null)}>확인</Button>
-          </DialogFooter>
-        </DialogContent>
-      </Dialog>
     </>
   );
 }

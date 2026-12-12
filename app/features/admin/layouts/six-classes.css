@@ -1112,3 +1112,25 @@ body:has(.concept-admin) .six-cls-dialog [data-slot="label"] {
   background: var(--accent);
   box-shadow: inset 0 0 0 1.5px var(--primary);
 }
+
+@media (max-width: 767px) {
+  .concept-admin .six-cls .tbox.ed.new {
+    position: relative;
+    background: var(--accent);
+    box-shadow: inset 0 0 0 1.5px var(--pine-edge);
+  }
+  .concept-admin .six-cls .tbox.ed.new .r .x {
+    position: absolute;
+    top: -7px;
+    right: -7px;
+    display: grid;
+    place-items: center;
+    width: 18px;
+    height: 18px;
+    padding: 0;
+    border-radius: 50%;
+    background: var(--foreground);
+    color: var(--background);
+    box-shadow: 0 0 0 2px var(--background);
+  }
+}

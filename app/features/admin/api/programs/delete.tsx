@@ -5,6 +5,7 @@
  */
 import type { Route } from "./+types/delete";
 
+import { adminNoticeHeaders } from "../../lib/admin-notice.server";
 import { data, redirect } from "react-router";
 
 import { requireMethod } from "~/core/lib/guards.server";
@@ -56,5 +57,6 @@ export async function action({ request, params }: Route.ActionArgs) {
     );
   }
 
-  return redirect("/admin/programs");
+  const destination = "/admin/programs";
+  return redirect(destination, await adminNoticeHeaders(destination, "클래스를 삭제했어요"));
 }

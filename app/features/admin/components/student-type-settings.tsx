@@ -8,9 +8,11 @@ import {
 } from "~/features/organizations/student-type-policy";
 import type { StudentTypeOption } from "~/features/organizations/student-types";
 
+import { useAdminNotice } from "./schedule-toast";
 import { SettingsCardHead, SettingsFeedback } from "./settings-section";
 
 export function StudentTypeSettings({ types }: { types: StudentTypeOption[] }) {
+  const showNotice = useAdminNotice();
   const [rows, setRows] = useState(types);
   const [expected, setExpected] = useState(types);
   const [localError, setLocalError] = useState("");
@@ -30,6 +32,7 @@ export function StudentTypeSettings({ types }: { types: StudentTypeOption[] }) {
       handled.current !== fetcher.data
     ) {
       handled.current = fetcher.data;
+      showNotice("수강생 유형 설정을 저장했어요");
       setRows(types);
       setExpected(types);
     }
@@ -44,7 +47,7 @@ export function StudentTypeSettings({ types }: { types: StudentTypeOption[] }) {
       setRows(reload.data.studentTypes);
       setExpected(reload.data.studentTypes);
     }
-  }, [types, fetcher.data, fetcher.state, reload.data, reload.state]);
+  }, [types, fetcher.data, fetcher.state, reload.data, reload.state, showNotice]);
   const busy = fetcher.state !== "idle" || reload.state !== "idle";
   const serverError =
     dismissedError.current === fetcher.data ? null : fetcher.data?.error;
@@ -262,12 +265,9 @@ export function StudentTypeSettings({ types }: { types: StudentTypeOption[] }) {
             </p>
           )}
         </fieldset>
+        {!dirty && notice && <p role="status" className="help">{notice}</p>}
         <SettingsFeedback
           error={localError || reload.data?.error || serverError}
-          success={
-            (!dirty && notice) ||
-            (fetcher.data?.success && !dirty ? "유형 설정을 저장했어요." : null)
-          }
         />
       </form>
     </section>

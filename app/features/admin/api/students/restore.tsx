@@ -1,5 +1,6 @@
 import type { Route } from "./+types/restore";
 
+import { adminNoticeHeaders } from "../../lib/admin-notice.server";
 import { data, redirect } from "react-router";
 
 import { requireMethod } from "~/core/lib/guards.server";
@@ -35,5 +36,6 @@ export async function action({ request, params }: Route.ActionArgs) {
       { status: failure?.status ?? 500, headers },
     );
   }
-  return redirect(`/admin/students/${params.studentId}`, { headers });
+  const destination = `/admin/students/${params.studentId}`;
+  return redirect(destination, await adminNoticeHeaders(destination, "수강 중으로 복원했어요", headers));
 }

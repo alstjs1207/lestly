@@ -900,6 +900,13 @@
       ]
     },
     {
+      "path": "app/features/admin/lib/admin-notice.server.ts",
+      "domains": [
+        "platform",
+        "student-management"
+      ]
+    },
+    {
       "path": "app/features/admin/lib/catalog-form.server.ts",
       "domains": [
         "catalog"

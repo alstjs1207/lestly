@@ -1,5 +1,6 @@
 import type { Route } from "./+types/update";
 
+import { adminNoticeHeaders } from "../../lib/admin-notice.server";
 import { data, redirect } from "react-router";
 
 import { requireMethod } from "~/core/lib/guards.server";
@@ -42,5 +43,6 @@ export async function action({ request }: Route.ActionArgs) {
   }
 
   if (formData.get("inline") === "1") return data({ success: true });
-  return redirect("/admin/organization");
+  const destination = "/admin/organization";
+  return redirect(destination, await adminNoticeHeaders(destination, "조직 정보를 저장했어요"));
 }

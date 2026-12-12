@@ -2256,3 +2256,15 @@ html.dark .concept-admin .dpill.on :is(.w, .s, .n) {
     transform: translateX(var(--week-drag, 0px));
   }
 }
+
+.concept-admin .sch-toast {
+  pointer-events: auto;
+  cursor: pointer;
+  text-align: start;
+}
+.concept-admin .sch-toast span {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}

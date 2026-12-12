@@ -22,11 +22,11 @@ import { MoveEditor } from "../../components/schedule-move-editor";
 import {
   md,
   mdw,
+  objectLabel,
   ordinalWeek,
 } from "../../components/schedule-move-format";
 import {
-  ScheduleToast,
-  useScheduleToast,
+  useAdminNotice,
 } from "../../components/schedule-toast";
 import { type Scope, SessionRoster } from "../../components/session-roster";
 import { durationLabel } from "../../utils/classes-format";
@@ -127,11 +127,6 @@ type Mode = {
   /** Future bookings in the member's series (for "이후 회차까지"). */
   series?: number;
 };
-/** 을/를 after a Korean name: "한소리를", "김하린을". */
-function objectParticle(name: string) {
-  const code = name.charCodeAt(name.length - 1) - 0xac00;
-  return code >= 0 && code <= 11171 && code % 28 ? "을" : "를";
-}
 function ScheduleBoard({ week, onStep, children }: {
   week?: string;
   onStep: (direction: -1 | 1) => void;
@@ -267,7 +262,7 @@ export default function Calendar({ loaderData: d }: Route.ComponentProps) {
     [target, setTarget] = useState<AdminSession | null>(null),
     [confirm, setConfirm] = useState(false),
     [moved, setMoved] = useState<string>();
-  const toast = useScheduleToast();
+  const showNotice = useAdminNotice();
   const f = useFetcher<{ success: boolean; error?: string }>(),
     busy = f.state !== "idle";
   const [done, setDone] = useState(f.data);
@@ -277,9 +272,8 @@ export default function Calendar({ loaderData: d }: Route.ComponentProps) {
       if (f.data.success && mode) {
         const name = mode.member.name;
         if (mode.kind === "move" && target) {
-          toast.show(
-            name +
-              objectParticle(name) +
+          showNotice(
+            objectLabel(name) +
               " " +
               mdw(target.date) +
               " " +
@@ -288,7 +282,7 @@ export default function Calendar({ loaderData: d }: Route.ComponentProps) {
           );
           setMoved(sessionKey(target));
         } else
-          toast.show(
+          showNotice(
             name +
               " " +
               md(mode.source.date) +
@@ -488,7 +482,6 @@ export default function Calendar({ loaderData: d }: Route.ComponentProps) {
         (moveScreen ? " move-screen" : "")
       }
     >
-      <ScheduleToast message={toast.message} />
       <header className="pg-head">
         <h1>
           일정<span className="web-schedule"> 관리</span>
@@ -750,7 +743,7 @@ export default function Calendar({ loaderData: d }: Route.ComponentProps) {
                   fields={fields(selected)}
                   moving={!!mode}
                   series={d.series}
-                  onToast={toast.show}
+                  onToast={showNotice}
                   onFull={() => go({ roster: "full" })}
                   onBack={() =>
                     go({ session: d.monthly ? null : sessionKey(selected) })

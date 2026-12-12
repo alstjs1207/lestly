@@ -5,6 +5,8 @@
  */
 import type { Route } from "./+types/update";
 
+import { adminNoticeHeaders } from "../../lib/admin-notice.server";
+import { objectLabel } from "../../components/schedule-move-format";
 import { data, redirect } from "react-router";
 
 import { requireMethod } from "~/core/lib/guards.server";
@@ -166,5 +168,6 @@ export async function action({ request, params }: Route.ActionArgs) {
     );
   }
 
-  return redirect(`/admin/programs/${programId}`, { headers });
+  const destination = `/admin/programs/${programId}`;
+  return redirect(destination, await adminNoticeHeaders(destination, objectLabel(title) + " 수정했어요 · 새 예약부터 적용", headers));
 }

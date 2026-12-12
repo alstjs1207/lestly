@@ -5,6 +5,8 @@
  */
 import type { Route } from "./+types/create";
 
+import { adminNoticeHeaders } from "../../lib/admin-notice.server";
+import { objectLabel } from "../../components/schedule-move-format";
 import { data, redirect } from "react-router";
 
 import { requireMethod } from "~/core/lib/guards.server";
@@ -156,5 +158,6 @@ export async function action({ request }: Route.ActionArgs) {
     }
   }
 
-  return redirect(`/admin/programs/${program.program_id}`, { headers });
+  const destination = `/admin/programs/${program.program_id}`;
+  return redirect(destination, await adminNoticeHeaders(destination, objectLabel(title) + " 등록했어요", headers));
 }

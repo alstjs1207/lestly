@@ -3,6 +3,7 @@
  */
 import type { Route } from "./+types/update";
 
+import { adminNoticeHeaders } from "../../lib/admin-notice.server";
 import { data, redirect } from "react-router";
 
 import { requireMethod } from "~/core/lib/guards.server";
@@ -125,5 +126,6 @@ export async function action({ request, params }: Route.ActionArgs) {
     );
   }
 
-  return redirect("/admin/instructors", { headers });
+  const destination = "/admin/instructors";
+  return redirect(destination, await adminNoticeHeaders(destination, name + " 강사 정보를 수정했어요", headers));
 }

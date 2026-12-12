@@ -25,3 +25,5 @@ const hasBatchim = (word: string) => {
 };
 /** "드로잉 기초는", "수채화 정규반은" */
 export const topic = (word: string) => word + (hasBatchim(word) ? "은" : "는");
+
+export const objectLabel = (word: string) => word + (hasBatchim(word) ? "을" : "를");

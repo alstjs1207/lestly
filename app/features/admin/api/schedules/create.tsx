@@ -1,5 +1,7 @@
 import type { Route } from "./+types/create";
 
+import { adminNoticeHeaders } from "../../lib/admin-notice.server";
+import { md, weekdayOf } from "../../components/schedule-move-format";
 import { data, redirect } from "react-router";
 
 import { requireMethod } from "~/core/lib/guards.server";
@@ -104,8 +106,8 @@ export async function action({ request }: Route.ActionArgs) {
       schedule_course_dates_required:
         "수강 시작일과 종료일을 먼저 등록해 주세요.",
       schedule_student_not_eligible: "수강 중인 수강생을 선택해 주세요.",
-      schedule_student_conflict: "겹치는 예약이 있습니다.",
-      schedule_capacity_exceeded: "선택한 시간의 정원이 찼습니다.",
+      schedule_student_conflict: "겹치는 예약이 있어요. 수강생의 예약 시간을 확인해 주세요.",
+      schedule_capacity_exceeded: "선택한 시간의 정원이 찼어요. 다른 타임을 선택해 주세요.",
       schedule_time_not_allowed:
         "클래스 시간표와 수업 길이를 다시 확인해 주세요.",
       schedule_program_not_eligible: "예약 가능한 클래스를 선택해 주세요.",
@@ -125,5 +127,8 @@ export async function action({ request }: Route.ActionArgs) {
     );
   }
   if (formData.get("inline") === "1") return data({ success: true });
-  return redirect(`/admin/schedules?date=${dateStr}&view=week`);
+  const destination = `/admin/schedules?date=${dateStr}&view=week`;
+  const range = isRecurring ? md(dateStr) + "부터 매주 " + weekdayOf(dateStr) : md(dateStr) + " 한 번만";
+  const message = studentIds.length + "명 추가했어요 · " + range;
+  return redirect(destination, await adminNoticeHeaders(destination, message));
 }

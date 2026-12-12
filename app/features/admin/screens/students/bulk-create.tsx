@@ -1,3 +1,4 @@
+import { useAdminNotice } from "../../components/schedule-toast";
 import type {
   BulkStudentActionData,
   BulkStudentRow,
@@ -62,6 +63,7 @@ export async function loader({ request }: Route.LoaderArgs) {
 export default function StudentBulkCreateScreen({
   loaderData,
 }: Route.ComponentProps) {
+  const showNotice = useAdminNotice();
   const studentTypes = loaderData.studentTypes;
   const defaultType = getDefaultStudentType(studentTypes);
   const studentTypeLabels = studentTypeLabelMap(studentTypes);
@@ -155,6 +157,9 @@ export default function StudentBulkCreateScreen({
       }),
     );
     const failed = result.results?.filter((row) => !row.success) ?? [];
+    if (!result.error && !failed.length && result.results?.length) {
+      showNotice(`수강생 ${result.results.length}명을 등록했어요`);
+    }
     const partial =
       failed.length > 0
         ? "일부 수강생을 등록하지 못했어요. 오류를 확인한 뒤 다시 등록해 주세요. 완료된 행은 다시 등록되지 않아요."

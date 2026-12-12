@@ -216,7 +216,7 @@ export function SettingsView({ loaderData }: { loaderData: SettingsValues }) {
               error={orgShown && !orgBusy ? orgSave.data?.error : null}
               success={
                 orgShown && !orgBusy && orgSave.data?.success
-                  ? "조직 정보를 저장했어요."
+                  ? "조직 정보를 저장했어요"
                   : null
               }
             />

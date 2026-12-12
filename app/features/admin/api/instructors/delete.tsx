@@ -3,6 +3,7 @@
  */
 import type { Route } from "./+types/delete";
 
+import { adminNoticeHeaders } from "../../lib/admin-notice.server";
 import { sql } from "drizzle-orm";
 import { data, redirect } from "react-router";
 
@@ -68,5 +69,6 @@ export async function action({ request, params }: Route.ActionArgs) {
     );
   }
 
-  return redirect("/admin/instructors");
+  const destination = "/admin/instructors";
+  return redirect(destination, await adminNoticeHeaders(destination, "강사를 삭제했어요"));
 }

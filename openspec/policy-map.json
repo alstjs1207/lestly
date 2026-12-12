@@ -375,11 +375,14 @@
         {
           "id": "CAT-002",
           "sources": [
+            "app/features/admin/components/program-form.tsx",
+            "app/features/admin/components/class-time-groups.tsx",
             "sql/migrations/0047_class_session_foundation.sql",
             "app/features/programs/booking-policy.ts",
             "sql/migrations/0036_class_booking_policy.sql"
           ],
           "tests": [
+            "tests/admin-schedule-dock-browser.mjs",
             "sql/checks/class-session-foundation.mjs",
             "tests/class-booking-policy.test.ts",
             "sql/checks/class-booking-policy.mjs"
@@ -1254,6 +1257,20 @@
               "path": "app/entry.server.tsx",
               "contains": "handleRequest"
             }
+          ]
+        },
+        {
+          "id": "PLAT-004",
+          "sources": [
+            "app/features/admin/components/schedule-toast.tsx",
+            "app/features/admin/lib/admin-notice.server.ts",
+            "app/features/admin/components/schedule-create-form.tsx",
+            "app/features/attendance/components/attendance-manager.tsx"
+          ],
+          "tests": ["tests/admin-schedule-dock-browser.mjs"],
+          "verification": "automated",
+          "anchors": [
+            { "path": "app/features/admin/components/schedule-toast.tsx", "contains": "AdminNoticeProvider" }
           ]
         },
         {
