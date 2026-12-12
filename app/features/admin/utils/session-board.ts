@@ -81,21 +81,34 @@ export function weekRows(
   programs: BoardProgram[] = [],
 ) {
   const rows = new Map<string, WeekRow>();
-  const represented = new Set<number>();
+  const startsByProgram = new Map<number, Set<string>>();
+  for (const p of programs) {
+    if (p.active) startsByProgram.set(p.id, new Set(p.weeklyStarts ?? []));
+  }
+  const weekdays = new Map(dates.map(date => [
+    date, new Date(date + "T12:00:00Z").getUTCDay(),
+  ]));
   function row(program: number, title: string, start: string, duration: number) {
     const key = [program, start, duration].join("|");
     let result = rows.get(key);
     if (!result) {
       result = { program, title, label: start, duration, cells: new Map() };
       rows.set(key, result);
-      represented.add(program);
     }
     return result;
   }
   for (const s of sessions) {
-    if (!dates.includes(s.date)) continue;
+    const weekday = weekdays.get(s.date);
+    if (weekday === undefined) continue;
+    const start = clock(s.start);
+    let starts = startsByProgram.get(s.program);
+    if (!starts) {
+      starts = new Set();
+      startsByProgram.set(s.program, starts);
+    }
+    starts.add(weekday + "@" + start);
     const duration = (Date.parse(s.end) - Date.parse(s.start)) / 60000;
-    row(s.program, s.title, clock(s.start), duration).cells.set(s.date, s);
+    row(s.program, s.title, start, duration).cells.set(s.date, s);
   }
   for (const p of programs) {
     if (!p.active) continue;
@@ -103,10 +116,10 @@ export function weekRows(
       row(p.id, p.title, entry.slice(2), p.durationMinutes);
     }
     // A class using common booking hours has no fixed session time.
-    if (!represented.has(p.id)) row(p.id, p.title, "", 0);
+    if (!startsByProgram.get(p.id)?.size) row(p.id, p.title, "", 0);
   }
   return [...rows.entries()].sort(([, a], [, b]) =>
-    Number(!a.label) - Number(!b.label) ||
+    (startsByProgram.get(b.program)?.size ?? 0) - (startsByProgram.get(a.program)?.size ?? 0) ||
     a.title.localeCompare(b.title, "ko") ||
     a.program - b.program ||
     a.label.localeCompare(b.label) ||

@@ -133,18 +133,34 @@ test("weekly timetable rows retain real intervals and never fabricate sessions",
   ]);
 });
 
-test("weekly rows group by class name and identity before sorting start times", () => {
+test("weekly rows prioritize more weekday starts, then group by name and identity", () => {
   const programs = [
-    { id: 3, title: "소묘", times: ["5@09:00", "5@15:00"] },
-    { id: 2, title: "기초", times: ["5@12:00"] },
+    { id: 3, title: "소묘", times: ["1@09:00", "5@09:00", "5@15:00"] },
+    { id: 2, title: "기초", times: ["1@12:00", "5@12:00"] },
     { id: 1, title: "기초", times: ["5@14:00", "5@10:00"] },
   ].map(({ id, title, times }) => ({
     id, title, weeklyStarts: times, active: true, durationMinutes: 60,
   }));
   const rows = weekRows([], [day], programs).map(([, r]) => [r.program, r.label]);
   assert.deepEqual(rows, [
-    [1, "10:00"], [1, "14:00"], [2, "12:00"], [3, "09:00"], [3, "15:00"],
+    [3, "09:00"], [3, "15:00"], [1, "10:00"], [1, "14:00"], [2, "12:00"],
   ]);
+});
+
+test("regular and booked intervals at the same start count once, including extra sessions only in the selected week", () => {
+  const programs = [
+    { id: 1, title: "가", weeklyStarts: ["5@10:00"] },
+    { id: 2, title: "나", weeklyStarts: ["1@10:00", "5@10:00"] },
+  ].map(p => ({ ...p, active: true, durationMinutes: 60 }));
+  const sessions = [
+    session(1, "01:00", "02:00"),
+    session(1, "01:00", "03:00"),
+    session(1, "04:00", "05:00", "2026-12-18"),
+  ].map(s => ({ ...s, title: "가" }));
+  const firstProgram = () => weekRows(sessions, [day], programs)[0][1].program;
+  assert.equal(firstProgram(), 2);
+  sessions.push({ ...session(1, "04:00", "05:00"), title: "가" });
+  assert.equal(firstProgram(), 1);
 });
 
 test("week reuse requires all seven days, including when ranges touch", () => {
