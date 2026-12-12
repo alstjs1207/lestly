@@ -2235,3 +2235,12 @@ html.dark .concept-admin .dpill.on :is(.w, .s, .n) {
 .concept-admin .session-choices button span:first-child { flex: 1; }
 .concept-admin .session-choices small { display: block; color: var(--muted-foreground); }
 .concept-admin .session-choices button:disabled { opacity: .5; }
+
+.concept-admin .six-calendar :is(.m-roster, .session-choices) .wr-head .mid > b,
+.concept-admin .six-calendar .rp-head h3 {
+  overflow-wrap: anywhere;
+}
+.concept-admin .six-calendar .session-time {
+  display: inline-block;
+  white-space: nowrap;
+}

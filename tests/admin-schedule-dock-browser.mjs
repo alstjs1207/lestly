@@ -33,8 +33,9 @@ const programs = [
     max_capacity: 8,
   },
 ];
+const classTitle = "토요일 서경대 입시 메이크업 실기 심화 클래스";
 const sessions = [11, 13].map(hour => ({
-  program: 1, title: "토요 수업", teacher: "담당 강사", date,
+  program: 1, title: classTitle, teacher: "담당 강사", date,
   start: date + "T01:00:00.000Z", end: date + "T0" + (hour - 9) + ":00:00.000Z",
   regular: hour === 11, capacity: 8, remaining: 6, booked: 1,
   members: [{ id: hour, studentId: String(hour), name: "회원 " + hour, status: "PENDING" }],
@@ -44,7 +45,7 @@ function calendarFixture(request) {
   return {
     sessions, selected: sessions.find(s => [s.program, s.start, s.end].join("|") === key),
     day: date, first: "2026-12-07", last: "2026-12-13", today: date, now: date + "T00:00:00.000Z",
-    programs: [{ id: 1, title: "토요 수업", active: true }], daysOff: [], monthly: false,
+    programs: [{ id: 1, title: classTitle, active: true }], daysOff: [], monthly: false,
     candidates: [], series: {},
   };
 }
@@ -181,10 +182,22 @@ try {
     await cell.click();
     assert.equal(await pickerPage.evaluate(() => document.documentElement.scrollWidth), width);
     const choices = pickerPage.getByRole("region", { name: "회차 목록" });
+    await choices.waitFor();
+    assert.equal(await choices.locator(".wr-head b").textContent(), classTitle + " 10:00 시작");
     for (const end of ["11:00", "13:00"]) {
       await choices.getByRole("button", { name: new RegExp("10:00–" + end) }).click();
       const roster = pickerPage.locator(width < 768 ? ".m-roster .wr-head" : ".rp-roster .rp-head");
       await roster.getByText(new RegExp("10:00–" + end)).waitFor();
+      assert.ok((await roster.innerText()).includes(classTitle));
+      assert.doesNotMatch(await roster.innerText(), /12\/12/);
+      const fits = await roster.locator(".session-time").evaluate(el => {
+        const range = document.createRange();
+        range.selectNodeContents(el);
+        const lines = range.getClientRects();
+        const header = el.closest("header").getBoundingClientRect();
+        return lines.length === 1 && lines[0].left >= header.left && lines[0].right <= header.right;
+      });
+      assert.ok(fits, "Time range must fit on one line at " + width);
       await pickerPage.getByRole("button", { name: "회차 목록", exact: true }).click();
       await choices.waitFor();
     }

@@ -361,6 +361,7 @@ assert.match(month, /<span class="nm">토요 정규반<\/span>/);
 assert.match(month, /회차 1개 · 수강생 1명/);
 const roster = await calendarMarkup({ monthly: true }, "?roster=full");
 assert.match(roster, /full-roster month-view/);
+assert.match(roster, /12\/12\(토\) <span class="session-time">10:00–11:00<\/span>/);
 assert.match(roster, /aria-label="일정으로 돌아가기"/);
 console.log(
   "Booking policy SSR passed: settings preview, minute bookings, admin create and unchanged legacy duration/start.",

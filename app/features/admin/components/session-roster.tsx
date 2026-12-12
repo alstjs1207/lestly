@@ -75,6 +75,7 @@ export function SessionRoster({
   const sent = useRef<{ ids: string[]; repeat: boolean } | null>(null);
   const weekday = "일월화수목금토"[new Date(s.date + "T12:00:00Z").getUTCDay()];
   const date = mdw(s.date);
+  const timeRange = clock(s.start) + "–" + clock(s.end);
   useEffect(() => {
     if (f.state !== "idle" || !f.data?.success || !sent.current) return;
     const { ids, repeat: weekly } = sent.current;
@@ -193,7 +194,7 @@ export function SessionRoster({
       <header className="rp-head">
         <h3>{s.title}</h3>
         <div className="meta tnum">
-          {date} {clock(s.start)}–{clock(s.end)} · {teacherLabel(s.teacher)}
+          <span className="session-time">{timeRange}</span> · {teacherLabel(s.teacher)}
         </div>
       </header>
       <div className="cap tnum">
@@ -409,7 +410,7 @@ export function SessionRoster({
               {s.title}
             </h1>
             <p className="tnum">
-              {date} {clock(s.start)}–{clock(s.end)} ·{" "}
+              {date} <span className="session-time">{timeRange}</span> ·{" "}
               {teacherLabel(s.teacher)}
             </p>
             <div className="meter tnum">
@@ -448,7 +449,7 @@ export function SessionRoster({
           <i className={"dot " + classTone(s.program)} />
           <div className="mid">
             <b>
-              {s.title} · {date} {clock(s.start)}–{clock(s.end)}
+              {s.title} <span className="session-time">{timeRange}</span>
             </b>
             <small className="tnum">
               {teacherLabel(s.teacher)} · <b>{shown}</b>/{s.capacity} ·{" "}
@@ -552,7 +553,7 @@ export function SessionRoster({
           <DialogHeader>
             <DialogTitle>{member?.name}</DialogTitle>
             <DialogDescription className="tnum">
-              {date} {clock(s.start)}–{clock(s.end)} ·{" "}
+              {date} {timeRange} ·{" "}
               {member && kind(member)}
             </DialogDescription>
           </DialogHeader>

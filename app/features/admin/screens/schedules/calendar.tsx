@@ -150,7 +150,7 @@ function SessionChoices({
         <i className={"dot " + classTone(first.program)} />
         <div className="mid">
           <b>
-            {first.title} · {mdw(first.date)} {clock(first.start)} 시작
+            {first.title} <span className="session-time">{clock(first.start)} 시작</span>
           </b>
           <small>
             회차 {slots.length}개 · {teacherLabel(first.teacher)} · {booked}/
@@ -167,7 +167,7 @@ function SessionChoices({
           onClick={() => choose(s)}
         >
           <span>
-            <b>
+            <b className="session-time">
               {clock(s.start)}–{clock(s.end)}
             </b>
             <small>
