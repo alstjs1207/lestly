@@ -1,7 +1,7 @@
 import type { Route } from "./+types/calendar";
 
 import { ChevronLeft, ChevronRight, Info, Plus, Repeat } from "lucide-react";
-import { useEffect, useState } from "react";
+import { type ReactNode, useEffect, useLayoutEffect, useRef, useState } from "react";
 import { Link, data, useFetcher, useSearchParams } from "react-router";
 
 import { reserveMobileDockSpace } from "~/features/admin/components/mobile-dock-space";
@@ -132,6 +132,78 @@ function objectParticle(name: string) {
   const code = name.charCodeAt(name.length - 1) - 0xac00;
   return code >= 0 && code <= 11171 && code % 28 ? "을" : "를";
 }
+function ScheduleBoard({ week, onStep, children }: {
+  week?: string;
+  onStep: (direction: -1 | 1) => void;
+  children: ReactNode;
+}) {
+  const board = useRef<HTMLDivElement>(null);
+  const start = useRef<{ x: number; y: number } | null>(null);
+  const suppressTap = useRef(false);
+  const previousWeek = useRef(week);
+  useLayoutEffect(() => {
+    const previous = previousWeek.current;
+    previousWeek.current = week;
+    if (!previous || !week || previous === week ||
+        !window.matchMedia("(max-width: 767px) and (prefers-reduced-motion: no-preference)").matches) return;
+    const animation = board.current?.firstElementChild?.animate(
+      [{ transform: `translateX(${week > previous ? 48 : -48}px)` }, { transform: "translateX(0)" }],
+      { duration: 180, easing: "ease-out" },
+    );
+    return () => animation?.cancel();
+  }, [week]);
+
+  function resetDrag() {
+    start.current = null;
+    board.current?.style.removeProperty("--week-drag");
+  }
+
+  return (
+    <div
+      ref={board}
+      className={week ? "six-board swipe-week" : "six-board"}
+      onPointerDownCapture={() => { suppressTap.current = false; }}
+      onTouchStart={e => {
+        resetDrag();
+        suppressTap.current = false;
+        if (!week || e.touches.length !== 1 || !window.matchMedia("(max-width: 767px)").matches) return;
+        const { clientX: x, clientY: y } = e.touches[0];
+        start.current = { x, y };
+      }}
+      onTouchMove={e => {
+        if (!start.current) return;
+        const dx = e.touches[0].clientX - start.current.x;
+        const dy = e.touches[0].clientY - start.current.y;
+        if (Math.abs(dy) > 10 && Math.abs(dy) >= Math.abs(dx)) {
+          resetDrag();
+        } else if (Math.abs(dx) > 10 && Math.abs(dx) > Math.abs(dy) * 1.5) {
+          board.current?.style.setProperty("--week-drag", Math.max(-48, Math.min(48, dx / 3)) + "px");
+        }
+      }}
+      onTouchCancel={resetDrag}
+      onTouchEnd={e => {
+        if (!start.current) return;
+        const dx = e.changedTouches[0].clientX - start.current.x;
+        const dy = e.changedTouches[0].clientY - start.current.y;
+        resetDrag();
+        if (Math.abs(dx) >= 48 && Math.abs(dx) > Math.abs(dy) * 1.5) {
+          suppressTap.current = true;
+          onStep(dx < 0 ? 1 : -1);
+        }
+      }}
+      onClickCapture={e => {
+        if (suppressTap.current && e.detail) {
+          suppressTap.current = false;
+          e.preventDefault();
+          e.stopPropagation();
+        }
+      }}
+    >
+      {children}
+    </div>
+  );
+}
+
 function SessionChoices({
   slots,
   choose,
@@ -313,6 +385,7 @@ export default function Calendar({ loaderData: d }: Route.ComponentProps) {
   );
   const from = (n: number) =>
     d.monthly ? monthStart(d.day, n) : addDays(d.day, n * 7);
+  const stepPeriod = (direction: -1 | 1) => go({ date: from(direction), session: null });
   const fields = (s: AdminSession) => (
     <>
       <input type="hidden" name="program_id" value={s.program} />
@@ -450,7 +523,7 @@ export default function Calendar({ loaderData: d }: Route.ComponentProps) {
           type="button"
           className="ab"
           aria-label="이전 기간"
-          onClick={() => go({ date: from(-1), session: null })}
+          onClick={() => stepPeriod(-1)}
         >
           <ChevronLeft className="ic" />
         </button>
@@ -459,7 +532,7 @@ export default function Calendar({ loaderData: d }: Route.ComponentProps) {
           type="button"
           className="ab"
           aria-label="다음 기간"
-          onClick={() => go({ date: from(1), session: null })}
+          onClick={() => stepPeriod(1)}
         >
           <ChevronRight className="ic" />
         </button>
@@ -485,7 +558,7 @@ export default function Calendar({ loaderData: d }: Route.ComponentProps) {
           type="button"
           className="btn sm"
           aria-label="이전 기간"
-          onClick={() => go({ date: from(-1), session: null })}
+          onClick={() => stepPeriod(-1)}
         >
           <ChevronLeft className="ic sm" />
         </button>
@@ -494,7 +567,7 @@ export default function Calendar({ loaderData: d }: Route.ComponentProps) {
           type="button"
           className="btn sm"
           aria-label="다음 기간"
-          onClick={() => go({ date: from(1), session: null })}
+          onClick={() => stepPeriod(1)}
         >
           <ChevronRight className="ic sm" />
         </button>
@@ -525,7 +598,7 @@ export default function Calendar({ loaderData: d }: Route.ComponentProps) {
         </span>
       </div>
       <div className="sc-wrap">
-        <div className="six-board">
+        <ScheduleBoard week={d.monthly ? undefined : d.first} onStep={stepPeriod}>
           {d.monthly ? (
             <MonthBoard
               dates={dates}
@@ -562,7 +635,7 @@ export default function Calendar({ loaderData: d }: Route.ComponentProps) {
               moved={moved}
             />
           )}
-        </div>
+        </ScheduleBoard>
         <aside
           className={
             "schedule-panel" +

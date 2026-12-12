@@ -41,11 +41,17 @@ const sessions = [11, 13].map(hour => ({
   members: [{ id: hour, studentId: String(hour), name: "회원 " + hour, status: "PENDING" }],
 }));
 function calendarFixture(request) {
-  const key = new URL(request.url).searchParams.get("session");
+  const params = new URL(request.url).searchParams;
+  const key = params.get("session");
+  const day = params.get("date") ?? date;
+  const selectedDay = new Date(day + "T00:00:00Z");
+  const weekStart = selectedDay.getTime() - ((selectedDay.getUTCDay() + 6) % 7) * 86400000;
+  const first = new Date(weekStart).toISOString().slice(0, 10);
+  const last = new Date(weekStart + 6 * 86400000).toISOString().slice(0, 10);
   return {
-    sessions, selected: sessions.find(s => [s.program, s.start, s.end].join("|") === key),
-    day: date, first: "2026-12-07", last: "2026-12-13", today: date, now: date + "T00:00:00.000Z",
-    programs: [{ id: 1, title: classTitle, active: true }], daysOff: [], monthly: false,
+    sessions: sessions.filter(s => s.date >= first && s.date <= last), selected: sessions.find(s => [s.program, s.start, s.end].join("|") === key),
+    day, first, last, today: date, now: date + "T00:00:00.000Z",
+    programs: [{ id: 1, title: classTitle, active: true }], daysOff: [], monthly: params.get("view") === "month",
     candidates: [], series: {},
   };
 }
@@ -174,6 +180,43 @@ try {
   await trigger.click();
   await sheet.getByRole("button", { name: "이 회차 삭제" }).click();
   assert.equal(await pickerPage.locator('input[name="weekly_starts"]').inputValue(), "[]");
+  if (browser.browserType().name() === "chromium") {
+    const cdp = await pickerPage.context().newCDPSession(pickerPage);
+    const board = pickerPage.locator(".six-board");
+    async function swipe(dx, dy) {
+      await board.scrollIntoViewIfNeeded();
+      const box = await board.boundingBox();
+      const x = Math.round(box.x + box.width / 2);
+      const y = Math.round(box.y + Math.min(20, box.height / 2));
+      const dispatch = (type, touchPoints) => cdp.send("Input.dispatchTouchEvent", { type, touchPoints });
+      await dispatch("touchStart", [{ x, y }]);
+      for (let step = 1; step <= 4; step++) {
+        await dispatch("touchMove", [{ x: x + dx * step / 4, y: y + dy * step / 4 }]);
+      }
+      await dispatch("touchEnd", []);
+    }
+    await pickerPage.goto(origin + "/admin/schedules?date=" + date + "&class=1");
+    // A hydrated session cell opens a group with a regular tap.
+    await pickerPage.locator(".tc.multi").tap();
+    await pickerPage.getByRole("region", { name: "회차 목록" }).waitFor();
+    const selectedUrl = pickerPage.url();
+    await swipe(3, 72);
+    await swipe(-18, 1);
+    assert.equal(pickerPage.url(), selectedUrl);
+    await swipe(-108, 4);
+    await pickerPage.waitForURL(url => url.searchParams.get("date") === "2026-12-19");
+    assert.equal(new URL(pickerPage.url()).searchParams.get("class"), "1");
+    assert.equal(new URL(pickerPage.url()).searchParams.has("group"), false);
+    assert.equal(await pickerPage.evaluate(() => document.documentElement.scrollWidth), 390);
+    await pickerPage.emulateMedia({ reducedMotion: "reduce" });
+    await swipe(108, 4);
+    await pickerPage.waitForURL(url => url.searchParams.get("date") === date);
+    assert.equal(await board.evaluate(el => el.getAnimations({ subtree: true })
+      .some(animation => animation.effect?.target === el.firstElementChild)), false);
+    await pickerPage.getByRole("button", { name: "이전 기간" }).tap();
+    await pickerPage.waitForURL(url => url.searchParams.get("date") === "2026-12-05");
+    await cdp.detach();
+  }
   for (const width of [320, 390, 1280]) {
     await pickerPage.setViewportSize({ width, height: 844 });
     await pickerPage.goto(origin + "/admin/schedules?date=" + date);

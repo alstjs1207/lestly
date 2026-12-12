@@ -2244,3 +2244,15 @@ html.dark .concept-admin .dpill.on :is(.w, .s, .n) {
   display: inline-block;
   white-space: nowrap;
 }
+
+@media (max-width: 767px) {
+  .concept-admin .six-calendar .swipe-week {
+    overflow-x: clip;
+    touch-action: pan-y pinch-zoom;
+  }
+}
+@media (max-width: 767px) and (prefers-reduced-motion: no-preference) {
+  .concept-admin .swipe-week > .six-week {
+    transform: translateX(var(--week-drag, 0px));
+  }
+}
