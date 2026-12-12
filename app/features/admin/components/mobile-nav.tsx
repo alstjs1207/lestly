@@ -8,8 +8,7 @@ import { Link } from "react-router";
  * a 30×30 bordered back button (`.ab`), a 16px/700 title and an optional
  * right slot (12.5px/600 muted). Hidden at ≥768px.
  *
- * While it is rendered, the mobile tab bar is hidden (`hideTabBar`, default
- * true), matching the canvas where pushed pages have no tab bar.
+ * Standalone pages can hide the tab bar. Management sections keep it visible.
  */
 export function MobileNav({
   title,

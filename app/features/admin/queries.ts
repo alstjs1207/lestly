@@ -9,6 +9,7 @@ import type { Database } from "database.types";
 
 import {
   buildStudentSearchFilter,
+  fetchAllRows,
   normalizePagination,
 } from "../../core/lib/query-utils.ts";
 import { getStudentTypes } from "../organizations/student-types.server.ts";
@@ -159,35 +160,29 @@ export async function getActiveStudents(
   client: SupabaseClient<Database>,
   { organizationId }: { organizationId: string },
 ) {
-  const { data, error } = await client
-    .from("organization_members")
-    .select(
-      `
-      profile_id,
-      profiles!inner (
-        profile_id,
-        name,
-        color,
-        phone
+  const members = await fetchAllRows((from, to) =>
+    client
+      .from("organization_members")
+      .select(
+        "profile_id,student_phone,profiles!inner(name,color,phone,class_start_date,class_end_date),category:organization_student_types!organization_members_student_type_fk(label)",
       )
-    `,
-    )
-    .eq("organization_id", organizationId)
-    .eq("role", "STUDENT")
-    .eq("state", "NORMAL")
-    .order("profiles(name)", { ascending: true });
-
-  if (error) {
-    throw error;
-  }
-
-  // Transform to flat structure
-  return data?.map((m) => ({
-    profile_id: m.profile_id,
-    name: m.profiles.name,
-    color: m.profiles.color,
-    phone: m.profiles.phone,
-  }));
+      .eq("organization_id", organizationId)
+      .eq("role", "STUDENT")
+      .eq("state", "NORMAL")
+      .order("profile_id")
+      .range(from, to),
+  );
+  return members
+    .map((m) => ({
+      profile_id: m.profile_id,
+      name: m.profiles.name,
+      color: m.profiles.color,
+      phone: m.student_phone ?? m.profiles.phone,
+      class_start_date: m.profiles.class_start_date,
+      class_end_date: m.profiles.class_end_date,
+      type: m.category?.label ?? "수강생",
+    }))
+    .sort((a, b) => a.name.localeCompare(b.name, "ko"));
 }
 
 /**

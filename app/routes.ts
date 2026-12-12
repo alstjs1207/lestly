@@ -240,6 +240,7 @@ export default [
       route("/:studentId/invite", "features/admin/api/students/invite.tsx"),
     ]),
     ...prefix("/schedules", [
+      route("/registration-day", "features/admin/api/schedules/registration-day.ts"),
       route("/create", "features/admin/api/schedules/create.tsx"),
       route("/:scheduleId/update", "features/admin/api/schedules/update.tsx"),
       route("/:scheduleId/delete", "features/admin/api/schedules/delete.tsx"),

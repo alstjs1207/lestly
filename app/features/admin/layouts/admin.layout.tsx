@@ -1,17 +1,18 @@
 import "./concept-six.css";
+import "./six-attendance.css";
+import "./six-classes.css";
 import "./six-home.css";
 import "./six-schedules.css";
-import "./six-attendance.css";
-import "./six-students.css";
-import "./six-classes.css";
 import "./six-settings.css";
+import "./six-students.css";
 
 import type { ShouldRevalidateFunctionArgs } from "react-router";
 
 import type { Route } from "./+types/admin.layout";
 
-import { Outlet, redirect } from "react-router";
+import { Outlet, useLocation, useNavigation } from "react-router";
 
+import { useIsMobile } from "~/core/hooks/use-mobile";
 import { getAuthenticatedProfile } from "~/core/lib/authenticated-profile.server";
 import adminClient from "~/core/lib/supa-admin-client.server";
 import makeServerClient from "~/core/lib/supa-client.server";
@@ -20,6 +21,10 @@ import { getOrganization } from "~/features/organizations/queries";
 import { toKSTDateString } from "~/features/schedules/utils/kst";
 
 import { AdminNavigation } from "../components/admin-navigation";
+import {
+  MobileScreenLoading,
+  loadingScreen,
+} from "../components/mobile-screen-loading";
 import { requireAdminRole } from "../guards.server";
 
 export async function loader({ request }: Route.LoaderArgs) {
@@ -97,8 +102,19 @@ export function shouldRevalidate({
 }
 
 export default function AdminLayout({ loaderData }: Route.ComponentProps) {
+  const { pathname } = useLocation();
+  const navigation = useNavigation();
+  const mobile = useIsMobile();
+  const target = navigation.location?.pathname;
+  const screen =
+    mobile && navigation.state === "loading" && target && target !== pathname
+      ? loadingScreen(target)
+      : null;
+  const showMenu =
+    screen ||
+    /^\/admin\/(students|programs|instructors|settings)(\/|$)/.test(pathname);
   return (
-    <div className="concept-admin">
+    <div className="concept-admin" data-keep-menu={showMenu ? "" : undefined}>
       <AdminNavigation
         organizationId={loaderData.organizationId}
         org={loaderData.organizationName}
@@ -107,7 +123,12 @@ export default function AdminLayout({ loaderData }: Route.ComponentProps) {
         pending={loaderData.pending}
         counts={loaderData.menuCounts}
       />
-      <main className="six-main">
+      {screen && (
+        <main className="six-main">
+          <MobileScreenLoading screen={screen} />
+        </main>
+      )}
+      <main className="six-main" hidden={!!screen}>
         <Outlet context={{ organization: loaderData.organizationName }} />
       </main>
     </div>

@@ -523,7 +523,7 @@ function LoadHomeWeek({
   useEffect(() => {
     if (result?.first === week) onLoaded(week, result);
   }, [result, week, onLoaded]);
-  return <div role="status">주간 일정을 불러오는 중…</div>;
+  return <span className="sr-only" role="status">주간 일정을 불러오는 중…</span>;
 }
 
 function HomeWeek({ data: d }: { data: DashboardData }) {
@@ -533,6 +533,14 @@ function HomeWeek({ data: d }: { data: DashboardData }) {
   const board = coversHomeWeek(d.ranges, week)
     ? d.board
     : (week === d.week && d.selected) || visited.get(week);
+  const [previous, setPrevious] = useState({
+    week: d.week,
+    board: d.selected || d.board,
+  });
+  useEffect(() => {
+    if (board) setPrevious({ week, board });
+  }, [week, board]);
+  const displayed = board ? { week, board } : previous;
   const remember = useCallback(
     (week: string, { sessions, programs, daysOff }: HomeBoard) => {
       setVisited((previous) =>
@@ -554,7 +562,7 @@ function HomeWeek({ data: d }: { data: DashboardData }) {
           >
             <ChevronLeft className="ic sm" />
           </Link>
-          <span className="tnum">{weekRange(week)}</span>
+          <span className="tnum">{weekRange(displayed.week)}</span>
           <Link
             preventScrollReset
             className="ab"
@@ -565,17 +573,16 @@ function HomeWeek({ data: d }: { data: DashboardData }) {
           </Link>
         </span>
       </div>
-      {board ? (
-        <WeekBoard
-          compact
-          programs={board.programs}
-          sessions={board.sessions}
-          first={week}
-          today={d.today}
-          now={d.now}
-          daysOff={board.daysOff}
-        />
-      ) : (
+      <WeekBoard
+        compact
+        programs={displayed.board.programs}
+        sessions={displayed.board.sessions}
+        first={displayed.week}
+        today={d.today}
+        now={d.now}
+        daysOff={displayed.board.daysOff}
+      />
+      {!board && (
         <LoadHomeWeek key={week} week={week} onLoaded={remember} />
       )}
     </>

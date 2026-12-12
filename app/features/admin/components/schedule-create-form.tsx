@@ -1,4 +1,4 @@
-import { CalendarDays, Clock, Plus, Search } from "lucide-react";
+import { CalendarDays, Clock, Search } from "lucide-react";
 import {
   type CSSProperties,
   useEffect,
@@ -31,15 +31,21 @@ import {
   resolveProgramBookingPolicy,
 } from "../../programs/booking-policy";
 import {
+  type RegistrationBooking,
+  registrationSlot,
+} from "../utils/registration-roster";
+import {
   addDays,
   classTone,
-  clock,
   monday,
   teacherLabel,
 } from "../utils/session-board";
 import { md, mdw, weekdayOf } from "./schedule-move-format";
 
 interface Student {
+  class_start_date: string | null;
+  class_end_date: string | null;
+  type: string;
   profile_id: string;
   name: string;
   color: string | null;
@@ -51,18 +57,9 @@ interface Program extends ProgramBookingFields {
   subtitle: string | null;
   instructor?: { name: string } | null;
 }
-type SeatRow = {
-  program_id: number;
-  start_time: string;
-  end_time: string;
-  booked: number;
-  capacity: number;
-  remaining: number;
-};
-
 /**
  * 일정 등록 (canvas m-sch-new · 공1): class cards → date pills → time tiles
- * (several allowed, or a time outside the class times) → students → repeat.
+ * (several allowed, or a time outside the class times) → repeat → student roster.
  * Posts the same fields as before to /api/admin/schedules/create.
  */
 export function ScheduleCreateForm({
@@ -93,9 +90,13 @@ export function ScheduleCreateForm({
     String(programs[0]?.program_id ?? ""),
   );
   const program = programs.find((p) => String(p.program_id) === programId);
-  const policy = program
-    ? resolveProgramBookingPolicy(organizationPolicy, program)
-    : organizationPolicy;
+  const policy = useMemo(
+    () =>
+      program
+        ? resolveProgramBookingPolicy(organizationPolicy, program)
+        : organizationPolicy,
+    [program, organizationPolicy],
+  );
   const [date, setDate] = useState(defaultDate);
   const [times, setTimes] = useState<string[]>([]);
   const [manual, setManual] = useState(false);
@@ -106,18 +107,17 @@ export function ScheduleCreateForm({
   useEffect(() => {
     setDuration(String(policy.defaultDurationMinutes));
   }, [programId]);
-  const [picked, setPicked] = useState<string[]>(
+  const [requestedIds, setPicked] = useState<string[]>(
     defaultStudentId ? [defaultStudentId] : [],
   );
-  const [picking, setPicking] = useState(false);
   const [query, setQuery] = useState("");
   const [repeat, setRepeat] = useState(false);
   const { load, data: seats } = useFetcher<{
     date: string;
-    rows: SeatRow[];
+    bookings: RegistrationBooking[];
   }>();
   useEffect(() => {
-    if (date) load("/admin/schedules/sessions?date=" + date);
+    if (date) load("/api/admin/schedules/registration-day?date=" + date);
   }, [load, date]);
   // Bring the picked date into the horizontal pill row only when the date
   // changes. Scrolling the row itself (not scrollIntoView) keeps the page's
@@ -136,21 +136,60 @@ export function ScheduleCreateForm({
       row.scrollLeft += left + pill.offsetWidth - shown;
   }, [date]);
 
-  const slots = date ? bookingStartTimes(policy, date) : [];
+  const slots = useMemo(
+    () => (date ? bookingStartTimes(policy, date) : []),
+    [policy, date],
+  );
   const durations = bookingDurationOptions(policy);
   const end = (start: string) =>
     minuteClock((clockMinutes(start) + Number(duration)) % 1440);
-  const seat = (start: string) =>
-    seats?.date === date
-      ? seats.rows.find(
-          (r) =>
-            r.program_id === Number(programId) &&
-            clock(r.start_time) === start &&
-            Date.parse(r.end_time) - Date.parse(r.start_time) ===
-              Number(duration) * 60000,
-        )
-      : undefined;
-  const capacity = program?.max_capacity;
+  const capacity = program?.max_capacity ?? 0;
+  const chosen = manual ? (manualTime ? [manualTime] : []) : times;
+  const validDuration =
+    Number.isInteger(Number(duration)) &&
+    Number(duration) >= 1 &&
+    Number(duration) <= 1440;
+  const bookings = seats?.date === date ? seats.bookings : undefined;
+  const slotByTime = useMemo(() => {
+    const result = new Map<string, ReturnType<typeof registrationSlot>>();
+    if (!bookings || !validDuration) return result;
+    for (const time of new Set(manualTime ? [...slots, manualTime] : slots)) {
+      result.set(
+        time,
+        registrationSlot(
+          bookings,
+          Number(programId),
+          capacity,
+          date,
+          time,
+          Number(duration),
+        ),
+      );
+    }
+    return result;
+  }, [
+    bookings,
+    programId,
+    capacity,
+    date,
+    duration,
+    validDuration,
+    slots,
+    manualTime,
+  ]);
+  const selectedSlots = chosen.flatMap((time) => slotByTime.get(time) ?? []);
+  const loaded = chosen.length > 0 && selectedSlots.length === chosen.length;
+  const overlapping = selectedSlots.some(
+    (slot, i) => i > 0 && slot.startTime < selectedSlots[i - 1].endTime,
+  );
+  const available =
+    loaded && !overlapping
+      ? Math.min(...selectedSlots.map((s) => s.remaining))
+      : 0;
+  const members = new Map(
+    selectedSlots.flatMap((s) => s.members.map((m) => [m.id, m] as const)),
+  );
+  const conflicts = new Set(selectedSlots.flatMap((s) => [...s.conflicts]));
   const pills = useMemo(() => {
     const first = monday(defaultDate);
     const span = Array.from({ length: 35 }, (_, i) => addDays(first, i));
@@ -158,17 +197,34 @@ export function ScheduleCreateForm({
   }, [defaultDate, date]);
   const q = query.trim(),
     digits = q.replace(/\D/g, "");
-  const visible = students.filter(
+  const matches = (name: string, phone?: string | null) =>
+    name.includes(q) ||
+    (!!digits && !!phone?.replace(/\D/g, "").includes(digits));
+  const enrolled = students.filter(
     (s) =>
-      s.name.includes(q) ||
-      (!!digits && !!s.phone?.replace(/\D/g, "").includes(digits)),
+      s.class_start_date &&
+      s.class_end_date &&
+      s.class_start_date <= date &&
+      date <= s.class_end_date &&
+      !members.has(s.profile_id),
   );
-  const pickedStudents = students.filter((s) => picked.includes(s.profile_id));
+  const eligible = new Set(
+    enrolled
+      .filter((s) => !conflicts.has(s.profile_id))
+      .map((s) => s.profile_id),
+  );
+  const picked = requestedIds
+    .filter((id) => eligible.has(id))
+    .slice(0, available);
+  useEffect(() => {
+    if (loaded && picked.length !== requestedIds.length) setPicked(picked);
+  }, [loaded, picked, requestedIds]);
+  const visible = enrolled.filter((s) => matches(s.name, s.phone));
+  const phones = new Map(students.map((s) => [s.profile_id, s.phone]));
   const toggle = (id: string) =>
-    setPicked((list) =>
-      list.includes(id) ? list.filter((v) => v !== id) : [...list, id],
+    setPicked(
+      picked.includes(id) ? picked.filter((v) => v !== id) : [...picked, id],
     );
-  const chosen = manual ? (manualTime ? [manualTime] : []) : times;
   const teacher = program?.instructor?.name ?? "";
   const weekday = date ? weekdayOf(date) : "";
   const ready =
@@ -366,11 +422,10 @@ export function ScheduleCreateForm({
           ) : (
             <div className="tiles tnum">
               {slots.map((t) => {
-                const s = seat(t);
+                const s = slotByTime.get(t);
                 const on = times.includes(t);
                 const full = s?.remaining === 0;
-                const booked = s?.booked ?? 0;
-                const cap = s?.capacity ?? capacity ?? 0;
+                const booked = s?.members.length ?? 0;
                 return (
                   <label
                     key={t}
@@ -384,7 +439,7 @@ export function ScheduleCreateForm({
                     <input
                       type="checkbox"
                       className="sr-only"
-                      disabled={full}
+                      disabled={full && !on}
                       checked={on}
                       onChange={(e) =>
                         setTimes(
@@ -403,15 +458,18 @@ export function ScheduleCreateForm({
                         style={
                           {
                             "--p":
-                              Math.min(100, (100 * booked) / Math.max(1, cap)) +
-                              "%",
+                              Math.min(
+                                100,
+                                (100 * booked) / Math.max(1, capacity),
+                              ) + "%",
                           } as CSSProperties
                         }
                       />
                     </span>
                     <span className="lbl">
-                      {booked}/{cap} ·{" "}
-                      {full ? "마감" : (s?.remaining ?? cap) + "자리"}
+                      {s
+                        ? `${booked}/${capacity} · ${full ? "마감" : s.remaining + "자리"}`
+                        : "남은 자리 확인 중"}
                     </span>
                   </label>
                 );
@@ -461,65 +519,6 @@ export function ScheduleCreateForm({
           )}
         </div>
 
-        <div>
-          <div className="step-lbl">수강생</div>
-          <div className="picked">
-            {pickedStudents.map((s) => (
-              <button
-                type="button"
-                key={s.profile_id}
-                className="pk new"
-                aria-label={s.name + " 선택 해제"}
-                onClick={() => toggle(s.profile_id)}
-              >
-                {s.name}
-                <span className="x" aria-hidden="true">
-                  ×
-                </span>
-              </button>
-            ))}
-            <button
-              type="button"
-              className="pk add"
-              aria-expanded={picking}
-              onClick={() => setPicking(!picking)}
-            >
-              <Plus className="ic sm" aria-hidden="true" />
-              추가
-            </button>
-          </div>
-          {picking && (
-            <div className="sf-picker">
-              <label className="input full">
-                <Search className="ic sm" aria-hidden="true" />
-                <input
-                  type="search"
-                  aria-label="수강생 이름 또는 전화번호"
-                  placeholder="이름 또는 전화번호"
-                  value={query}
-                  onChange={(e) => setQuery(e.target.value)}
-                />
-              </label>
-              <div className="sf-people">
-                {visible.map((s) => (
-                  <button
-                    type="button"
-                    key={s.profile_id}
-                    className="chipf"
-                    aria-pressed={picked.includes(s.profile_id)}
-                    onClick={() => toggle(s.profile_id)}
-                  >
-                    {s.name}
-                  </button>
-                ))}
-                {!visible.length && (
-                  <p className="hint">검색 결과가 없어요</p>
-                )}
-              </div>
-            </div>
-          )}
-        </div>
-
         <div className="row-between registration-repeat">
           <div className="step-lbl">반복</div>
           <span className="seg" role="group" aria-label="반복">
@@ -541,6 +540,83 @@ export function ScheduleCreateForm({
             요일에 등록돼요.
           </p>
         )}
+
+        <section className="sf-roster" aria-labelledby="sf-roster-heading">
+          <h2 className="step-lbl" id="sf-roster-heading">
+            수강생
+            <span className="tnum">
+              {loaded &&
+                !overlapping &&
+                `${capacity - available}/${capacity} · ${available - picked.length}명 더 고를 수 있어요`}
+            </span>
+          </h2>
+          {!loaded || overlapping ? (
+            <p className="hint" role="status">
+              {!chosen.length
+                ? "타임을 먼저 골라 주세요."
+                : !validDuration
+                  ? "수업 길이를 확인해 주세요."
+                  : overlapping
+                    ? "서로 겹치지 않는 타임을 골라 주세요."
+                    : "명단을 불러오는 중"}
+            </p>
+          ) : (
+            <>
+              <label className="input full">
+                <Search className="ic sm" aria-hidden="true" />
+                <input
+                  type="search"
+                  aria-label="수강생 이름 또는 전화번호"
+                  placeholder="이름 또는 전화번호"
+                  value={query}
+                  onChange={(e) => setQuery(e.target.value)}
+                />
+              </label>
+              <h3 className="stu-group">예약됨 {members.size}명</h3>
+              <div className="ngrid">
+                {[...members.values()]
+                  .filter((m) => matches(m.name, phones.get(m.id)))
+                  .map((m) => (
+                    <button key={m.id} type="button" disabled>
+                      {m.name}
+                      <small>
+                        {m.recurring ? "매주 " + weekday : "이번만"}
+                      </small>
+                    </button>
+                  ))}
+              </div>
+              <h3 className="stu-group">수강 중 · 예약 안 됨</h3>
+              <div className="ngrid">
+                {visible.map((s) => {
+                  const on = picked.includes(s.profile_id);
+                  const reason = conflicts.has(s.profile_id)
+                    ? "시간 겹침"
+                    : !on && picked.length >= available
+                      ? "정원 참"
+                      : "";
+                  return (
+                    <button
+                      type="button"
+                      key={s.profile_id}
+                      className={"free" + (on ? " on" : reason ? " dis" : "")}
+                      aria-pressed={on}
+                      disabled={!!reason}
+                      onClick={() => toggle(s.profile_id)}
+                    >
+                      {s.name}
+                      <small>{reason || s.type}</small>
+                    </button>
+                  );
+                })}
+              </div>
+              {!visible.length && (
+                <p className="hint">
+                  {q ? "검색 결과가 없어요" : "예약 안 된 수강생이 없어요"}
+                </p>
+              )}
+            </>
+          )}
+        </section>
 
         <div className="m-dock sf-dock">
           <div className="sum">

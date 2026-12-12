@@ -2182,3 +2182,22 @@ body:has(.concept-admin) .sch-confirm .errm {
     grid-template-columns: 112px repeat(7, minmax(0, 1fr));
   }
 }
+
+.concept-admin .sf-roster {
+  display: grid;
+  gap: 6px;
+}
+.concept-admin .sf-roster .ngrid > button.free {
+  border-style: dashed;
+}
+.concept-admin .sf-roster .ngrid > button:is(.on, .dis) {
+  border-style: solid;
+}
+.concept-admin .sf-roster .stu-group {
+  font-size: 12px;
+  font-weight: 650;
+}
+html.dark .concept-admin .dpill.on,
+html.dark .concept-admin .dpill.on :is(.w, .s, .n) {
+  color: var(--accent-foreground);
+}

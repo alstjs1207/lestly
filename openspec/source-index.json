@@ -514,6 +514,13 @@
       ]
     },
     {
+      "path": "app/features/admin/api/schedules/registration-day.ts",
+      "domains": [
+        "booking",
+        "recurring-schedules"
+      ]
+    },
+    {
       "path": "app/features/admin/api/schedules/update.tsx",
       "domains": [
         "booking",
@@ -695,6 +702,13 @@
       ]
     },
     {
+      "path": "app/features/admin/components/mobile-screen-loading.tsx",
+      "domains": [
+        "platform",
+        "student-management"
+      ]
+    },
+    {
       "path": "app/features/admin/components/month-board.tsx",
       "domains": [
         "platform",
@@ -717,8 +731,8 @@
     {
       "path": "app/features/admin/components/schedule-create-form.tsx",
       "domains": [
-        "platform",
-        "student-management"
+        "booking",
+        "recurring-schedules"
       ]
     },
     {
@@ -1137,6 +1151,13 @@
       "domains": [
         "platform",
         "student-management"
+      ]
+    },
+    {
+      "path": "app/features/admin/utils/registration-roster.ts",
+      "domains": [
+        "booking",
+        "recurring-schedules"
       ]
     },
     {
@@ -3700,6 +3721,12 @@
       "path": "tests/query-performance.test.ts",
       "domains": [
         "platform"
+      ]
+    },
+    {
+      "path": "tests/registration-roster.test.ts",
+      "domains": [
+        "recurring-schedules"
       ]
     },
     {

@@ -115,6 +115,7 @@ export function WeekBoard({
             type="button"
             key={d}
             className={className}
+            aria-current={d === today ? "date" : undefined}
             aria-label={d + " " + single.title + " 명단"}
             disabled={canSelect && !canSelect(single)}
             onClick={() => onSelect(single)}
@@ -122,7 +123,7 @@ export function WeekBoard({
             {label}
           </button>
         ) : (
-          <div key={d} className={className}>
+          <div key={d} className={className} aria-current={d === today ? "date" : undefined}>
             {label}
           </div>
         );

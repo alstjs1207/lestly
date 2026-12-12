@@ -684,6 +684,10 @@
           "id": "SER-005",
           "sources": [
             "app/features/admin/utils/home-week.ts",
+            "app/features/admin/components/mobile-screen-loading.tsx",
+            "app/features/admin/api/schedules/registration-day.ts",
+            "app/features/admin/utils/registration-roster.ts",
+            "app/features/admin/components/schedule-create-form.tsx",
             "app/features/admin/components/schedule-move-editor.tsx",
             "app/features/admin/utils/session-board.server.ts",
             "app/features/admin/screens/dashboard.tsx",
@@ -696,6 +700,7 @@
             "app/features/admin/screens/schedules/sessions.tsx"
           ],
           "tests": [
+            "tests/registration-roster.test.ts",
             "tests/admin-session-board.test.ts",
             "tests/booking-policy-ssr.mjs",
             "sql/checks/class-session-foundation.mjs"
