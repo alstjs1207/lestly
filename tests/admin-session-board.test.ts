@@ -125,10 +125,9 @@ test("weekly timetable rows retain real intervals and never fabricate sessions",
   const rows = weekRows([longer, regular, other, archived, outside], [day], programs)
     .map(([, row]) => row);
   assert.deepEqual(rows.map((row) => [row.program, row.label, row.cells.get(day)]), [
-    [1, "10:00", regular],
-    [1, "10:00", longer],
-    [2, "10:00", other],
-    [3, "11:00", archived],
+    [1, "10:00", [longer, regular]],
+    [2, "10:00", [other]],
+    [3, "11:00", [archived]],
     [4, "", undefined],
   ]);
 });

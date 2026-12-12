@@ -234,7 +234,7 @@ export function ScheduleCreateForm({
     (picked.length ? picked.length + "명" : "수강생 미선택") +
     " · " +
     (date ? mdw(date) : "날짜 미선택") +
-    (chosen.length ? " " + chosen.join(", ") : "");
+    (chosen.length ? " " + chosen.map(t => validDuration ? t + "–" + end(t) : t).join(", ") : "");
 
   return (
     <>

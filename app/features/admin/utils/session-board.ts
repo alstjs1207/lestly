@@ -22,12 +22,12 @@ export type AdminSession = {
   regular: boolean;
   members: BoardMember[];
 };
-export const clock = (value: string) =>
-  new Intl.DateTimeFormat("en-GB", {
-    timeZone: "Asia/Seoul",
-    hour: "2-digit",
-    minute: "2-digit",
-  }).format(new Date(value));
+const clockFormatter = new Intl.DateTimeFormat("en-GB", {
+  timeZone: "Asia/Seoul",
+  hour: "2-digit",
+  minute: "2-digit",
+});
+export const clock = (value: string) => clockFormatter.format(new Date(value));
 export function addDays(day: string, n: number) {
   const date = new Date(day + "T12:00:00Z");
   date.setUTCDate(date.getUTCDate() + n);
@@ -49,6 +49,16 @@ export function validDay(value: string | null, fallback: string) {
 }
 export const sessionKey = (s: AdminSession) =>
   [s.program, s.start, s.end].join("|");
+export const sessionGroupKey = (s: AdminSession) => [s.program, s.date, clock(s.start)].join("|");
+
+export function groupOccupancy(sessions: AdminSession[]) {
+  return {
+    capacity: sessions[0].capacity,
+    booked: sessions.reduce((n, s) => n + s.booked, 0),
+    remaining: Math.min(...sessions.map(s => s.remaining)),
+  };
+}
+
 export const sessionHref = (s: AdminSession, view = "week") =>
   "/admin/schedules?" +
   new URLSearchParams({ date: s.date, view, session: sessionKey(s) });
@@ -70,8 +80,7 @@ type WeekRow = {
   program: number;
   title: string;
   label: string;
-  duration: number;
-  cells: Map<string, AdminSession>;
+  cells: Map<string, AdminSession[]>;
 };
 
 /** Keep timetable labels separate from the sessions that can open a roster. */
@@ -88,11 +97,11 @@ export function weekRows(
   const weekdays = new Map(dates.map(date => [
     date, new Date(date + "T12:00:00Z").getUTCDay(),
   ]));
-  function row(program: number, title: string, start: string, duration: number) {
-    const key = [program, start, duration].join("|");
+  function row(program: number, title: string, start: string) {
+    const key = [program, start].join("|");
     let result = rows.get(key);
     if (!result) {
-      result = { program, title, label: start, duration, cells: new Map() };
+      result = { program, title, label: start, cells: new Map() };
       rows.set(key, result);
     }
     return result;
@@ -107,23 +116,24 @@ export function weekRows(
       startsByProgram.set(s.program, starts);
     }
     starts.add(weekday + "@" + start);
-    const duration = (Date.parse(s.end) - Date.parse(s.start)) / 60000;
-    row(s.program, s.title, start, duration).cells.set(s.date, s);
+    const { cells } = row(s.program, s.title, start);
+    const cell = cells.get(s.date);
+    if (cell) cell.push(s);
+    else cells.set(s.date, [s]);
   }
   for (const p of programs) {
     if (!p.active) continue;
     for (const entry of p.weeklyStarts ?? []) {
-      row(p.id, p.title, entry.slice(2), p.durationMinutes);
+      row(p.id, p.title, entry.slice(2));
     }
     // A class using common booking hours has no fixed session time.
-    if (!startsByProgram.get(p.id)?.size) row(p.id, p.title, "", 0);
+    if (!startsByProgram.get(p.id)?.size) row(p.id, p.title, "");
   }
   return [...rows.entries()].sort(([, a], [, b]) =>
     (startsByProgram.get(b.program)?.size ?? 0) - (startsByProgram.get(a.program)?.size ?? 0) ||
     a.title.localeCompare(b.title, "ko") ||
     a.program - b.program ||
-    a.label.localeCompare(b.label) ||
-    a.duration - b.duration,
+    a.label.localeCompare(b.label),
   );
 }
 

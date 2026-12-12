@@ -198,7 +198,7 @@ export function SessionRoster({
       </header>
       <div className="cap tnum">
         <div className="top">
-          <b>{s.booked + pendingCount}</b>
+          <b>{s.capacity - remainingSeats}</b>
           <small>/{s.capacity}명</small>
           {pendingCount > 0 && <span className="delta">+{pendingCount}</span>}
           <span className="left">{seatsLeft(remainingSeats)}</span>
@@ -390,7 +390,7 @@ export function SessionRoster({
       <small>{m.recurring ? "매주 " + weekday : "이번만"}</small>
     </button>
   );
-  const shown = full ? s.booked + pendingCount : s.booked;
+  const shown = s.capacity - s.remaining;
   const mob = (
     <div className="sch-m m-roster">
       {full ? (
@@ -424,7 +424,7 @@ export function SessionRoster({
                 }
               />
               <span className="cnt">
-                <b>{s.booked + pendingCount}</b>/{s.capacity}
+                <b>{s.capacity - remainingSeats}</b>/{s.capacity}
                 {pendingCount > 0 && (
                   <span className="plus"> +{pendingCount}</span>
                 )}{" "}
@@ -448,7 +448,7 @@ export function SessionRoster({
           <i className={"dot " + classTone(s.program)} />
           <div className="mid">
             <b>
-              {s.title} · {date} {clock(s.start)}
+              {s.title} · {date} {clock(s.start)}–{clock(s.end)}
             </b>
             <small className="tnum">
               {teacherLabel(s.teacher)} · <b>{shown}</b>/{s.capacity} ·{" "}

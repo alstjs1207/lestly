@@ -96,7 +96,6 @@ export function MobileScreenLoading({ screen }: { screen: Screen }) {
               <Block width="150px" height={22} />
               <Block width="190px" />
             </div>
-            <CreateLink to="/admin/schedules/new">일정</CreateLink>
           </div>
           <div className="loading-card loading-hero">
             <Block width="30%" />

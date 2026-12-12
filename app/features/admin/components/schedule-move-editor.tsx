@@ -84,7 +84,7 @@ export function MoveEditor({
     .filter((s) => s.program === program && s.date === date)
     .sort((a, b) => a.start.localeCompare(b.start));
   const title = (id: number) => programs.find((p) => p.id === id)?.title ?? "";
-  const when = (s: AdminSession) => mdw(s.date) + " " + clock(s.start);
+  const when = (s: AdminSession) => mdw(s.date) + " " + clock(s.start) + "–" + clock(s.end);
   const recurring = member.recurring;
   const kind = "매주 " + weekdayOf(source.date) + " 반복";
   const pick = (id: number) => {

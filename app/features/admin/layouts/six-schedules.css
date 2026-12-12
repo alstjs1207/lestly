@@ -2195,3 +2195,43 @@ html.dark .concept-admin .dpill.on,
 html.dark .concept-admin .dpill.on :is(.w, .s, .n) {
   color: var(--accent-foreground);
 }
+
+.concept-admin .six-week .multi { position: relative; }
+.concept-admin .six-week .mx {
+  position: absolute;
+  inset: 2px 2px auto auto;
+  min-width: 13px;
+  padding: 0 3px;
+  border-radius: 7px;
+  background: var(--foreground);
+  color: var(--background);
+  font-family: inherit;
+  font-size: 9px;
+  font-weight: 700;
+  line-height: 13px;
+  font-style: normal;
+  text-align: center;
+}
+.concept-admin .session-choices {
+  display: grid;
+  gap: 8px;
+  padding: 12px;
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  background: var(--card);
+}
+.concept-admin .session-choices button,
+.concept-admin .session-list-back {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px;
+  text-align: left;
+}
+.concept-admin .session-choices button {
+  border: 1px solid var(--border);
+  border-radius: 10px;
+}
+.concept-admin .session-choices button span:first-child { flex: 1; }
+.concept-admin .session-choices small { display: block; color: var(--muted-foreground); }
+.concept-admin .session-choices button:disabled { opacity: .5; }

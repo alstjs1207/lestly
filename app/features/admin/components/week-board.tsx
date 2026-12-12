@@ -6,7 +6,9 @@ import {
   type BoardProgram,
   addDays,
   classTone,
+  groupOccupancy,
   phase,
+  sessionGroupKey,
   sessionHref,
   sessionKey,
   weekRows,
@@ -24,7 +26,7 @@ export function Meter({
   thin = false,
   tone,
 }: {
-  session: AdminSession;
+  session: Pick<AdminSession, "capacity" | "remaining">;
   thin?: boolean;
   tone?: "done" | "dark";
 }) {
@@ -60,6 +62,7 @@ export function WeekBoard({
   compact = false,
   selected,
   onSelect,
+  onGroup,
   canSelect,
   from,
   moved,
@@ -73,6 +76,7 @@ export function WeekBoard({
   compact?: boolean;
   selected?: string;
   onSelect?: (s: AdminSession) => void;
+  onGroup?: (sessions: AdminSession[]) => void;
   canSelect?: (s: AdminSession) => boolean;
   /** Move mode: key of the session being moved (dashed source cell). */
   from?: string;
@@ -82,17 +86,133 @@ export function WeekBoard({
   const dates = Array.from({ length: 7 }, (_, i) => addDays(first, i));
   const sorted = weekRows(sessions, dates, programs);
   const isOff = (i: number) => daysOff.includes((i + 1) % 7);
-  const cellLabel = (s: AdminSession, time: string) =>
-    s.date +
-    " " +
-    s.title +
-    " " +
-    time +
-    " 예약 " +
-    s.booked +
-    "명, 남은 " +
-    s.remaining +
-    "자리";
+  function cell(
+    row: (typeof sorted)[number][1],
+    date: string,
+    index: number,
+    web: boolean,
+  ) {
+    const slots = row.cells.get(date);
+    if (!slots) {
+      const off = isOff(index);
+      return (
+        <div
+          key={date}
+          className={(web ? "" : "tc ") + (off ? "off" : "none")}
+          aria-hidden={(web && !off) || undefined}
+        >
+          {off ? "휴무" : web ? null : "–"}
+        </div>
+      );
+    }
+    const firstSlot = slots[0];
+    const multi = slots.length > 1;
+    const { booked, capacity, remaining } = groupOccupancy(slots);
+    const latest = slots.reduce((a, b) => (a.end > b.end ? a : b));
+    const status = phase(latest, now);
+    const live = status === "진행 중",
+      past = status === "종료";
+    const matches = (key?: string) =>
+      !!key && slots.some((s) => sessionKey(s) === key);
+    const active = matches(selected) || sessionGroupKey(firstSlot) === selected;
+    const blocked = !!canSelect && !slots.some(canSelect);
+    const cls = [
+      web ? "cell" : "tc",
+      multi && "multi",
+      live && "live",
+      past && "past",
+      active && "sel",
+      web && !remaining && "full",
+      !web && remaining === capacity && "empty",
+      matches(from) && "from",
+      from && blocked && !matches(from) && !past && "dis",
+      matches(moved) && "moved",
+    ]
+      .filter(Boolean)
+      .join(" ");
+    const label =
+      date +
+      " " +
+      row.title +
+      " " +
+      row.label +
+      " 예약 " +
+      booked +
+      "명, 남은 " +
+      remaining +
+      "자리" +
+      (multi ? ", 회차 " + slots.length + "개" : "");
+    const body = (
+      <>
+        <span className="n">
+          {booked}
+          {!compact && <small>/{capacity}</small>}
+        </span>
+        {multi && (
+          <i className="mx" aria-hidden="true">
+            {slots.length}
+          </i>
+        )}
+        {!compact && (
+          <span className="lab">
+            {live ? "진행 중" : remaining ? remaining + "자리" : "마감"}
+          </span>
+        )}
+        {booked > 0 &&
+          (web ? (
+            <span className="wbar">
+              <i
+                style={
+                  {
+                    "--p":
+                      Math.min(
+                        100,
+                        (100 * (capacity - remaining)) / Math.max(1, capacity),
+                      ) + "%",
+                  } as CSSProperties
+                }
+              />
+            </span>
+          ) : (
+            <Meter
+              session={{ capacity, remaining }}
+              thin
+              tone={past ? "done" : live ? "dark" : undefined}
+            />
+          ))}
+      </>
+    );
+    if (onSelect && (!multi || onGroup)) {
+      return (
+        <button
+          type="button"
+          key={date}
+          className={cls}
+          aria-label={label}
+          disabled={blocked}
+          aria-pressed={active}
+          onClick={() =>
+            multi && onGroup ? onGroup(slots) : onSelect(firstSlot)
+          }
+        >
+          {body}
+        </button>
+      );
+    }
+    const href = multi
+      ? "/admin/schedules?" +
+        new URLSearchParams({
+          date,
+          view: "week",
+          group: sessionGroupKey(firstSlot),
+        })
+      : sessionHref(firstSlot);
+    return (
+      <Link key={date} to={href} className={cls} aria-label={label}>
+        {body}
+      </Link>
+    );
+  }
   const board = (
     <div className={"tb tnum " + (compact ? "compact" : "calendar-grid")}>
       <div>{!compact && <span className="web-schedule">타임</span>}</div>
@@ -120,7 +240,11 @@ export function WeekBoard({
             {label}
           </button>
         ) : (
-          <div key={d} className={className} aria-current={d === today ? "date" : undefined}>
+          <div
+            key={d}
+            className={className}
+            aria-current={d === today ? "date" : undefined}
+          >
             {label}
           </div>
         );
@@ -140,87 +264,7 @@ export function WeekBoard({
               </small>
             )}
           </div>
-          {dates.map((d, i) => {
-            const s = r.cells.get(d);
-            if (!s)
-              return (
-                <div key={d} className={"tc " + (isOff(i) ? "off" : "none")}>
-                  {isOff(i) ? "휴무" : "–"}
-                </div>
-              );
-            const value = phase(s, now),
-              key = sessionKey(s),
-              blocked = !!canSelect && !canSelect(s),
-              cls = [
-                "tc",
-                value === "진행 중" && "live",
-                value === "종료" && "past",
-                key === selected && "sel",
-                s.remaining === s.capacity && "empty",
-                key === from && "from",
-                !!from &&
-                  blocked &&
-                  key !== from &&
-                  value !== "종료" &&
-                  "dis",
-                key === moved && "moved",
-              ]
-                .filter(Boolean)
-                .join(" ");
-            const body = (
-              <>
-                <span className="n">
-                  {s.booked}
-                  {!compact && <small>/{s.capacity}</small>}
-                </span>
-                {!compact && (
-                  <span className="lab">
-                    {value === "진행 중"
-                      ? "진행 중"
-                      : s.remaining
-                        ? s.remaining + "자리"
-                        : "마감"}
-                  </span>
-                )}
-                {s.booked > 0 && (
-                  <Meter
-                    session={s}
-                    thin
-                    tone={
-                      value === "종료"
-                        ? "done"
-                        : value === "진행 중"
-                          ? "dark"
-                          : undefined
-                    }
-                  />
-                )}
-              </>
-            );
-            const label = cellLabel(s, r.label);
-            return onSelect ? (
-              <button
-                type="button"
-                className={cls}
-                aria-label={label}
-                key={d}
-                disabled={blocked}
-                aria-pressed={key === selected}
-                onClick={() => onSelect(s)}
-              >
-                {body}
-              </button>
-            ) : (
-              <Link
-                to={sessionHref(s)}
-                className={cls}
-                aria-label={label}
-                key={d}
-              >
-                {body}
-              </Link>
-            );
-          })}
+          {dates.map((d, i) => cell(r, d, i, false))}
         </Fragment>
       ))}
     </div>
@@ -253,86 +297,7 @@ export function WeekBoard({
             </b>
             {r.label && <small>{r.title}</small>}
           </div>
-          {dates.map((d, i) => {
-            const s = r.cells.get(d);
-            if (!s)
-              return isOff(i) ? (
-                <div key={d} className="off">
-                  휴무
-                </div>
-              ) : (
-                <div key={d} className="none" aria-hidden="true" />
-              );
-            const value = phase(s, now),
-              key = sessionKey(s),
-              blocked = !!canSelect && !canSelect(s),
-              cls = [
-                "cell",
-                s.remaining === 0 && "full",
-                value === "종료" && "past",
-                value === "진행 중" && "live",
-                key === selected && "sel",
-                key === from && "from",
-                !!from && blocked && key !== from && "dis",
-                key === moved && "moved",
-              ]
-                .filter(Boolean)
-                .join(" ");
-            const body = (
-              <>
-                <span className="n">
-                  {s.booked}
-                  <small>/{s.capacity}</small>
-                </span>
-                <span className="lab">
-                  {value === "진행 중"
-                    ? "진행 중"
-                    : s.remaining
-                      ? s.remaining + "자리"
-                      : "마감"}
-                </span>
-                {s.booked > 0 && (
-                  <span className="wbar">
-                    <i
-                      style={
-                        {
-                          "--p":
-                            Math.min(
-                              100,
-                              (100 * (s.capacity - s.remaining)) /
-                                Math.max(1, s.capacity),
-                            ) + "%",
-                        } as CSSProperties
-                      }
-                    />
-                  </span>
-                )}
-              </>
-            );
-            const label = cellLabel(s, r.label);
-            return onSelect ? (
-              <button
-                type="button"
-                className={cls}
-                aria-label={label}
-                key={d}
-                disabled={blocked}
-                aria-pressed={key === selected}
-                onClick={() => onSelect(s)}
-              >
-                {body}
-              </button>
-            ) : (
-              <Link
-                to={sessionHref(s)}
-                className={cls}
-                aria-label={label}
-                key={d}
-              >
-                {body}
-              </Link>
-            );
-          })}
+          {dates.map((d, i) => cell(r, d, i, true))}
         </Fragment>
       ))}
     </div>

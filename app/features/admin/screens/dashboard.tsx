@@ -643,10 +643,8 @@ export default function Dashboard({ loaderData: d }: Route.ComponentProps) {
     ? +d.endingMonth.slice(5) + "월 종료 · " + unpadDates(d.endingNames)
     : +d.endingMonth.slice(5) + "월 종료 예정 없음";
   const heroLive = !!hero && hero.start <= d.now;
-  const heroDay =
-    hero && hero.date !== d.today
-      ? [relDay(hero.date, d.today), mdw(hero.date)].filter(Boolean).join(" ")
-      : null;
+  const cardDate = (date: string) =>
+    (date === d.today ? "오늘 " : date === addDays(d.today, 1) ? "내일 " : "") + mdw(date);
   return (
     <div className="six-ui">
       <div className="desktop-home a-main">
@@ -734,10 +732,6 @@ export default function Dashboard({ loaderData: d }: Route.ComponentProps) {
                   : "예정된 수업 없음"}
             </div>
           </div>
-          <Link to="/admin/schedules/new" className="m-plus">
-            <Plus className="ic" />
-            일정
-          </Link>
         </div>
         {hero ? (
           <Link
@@ -756,7 +750,7 @@ export default function Dashboard({ loaderData: d }: Route.ComponentProps) {
                   다음 수업
                 </span>
               )}
-              {heroDay && <span className="r tnum">{heroDay}</span>}
+              <span className="r tnum">{cardDate(hero.date)}</span>
             </div>
             <div className="big">{hero.title}</div>
             <div className="when tnum">
@@ -822,13 +816,7 @@ export default function Dashboard({ loaderData: d }: Route.ComponentProps) {
                   <div className="tm tnum">
                     {clock(s.start)}
                     <span>
-                      {done
-                        ? "종료"
-                        : s.date === d.today
-                          ? s.start <= d.now
-                            ? "진행 중"
-                            : "다음 타임"
-                          : (relDay(s.date, d.today) ?? mdw(s.date))}
+                      {done ? "종료 · " + mdw(s.date) : cardDate(s.date)}
                     </span>
                   </div>
                   <div className="mid">

@@ -1,8 +1,20 @@
 import { PlusIcon } from "lucide-react";
+import { useId, useLayoutEffect, useRef, useState } from "react";
+
+import {
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogHeader,
+  DialogTitle,
+  DialogTrigger,
+} from "~/core/components/ui/dialog";
+import { useIsMobile } from "~/core/hooks/use-mobile";
 
 import {
   DAY_NAMES,
   WEEK_ORDER,
+  durationLabel,
   endTime,
   groupWeeklyStarts,
 } from "../utils/classes-format";
@@ -21,6 +33,171 @@ const TIME_OPTIONS = Array.from({ length: 144 }, (_, i) => {
     String(minutes % 60).padStart(2, "0")
   );
 });
+
+const HOURS = Array.from({ length: 24 }, (_, i) => String(i).padStart(2, "0"));
+const MINUTES = ["00", "10", "20", "30", "40", "50"];
+
+function TimeColumn({
+  label,
+  values,
+  value,
+  change,
+}: {
+  label: string;
+  values: string[];
+  value: string;
+  change: (value: string) => void;
+}) {
+  const column = useRef<HTMLDivElement>(null);
+  const id = useId();
+  const index = values.indexOf(value);
+  useLayoutEffect(() => {
+    const el = column.current;
+    if (el && Math.round(el.scrollTop / 30) !== index)
+      el.scrollTop = index * 30;
+  }, [index]);
+  return (
+    <div
+      className="time-column"
+      role="listbox"
+      aria-label={label}
+      tabIndex={0}
+      ref={column}
+      aria-activedescendant={id + value}
+      onScroll={(e) => {
+        const next = values[Math.round(e.currentTarget.scrollTop / 30)];
+        if (next) change(next);
+      }}
+      onKeyDown={(e) => {
+        const next = {
+          ArrowUp: index - 1,
+          ArrowDown: index + 1,
+          Home: 0,
+          End: values.length - 1,
+        }[e.key];
+        if (next === undefined) return;
+        e.preventDefault();
+        change(values[Math.min(values.length - 1, Math.max(0, next))]);
+      }}
+    >
+      {values.map((v) => (
+        <span
+          role="option"
+          id={id + v}
+          key={v}
+          aria-selected={value === v}
+          onClick={() => change(v)}
+        >
+          {v}
+        </span>
+      ))}
+    </div>
+  );
+}
+
+function StartTimePicker({
+  value,
+  duration,
+  label,
+  group,
+  apply,
+  remove,
+}: {
+  value: string;
+  duration: number;
+  label: string;
+  group: string;
+  apply: (value: string) => void;
+  remove: () => void;
+}) {
+  const [open, setOpen] = useState(false);
+  const [hour, setHour] = useState("09"),
+    [minute, setMinute] = useState("00");
+  const draft = hour + ":" + minute;
+  const legacyMinute = value.split(":")[1];
+  const minutes =
+    legacyMinute && !MINUTES.includes(legacyMinute)
+      ? [...MINUTES, legacyMinute].sort()
+      : MINUTES;
+  function select(time: string) {
+    const [h, m] = time.split(":");
+    setHour(h);
+    setMinute(m);
+  }
+  return (
+    <Dialog
+      open={open}
+      onOpenChange={(next) => {
+        if (next) select(value || "09:00");
+        setOpen(next);
+      }}
+    >
+      <DialogTrigger asChild>
+        <button type="button" aria-label={label} className="time-trigger">
+          {value || "시작 시각"}
+        </button>
+      </DialogTrigger>
+      <DialogContent className="schedule-sheet time-picker-sheet">
+        <DialogHeader>
+          <DialogTitle>시작 시각</DialogTitle>
+          <DialogDescription>
+            {group} · 끝 시각은 수업 시간({durationLabel(duration)})에 맞춰 자동
+          </DialogDescription>
+        </DialogHeader>
+        <div>자주 쓰는 시각</div>
+        <div className="time-presets">
+          {["10:00", "13:00", "15:00", "18:00"].map((t) => (
+            <button
+              type="button"
+              key={t}
+              aria-pressed={draft === t}
+              onClick={() => select(t)}
+            >
+              {t}
+            </button>
+          ))}
+        </div>
+        <div className="time-columns tnum">
+          <TimeColumn label="시" values={HOURS} value={hour} change={setHour} />
+          <span>시</span>
+          <TimeColumn
+            label="분"
+            values={minutes}
+            value={minute}
+            change={setMinute}
+          />
+          <span>분</span>
+        </div>
+        <div className="time-result">
+          <b>
+            {draft} ~ {endTime(draft, duration)}
+          </b>
+          <span>10분 단위</span>
+        </div>
+        <div className="time-actions">
+          <button
+            type="button"
+            onClick={() => {
+              setOpen(false);
+              remove();
+            }}
+          >
+            이 회차 삭제
+          </button>
+          <button
+            type="button"
+            onClick={() => {
+              apply(draft);
+              setOpen(false);
+            }}
+          >
+            적용
+          </button>
+        </div>
+      </DialogContent>
+    </Dialog>
+  );
+}
 
 export function initialTimeGroups(entries: readonly string[] | null) {
   const groups = groupWeeklyStarts(entries ?? []);
@@ -73,6 +250,7 @@ export function ClassTimeGroups({
   onGroupsChange: (groups: TimeGroup[]) => void;
   duration: number;
 }) {
+  const mobile = useIsMobile();
   function update(index: number, value: TimeGroup) {
     onGroupsChange(groups.map((g, i) => (i === index ? value : g)));
   }
@@ -150,36 +328,68 @@ export function ClassTimeGroups({
                       ×
                     </button>
                   </div>
-                  <select
-                    className="input full select val tnum"
-                    aria-label={"묶음 " + (i + 1) + " " + (j + 1) + "회차 시작 시각"}
-                    required
-                    value={t}
-                    onChange={(e) =>
-                      update(i, {
-                        ...g,
-                        times:
-                          e.target.value === REMOVE
-                            ? g.times.filter((_, k) => k !== j)
-                            : g.times.map((v, k) =>
-                                k === j ? e.target.value : v,
-                              ),
-                      })
-                    }
-                  >
-                    <option value="" disabled>
-                      시작 시각
-                    </option>
-                    {t && !TIME_OPTIONS.includes(t) && (
-                      <option value={t}>{t}</option>
-                    )}
-                    {TIME_OPTIONS.map((option) => (
-                      <option key={option} value={option}>
-                        {option}
+                  {mobile ? (
+                    <StartTimePicker
+                      value={t}
+                      duration={duration}
+                      label={
+                        "묶음 " + (i + 1) + " " + (j + 1) + "회차 시작 시각"
+                      }
+                      group={
+                        (WEEK_ORDER.filter((d) => g.days.includes(d))
+                          .map((d) => DAY_NAMES[d])
+                          .join("·") || "요일") +
+                        " 묶음 · " +
+                        (j + 1) +
+                        "회차"
+                      }
+                      apply={(v) =>
+                        update(i, {
+                          ...g,
+                          times: g.times.map((old, k) => (k === j ? v : old)),
+                        })
+                      }
+                      remove={() =>
+                        update(i, {
+                          ...g,
+                          times: g.times.filter((_, k) => k !== j),
+                        })
+                      }
+                    />
+                  ) : (
+                    <select
+                      className="input full select val tnum"
+                      aria-label={
+                        "묶음 " + (i + 1) + " " + (j + 1) + "회차 시작 시각"
+                      }
+                      required
+                      value={t}
+                      onChange={(e) =>
+                        update(i, {
+                          ...g,
+                          times:
+                            e.target.value === REMOVE
+                              ? g.times.filter((_, k) => k !== j)
+                              : g.times.map((v, k) =>
+                                  k === j ? e.target.value : v,
+                                ),
+                        })
+                      }
+                    >
+                      <option value="" disabled>
+                        시작 시각
                       </option>
-                    ))}
-                    <option value={REMOVE}>이 회차 삭제</option>
-                  </select>
+                      {t && !TIME_OPTIONS.includes(t) && (
+                        <option value={t}>{t}</option>
+                      )}
+                      {TIME_OPTIONS.map((option) => (
+                        <option key={option} value={option}>
+                          {option}
+                        </option>
+                      ))}
+                      <option value={REMOVE}>이 회차 삭제</option>
+                    </select>
+                  )}
                   <small>
                     {end ? "~ " + end : ""} <i>자동</i>
                   </small>
@@ -190,7 +400,10 @@ export function ClassTimeGroups({
               type="button"
               className="btn sm six-tg-add-time"
               onClick={() =>
-                update(i, { ...g, times: [...g.times, nextTime(g.times, duration)] })
+                update(i, {
+                  ...g,
+                  times: [...g.times, nextTime(g.times, duration)],
+                })
               }
             >
               <PlusIcon className="ic" aria-hidden="true" />

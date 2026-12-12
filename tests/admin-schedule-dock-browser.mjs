@@ -33,6 +33,21 @@ const programs = [
     max_capacity: 8,
   },
 ];
+const sessions = [11, 13].map(hour => ({
+  program: 1, title: "토요 수업", teacher: "담당 강사", date,
+  start: date + "T01:00:00.000Z", end: date + "T0" + (hour - 9) + ":00:00.000Z",
+  regular: hour === 11, capacity: 8, remaining: 6, booked: 1,
+  members: [{ id: hour, studentId: String(hour), name: "회원 " + hour, status: "PENDING" }],
+}));
+function calendarFixture(request) {
+  const key = new URL(request.url).searchParams.get("session");
+  return {
+    sessions, selected: sessions.find(s => [s.program, s.start, s.end].join("|") === key),
+    day: date, first: "2026-12-07", last: "2026-12-13", today: date, now: date + "T00:00:00.000Z",
+    programs: [{ id: 1, title: "토요 수업", active: true }], daysOff: [], monthly: false,
+    candidates: [], series: {},
+  };
+}
 const fixtures = {
   "features/admin/layouts/admin.layout": {
     user: { name: "관리자" },
@@ -41,6 +56,7 @@ const fixtures = {
     notificationsEnabled: false,
     pending: 0,
   },
+  "features/admin/screens/programs/edit": { program: { ...programs[0], status: "ACTIVE" }, instructors: [] },
   "features/admin/screens/schedules/create": {
     students,
     programs,
@@ -69,7 +85,8 @@ const routes = Object.fromEntries(
       module: {
         ...route.module,
         ...(id !== "root" && route.module.loader
-          ? { loader: () => fixtures[id] ?? {} }
+          ? { loader: ({ request }) => id === "features/admin/screens/schedules/calendar"
+            ? calendarFixture(request) : fixtures[id] ?? {} }
           : {}),
         ...(route.module.action
           ? { action: () => new Response(null, { status: 405 }) }
@@ -134,6 +151,45 @@ try {
     await last.tap();
     assert.equal(await last.getAttribute("aria-pressed"), "true");
   }
+  const pickerPage = await browser.newPage({ viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true });
+  await pickerPage.route("**/*", route =>
+    new URL(route.request().url()).origin === origin ? route.continue() : route.abort());
+  await pickerPage.goto(origin + "/admin/programs/1/edit");
+  const trigger = pickerPage.getByRole("button", { name: "묶음 1 1회차 시작 시각" });
+  await trigger.click();
+  const sheet = pickerPage.getByRole("dialog");
+  await sheet.getByRole("button", { name: "18:00" }).click();
+  const minutes = sheet.getByRole("listbox", { name: "분" });
+  await minutes.evaluate(el => { el.scrollTop = 60; });
+  await sheet.getByText("18:20 ~ 19:20").waitFor();
+  await minutes.press("ArrowUp");
+  await sheet.getByText("18:10 ~ 19:10").waitFor();
+  await sheet.getByRole("button", { name: "적용" }).click();
+  assert.equal(await pickerPage.locator('input[name="weekly_starts"]').inputValue(), '["6@18:10"]');
+  await trigger.click();
+  await sheet.getByRole("button", { name: "13:00" }).click();
+  await pickerPage.keyboard.press("Escape");
+  assert.equal(await trigger.textContent(), "18:10");
+  await trigger.click();
+  await sheet.getByRole("button", { name: "이 회차 삭제" }).click();
+  assert.equal(await pickerPage.locator('input[name="weekly_starts"]').inputValue(), "[]");
+  for (const width of [320, 390, 1280]) {
+    await pickerPage.setViewportSize({ width, height: 844 });
+    await pickerPage.goto(origin + "/admin/schedules?date=" + date);
+    if (width === 320) await pickerPage.evaluate(() => document.documentElement.classList.add("dark"));
+    const cell = pickerPage.locator(width < 768 ? ".tc.multi" : ".wk .cell.multi");
+    await cell.click();
+    assert.equal(await pickerPage.evaluate(() => document.documentElement.scrollWidth), width);
+    const choices = pickerPage.getByRole("region", { name: "회차 목록" });
+    for (const end of ["11:00", "13:00"]) {
+      await choices.getByRole("button", { name: new RegExp("10:00–" + end) }).click();
+      const roster = pickerPage.locator(width < 768 ? ".m-roster .wr-head" : ".rp-roster .rp-head");
+      await roster.getByText(new RegExp("10:00–" + end)).waitFor();
+      await pickerPage.getByRole("button", { name: "회차 목록", exact: true }).click();
+      await choices.waitFor();
+    }
+  }
+  await pickerPage.close();
   // A native date editor can have a wider intrinsic size than its icon.
   const dateInput = page.locator(".sf-date-jump input");
   await dateInput.evaluate((input) => {

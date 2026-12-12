@@ -493,7 +493,7 @@ function AttendanceEditor({
                   </span>
                   <span className="att-m">
                     {day}
-                    {kstTime(first.start_time)} {title}
+                    {kstTimeRange(first.start_time, first.end_time)} {title}
                   </span>{" "}
                   <span className="mut">· {lessons.length}건</span>
                 </h2>

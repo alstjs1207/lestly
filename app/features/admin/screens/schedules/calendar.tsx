@@ -29,6 +29,7 @@ import {
   useScheduleToast,
 } from "../../components/schedule-toast";
 import { type Scope, SessionRoster } from "../../components/session-roster";
+import { durationLabel } from "../../utils/classes-format";
 import { WeekBoard } from "../../components/week-board";
 import { requireAdminRole } from "../../guards.server";
 import {
@@ -37,6 +38,10 @@ import {
   addDays,
   clock,
   monday,
+  sessionGroupKey,
+  groupOccupancy,
+  classTone,
+  teacherLabel,
   sessionKey,
   validDay,
 } from "../../utils/session-board";
@@ -75,9 +80,14 @@ export async function loader({ request }: Route.LoaderArgs) {
     last,
     today,
   );
-  const selected = board.sessions.find(
-    (s) => sessionKey(s) === params.get("session"),
-  );
+  const requestedSession = params.get("session");
+  const requestedGroup = params.get("group");
+  const grouped = !monthly && requestedGroup && !requestedSession
+    ? board.sessions.filter(s => sessionGroupKey(s) === requestedGroup)
+    : [];
+  const selected = requestedSession
+    ? board.sessions.find(s => sessionKey(s) === requestedSession)
+    : grouped.length === 1 ? grouped[0] : undefined;
   const [candidates, series] = await Promise.all([
     selected
       ? readSessionStudents(
@@ -122,9 +132,66 @@ function objectParticle(name: string) {
   const code = name.charCodeAt(name.length - 1) - 0xac00;
   return code >= 0 && code <= 11171 && code % 28 ? "을" : "를";
 }
+function SessionChoices({
+  slots,
+  choose,
+  possible,
+}: {
+  slots: AdminSession[];
+  choose: (s: AdminSession) => void;
+  possible: (s: AdminSession) => boolean;
+}) {
+  const first = slots[0];
+  const { capacity, booked, remaining } = groupOccupancy(slots);
+  const sameRemaining = slots.every((s) => s.remaining === remaining);
+  return (
+    <section className="session-choices" aria-label="회차 목록">
+      <header className="wr-head">
+        <i className={"dot " + classTone(first.program)} />
+        <div className="mid">
+          <b>
+            {first.title} · {mdw(first.date)} {clock(first.start)} 시작
+          </b>
+          <small>
+            회차 {slots.length}개 · {teacherLabel(first.teacher)} · {booked}/
+            {capacity}
+            {sameRemaining && " · " + remaining + "자리 남음"}
+          </small>
+        </div>
+      </header>
+      {slots.map((s) => (
+        <button
+          type="button"
+          key={sessionKey(s)}
+          disabled={!possible(s)}
+          onClick={() => choose(s)}
+        >
+          <span>
+            <b>
+              {clock(s.start)}–{clock(s.end)}
+            </b>
+            <small>
+              {durationLabel((Date.parse(s.end) - Date.parse(s.start)) / 60000)}
+            </small>
+          </span>
+          <span>
+            {s.booked}명 예약
+            {!sameRemaining && " · " + s.remaining + "자리 남음"}
+          </span>
+          <ChevronRight className="ic sm" aria-hidden="true" />
+        </button>
+      ))}
+      <p className="hint">
+        시간이 겹치는 회차는 정원 {capacity}자리를 함께 써요.
+      </p>
+    </section>
+  );
+}
+
 export default function Calendar({ loaderData: d }: Route.ComponentProps) {
   const [p, set] = useSearchParams(),
     [mode, setMode] = useState<Mode | null>(null),
+    [moveGroup, setMoveGroup] = useState<string | null>(null),
     [target, setTarget] = useState<AdminSession | null>(null),
     [confirm, setConfirm] = useState(false),
     [moved, setMoved] = useState<string>();
@@ -170,6 +237,7 @@ export default function Calendar({ loaderData: d }: Route.ComponentProps) {
   function go(values: Record<string, string | null>) {
     const next = new URLSearchParams(p);
     next.delete("roster");
+    next.delete("group");
     next.delete("year");
     next.delete("month");
     for (const [k, v] of Object.entries(values)) {
@@ -188,6 +256,33 @@ export default function Calendar({ loaderData: d }: Route.ComponentProps) {
       sel && rows.some((s) => sessionKey(s) === sessionKey(sel))
         ? sel
         : undefined;
+  const groupKey = moving
+    ? moveGroup
+    : selected
+      ? sessionGroupKey(selected)
+      : p.get("group");
+  const siblings =
+    !d.monthly && groupKey
+      ? rows
+          .filter((s) => sessionGroupKey(s) === groupKey)
+          .sort((a, b) => a.end.localeCompare(b.end))
+      : [];
+  const siblingConflicts = new Map<string, string>();
+  if (selected && siblings.length > 1) {
+    for (const slot of siblings) {
+      if (sessionKey(slot) === sessionKey(selected)) continue;
+      const range = clock(slot.start) + "–" + clock(slot.end);
+      for (const member of slot.members) {
+        if (!member.cancelled) siblingConflicts.set(member.studentId, range);
+      }
+    }
+  }
+  const showChoices = siblings.length > 0 && (moving || !selected);
+  function openGroup(slots: AdminSession[]) {
+    const group = sessionGroupKey(slots[0]);
+    if (moving) setMoveGroup(group);
+    else go({ date: slots[0].date, group, session: null });
+  }
   const possible = (s: AdminSession) =>
     !moving ||
     (s.start > d.now &&
@@ -197,12 +292,14 @@ export default function Calendar({ loaderData: d }: Route.ComponentProps) {
   function choose(s: AdminSession) {
     if (!possible(s)) return;
     if (moving) {
+      setMoveGroup(null);
       setTarget(s);
       return;
     }
     go({ date: s.date, session: sessionKey(s) });
   }
   function stop() {
+    setMoveGroup(null);
     setMode(null);
     setTarget(null);
     setConfirm(false);
@@ -265,7 +362,7 @@ export default function Calendar({ loaderData: d }: Route.ComponentProps) {
       go({ date: day, session: sessionKey(sessions[0]), roster: "full" });
     else go({ date: day, session: null });
   }
-  const when = (s: AdminSession) => mdw(s.date) + " " + clock(s.start);
+  const when = (s: AdminSession) => mdw(s.date) + " " + clock(s.start) + "–" + clock(s.end);
   const scopeLabel = (m: Mode) =>
     m.scope === "single"
       ? "이 회차만"
@@ -456,9 +553,10 @@ export default function Calendar({ loaderData: d }: Route.ComponentProps) {
                   ? target
                     ? sessionKey(target)
                     : undefined
-                  : selected && sessionKey(selected)
+                  : selected ? sessionKey(selected) : groupKey ?? undefined
               }
               onSelect={choose}
+              onGroup={openGroup}
               canSelect={possible}
               from={moving ? sessionKey(mode.source) : undefined}
               moved={moved}
@@ -468,10 +566,16 @@ export default function Calendar({ loaderData: d }: Route.ComponentProps) {
         <aside
           className={
             "schedule-panel" +
-            (!selected && !d.monthly && !moving ? " no-selection" : "") +
+            (!selected && !showChoices && !d.monthly && !moving ? " no-selection" : "") +
             (moving ? " editing" : "")
           }
         >
+          {showChoices && <SessionChoices slots={siblings} choose={choose} possible={possible} />}
+          {selected && siblings.length > 1 && !moving && !full && (
+            <button type="button" className="session-list-back" onClick={() => openGroup(siblings)}>
+              <ChevronLeft className="ic sm" aria-hidden="true" /> 회차 목록
+            </button>
+          )}
           {moving ? (
             <>
               <div className="sch-web">{editor("web")}</div>
@@ -565,7 +669,9 @@ export default function Calendar({ loaderData: d }: Route.ComponentProps) {
                 <SessionRoster
                   key={sessionKey(selected)}
                   session={selected}
-                  students={d.candidates}
+                  students={siblingConflicts.size ? d.candidates.map(c => ({
+                    ...c, reason: c.reason && (siblingConflicts.get(c.id) ?? c.reason),
+                  })) : d.candidates}
                   full={full}
                   now={d.now}
                   fields={fields(selected)}
@@ -577,6 +683,7 @@ export default function Calendar({ loaderData: d }: Route.ComponentProps) {
                     go({ session: d.monthly ? null : sessionKey(selected) })
                   }
                   onAction={(kind, member, scope) => {
+                    setMoveGroup(null);
                     setMode({
                       kind,
                       source: selected,
@@ -591,7 +698,7 @@ export default function Calendar({ loaderData: d }: Route.ComponentProps) {
                   }}
                 />
               ) : (
-                !d.monthly && rows.length > 0 && (
+                !showChoices && !d.monthly && rows.length > 0 && (
                   <p className="hint sc-empty-hint">
                     <Info className="ic sm" aria-hidden="true" />
                     <span>

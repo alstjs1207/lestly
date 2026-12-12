@@ -333,6 +333,26 @@ assert.match(week, /예약 회원<small>매주 토/);
 assert.match(week, /수강 중 · 예약 안 됨/);
 assert.match(week, /disabled=""[^>]*>미예약 회원<small>시간 겹침/);
 assert.doesNotMatch(week, /취소 기록/);
+const longer = {
+  ...session, end: date + "T04:00:00Z", booked: 2, remaining: 2,
+  members: [{ id: 3, studentId: "c", name: "장시간 회원" }, { id: 4, studentId: "d", name: "오후 회원" }],
+};
+const overlapping = [{ ...session, remaining: 2 }, longer];
+const groupedHome = await mobileHome(calendarData.first, overlapping);
+assert.match(groupedHome, /예약 3명, 남은 2자리, 회차 2개/);
+assert.match(groupedHome, /group=1%7C2026-12-12%7C10%3A00/);
+assert.match(groupedHome, /오늘 12\/12\(토\)/);
+assert.doesNotMatch(groupedHome, /class="m-plus"/);
+const choices = await calendarMarkup({ sessions: overlapping, selected: undefined },
+  "?group=1%7C2026-12-12%7C10%3A00");
+assert.match(choices, /aria-label="회차 목록"/);
+assert.match(choices, /10:00–11:00/);
+assert.match(choices, /10:00–13:00/);
+const chosen = await calendarMarkup({ sessions: overlapping, selected: longer });
+assert.match(chosen, /class="session-list-back"/);
+assert.match(chosen, /예약됨 2명/);
+const shortRoster = await calendarMarkup({ sessions: overlapping, selected: overlapping[0] });
+assert.match(shortRoster, /disabled=""[^>]*>미예약 회원<small>10:00–13:00/);
 const month = await calendarMarkup({ monthly: true, selected: undefined });
 // Mobile (.sch-m) and web (.sch-web) month grids both render.
 assert.match(month, /class="mcal tnum sch-m"/);
