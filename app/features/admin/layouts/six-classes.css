@@ -525,6 +525,17 @@ body:has(.concept-admin) .six-cls-dialog [data-slot="label"] {
   .concept-admin .six-cls .m-nav .m-nav-title {
     flex: 1;
   }
+  .concept-admin .six-cls-form .m-nav .m-nav-title {
+    flex: none;
+  }
+  .concept-admin .six-cls-form .m-nav .r {
+    display: block;
+    flex: 0 1 auto;
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
   .concept-admin .six-cls .m-nav .m-plus {
     margin: 0;
     height: 32px;
@@ -582,6 +593,10 @@ body:has(.concept-admin) .six-cls-dialog [data-slot="label"] {
   }
 
   /* Detail */
+  .concept-admin .six-cls-detail .m-title {
+    min-width: 0;
+    overflow-wrap: anywhere;
+  }
   .concept-admin .six-cls .m-title h1 .dot {
     width: 10px;
     height: 10px;
@@ -1132,5 +1147,16 @@ body:has(.concept-admin) .six-cls-dialog [data-slot="label"] {
     background: var(--foreground);
     color: var(--background);
     box-shadow: 0 0 0 2px var(--background);
+  }
+}
+
+@media (min-width: 768px) {
+  .concept-admin .six-cls-detail .pg-head > div:first-child,
+  .concept-admin .six-cls-list .tbl .tr > span {
+    min-width: 0;
+    overflow-wrap: anywhere;
+  }
+  .concept-admin .six-cls-detail .pg-head .actions {
+    flex: none;
   }
 }

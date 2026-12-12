@@ -1275,6 +1275,22 @@
           ]
         },
         {
+          "id": "PLAT-005",
+          "sources": [
+            "app/features/admin/layouts/six-home.css",
+            "app/features/admin/layouts/six-schedules.css",
+            "app/features/admin/layouts/six-attendance.css",
+            "app/features/admin/layouts/six-classes.css",
+            "app/features/admin/screens/dashboard.tsx",
+            "app/features/admin/screens/programs/list.tsx"
+          ],
+          "tests": ["tests/admin-schedule-dock-browser.mjs"],
+          "verification": "automated",
+          "anchors": [
+            { "path": "app/features/admin/layouts/six-schedules.css", "contains": ".six-calendar.pg" }
+          ]
+        },
+        {
           "id": "PLAT-003",
           "sources": [
             "sql/checks/security-regression.mjs",

@@ -134,11 +134,16 @@
   gap: 12px;
 }
 .concept-admin .att6 .att-group-h h2 {
+  min-width: 0;
+  overflow-wrap: anywhere;
   font-size: 12.5px;
   font-weight: 600;
   line-height: 1.45;
   letter-spacing: normal;
   color: var(--foreground);
+}
+.concept-admin .att6 .att-group-h .att-all {
+  flex: none;
 }
 .concept-admin .att6 .att-group-h .mut {
   color: var(--muted-foreground);
@@ -515,8 +520,6 @@ body:has(.concept-admin) .att-dialog .infobox > svg {
     gap: 10px;
   }
   .concept-admin .att6 .att-group-h h2 {
-    min-width: 0;
-    overflow-wrap: anywhere;
     font-size: 13.5px;
     font-weight: 700;
   }
@@ -525,7 +528,6 @@ body:has(.concept-admin) .att-dialog .infobox > svg {
     font-weight: 500;
   }
   .concept-admin .att6 .att-group-h .att-all {
-    flex: none;
     height: auto;
     padding: 0;
     border: 0;

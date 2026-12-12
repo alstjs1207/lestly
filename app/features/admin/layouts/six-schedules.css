@@ -1808,6 +1808,10 @@ body:has(.concept-admin) .sch-confirm .errm {
 .concept-admin .sf-new .pk.new .x {
   font-size: 13px;
 }
+.concept-admin .sf-new :is(.cls-pick > button, .sf-dock .sum) {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
 @media (min-width: 768px) {
   .concept-admin .sf-new {
     gap: 18px;
@@ -2161,6 +2165,11 @@ body:has(.concept-admin) .sch-confirm .errm {
 /* Narrow desktop (768–1099): the 340px panel left the week grid ~20px
    per day. Stack the panel under the board and slim the time column. */
 @media (min-width: 768px) and (max-width: 1099px) {
+  .concept-admin .six-calendar.pg {
+    height: auto;
+    min-height: 100dvh;
+    overflow: visible;
+  }
   .concept-admin .six-calendar .sc-wrap {
     grid-template-columns: minmax(0, 1fr);
   }

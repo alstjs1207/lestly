@@ -142,6 +142,8 @@ export async function loader({ request }: Route.LoaderArgs) {
     { headers },
   );
 }
+const timeRange = (s: AdminSession) => clock(s.start) + "–" + clock(s.end);
+
 function Timeline({ rows, now }: { rows: AdminSession[]; now: string }) {
   const base = Date.parse(toKSTDateString(new Date(now)) + "T00:00:00+09:00"),
     hour = (s: string) => (Date.parse(s) - base) / 3600000;
@@ -272,6 +274,7 @@ function Timeline({ rows, now }: { rows: AdminSession[]; now: string }) {
                         <Link
                           to={p === "예정" ? sessionHref(s) : attHref(s)}
                           key={sessionKey(s)}
+                          title={`${s.title} · ${timeRange(s)} · ${p}`}
                           className={
                             "blk" +
                             (p === "진행 중"
@@ -295,10 +298,9 @@ function Timeline({ rows, now }: { rows: AdminSession[]; now: string }) {
                             } as CSSProperties
                           }
                         >
+                          <span className="sr-only">{s.title} · </span>
                           <div className="top">
-                            <span className="tnum">
-                              {clock(s.start)}–{clock(s.end)}
-                            </span>
+                            <span className="tnum">{timeRange(s)}</span>
                             {p === "종료" ? (
                               <span className="muted">종료</span>
                             ) : p === "진행 중" ? (
@@ -372,7 +374,6 @@ function TodoList({
       .slice(0, 3);
   const nextToday = live ? undefined : future.find((s) => s.date === today);
   const after = future.find((s) => s !== nextToday);
-  const range = (s: AdminSession) => clock(s.start) + "–" + clock(s.end);
   return (
     <section className="card panel home-todo">
       <div className="panel-head">
@@ -392,7 +393,7 @@ function TodoList({
           </span>
           <Link className="txt" to={attHref(s)}>
             <b>
-              {m.name} · {s.title} <span className="tnum">{range(s)}</span>
+              {m.name} · {s.title} <span className="tnum">{timeRange(s)}</span>
             </b>
             <small>종료된 수업 · 미확인</small>
           </Link>
@@ -406,7 +407,7 @@ function TodoList({
           </span>
           <Link className="txt" to={attHref(live)}>
             <b>
-              {live.title} <span className="tnum">{range(live)}</span>
+              {live.title} <span className="tnum">{timeRange(live)}</span>
               {pendingOf(live).length > 0 &&
                 " · 미확인 " + pendingOf(live).length}
             </b>
@@ -428,7 +429,7 @@ function TodoList({
           <Link className="txt" to={sessionHref(nextToday)}>
             <b>
               다음 · {nextToday.title}{" "}
-              <span className="tnum">{range(nextToday)}</span>
+              <span className="tnum">{timeRange(nextToday)}</span>
             </b>
             <small className="tnum">
               {clock(nextToday.start)} 시작 · {nextToday.booked}/
@@ -475,7 +476,7 @@ function TodoList({
               · {after.title}{" "}
               <span className="tnum">
                 {after.date === today ? "" : md(after.date) + " "}
-                {range(after)}
+                {timeRange(after)}
               </span>
             </b>
             <small className="tnum">

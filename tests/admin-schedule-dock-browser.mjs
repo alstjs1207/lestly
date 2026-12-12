@@ -3,6 +3,7 @@
 import { chromium, webkit } from "@playwright/test";
 import { data, redirect } from "react-router";
 import { adminNoticeHeaders, readAdminNotice } from "../app/features/admin/lib/admin-notice.server.ts";
+import { addDays, monday } from "../app/features/admin/utils/session-board.ts";
 import { createRequestHandler } from "@react-router/express";
 import express from "express";
 import assert from "node:assert/strict";
@@ -28,14 +29,14 @@ const students = Array.from({ length: 50 }, (_, i) => ({
 const programs = [
   {
     program_id: 1,
-    title: "수업",
+    title: "AdvancedMakeupMasterclass".repeat(3),
     weekly_starts: ["6@10:00"],
     duration_minutes: 60,
     booking_duration_minutes: [60],
     max_capacity: 8,
   },
 ];
-const classTitle = "토요일 서경대 입시 메이크업 실기 심화 클래스";
+const classTitle = programs[0].title;
 const sessions = [11, 13].map(hour => ({
   program: 1, title: classTitle, teacher: "담당 강사", date,
   start: date + "T01:00:00.000Z", end: date + "T0" + (hour - 9) + ":00:00.000Z",
@@ -46,15 +47,16 @@ function calendarFixture(request) {
   const params = new URL(request.url).searchParams;
   const key = params.get("session");
   const day = params.get("date") ?? date;
-  const selectedDay = new Date(day + "T00:00:00Z");
-  const weekStart = selectedDay.getTime() - ((selectedDay.getUTCDay() + 6) % 7) * 86400000;
-  const first = new Date(weekStart).toISOString().slice(0, 10);
-  const last = new Date(weekStart + 6 * 86400000).toISOString().slice(0, 10);
+  const monthly = params.get("view") === "month";
+  const monthStart = day.slice(0, 7) + "-01";
+  const monthEnd = addDays(addDays(monthStart, 32).slice(0, 7) + "-01", -1);
+  const first = monday(monthly ? monthStart : day);
+  const last = addDays(monthly ? monday(monthEnd) : first, 6);
   return {
     sessions: sessions.filter(s => s.date >= first && s.date <= last), selected: sessions.find(s => [s.program, s.start, s.end].join("|") === key),
     day, first, last, today: date, now: date + "T00:00:00.000Z",
-    programs: [{ id: 1, title: classTitle, active: true }], daysOff: [], monthly: params.get("view") === "month",
-    candidates: [], series: {},
+    programs: [{ id: 1, title: classTitle, active: true }], daysOff: [], monthly,
+    candidates: students.map(s => ({ id: s.profile_id, name: s.name, type: s.type, phone: "" })), series: {},
   };
 }
 const fixtures = {
@@ -75,9 +77,12 @@ const fixtures = {
     date, pendingOnly: false, page: 1, totalCount: 1, now: date + "T12:00:00Z",
     schedules: [{
       schedule_id: 1, attendance_status: "PENDING", attendance_version: 0,
-      program_id: 1, program: { ...programs[0], title: "AdvancedMakeupMasterclass".repeat(3) }, student_id: "a", student: { name: "윤채원" },
+      program_id: 1, program: programs[0], student_id: "a", student: { name: "윤채원" },
       start_time: date + "T01:00:00Z", end_time: date + "T02:00:00Z",
     }],
+  },
+  "features/admin/screens/programs/list": {
+    programs: [{ ...programs[0], status: "ACTIVE" }], totalCount: 1, scheduleCounts: { 1: 1 },
   },
   "features/admin/screens/programs/detail": { program: { ...programs[0], status: "ACTIVE" }, hasSchedules: false },
   "features/admin/screens/programs/edit": { program: { ...programs[0], status: "ACTIVE" }, instructors: [] },
@@ -99,7 +104,6 @@ const fixtures = {
     },
   },
   "features/admin/screens/schedules/sessions": { date, rows: [] },
-  "features/admin/api/schedules/registration-day": { date, bookings: [] },
 };
 const routes = Object.fromEntries(
   Object.entries(build.routes).map(([id, route]) => [
@@ -117,6 +121,9 @@ const routes = Object.fromEntries(
               if (id === "features/attendance/screens/attendance") {
                 return { ...fixtures[id], pendingOnly: new URL(request.url).searchParams.get("view") === "pending" };
               }
+              if (id === "features/admin/api/schedules/registration-day") {
+                return { date: new URL(request.url).searchParams.get("date"), bookings: [] };
+              }
               return id === "features/admin/screens/schedules/calendar" ? calendarFixture(request) : fixtures[id] ?? {};
             } }
           : {}),
@@ -131,6 +138,10 @@ const routes = Object.fromEntries(
                 return data({ success: true, changed: (await request.json()).length, error: null });
               }
               if (id === "features/admin/api/schedules/create") {
+                const form = await request.formData();
+                if (form.get("date") === "2026-12-19") {
+                  return redirect("/admin/schedules?date=2026-12-19&view=week");
+                }
                 return data({ success: false, error: "겹치는 예약이 있습니다." }, { status: 400 });
               }
               return new Response(null, { status: 405 });
@@ -152,7 +163,73 @@ try {
     process.env.PLAYWRIGHT_BROWSER === "webkit"
       ? await webkit.launch()
       : await chromium.launch({ channel: process.env.PLAYWRIGHT_CHANNEL });
+  const desktop = await browser.newPage({ viewport: { width: 768, height: 640 } });
+  desktop.setDefaultTimeout(10000);
+  await desktop.route("**/*", route =>
+    new URL(route.request().url()).origin === origin ? route.continue() : route.abort());
+  async function checkDesktopBounds(selector) {
+    const elements = desktop.locator(selector);
+    await elements.first().waitFor();
+    assert.ok(await elements.evaluateAll(items => items.every(el => {
+      const rect = el.getBoundingClientRect();
+      return rect.width > 0 && rect.x >= 0 && rect.right <= document.documentElement.clientWidth + 1
+        && el.scrollWidth <= el.clientWidth + 1;
+    })), selector + " must fit inside the desktop viewport");
+  }
+  const session = encodeURIComponent([1, sessions[0].start, sessions[0].end].join("|"));
+  for (const width of [768, 1024, 1100, 1440]) {
+    await desktop.setViewportSize({ width, height: 640 });
+    await desktop.goto(origin + "/admin");
+    await checkDesktopBounds(".desktop-home .panel, .desktop-home .tl-label");
+    const timelineLink = desktop.locator(".tl").getByRole("link", { name: new RegExp(classTitle + ".*10:00–11:00.*6자리 남음") });
+    assert.ok((await timelineLink.getAttribute("title")).includes("10:00–11:00"));
+    await desktop.goto(origin + "/admin/attendance");
+    await checkDesktopBounds(".att-group-h");
+    await desktop.locator(".att-all:visible").click({ trial: true });
+    await desktop.goto(origin + "/admin/programs");
+    await checkDesktopBounds(".six-w .nm");
+    await desktop.goto(origin + "/admin/programs/1");
+    await checkDesktopBounds(".six-w.pg-head");
+    await desktop.locator(".six-w.pg-head a").click();
+    await desktop.waitForURL("**/admin/programs/1/edit");
+    await desktop.goto(origin + "/admin/schedules?date=" + date + "&session=" + session);
+    const last = desktop.locator(".rp-roster button").last();
+    await last.waitFor({ state: "attached" });
+    const panel = await desktop.locator(".schedule-panel").boundingBox();
+    await desktop.mouse.move(panel.x + panel.width / 2, Math.min(panel.y + 100, 600));
+    await desktop.mouse.wheel(0, 3500);
+    await desktop.waitForFunction(() => {
+      const button = [...document.querySelectorAll(".rp-roster button")].at(-1);
+      const box = button.getBoundingClientRect();
+      return button.contains(document.elementFromPoint(box.x + box.width / 2, box.y + box.height / 2));
+    });
+    assert.match(await last.innerText(), /학생 50/);
+  }
+  await desktop.setViewportSize({ width: 768, height: 640 });
+  await Promise.all([
+    desktop.waitForResponse(response => response.url().includes("/registration-day")),
+    desktop.goto(origin + "/admin/schedules/new?date=" + date),
+  ]);
+  const nextSaturday = desktop.locator('[data-day="2026-12-19"]');
+  await nextSaturday.click();
+  assert.equal(await nextSaturday.getAttribute("aria-pressed"), "true");
+  await desktop.locator("label.tile").filter({ hasText: "8자리" }).first().click();
+  await desktop.locator(".sf-roster button.free").last().click();
+  await checkDesktopBounds(".sf-new .cls-pick > button, .sf-dock");
+  await desktop.getByRole("button", { name: "등록", exact: true }).click();
+  await desktop.waitForURL(url => url.pathname === "/admin/schedules" &&
+    url.searchParams.get("date") === "2026-12-19" && url.searchParams.get("view") === "week");
+  await desktop.locator(".wk").waitFor();
+  assert.match(await desktop.locator(".sc-range").innerText(), /12\/14/);
+  await desktop.getByRole("button", { name: "월", exact: true }).click();
+  await desktop.locator(".mo").waitFor();
+  assert.equal(await desktop.locator(".mo .month-cell").count(), 35);
+  await desktop.locator(".mo .month-cell").filter({ hasText: classTitle }).click();
+  await checkDesktopBounds(".schedule-panel");
+  await desktop.close();
+  console.log("Desktop layout, wheel scrolling, class editing and registration navigation passed");
   const page = await browser.newPage({ isMobile: true, hasTouch: true });
+  page.setDefaultTimeout(10000);
   await page.route("**/*", (route) =>
     new URL(route.request().url()).origin === origin
       ? route.continue()
@@ -202,9 +279,11 @@ try {
   assert.equal(await chosenStudent.count(), 1);
   assert.equal(await page.locator(".sch-toast").count(), 0);
   const pickerPage = await browser.newPage({ viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true });
+  pickerPage.setDefaultTimeout(10000);
   await pickerPage.route("**/*", route =>
     new URL(route.request().url()).origin === origin ? route.continue() : route.abort());
   await pickerPage.goto(origin + "/admin/programs/1/edit");
+  assert.equal(await pickerPage.evaluate(() => document.documentElement.scrollWidth), 390);
   const trigger = pickerPage.getByRole("button", { name: "묶음 1 1회차 시작 시각" });
   const back = pickerPage.getByRole("link", { name: "뒤로", exact: true });
   const newSlot = pickerPage.getByRole("button", { name: "2회차 삭제" });
@@ -225,6 +304,7 @@ try {
   await pickerPage.locator('input[name="title"]').fill("테스트반");
   await pickerPage.getByRole("button", { name: "수정 완료", exact: true }).click();
   await pickerPage.waitForURL("**/admin/programs/1");
+  assert.equal(await pickerPage.evaluate(() => document.documentElement.scrollWidth), 390);
   const notice = pickerPage.locator(".sch-toast");
   await notice.getByText("테스트반 수정했어요 · 새 예약부터 적용").waitFor();
   assert.equal(await notice.count(), 1);

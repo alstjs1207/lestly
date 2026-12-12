@@ -49,7 +49,7 @@ export async function loader({ request }: Route.LoaderArgs) {
   };
 }
 
-const LIST_COLS = "1.4fr 90px 110px 70px 100px 80px 110px 40px";
+const LIST_COLS = "minmax(0, 1.4fr) 90px 110px 70px 100px 80px 110px 40px";
 const FILTERS = ["all", "ACTIVE", "DRAFT", "ARCHIVED"] as const;
 
 export default function ProgramListScreen({

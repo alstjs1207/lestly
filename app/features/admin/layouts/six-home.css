@@ -35,8 +35,21 @@
   padding: 8px 0;
 }
 
+/* Keep long class names inside the timeline label and the two panels. */
+.concept-admin .desktop-home :is(.tl-label, .panel) {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.concept-admin .desktop-home .blk .top .tnum {
+  min-width: 0;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
 /* ---- Web home: 확인할 일 ---- */
 .concept-admin .desktop-home .todo .txt {
+  min-width: 0;
   display: block;
   color: inherit;
 }
