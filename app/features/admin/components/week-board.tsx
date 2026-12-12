@@ -154,12 +154,13 @@ export function WeekBoard({
             const value = phase(s, now),
               key = sessionKey(s),
               blocked = !!canSelect && !canSelect(s),
+              hasOccupiedSeats = s.remaining < s.capacity,
               cls = [
                 "tc",
                 value === "진행 중" && "live",
                 value === "종료" && "past",
                 key === selected && "sel",
-                s.booked === 0 && "empty",
+                !hasOccupiedSeats && "empty",
                 key === from && "from",
                 !!from &&
                   blocked &&
@@ -185,7 +186,7 @@ export function WeekBoard({
                         : "마감"}
                   </span>
                 )}
-                {s.booked > 0 && (
+                {hasOccupiedSeats && (
                   <Meter
                     session={s}
                     thin
