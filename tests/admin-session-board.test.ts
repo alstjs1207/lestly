@@ -133,6 +133,20 @@ test("weekly timetable rows retain real intervals and never fabricate sessions",
   ]);
 });
 
+test("weekly rows group by class name and identity before sorting start times", () => {
+  const programs = [
+    { id: 3, title: "소묘", times: ["5@09:00", "5@15:00"] },
+    { id: 2, title: "기초", times: ["5@12:00"] },
+    { id: 1, title: "기초", times: ["5@14:00", "5@10:00"] },
+  ].map(({ id, title, times }) => ({
+    id, title, weeklyStarts: times, active: true, durationMinutes: 60,
+  }));
+  const rows = weekRows([], [day], programs).map(([, r]) => [r.program, r.label]);
+  assert.deepEqual(rows, [
+    [1, "10:00"], [1, "14:00"], [2, "12:00"], [3, "09:00"], [3, "15:00"],
+  ]);
+});
+
 test("week reuse requires all seven days, including when ranges touch", () => {
   const week = "2026-12-14";
   const first = { first: "2026-12-07", last: "2026-12-19" };

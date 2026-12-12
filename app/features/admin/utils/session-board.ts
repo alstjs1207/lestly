@@ -107,9 +107,9 @@ export function weekRows(
   }
   return [...rows.entries()].sort(([, a], [, b]) =>
     Number(!a.label) - Number(!b.label) ||
-    a.label.localeCompare(b.label) ||
     a.title.localeCompare(b.title, "ko") ||
     a.program - b.program ||
+    a.label.localeCompare(b.label) ||
     a.duration - b.duration,
   );
 }
