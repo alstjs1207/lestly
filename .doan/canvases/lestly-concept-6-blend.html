@@ -2712,6 +2712,21 @@
       .pop-menu > div:first-child { background: var(--muted); }
       .pop-menu .r { margin-left: auto; font-size: 12px; font-weight: 500; color: var(--muted-foreground); }
       .pop-menu::after { content: ""; position: absolute; right: 30px; bottom: -6px; width: 12px; height: 12px; background: var(--card); transform: rotate(45deg); border-radius: 2px; }
+      /* 하단 메뉴 유지: 아래 고정 버튼 줄은 메뉴 위에 놓음 */
+      .phone.has-tab .m-dock { bottom: 90px; padding-bottom: 14px; border-bottom: 1px solid var(--border); }
+      /* 로딩 스켈레톤 (코드에 없음) */
+      .sk { display: block; flex: none; background: var(--track); border-radius: 6px; animation: sk-pulse 1.6s ease-in-out infinite; }
+      @keyframes sk-pulse { 0%, 100% { opacity: 1; } 50% { opacity: 0.45; } }
+      @media (prefers-reduced-motion: reduce) { .sk { animation: none; } }
+      .sk-card { background: var(--card); border: 1px solid var(--border); border-radius: 16px; padding: 14px; display: flex; flex-direction: column; gap: 8px; }
+      .sk-lines { display: flex; flex-direction: column; gap: 6px; min-width: 0; }
+      .sk-row { display: flex; align-items: center; gap: 10px; }
+      .sk-row .sk-lines + .sk, .sk-card .row-between > .sk:last-child { margin-left: auto; }
+      .sk-pair { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+      .sk-grid { display: grid; grid-template-columns: 44px repeat(7, 1fr); gap: 5px; }
+      .sk-tiles { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
+      .sk-days { display: grid; grid-template-columns: repeat(7, 1fr); gap: 5px; }
+      .sk-h { margin: 0; font-size: 13px; font-weight: 700; }
       .tabbar span.pressed { background: var(--foreground); color: var(--background); }
       /* 클래스 상세 타임: 시간 × 요일 */
       .slot-list { display: flex; flex-direction: column; gap: 12px; }
@@ -4011,8 +4026,8 @@
                   <div><div class="step-lbl">클래스</div><div class="cls-pick"><div class="on"><b><i class="dot draw"></i>드로잉 기초</b><small class="tnum">정원 6</small></div><div><b><i class="dot water"></i>수채화 정규반</b><small class="tnum">정원 10</small></div></div><div class="who-pick"><span class="lbl">강사</span><span class="who-ro"><span class="avatar">김</span>김하린 강사</span><span class="auto">클래스 담당</span></div></div>
                   <div><div class="step-lbl">날짜</div><div class="prow tnum"><div class="dpill"><span class="w">월</span><span class="n">16</span><span class="s"></span></div><div class="dpill today"><span class="w">화</span><span class="n">17</span><span class="s">오늘</span></div><div class="dpill"><span class="w">수</span><span class="n">18</span><span class="s"></span></div><div class="dpill"><span class="w">목</span><span class="n">19</span><span class="s"></span></div><div class="dpill on"><span class="w">금</span><span class="n">20</span><span class="s"></span></div><div class="dpill"><span class="w">토</span><span class="n">21</span><span class="s"></span></div><div class="dpill off"><span class="w">일</span><span class="n">22</span><span class="s">휴무</span></div></div></div>
                   <div><div class="step-lbl">타임<span class="tnum">여러 개 선택 가능</span></div><div class="tiles tnum"><div class="tile on"><b>10:00–12:00</b><div class="meter"><span class="bar" style="--p: 83%"></span></div><span class="lbl">5/6 · 1자리</span></div><div class="tile dis"><b>타임 없음</b><span class="lbl">금요일은 10:00만</span></div></div><div class="hint" style="margin-top:8px;color:var(--accent-foreground);font-weight:600"><svg class="ic sm"><use href="#i-clock" /></svg>타임 외 시간으로 등록</div></div>
-                  <div><div class="step-lbl">수강생</div><div class="picked"><span class="pk new">오다은<span class="x">×</span></span><span class="pk add"><svg class="ic sm"><use href="#i-plus" /></svg>추가</span></div></div>
                   <div class="row-between"><div class="step-lbl" style="margin:0">반복</div><span class="seg"><span class="on">한 번만</span><span>매주 금요일</span></span></div>
+                  <div data-doan-id="m-sch-new-roster"><div class="step-lbl">수강생 <span class="muted tnum" style="font-weight:500">5/6 · 1명 더 고를 수 있어요</span></div><div class="stu-group" style="margin:0 0 6px;color:var(--foreground)">예약됨 5명</div><div class="ngrid"><span>정서윤<small>매주 금</small></span><span>윤채원<small>매주 금</small></span><span>김도아<small>매주 금</small></span><span>최민아<small>매주 금</small></span><span>박지호<small>이번만</small></span></div><div class="stu-group" style="margin:8px 0 6px;color:var(--foreground)">수강 중 · 예약 안 됨</div><div class="ngrid"><span class="free on">오다은<small>학생</small></span><span class="free dis">문지우<small>정원 참</small></span><span class="free dis">서하준<small>정원 참</small></span><span class="free dis">한소리<small>정원 참</small></span><span class="free dis">노은채<small>시간 겹침</small></span></div></div>
                 </div>
                 
               </div>
@@ -4021,7 +4036,7 @@
               <div class="home-indicator"></div>
             </div>
           </div></div>
-        <div class="notes"><div class="note" data-doan-id="m-sch-note-rule"><strong>규칙</strong>관리자 등록은 접수 마감·휴무 요일 제한을 받지 않지만 수강 기간·정원·중복은 검사해요. 추가는 여러 명을 한 번에 처리하고 전부 성공 또는 전부 실패. 취소는 한 명씩. 반복은 새로 추가하는 수강생에게만. 수정·취소 범위는 이 회차만 / 이 회차와 이후 회차, 지난 회차는 그대로. 강사는 클래스 담당 강사로 정해져요.</div><div class="note" data-doan-id="m-sch-note-more"><strong>그리지 않은 상태</strong><ul><li>"이번만" 예약을 고르면 범위 없이 수정·취소 버튼만</li><li>추가 실패: 한 명이라도 실패하면 전체 되돌리고 이유("시간 겹침", "정원 초과") 표시</li><li>남은 자리를 다 채우면 나머지 점선 이름 막힘</li><li>월간 칸 바이올렛 바: 오늘 이후 그날 회차가 모두 정원 마감인 날(지난 날은 표시 안 함)</li><li>클래스 거르기(전체 클래스)는 웹에만 둠 · 모바일은 보드에 클래스가 함께 보임</li><li>예약된 이름과 점선 이름은 동시에 고를 수 없음</li><li>"타임 외 시간으로 등록" 펼친 상태(시작 시각·길이 직접 입력)</li></ul></div><div class="note" data-doan-id="m-sch-note-new"><strong>앱에 없는 것</strong><ul><li>타임 × 요일 보드, 회차 명단(예약 안 된 수강생 포함), 여러 명 한 번에 추가</li><li>클래스 타임 자체와 여러 타임 선택, "타임 외 시간으로 등록"</li></ul></div></div>
+        <div class="notes"><div class="note" data-doan-id="m-sch-note-rule"><strong>규칙</strong>관리자 등록은 접수 마감·휴무 요일 제한을 받지 않지만 수강 기간·정원·중복은 검사해요. 추가는 여러 명을 한 번에 처리하고 전부 성공 또는 전부 실패. 취소는 한 명씩. 반복은 새로 추가하는 수강생에게만. 수정·취소 범위는 이 회차만 / 이 회차와 이후 회차, 지난 회차는 그대로. 강사는 클래스 담당 강사로 정해져요.</div><div class="note" data-doan-id="m-sch-note-more"><strong>그리지 않은 상태</strong><ul><li>"이번만" 예약을 고르면 범위 없이 수정·취소 버튼만</li><li>추가 실패: 한 명이라도 실패하면 전체 되돌리고 이유("시간 겹침", "정원 초과") 표시</li><li>월간 칸 바이올렛 바: 오늘 이후 그날 회차가 모두 정원 마감인 날(지난 날은 표시 안 함)</li><li>클래스 거르기(전체 클래스)는 웹에만 둠 · 모바일은 보드에 클래스가 함께 보임</li><li>예약된 이름과 점선 이름은 동시에 고를 수 없음</li><li>"타임 외 시간으로 등록" 펼친 상태(시작 시각·길이 직접 입력)</li></ul></div><div class="note" data-doan-id="m-sch-note-new"><strong>앱에 없는 것</strong><ul><li>타임 × 요일 보드, 회차 명단(예약 안 된 수강생 포함), 여러 명 한 번에 추가</li><li>클래스 타임 자체와 여러 타임 선택, "타임 외 시간으로 등록"</li></ul></div></div>
       </section>
 
       <section class="frame" data-doan-frame="m-attendance" data-doan-title="시안 6 관리자 모바일 · 출결 관리">
@@ -4138,6 +4153,7 @@
                   <div class="m-sect"><h4>이번 달 일정<span class="link"><svg class="ic sm"><use href="#i-copy" /></svg>복사</span></h4><dl class="kv tnum"><dt>2026-11-18(수)</dt><dd>수채화 15:00–18:00</dd><dt>2026-11-25(수)</dt><dd>수채화 15:00–18:00</dd><dt>2026-11-28(토)</dt><dd>수채화 15:00–18:00</dd></dl></div>
                 </div>
                 
+                <nav class="tabbar" style="--n: 5"><span><svg class="ic"><use href="#i-home" /></svg>홈</span><span><svg class="ic"><use href="#i-cal" /></svg>일정</span><span><svg class="ic"><use href="#i-check" /></svg>출결</span><span class="on"><svg class="ic"><use href="#i-users" /></svg>수강생</span><span><svg class="ic"><use href="#i-more" /></svg>더보기</span></nav>
               </div>
               
               
@@ -4157,6 +4173,7 @@
                   <div class="m-sect"><h4>다음 달 일정<span class="link"><svg class="ic sm"><use href="#i-copy" /></svg>복사</span></h4><dl class="kv tnum"><dt>2026-12-05(토)</dt><dd>드로잉 10:00–12:00</dd><dt>2026-12-12(토)</dt><dd>드로잉 10:00–12:00</dd></dl></div>
                 </div>
                 
+                <nav class="tabbar" style="--n: 5"><span><svg class="ic"><use href="#i-home" /></svg>홈</span><span><svg class="ic"><use href="#i-cal" /></svg>일정</span><span><svg class="ic"><use href="#i-check" /></svg>출결</span><span class="on"><svg class="ic"><use href="#i-users" /></svg>수강생</span><span><svg class="ic"><use href="#i-more" /></svg>더보기</span></nav>
               </div>
               
               
@@ -4165,7 +4182,7 @@
           </div><div>
             <div class="device-label">등록 · 전화번호 중복</div>
             <div class="case-label"><b>3</b>필수 4개 · 나머지 접기</div>
-            <div class="phone" data-doan-id="m-stu-create">
+            <div class="phone has-tab" data-doan-id="m-stu-create">
               <div class="phone-status"><span class="tnum">16:20</span><span class="island"></span><span class="sys">5G <b></b></span></div>
               <div class="phone-body">
                 <div class="m-body" style="gap: 11px">
@@ -4179,6 +4196,7 @@
                   <div class="hint"><svg class="ic sm"><use href="#i-chev" /></svg>지역 · 생년월일 · 보호자 · 캘린더 색상 · 설명</div>
                 </div>
                 
+                <nav class="tabbar" style="--n: 5"><span><svg class="ic"><use href="#i-home" /></svg>홈</span><span><svg class="ic"><use href="#i-cal" /></svg>일정</span><span><svg class="ic"><use href="#i-check" /></svg>출결</span><span class="on"><svg class="ic"><use href="#i-users" /></svg>수강생</span><span><svg class="ic"><use href="#i-more" /></svg>더보기</span></nav>
               </div>
               <div class="m-dock"><div class="sum"><b class="tnum">필수 4개 중 3개</b><span>이름·전화번호·유형·종료일</span></div><span class="btn primary">등록</span></div>
               
@@ -4201,6 +4219,7 @@
                   <div class="hint"><svg class="ic sm"><use href="#i-chev" /></svg>지역 · 생년월일 · 보호자 · 캘린더 색상 · 설명</div>
                 </div>
                 
+                <nav class="tabbar" style="--n: 5"><span><svg class="ic"><use href="#i-home" /></svg>홈</span><span><svg class="ic"><use href="#i-cal" /></svg>일정</span><span><svg class="ic"><use href="#i-check" /></svg>출결</span><span class="on"><svg class="ic"><use href="#i-users" /></svg>수강생</span><span><svg class="ic"><use href="#i-more" /></svg>더보기</span></nav>
               </div>
               
               <div class="sheet-scrim"></div><div class="sheet" data-doan-id="m-stu-edit-warn"><div class="grab"></div><div><h3>예약 자동 취소 확인</h3><div class="sub tnum">수업 종료일 2026-12-09 → 2026-11-30</div></div>
@@ -4223,6 +4242,7 @@
                   <div class="m-sect"><h4>이번 달 일정<span class="link"><svg class="ic sm"><use href="#i-copy" /></svg>복사</span></h4><dl class="kv tnum"><dt>11/18(수)</dt><dd>수채화 15:00–18:00</dd><dt>11/25(수)</dt><dd>수채화 15:00–18:00</dd><dt>11/28(토)</dt><dd>수채화 15:00–18:00</dd></dl></div>
                 </div>
                 
+                <nav class="tabbar" style="--n: 5"><span><svg class="ic"><use href="#i-home" /></svg>홈</span><span><svg class="ic"><use href="#i-cal" /></svg>일정</span><span><svg class="ic"><use href="#i-check" /></svg>출결</span><span class="on"><svg class="ic"><use href="#i-users" /></svg>수강생</span><span><svg class="ic"><use href="#i-more" /></svg>더보기</span></nav>
               </div>
               
               <div class="sheet-scrim"></div><div class="sheet" data-doan-id="m-stu-end"><div class="grab"></div><div><h3>수강생 종료 처리</h3><div class="sub">한소리 · 수강 중 → 수강 종료</div></div>
@@ -4289,6 +4309,7 @@
                   <div class="m-card dim"><i class="dot ended" style="width:10px;height:10px"></i><div class="mid"><b>여름 크로키 특강 <span class="st off">보관됨</span></b><small class="tnum">김하린 강사 · 스케줄 8</small></div><svg class="ic sm"><use href="#i-chev" /></svg></div>
                 </div>
                 
+                <nav class="tabbar" style="--n: 5"><span><svg class="ic"><use href="#i-home" /></svg>홈</span><span><svg class="ic"><use href="#i-cal" /></svg>일정</span><span><svg class="ic"><use href="#i-check" /></svg>출결</span><span><svg class="ic"><use href="#i-users" /></svg>수강생</span><span class="on"><svg class="ic"><use href="#i-more" /></svg>더보기</span></nav>
               </div>
               
               
@@ -4309,6 +4330,7 @@
                   <div class="hint"><svg class="ic sm"><use href="#i-info" /></svg>스케줄이 있어 삭제할 수 없어요 · 수정에서 "보관됨"으로 바꿀 수 있어요</div>
                 </div>
                 
+                <nav class="tabbar" style="--n: 5"><span><svg class="ic"><use href="#i-home" /></svg>홈</span><span><svg class="ic"><use href="#i-cal" /></svg>일정</span><span><svg class="ic"><use href="#i-check" /></svg>출결</span><span><svg class="ic"><use href="#i-users" /></svg>수강생</span><span class="on"><svg class="ic"><use href="#i-more" /></svg>더보기</span></nav>
               </div>
               
               
@@ -4317,7 +4339,7 @@
           </div><div>
             <div class="device-label">클래스 등록</div>
             <div class="case-label"><b>3</b>요일 묶음 × 시작 시각</div>
-            <div class="phone" data-doan-id="m-cls-create">
+            <div class="phone has-tab" data-doan-id="m-cls-create">
               <div class="phone-status"><span class="tnum">16:20</span><span class="island"></span><span class="sys">5G <b></b></span></div>
               <div class="phone-body">
                 <div class="m-body" style="gap: 10px">
@@ -4329,6 +4351,7 @@
                   <div class="hint"><svg class="ic sm"><use href="#i-chev" /></svg>난이도 · 가격 · 장소 · 이미지 · 설명 · 커리큘럼</div>
                 </div>
                 
+                <nav class="tabbar" style="--n: 5"><span><svg class="ic"><use href="#i-home" /></svg>홈</span><span><svg class="ic"><use href="#i-cal" /></svg>일정</span><span><svg class="ic"><use href="#i-check" /></svg>출결</span><span><svg class="ic"><use href="#i-users" /></svg>수강생</span><span class="on"><svg class="ic"><use href="#i-more" /></svg>더보기</span></nav>
               </div>
               <div class="m-dock"><div class="sum"><b class="tnum">주 11타임 · 초안</b><span>활성으로 바꾸면 예약에 쓸 수 있어요</span></div><span class="btn primary">등록</span></div>
               
@@ -4338,7 +4361,7 @@
 <div class="devices" style="gap: 28px"><div>
             <div class="device-label">클래스 수정</div>
             <div class="case-label"><b>4</b>타임 변경은 새 예약부터</div>
-            <div class="phone" data-doan-id="m-cls-edit">
+            <div class="phone has-tab" data-doan-id="m-cls-edit">
               <div class="phone-status"><span class="tnum">16:20</span><span class="island"></span><span class="sys">5G <b></b></span></div>
               <div class="phone-body">
                 <div class="m-body" style="gap: 10px">
@@ -4351,6 +4374,7 @@
                   <div class="infobox"><svg class="ic sm"><use href="#i-info" /></svg>타임·정원을 바꿔도 이미 잡힌 예약은 그대로예요 · 새 예약부터 적용</div>
                 </div>
                 
+                <nav class="tabbar" style="--n: 5"><span><svg class="ic"><use href="#i-home" /></svg>홈</span><span><svg class="ic"><use href="#i-cal" /></svg>일정</span><span><svg class="ic"><use href="#i-check" /></svg>출결</span><span><svg class="ic"><use href="#i-users" /></svg>수강생</span><span class="on"><svg class="ic"><use href="#i-more" /></svg>더보기</span></nav>
               </div>
               <div class="m-dock"><div class="sum"><b class="tnum">변경 없음</b><span>상태를 "보관됨"으로 바꾸면 목록 아래로</span></div><span class="btn primary">수정 완료</span></div>
               
@@ -4369,6 +4393,7 @@
                   <div class="fgrid"><div class="field"><label>수업 시간(분) <span class="req">*</span></label><span class="input full val">180<span class="dur-h">3시간</span></span><div class="durq"><span>+30분</span><span>+1시간</span><span class="rst">초기화</span></div><span class="help">누를 때마다 더해져요</span></div><div class="field"><label>정원 <span class="req">*</span></label><span class="input full val">8</span><span class="help">1~100</span></div></div>
                 </div>
                 
+                <nav class="tabbar" style="--n: 5"><span><svg class="ic"><use href="#i-home" /></svg>홈</span><span><svg class="ic"><use href="#i-cal" /></svg>일정</span><span><svg class="ic"><use href="#i-check" /></svg>출결</span><span><svg class="ic"><use href="#i-users" /></svg>수강생</span><span class="on"><svg class="ic"><use href="#i-more" /></svg>더보기</span></nav>
               </div>
               
               <div class="sheet-scrim"></div><div class="sheet" data-doan-id="m-cls-add-ins"><div class="grab"></div><div><h3>강사 추가</h3><div class="sub">추가하면 담당 강사로 바로 선택돼요. 입력하던 내용은 그대로예요.</div></div>
@@ -4387,6 +4412,7 @@
                   <div class="m-title"><h1>유화 원데이 <span class="st off">초안</span></h1><p>강사 미지정 · 중급</p></div>
                 </div>
                 
+                <nav class="tabbar" style="--n: 5"><span><svg class="ic"><use href="#i-home" /></svg>홈</span><span><svg class="ic"><use href="#i-cal" /></svg>일정</span><span><svg class="ic"><use href="#i-check" /></svg>출결</span><span><svg class="ic"><use href="#i-users" /></svg>수강생</span><span class="on"><svg class="ic"><use href="#i-more" /></svg>더보기</span></nav>
               </div>
               
               <div class="sheet-scrim"></div><div class="sheet" data-doan-id="m-cls-delete"><div class="grab"></div><div><h3>유화 원데이 삭제</h3><div class="sub">초안 · 스케줄 0개</div></div>
@@ -4407,6 +4433,7 @@
                   <div class="m-card"><span class="avatar">박</span><div class="mid"><b>박서준</b><small>담당 클래스 없음 · 알림 연결 안 함</small></div><svg class="ic sm"><use href="#i-chev" /></svg></div>
                 </div>
                 
+                <nav class="tabbar" style="--n: 5"><span><svg class="ic"><use href="#i-home" /></svg>홈</span><span><svg class="ic"><use href="#i-cal" /></svg>일정</span><span><svg class="ic"><use href="#i-check" /></svg>출결</span><span><svg class="ic"><use href="#i-users" /></svg>수강생</span><span class="on"><svg class="ic"><use href="#i-more" /></svg>더보기</span></nav>
               </div>
               
               
@@ -4425,6 +4452,7 @@
                   <div class="m-sect"><h4>담당 클래스<span class="mut" style="font-size:12px;font-weight:500">3개</span></h4><dl class="kv"><dt>수채화 정규반</dt><dd><span class="st ok">활성</span></dd><dt>드로잉 기초</dt><dd><span class="st ok">활성</span></dd><dt>여름 크로키 특강</dt><dd><span class="st off">보관됨</span></dd></dl></div>
                 </div>
                 
+                <nav class="tabbar" style="--n: 5"><span><svg class="ic"><use href="#i-home" /></svg>홈</span><span><svg class="ic"><use href="#i-cal" /></svg>일정</span><span><svg class="ic"><use href="#i-check" /></svg>출결</span><span><svg class="ic"><use href="#i-users" /></svg>수강생</span><span class="on"><svg class="ic"><use href="#i-more" /></svg>더보기</span></nav>
               </div>
               
               
@@ -4433,7 +4461,7 @@
           </div><div>
             <div class="device-label">강사 수정</div>
             <div class="case-label"><b>9</b>등록도 같은 폼</div>
-            <div class="phone" data-doan-id="m-ins-edit">
+            <div class="phone has-tab" data-doan-id="m-ins-edit">
               <div class="phone-status"><span class="tnum">16:20</span><span class="island"></span><span class="sys">5G <b></b></span></div>
               <div class="phone-body">
                 <div class="m-body" style="gap: 10px">
@@ -4447,6 +4475,7 @@
                   <div class="field"><label>Instagram <span class="optl">선택</span></label><span class="input full val">instagram.com/harin.paints</span></div>
                 </div>
                 
+                <nav class="tabbar" style="--n: 5"><span><svg class="ic"><use href="#i-home" /></svg>홈</span><span><svg class="ic"><use href="#i-cal" /></svg>일정</span><span><svg class="ic"><use href="#i-check" /></svg>출결</span><span><svg class="ic"><use href="#i-users" /></svg>수강생</span><span class="on"><svg class="ic"><use href="#i-more" /></svg>더보기</span></nav>
               </div>
               <div class="m-dock"><div class="sum"><b class="tnum"></b><span></span></div><span class="btn primary">수정 완료</span></div>
               
@@ -4471,6 +4500,7 @@
                   <div class="m-sect"><h4><span>새 클래스 기본값<br><span class="mut" style="font-size:11.5px;font-weight:500">새 클래스에만 적용</span></span><span class="btn sm primary">저장</span></h4><div class="fgrid"><div class="field"><label>기본 수업 시간(분)</label><span class="input full val">180<span class="dur-h">3시간</span></span><div class="durq"><span>+30분</span><span>+1시간</span><span class="rst">초기화</span></div><span class="help">누를 때마다 더해져요</span></div><div class="field"><label>기본 정원</label><span class="input full val">10</span></div></div></div>
                 </div>
                 
+                <nav class="tabbar" style="--n: 5"><span><svg class="ic"><use href="#i-home" /></svg>홈</span><span><svg class="ic"><use href="#i-cal" /></svg>일정</span><span><svg class="ic"><use href="#i-check" /></svg>출결</span><span><svg class="ic"><use href="#i-users" /></svg>수강생</span><span class="on"><svg class="ic"><use href="#i-more" /></svg>더보기</span></nav>
               </div>
               
               
@@ -4489,6 +4519,7 @@
                   <div class="m-sect"><h4><span>예약 규칙<br><span class="mut" style="font-size:11.5px;font-weight:500">취소 기한은 새 예약부터 적용</span></span><span class="btn sm primary">저장</span></h4><div class="field"><label>신청 마감</label><span class="input full val">수업 시작 60분 전까지</span></div><div class="field"><label>취소 기한</label><div class="m-chips"><span class="chipf on">수업 전날까지</span><span class="chipf">시작 N시간 전까지</span></div></div></div>
                 </div>
                 
+                <nav class="tabbar" style="--n: 5"><span><svg class="ic"><use href="#i-home" /></svg>홈</span><span><svg class="ic"><use href="#i-cal" /></svg>일정</span><span><svg class="ic"><use href="#i-check" /></svg>출결</span><span><svg class="ic"><use href="#i-users" /></svg>수강생</span><span class="on"><svg class="ic"><use href="#i-more" /></svg>더보기</span></nav>
               </div>
               
               
@@ -4507,6 +4538,7 @@
                   <div class="m-sect"><h4><span>수강생 유형<br><span class="mut" style="font-size:11.5px;font-weight:500">삭제 대신 사용 중지</span></span><span class="btn sm primary">저장</span></h4><div class="m-form"><div class="row-between"><span class="input val" style="flex:1">학생</span><span class="toggle on"></span><span class="st ok">기본</span></div><div class="row-between"><span class="input val" style="flex:1">성인</span><span class="toggle on"></span><span class="mut" style="width:44px;text-align:center">–</span></div><div class="row-between"><span class="input val" style="flex:1">방학 특강 (사용 중지)</span><span class="toggle"></span><span class="mut" style="width:44px;text-align:center">–</span></div><span class="link"><svg class="ic sm"><use href="#i-plus" /></svg>유형 추가</span></div></div>
                 </div>
                 
+                <nav class="tabbar" style="--n: 5"><span><svg class="ic"><use href="#i-home" /></svg>홈</span><span><svg class="ic"><use href="#i-cal" /></svg>일정</span><span><svg class="ic"><use href="#i-check" /></svg>출결</span><span><svg class="ic"><use href="#i-users" /></svg>수강생</span><span class="on"><svg class="ic"><use href="#i-more" /></svg>더보기</span></nav>
               </div>
               
               
@@ -4525,6 +4557,7 @@
                   <div class="m-sect"><h4><span>예약 규칙<br><span class="mut" style="font-size:11.5px;font-weight:500">취소 기한은 새 예약부터 적용</span></span><span class="btn sm primary">저장</span></h4><div class="field"><label>신청 마감</label><span class="input full val">수업 시작 60분 전까지</span></div><div class="field"><label>취소 기한</label><div class="m-chips"><span class="chipf on">수업 전날까지</span><span class="chipf">시작 N시간 전까지</span></div></div></div>
                 </div>
                 
+                <nav class="tabbar" style="--n: 5"><span><svg class="ic"><use href="#i-home" /></svg>홈</span><span><svg class="ic"><use href="#i-cal" /></svg>일정</span><span><svg class="ic"><use href="#i-check" /></svg>출결</span><span><svg class="ic"><use href="#i-users" /></svg>수강생</span><span class="on"><svg class="ic"><use href="#i-more" /></svg>더보기</span></nav>
               </div>
               
               
@@ -4535,6 +4568,102 @@
       </section>
 
       <!-- ================= 2. 수강생 ================= -->
+      <section class="frame" data-doan-frame="m-loading" data-doan-title="시안 6 관리자 모바일 · 로딩 스켈레톤">
+        <header class="frame-head"><div><div class="eyebrow">Admin · Mobile · 로딩</div><h2>로딩 — 화면마다 내용 모양 그대로의 스켈레톤</h2><p>로딩 바·가운데 스피너 대신, 데이터가 들어올 자리를 같은 크기의 회색 블록으로 먼저 그립니다. 화면 제목·하단 메뉴·필터 칩·추가 버튼처럼 데이터와 상관없는 부분은 처음부터 그대로 보여요. 블록은 천천히 깜빡이고(1.6초), 내용이 오면 같은 자리에 바뀌어 화면이 밀리지 않아요.</p></div></header>
+        <div class="devices" style="gap: 28px; flex-wrap: wrap"><div>
+            <div class="device-label">홈</div>
+            <div class="case-label"><b>1</b>진행 중 카드·두 칸·주간 보드 자리</div>
+            <div class="phone" data-doan-id="m-load-home">
+              <div class="phone-status"><span class="tnum">16:20</span><span class="island"></span><span class="sys">5G <b></b></span></div>
+              <div class="phone-body">
+                <div class="m-body sk-body" style="gap: 10px" role="status" aria-label="불러오는 중">
+                  <div class="m-head"><div class="sk-lines" style="gap:8px"><i class="sk" style="width:72px;height:10px"></i><i class="sk" style="width:150px;height:22px"></i><i class="sk" style="width:190px;height:11px"></i></div><span class="m-plus"><svg class="ic"><use href="#i-plus" /></svg>일정</span></div><div class="sk-card" style="height:178px;gap:10px;padding:18px"><i class="sk" style="width:64px;height:10px"></i><i class="sk" style="width:150px;height:24px"></i><i class="sk" style="width:170px;height:13px"></i><div style="height:6px"></div><i class="sk" style="width:100%;height:6px;border-radius:3px"></i><div class="sk-row" style="margin-top:8px"><i class="sk" style="width:110px;height:20px;border-radius:999px"></i><i class="sk" style="width:64px;height:12px"></i></div></div><div class="sk-pair"><div class="sk-card" style="height:92px"><i class="sk" style="width:70px;height:16px"></i><i class="sk" style="width:90px;height:12px"></i><i class="sk" style="width:100%;height:6px"></i></div><div class="sk-card" style="height:92px"><i class="sk" style="width:70px;height:16px"></i><i class="sk" style="width:90px;height:12px"></i><i class="sk" style="width:100%;height:6px"></i></div></div><div class="m-sec">주간 타임<span class="r"><i class="sk" style="width:84px;height:22px;border-radius:999px"></i></span></div><div class="sk-grid"><i></i><i class="sk" style="height:30px"></i><i class="sk" style="height:30px"></i><i class="sk" style="height:30px"></i><i class="sk" style="height:30px"></i><i class="sk" style="height:30px"></i><i class="sk" style="height:30px"></i><i class="sk" style="height:30px"></i><i class="sk" style="height:38px"></i><i class="sk" style="height:38px"></i><i class="sk" style="height:38px"></i><i class="sk" style="height:38px"></i><i class="sk" style="height:38px"></i><i class="sk" style="height:38px"></i><i class="sk" style="height:38px"></i><i class="sk" style="height:38px"></i><i class="sk" style="height:38px"></i><i class="sk" style="height:38px"></i><i class="sk" style="height:38px"></i><i class="sk" style="height:38px"></i><i class="sk" style="height:38px"></i><i class="sk" style="height:38px"></i><i class="sk" style="height:38px"></i><i class="sk" style="height:38px"></i><i class="sk" style="height:38px"></i><i class="sk" style="height:38px"></i><i class="sk" style="height:38px"></i><i class="sk" style="height:38px"></i><i class="sk" style="height:38px"></i><i class="sk" style="height:38px"></i><i class="sk" style="height:38px"></i><i class="sk" style="height:38px"></i></div>
+                </div>
+                <nav class="tabbar" style="--n: 5"><span class="on"><svg class="ic"><use href="#i-home" /></svg>홈</span><span><svg class="ic"><use href="#i-cal" /></svg>일정</span><span><svg class="ic"><use href="#i-check" /></svg>출결</span><span><svg class="ic"><use href="#i-users" /></svg>수강생</span><span><svg class="ic"><use href="#i-more" /></svg>더보기</span></nav>
+              </div>
+              <div class="home-indicator"></div>
+            </div>
+          </div><div>
+            <div class="device-label">일정 · 주간</div>
+            <div class="case-label"><b>2</b>보드 칸 자리 · 아래 명단 자리</div>
+            <div class="phone" data-doan-id="m-load-schedule">
+              <div class="phone-status"><span class="tnum">16:20</span><span class="island"></span><span class="sys">5G <b></b></span></div>
+              <div class="phone-body">
+                <div class="m-body sk-body" style="gap: 10px" role="status" aria-label="불러오는 중">
+                  <div class="row-between"><div class="m-title"><h1>일정</h1></div><div class="fbar"><span class="btn sm"><svg class="ic sm"><use href="#i-plus" /></svg>일정 등록</span><span class="seg"><span class="on">주</span><span>월</span></span></div></div><div class="row-between"><i class="sk" style="width:170px;height:22px"></i><span class="chipf">오늘</span></div><div class="sk-grid"><i></i><i class="sk" style="height:30px"></i><i class="sk" style="height:30px"></i><i class="sk" style="height:30px"></i><i class="sk" style="height:30px"></i><i class="sk" style="height:30px"></i><i class="sk" style="height:30px"></i><i class="sk" style="height:30px"></i><i class="sk" style="height:38px"></i><i class="sk" style="height:38px"></i><i class="sk" style="height:38px"></i><i class="sk" style="height:38px"></i><i class="sk" style="height:38px"></i><i class="sk" style="height:38px"></i><i class="sk" style="height:38px"></i><i class="sk" style="height:38px"></i><i class="sk" style="height:38px"></i><i class="sk" style="height:38px"></i><i class="sk" style="height:38px"></i><i class="sk" style="height:38px"></i><i class="sk" style="height:38px"></i><i class="sk" style="height:38px"></i><i class="sk" style="height:38px"></i><i class="sk" style="height:38px"></i><i class="sk" style="height:38px"></i><i class="sk" style="height:38px"></i><i class="sk" style="height:38px"></i><i class="sk" style="height:38px"></i><i class="sk" style="height:38px"></i><i class="sk" style="height:38px"></i><i class="sk" style="height:38px"></i><i class="sk" style="height:38px"></i></div><div class="sk-row" style="margin-top:6px"><i class="sk" style="width:10px;height:10px;border-radius:50%"></i><i class="sk" style="width:190px;height:14px"></i></div><div class="sk-card"><i class="sk" style="width:60px;height:11px"></i><div class="sk-tiles"><i class="sk" style="width:100%;height:38px;border-radius:12px"></i><i class="sk" style="width:100%;height:38px;border-radius:12px"></i><i class="sk" style="width:100%;height:38px;border-radius:12px"></i><i class="sk" style="width:100%;height:38px;border-radius:12px"></i><i class="sk" style="width:100%;height:38px;border-radius:12px"></i><i class="sk" style="width:100%;height:38px;border-radius:12px"></i></div></div>
+                </div>
+                <nav class="tabbar" style="--n: 5"><span><svg class="ic"><use href="#i-home" /></svg>홈</span><span class="on"><svg class="ic"><use href="#i-cal" /></svg>일정</span><span><svg class="ic"><use href="#i-check" /></svg>출결</span><span><svg class="ic"><use href="#i-users" /></svg>수강생</span><span><svg class="ic"><use href="#i-more" /></svg>더보기</span></nav>
+              </div>
+              <div class="home-indicator"></div>
+            </div>
+          </div><div>
+            <div class="device-label">출결</div>
+            <div class="case-label"><b>3</b>요일 줄·회차 묶음 자리</div>
+            <div class="phone" data-doan-id="m-load-att">
+              <div class="phone-status"><span class="tnum">16:20</span><span class="island"></span><span class="sys">5G <b></b></span></div>
+              <div class="phone-body">
+                <div class="m-body sk-body" style="gap: 10px" role="status" aria-label="불러오는 중">
+                  <div class="row-between"><div class="m-title"><h1>출결</h1></div><i class="sk" style="width:120px;height:28px;border-radius:999px"></i></div><div class="row-between"><i class="sk" style="width:150px;height:18px"></i><i class="sk" style="width:92px;height:28px;border-radius:999px"></i></div><div class="sk-days"><i class="sk" style="width:100%;height:44px;border-radius:12px"></i><i class="sk" style="width:100%;height:44px;border-radius:12px"></i><i class="sk" style="width:100%;height:44px;border-radius:12px"></i><i class="sk" style="width:100%;height:44px;border-radius:12px"></i><i class="sk" style="width:100%;height:44px;border-radius:12px"></i><i class="sk" style="width:100%;height:44px;border-radius:12px"></i><i class="sk" style="width:100%;height:44px;border-radius:12px"></i></div><div class="m-chips"><span class="chipf on">날짜별</span><span class="chipf">지난 미확인</span></div><i class="sk" style="width:100%;height:34px;border-radius:12px"></i><div class="sk-card" style="padding:12px"><div class="row-between"><i class="sk" style="width:140px;height:14px"></i><i class="sk" style="width:80px;height:12px"></i></div><div class="sk-tiles"><i class="sk" style="width:100%;height:64px;border-radius:12px"></i><i class="sk" style="width:100%;height:64px;border-radius:12px"></i><i class="sk" style="width:100%;height:64px;border-radius:12px"></i><i class="sk" style="width:100%;height:64px;border-radius:12px"></i></div></div><div class="sk-card" style="padding:12px"><div class="row-between"><i class="sk" style="width:140px;height:14px"></i><i class="sk" style="width:80px;height:12px"></i></div><div class="sk-tiles"><i class="sk" style="width:100%;height:64px;border-radius:12px"></i><i class="sk" style="width:100%;height:64px;border-radius:12px"></i><i class="sk" style="width:100%;height:64px;border-radius:12px"></i><i class="sk" style="width:100%;height:64px;border-radius:12px"></i></div></div>
+                </div>
+                <nav class="tabbar" style="--n: 5"><span><svg class="ic"><use href="#i-home" /></svg>홈</span><span><svg class="ic"><use href="#i-cal" /></svg>일정</span><span class="on"><svg class="ic"><use href="#i-check" /></svg>출결</span><span><svg class="ic"><use href="#i-users" /></svg>수강생</span><span><svg class="ic"><use href="#i-more" /></svg>더보기</span></nav>
+              </div>
+              <div class="home-indicator"></div>
+            </div>
+          </div><div>
+            <div class="device-label">수강생 목록</div>
+            <div class="case-label"><b>4</b>검색·칩은 바로, 목록만 블록</div>
+            <div class="phone" data-doan-id="m-load-stu">
+              <div class="phone-status"><span class="tnum">16:20</span><span class="island"></span><span class="sys">5G <b></b></span></div>
+              <div class="phone-body">
+                <div class="m-body sk-body" style="gap: 10px" role="status" aria-label="불러오는 중">
+                  <div class="row-between"><div class="m-title"><h1>수강생</h1><div style="margin-top:4px"><i class="sk" style="width:70px;height:12px"></i></div></div><span class="m-plus"><svg class="ic"><use href="#i-plus" /></svg>등록</span></div><span class="input full"><svg class="ic sm"><use href="#i-search" /></svg>이름 또는 전화번호</span><div class="m-chips"><span class="chipf on">수강 중</span><span class="chipf">수강 종료</span><span class="chipf">탈퇴</span><span class="chipf">유형 ▾</span></div><div class="sk-card" style="padding:14px"><div class="sk-row"><i class="sk" style="width:34px;height:34px;border-radius:50%;flex:none"></i><div class="sk-lines" style="flex:1"><i class="sk" style="width:70px;height:14px"></i><i class="sk" style="width:110px;height:11px"></i></div></div></div><div class="sk-card" style="padding:14px"><div class="sk-row"><i class="sk" style="width:34px;height:34px;border-radius:50%;flex:none"></i><div class="sk-lines" style="flex:1"><i class="sk" style="width:70px;height:14px"></i><i class="sk" style="width:110px;height:11px"></i></div></div></div><div class="sk-card" style="padding:14px"><div class="sk-row"><i class="sk" style="width:34px;height:34px;border-radius:50%;flex:none"></i><div class="sk-lines" style="flex:1"><i class="sk" style="width:70px;height:14px"></i><i class="sk" style="width:110px;height:11px"></i></div></div></div><div class="sk-card" style="padding:14px"><div class="sk-row"><i class="sk" style="width:34px;height:34px;border-radius:50%;flex:none"></i><div class="sk-lines" style="flex:1"><i class="sk" style="width:70px;height:14px"></i><i class="sk" style="width:110px;height:11px"></i></div></div></div><div class="sk-card" style="padding:14px"><div class="sk-row"><i class="sk" style="width:34px;height:34px;border-radius:50%;flex:none"></i><div class="sk-lines" style="flex:1"><i class="sk" style="width:70px;height:14px"></i><i class="sk" style="width:110px;height:11px"></i></div></div></div>
+                </div>
+                <nav class="tabbar" style="--n: 5"><span><svg class="ic"><use href="#i-home" /></svg>홈</span><span><svg class="ic"><use href="#i-cal" /></svg>일정</span><span><svg class="ic"><use href="#i-check" /></svg>출결</span><span class="on"><svg class="ic"><use href="#i-users" /></svg>수강생</span><span><svg class="ic"><use href="#i-more" /></svg>더보기</span></nav>
+              </div>
+              <div class="home-indicator"></div>
+            </div>
+          </div><div>
+            <div class="device-label">수강생 상세</div>
+            <div class="case-label"><b>5</b>섹션 제목은 바로, 값만 블록 · 버튼 자리</div>
+            <div class="phone" data-doan-id="m-load-stu-detail">
+              <div class="phone-status"><span class="tnum">16:20</span><span class="island"></span><span class="sys">5G <b></b></span></div>
+              <div class="phone-body">
+                <div class="m-body sk-body" style="gap: 10px" role="status" aria-label="불러오는 중">
+                  <div class="m-nav"><span class="ab"><svg class="ic"><use href="#i-chevl" /></svg></span><span style="flex:1"></span><span class="r" style="display:flex;gap:4px"><i class="sk" style="width:52px;height:26px;border-radius:8px"></i><i class="sk" style="width:52px;height:26px;border-radius:8px"></i><i class="sk" style="width:52px;height:26px;border-radius:8px"></i></span></div><div class="sk-row"><i class="sk" style="width:110px;height:26px"></i><i class="sk" style="width:54px;height:20px;border-radius:999px"></i></div><div class="sk-card" style="padding:16px;gap:12px"><h4 class="sk-h">수업 정보</h4><div class="row-between"><i class="sk" style="width:64px;height:11px"></i><i class="sk" style="width:130px;height:12px"></i></div><div class="row-between"><i class="sk" style="width:64px;height:11px"></i><i class="sk" style="width:130px;height:12px"></i></div><div class="row-between"><i class="sk" style="width:64px;height:11px"></i><i class="sk" style="width:130px;height:12px"></i></div></div><div class="sk-card" style="padding:16px;gap:12px"><h4 class="sk-h">기본 정보</h4><div class="row-between"><i class="sk" style="width:64px;height:11px"></i><i class="sk" style="width:130px;height:12px"></i></div><div class="row-between"><i class="sk" style="width:64px;height:11px"></i><i class="sk" style="width:130px;height:12px"></i></div><div class="row-between"><i class="sk" style="width:64px;height:11px"></i><i class="sk" style="width:130px;height:12px"></i></div><div class="row-between"><i class="sk" style="width:64px;height:11px"></i><i class="sk" style="width:130px;height:12px"></i></div><div class="row-between"><i class="sk" style="width:64px;height:11px"></i><i class="sk" style="width:130px;height:12px"></i></div></div><div class="sk-card" style="padding:16px;gap:12px"><h4 class="sk-h">이번 달 일정</h4><div class="row-between"><i class="sk" style="width:64px;height:11px"></i><i class="sk" style="width:130px;height:12px"></i></div><div class="row-between"><i class="sk" style="width:64px;height:11px"></i><i class="sk" style="width:130px;height:12px"></i></div><div class="row-between"><i class="sk" style="width:64px;height:11px"></i><i class="sk" style="width:130px;height:12px"></i></div></div>
+                </div>
+                <nav class="tabbar" style="--n: 5"><span><svg class="ic"><use href="#i-home" /></svg>홈</span><span><svg class="ic"><use href="#i-cal" /></svg>일정</span><span><svg class="ic"><use href="#i-check" /></svg>출결</span><span class="on"><svg class="ic"><use href="#i-users" /></svg>수강생</span><span><svg class="ic"><use href="#i-more" /></svg>더보기</span></nav>
+              </div>
+              <div class="home-indicator"></div>
+            </div>
+          </div><div>
+            <div class="device-label">클래스 목록 (강사 목록 같음)</div>
+            <div class="case-label"><b>6</b>점·이름·요약 2줄 자리</div>
+            <div class="phone" data-doan-id="m-load-cls">
+              <div class="phone-status"><span class="tnum">16:20</span><span class="island"></span><span class="sys">5G <b></b></span></div>
+              <div class="phone-body">
+                <div class="m-body sk-body" style="gap: 10px" role="status" aria-label="불러오는 중">
+                  <div class="m-nav"><span class="ab"><svg class="ic"><use href="#i-chevl" /></svg></span>클래스 관리<span class="r"><span class="m-plus"><svg class="ic"><use href="#i-plus" /></svg>등록</span></span></div><div class="m-chips"><span class="chipf on">전체</span><span class="chipf">활성</span><span class="chipf">초안</span><span class="chipf">보관됨</span></div><div class="sk-card" style="padding:16px"><div class="sk-row"><i class="sk" style="width:10px;height:10px;border-radius:50%;flex:none"></i><div class="sk-lines" style="flex:1"><i class="sk" style="width:120px;height:14px"></i><i class="sk" style="width:190px;height:11px"></i></div></div></div><div class="sk-card" style="padding:16px"><div class="sk-row"><i class="sk" style="width:10px;height:10px;border-radius:50%;flex:none"></i><div class="sk-lines" style="flex:1"><i class="sk" style="width:120px;height:14px"></i><i class="sk" style="width:190px;height:11px"></i></div></div></div><div class="sk-card" style="padding:16px"><div class="sk-row"><i class="sk" style="width:10px;height:10px;border-radius:50%;flex:none"></i><div class="sk-lines" style="flex:1"><i class="sk" style="width:120px;height:14px"></i><i class="sk" style="width:190px;height:11px"></i></div></div></div><div class="sk-card" style="padding:16px"><div class="sk-row"><i class="sk" style="width:10px;height:10px;border-radius:50%;flex:none"></i><div class="sk-lines" style="flex:1"><i class="sk" style="width:120px;height:14px"></i><i class="sk" style="width:190px;height:11px"></i></div></div></div>
+                </div>
+                <nav class="tabbar" style="--n: 5"><span><svg class="ic"><use href="#i-home" /></svg>홈</span><span><svg class="ic"><use href="#i-cal" /></svg>일정</span><span><svg class="ic"><use href="#i-check" /></svg>출결</span><span><svg class="ic"><use href="#i-users" /></svg>수강생</span><span class="on"><svg class="ic"><use href="#i-more" /></svg>더보기</span></nav>
+              </div>
+              <div class="home-indicator"></div>
+            </div>
+          </div><div>
+            <div class="device-label">설정</div>
+            <div class="case-label"><b>7</b>영역 칩은 바로 · 저장은 불러오기 끝날 때까지 꺼짐</div>
+            <div class="phone" data-doan-id="m-load-set">
+              <div class="phone-status"><span class="tnum">16:20</span><span class="island"></span><span class="sys">5G <b></b></span></div>
+              <div class="phone-body">
+                <div class="m-body sk-body" style="gap: 10px" role="status" aria-label="불러오는 중">
+                  <div class="m-nav"><span class="ab"><svg class="ic"><use href="#i-chevl" /></svg></span>설정<span class="r"></span></div><div class="m-chips" style="flex-wrap:wrap"><span class="chipf on">조직 정보</span><span class="chipf">클래스 기본값</span><span class="chipf">예약 기간</span><span class="chipf">예약 규칙</span><span class="chipf">휴무 요일</span><span class="chipf">수강생 유형</span></div><div class="sk-card" style="padding:16px;gap:14px"><div class="row-between"><h4 class="sk-h">조직 정보</h4><span class="btn sm dis">저장</span></div><div class="sk-lines" style="gap:8px"><i class="sk" style="width:80px;height:11px"></i><i class="sk" style="width:100%;height:40px;border-radius:10px"></i></div><div class="sk-lines" style="gap:8px"><i class="sk" style="width:80px;height:11px"></i><i class="sk" style="width:100%;height:40px;border-radius:10px"></i></div></div><div class="sk-card" style="padding:16px;gap:14px"><div class="row-between"><h4 class="sk-h">새 클래스 기본값</h4><span class="btn sm dis">저장</span></div><div class="sk-pair"><div class="sk-lines" style="gap:8px"><i class="sk" style="width:80px;height:11px"></i><i class="sk" style="width:100%;height:40px;border-radius:10px"></i></div><div class="sk-lines" style="gap:8px"><i class="sk" style="width:80px;height:11px"></i><i class="sk" style="width:100%;height:40px;border-radius:10px"></i></div></div></div>
+                </div>
+                <nav class="tabbar" style="--n: 5"><span><svg class="ic"><use href="#i-home" /></svg>홈</span><span><svg class="ic"><use href="#i-cal" /></svg>일정</span><span><svg class="ic"><use href="#i-check" /></svg>출결</span><span><svg class="ic"><use href="#i-users" /></svg>수강생</span><span class="on"><svg class="ic"><use href="#i-more" /></svg>더보기</span></nav>
+              </div>
+              <div class="home-indicator"></div>
+            </div>
+          </div></div>
+        <div class="notes"><div class="note" data-doan-id="m-load-note-rule"><strong>스켈레톤 규칙 (제안)</strong><ul><li>첫 진입 때만 스켈레톤. 주 이동·날짜 이동·당겨서 새로고침처럼 다시 불러올 때는 보던 내용을 두고 바뀐 부분만 갈아 끼움</li><li>블록 크기 = 실제 카드·칸 크기. 개수는 화면에 들어가는 만큼(목록 5개, 보드 3타임)이고 실제 개수를 뜻하지 않음</li><li>불러오는 동안 저장·삭제 같은 쓰기 버튼은 꺼 둠. 화면 이동(하단 메뉴·뒤로)은 그대로 됨</li><li>동작 줄이기 설정이면 깜빡임 없이 멈춘 블록</li><li>화면 읽기 도구에는 "불러오는 중"으로 알림(role=status)</li></ul></div><div class="note" data-doan-id="m-load-note-code"><strong>앱에 없는 것</strong><ul><li>모바일 화면별 스켈레톤 7종 — 코드에 없음. 앱에는 공통 Skeleton 컴포넌트(app/core/components/ui/skeleton.tsx, 깜빡임)와 웹 캘린더 스켈레톤(calendar-skeleton.tsx)만 있음</li><li>불러오기 실패·오프라인 화면은 이 프레임에서 다루지 않음</li></ul></div></div>
+      </section>
     </main>
   </body>
 </html>
