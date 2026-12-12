@@ -1,5 +1,12 @@
 import assert from "node:assert/strict";
 import test from "node:test";
+import { createElement, Fragment } from "react";
+import * as jsxRuntime from "react/jsx-runtime";
+import { renderToStaticMarkup } from "react-dom/server";
+import { Link, MemoryRouter } from "react-router";
+
+import { loadMockedModule } from "./helpers/mocked-module.ts";
+import * as sessionBoard from "../app/features/admin/utils/session-board.ts";
 
 import {
   type AdminSession,
@@ -155,4 +162,30 @@ test("only a home week link skips revalidation; refresh and writes still reload"
   assert.equal(check("/admin", w, "POST"), true);
   assert.equal(check("/admin?lang=en", w), true);
   assert.equal(check("/admin/schedules", w), true);
+});
+
+test("weekly boards show a seat meter only for sessions with applicants", () => {
+  const { WeekBoard } = loadMockedModule<typeof import("../app/features/admin/components/week-board")>(
+    new URL("../app/features/admin/components/week-board.tsx", import.meta.url),
+    {
+      react: { Fragment },
+      "react/jsx-runtime": jsxRuntime,
+      "react-router": { Link },
+      "../utils/session-board": sessionBoard,
+    },
+  );
+  for (const compact of [true, false]) {
+    for (const [booked, remaining] of [[0, 5], [0, 3], [0, 0], [1, 4], [5, 0]]) {
+      const slot = { ...session(1, "07:00", "09:00"), booked, remaining };
+      const html = renderToStaticMarkup(createElement(MemoryRouter, {},
+        createElement(WeekBoard, {
+          sessions: [slot], first: monday(day), today: day, now, daysOff: [],
+          compact, selected: sessionKey(slot), onSelect: compact ? undefined : () => {},
+        }),
+      ));
+      assert.ok(html.includes(`예약 ${booked}명, 남은 ${remaining}자리`));
+      assert.equal(html.includes('class="bar thin'), booked > 0);
+      assert.equal(html.includes('class="wbar"'), !compact && booked > 0);
+    }
+  }
 });

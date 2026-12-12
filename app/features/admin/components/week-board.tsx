@@ -154,13 +154,12 @@ export function WeekBoard({
             const value = phase(s, now),
               key = sessionKey(s),
               blocked = !!canSelect && !canSelect(s),
-              hasOccupiedSeats = s.remaining < s.capacity,
               cls = [
                 "tc",
                 value === "진행 중" && "live",
                 value === "종료" && "past",
                 key === selected && "sel",
-                !hasOccupiedSeats && "empty",
+                s.remaining === s.capacity && "empty",
                 key === from && "from",
                 !!from &&
                   blocked &&
@@ -186,7 +185,7 @@ export function WeekBoard({
                         : "마감"}
                   </span>
                 )}
-                {hasOccupiedSeats && (
+                {s.booked > 0 && (
                   <Meter
                     session={s}
                     thin
@@ -295,20 +294,22 @@ export function WeekBoard({
                       ? s.remaining + "자리"
                       : "마감"}
                 </span>
-                <span className="wbar">
-                  <i
-                    style={
-                      {
-                        "--p":
-                          Math.min(
-                            100,
-                            (100 * (s.capacity - s.remaining)) /
-                              Math.max(1, s.capacity),
-                          ) + "%",
-                      } as CSSProperties
-                    }
-                  />
-                </span>
+                {s.booked > 0 && (
+                  <span className="wbar">
+                    <i
+                      style={
+                        {
+                          "--p":
+                            Math.min(
+                              100,
+                              (100 * (s.capacity - s.remaining)) /
+                                Math.max(1, s.capacity),
+                            ) + "%",
+                        } as CSSProperties
+                      }
+                    />
+                  </span>
+                )}
               </>
             );
             const label = cellLabel(s, r.label);
