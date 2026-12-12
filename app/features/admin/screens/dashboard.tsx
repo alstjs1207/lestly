@@ -680,12 +680,14 @@ export default function Dashboard({ loaderData: d }: Route.ComponentProps) {
                 "명",
                 endingSub,
                 "/admin/students?ending=" + d.endingMonth,
+                "추천",
               ],
             ] as const
-          ).map(([label, n, unit, hint, to]) => (
+          ).map(([label, n, unit, hint, to, badge]) => (
             <Link key={label} className="stat" to={to}>
               <span className="k">
                 {label}
+                {badge && <span className="new-tag">{badge}</span>}
                 <ChevronRight className="ic sm" />
               </span>
               <span className="v">

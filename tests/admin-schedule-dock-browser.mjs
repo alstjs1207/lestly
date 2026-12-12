@@ -180,7 +180,9 @@ try {
   for (const width of [768, 1024, 1100, 1440]) {
     await desktop.setViewportSize({ width, height: 640 });
     await desktop.goto(origin + "/admin");
-    await checkDesktopBounds(".desktop-home .panel, .desktop-home .tl-label");
+    await checkDesktopBounds(".desktop-home .panel, .desktop-home .tl-label, .desktop-home .stat .k");
+    const endingCard = desktop.getByRole("link", { name: /수강 종료 예정.*추천/ });
+    assert.equal(await endingCard.locator(".new-tag").innerText(), "추천");
     const timelineLink = desktop.locator(".tl").getByRole("link", { name: new RegExp(classTitle + ".*10:00–11:00.*6자리 남음") });
     assert.ok((await timelineLink.getAttribute("title")).includes("10:00–11:00"));
     await desktop.goto(origin + "/admin/attendance");
