@@ -2227,6 +2227,14 @@
         align-items: center;
         gap: 8px;
       }
+      .toast.static { position: static; }
+      .toast .tmsg { flex: 1; min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+      .toast .undo { flex: none; color: var(--primary); font-weight: 700; padding-left: 6px; }
+      .tst-spec { width: 390px; box-sizing: border-box; display: flex; flex-direction: column; gap: 16px; padding: 20px; border-radius: 24px; background: var(--card); border: 1px solid var(--border); }
+      .tst-spec h4 { margin: 0; font-size: 15px; }
+      .tst-item { display: flex; flex-direction: column; gap: 6px; }
+      .tst-item .lbl { font-size: 11.5px; font-weight: 700; color: var(--muted-foreground); }
+      .tst-item .why { font-size: 11.5px; color: var(--muted-foreground); line-height: 1.45; }
       .entry-chip {
         display: flex;
         align-items: center;
@@ -2760,6 +2768,9 @@
       .sk-days { display: grid; grid-template-columns: repeat(7, 1fr); gap: 5px; }
       .sk-h { margin: 0; font-size: 13px; font-weight: 700; }
       /* 시작 시각 두 칸 휠 (코드에 없음) */
+      .tslot.new { position: relative; background: var(--accent); box-shadow: inset 0 0 0 1.5px var(--pine-edge); }
+      .tslot .tx { position: absolute; top: -7px; right: -7px; width: 18px; height: 18px; border-radius: 50%; background: var(--foreground); color: var(--background); display: grid; place-items: center; box-shadow: 0 0 0 2px var(--background); }
+      .tslot .tx .ic { width: 11px; height: 11px; stroke-width: 2.6; }
       .tslot.pick { background: var(--accent); box-shadow: inset 0 0 0 1.5px var(--pine-edge); }
       .tw-quick { display: flex; flex-direction: column; gap: 6px; }
       .tw-lbl { font-size: 12px; font-weight: 600; color: var(--muted-foreground); }
@@ -2905,6 +2916,7 @@
 
           .tc .mx { background: #f1efe8; color: #231e1e; }
       .wk-v2 .tc.sel .mx { background: #231e1e; color: #f1efe8; }
+      .toast .undo { color: #5a5634; }
 </style>
   </head>
   <body>
@@ -4595,6 +4607,51 @@
               <div class="home-indicator"></div>
             </div>
           </div><div>
+            <div class="device-label">클래스 수정 · 회차 추가 직후</div>
+            <div class="case-label"><b>4-2</b>이번 수정에서 추가한 회차는 오른쪽 위 ×로 바로 빼기 · 코드에 없음</div>
+            <div class="phone has-tab" data-doan-id="m-cls-edit-new-slot">
+              <div class="phone-status"><span class="tnum">16:20</span><span class="island"></span><span class="sys">5G <b></b></span></div>
+              <div class="phone-body">
+                <div class="m-body" style="gap: 10px">
+                  <div class="m-nav"><span class="ab"><svg class="ic"><use href="#i-chevl" /></svg></span>클래스 수정<span class="r">수채화 정규반</span></div>
+                  <div class="field"><label>클래스명 <span class="req">*</span></label><span class="input full val">수채화 정규반</span></div>
+                  <div class="fgrid"><div class="field"><label>상태 <span class="req">*</span></label><span class="input full val">활성</span></div><div class="field"><label>담당 강사 <span class="optl">선택</span></label><span class="input full val">김하린</span></div></div>
+                  <div class="fgrid"><div class="field"><label>수업 시간(분) <span class="req">*</span></label><span class="input full val">180<span class="dur-h">3시간</span></span><div class="durq"><span>+30분</span><span>+1시간</span><span class="rst">초기화</span></div><span class="help">누를 때마다 더해져요</span></div><div class="field"><label>정원 <span class="req">*</span></label><span class="input full val">10</span><span class="help">1~100</span></div></div>
+                  <div class="field"><label>타임 <span class="req">*</span></label><span class="help">시작 시각만 고르면 끝 시각은 수업 시간에 맞춰 정해져요</span><div class="tgrp"><div class="dayck sm"><span class="on">월</span><span class="on">화</span><span class="on">수</span><span class="on">목</span><span class="on">금</span><span class="on">토</span><span>일</span></div><div class="tslots"><span class="tslot tnum"><b>15:00</b> ~ 18:00 <i>자동</i></span><span class="tslot tnum new"><b>18:00</b> ~ 21:00 <i>자동</i><span class="tx" aria-label="이 회차 빼기"><svg class="ic"><use href="#i-x" /></svg></span></span><span class="link"><svg class="ic sm"><use href="#i-plus" /></svg>회차 추가</span></div></div><span class="link"><svg class="ic sm"><use href="#i-plus" /></svg>요일 묶음 추가</span></div>
+                  <div class="hint"><svg class="ic sm"><use href="#i-chev" /></svg>난이도 · 가격 · 장소 · 이미지 · 설명 · 커리큘럼</div>
+                  <div class="infobox"><svg class="ic sm"><use href="#i-info" /></svg>타임·정원을 바꿔도 이미 잡힌 예약은 그대로예요 · 새 예약부터 적용</div>
+                </div>
+                
+                <nav class="tabbar" style="--n: 5"><span><svg class="ic"><use href="#i-home" /></svg>홈</span><span><svg class="ic"><use href="#i-cal" /></svg>일정</span><span><svg class="ic"><use href="#i-check" /></svg>출결</span><span><svg class="ic"><use href="#i-users" /></svg>수강생</span><span class="on"><svg class="ic"><use href="#i-more" /></svg>더보기</span></nav>
+              </div>
+              <div class="m-dock"><div class="sum"><b class="tnum">주 12타임 · 활성</b><span>저장하면 새 예약부터 적용돼요</span></div><span class="btn primary">수정 완료</span></div>
+              
+              <div class="home-indicator"></div>
+            </div>
+          </div><div>
+            <div class="device-label">클래스 수정 · 나가기 확인</div>
+            <div class="case-label"><b>4-3</b>바뀐 내용이 있을 때 ‹ 누르면 확인 시트 · 없으면 바로 나감 · 코드에 없음</div>
+            <div class="phone has-tab" data-doan-id="m-cls-edit-leave">
+              <div class="phone-status"><span class="tnum">16:20</span><span class="island"></span><span class="sys">5G <b></b></span></div>
+              <div class="phone-body">
+                <div class="m-body" style="gap: 10px">
+                  <div class="m-nav"><span class="ab"><svg class="ic"><use href="#i-chevl" /></svg></span>클래스 수정<span class="r">수채화 정규반</span></div>
+                  <div class="field"><label>클래스명 <span class="req">*</span></label><span class="input full val">수채화 정규반</span></div>
+                  <div class="fgrid"><div class="field"><label>상태 <span class="req">*</span></label><span class="input full val">활성</span></div><div class="field"><label>담당 강사 <span class="optl">선택</span></label><span class="input full val">김하린</span></div></div>
+                  <div class="fgrid"><div class="field"><label>수업 시간(분) <span class="req">*</span></label><span class="input full val">180<span class="dur-h">3시간</span></span><div class="durq"><span>+30분</span><span>+1시간</span><span class="rst">초기화</span></div><span class="help">누를 때마다 더해져요</span></div><div class="field"><label>정원 <span class="req">*</span></label><span class="input full val">10</span><span class="help">1~100</span></div></div>
+                  <div class="field"><label>타임 <span class="req">*</span></label><span class="help">시작 시각만 고르면 끝 시각은 수업 시간에 맞춰 정해져요</span><div class="tgrp"><div class="dayck sm"><span class="on">월</span><span class="on">화</span><span class="on">수</span><span class="on">목</span><span class="on">금</span><span class="on">토</span><span>일</span></div><div class="tslots"><span class="tslot tnum"><b>15:00</b> ~ 18:00 <i>자동</i></span><span class="tslot tnum new"><b>18:00</b> ~ 21:00 <i>자동</i><span class="tx" aria-label="이 회차 빼기"><svg class="ic"><use href="#i-x" /></svg></span></span><span class="link"><svg class="ic sm"><use href="#i-plus" /></svg>회차 추가</span></div></div><span class="link"><svg class="ic sm"><use href="#i-plus" /></svg>요일 묶음 추가</span></div>
+                  <div class="hint"><svg class="ic sm"><use href="#i-chev" /></svg>난이도 · 가격 · 장소 · 이미지 · 설명 · 커리큘럼</div>
+                  <div class="infobox"><svg class="ic sm"><use href="#i-info" /></svg>타임·정원을 바꿔도 이미 잡힌 예약은 그대로예요 · 새 예약부터 적용</div>
+                </div>
+                
+                <nav class="tabbar" style="--n: 5"><span><svg class="ic"><use href="#i-home" /></svg>홈</span><span><svg class="ic"><use href="#i-cal" /></svg>일정</span><span><svg class="ic"><use href="#i-check" /></svg>출결</span><span><svg class="ic"><use href="#i-users" /></svg>수강생</span><span class="on"><svg class="ic"><use href="#i-more" /></svg>더보기</span></nav>
+              </div>
+              <div class="m-dock"><div class="sum"><b class="tnum">주 12타임 · 활성</b><span>저장하면 새 예약부터 적용돼요</span></div><span class="btn primary">수정 완료</span></div>
+              
+              <div class="sheet-scrim"></div><div class="sheet" data-doan-id="m-cls-leave-sheet"><div class="grab"></div><div><h3>저장하지 않고 나갈까요?</h3><div class="sub">바꾼 내용(18:00 회차 추가)은 저장되지 않아요</div></div><div class="acts"><span class="btn">계속 수정</span><span class="btn danger">나가기</span></div></div>
+              <div class="home-indicator"></div>
+            </div>
+          </div><div>
             <div class="device-label">강사 추가</div>
             <div class="case-label"><b>5</b>강사명만 · 폼 유지</div>
             <div class="phone" data-doan-id="m-cls-add-ins-screen">
@@ -4696,7 +4753,7 @@
               <div class="home-indicator"></div>
             </div>
           </div></div>
-        <div class="notes"><div class="note" data-doan-id="m-cls-note-rule"><strong>규칙</strong>수업 시간 1~1440분, 정원 1~100. 타임 = 클래스 + 요일 + 시작 시각(요일 묶음마다 달라도 됨). 담당 강사는 선택, 같은 조직 강사만. 보관해도 예약 취소 없음. 예약이 있으면 클래스 삭제 거절. 연결된 스케줄이 있으면 강사 삭제 실패. 이미지 5MB.</div><div class="note" data-doan-id="m-cls-note-more"><strong>그리지 않은 것</strong><ul><li>강사 삭제 확인, 빈 상태</li><li>공개 여부·슬러그(지금 숨김)</li></ul></div><div class="note" data-doan-id="m-cls-note-new"><strong>앱에 없는 것</strong><ul><li>클래스 타임 영역(요일 묶음 × 시작 시각) · 추가 허용 수업 길이 제거</li><li>강사 상세 화면, 강사 추가 시트의 소개 입력 제거</li><li>강사 전화번호(DB에 칸 없음 · 마이그레이션·공개 범위 결정 필요)</li><li>모바일 더보기 구성(조직 정보는 설정으로 합침)</li><li>시작 시각 두 칸 휠 시트(시 0~23 · 분 10분 단위)와 자주 쓰는 시각 칩 — 지금 앱은 00:00~23:50 144개 드롭다운</li></ul></div></div>
+        <div class="notes"><div class="note" data-doan-id="m-cls-note-rule"><strong>규칙</strong>수업 시간 1~1440분, 정원 1~100. 타임 = 클래스 + 요일 + 시작 시각(요일 묶음마다 달라도 됨). 담당 강사는 선택, 같은 조직 강사만. 보관해도 예약 취소 없음. 예약이 있으면 클래스 삭제 거절. 연결된 스케줄이 있으면 강사 삭제 실패. 이미지 5MB.</div><div class="note" data-doan-id="m-cls-note-more"><strong>그리지 않은 것</strong><ul><li>강사 삭제 확인, 빈 상태</li><li>공개 여부·슬러그(지금 숨김)</li></ul></div><div class="note" data-doan-id="m-cls-note-new"><strong>앱에 없는 것</strong><ul><li>클래스 타임 영역(요일 묶음 × 시작 시각) · 추가 허용 수업 길이 제거</li><li>강사 상세 화면, 강사 추가 시트의 소개 입력 제거</li><li>강사 전화번호(DB에 칸 없음 · 마이그레이션·공개 범위 결정 필요)</li><li>모바일 더보기 구성(조직 정보는 설정으로 합침)</li><li>시작 시각 두 칸 휠 시트(시 0~23 · 분 10분 단위)와 자주 쓰는 시각 칩 — 지금 앱은 00:00~23:50 144개 드롭다운</li><li>수정 중 나가기 확인 시트 — 지금 앱은 ‹를 누르면 바꾼 내용이 확인 없이 사라져요</li><li>이번 수정에서 추가한 회차의 × 빼기 — 지금 앱은 시각 드롭다운 안 "이 회차 삭제"로만 뺄 수 있어요</li></ul></div></div>
       </section>
 
       <section class="frame" data-doan-frame="m-settings" data-doan-title="시안 6 관리자 모바일 · 설정">
@@ -4878,6 +4935,98 @@
           </div></div>
         <div class="notes"><div class="note" data-doan-id="m-load-note-rule"><strong>스켈레톤 규칙 (제안)</strong><ul><li>첫 진입 때만 스켈레톤. 주 이동·날짜 이동·당겨서 새로고침처럼 다시 불러올 때는 보던 내용을 두고 바뀐 부분만 갈아 끼움</li><li>블록 크기 = 실제 카드·칸 크기. 개수는 화면에 들어가는 만큼(목록 5개, 보드 3타임)이고 실제 개수를 뜻하지 않음</li><li>불러오는 동안 저장·삭제 같은 쓰기 버튼은 꺼 둠. 화면 이동(하단 메뉴·뒤로)은 그대로 됨</li><li>동작 줄이기 설정이면 깜빡임 없이 멈춘 블록</li><li>화면 읽기 도구에는 "불러오는 중"으로 알림(role=status)</li></ul></div><div class="note" data-doan-id="m-load-note-code"><strong>앱에 없는 것</strong><ul><li>모바일 화면별 스켈레톤 7종 — 코드에 없음. 앱에는 공통 Skeleton 컴포넌트(app/core/components/ui/skeleton.tsx, 깜빡임)와 웹 캘린더 스켈레톤(calendar-skeleton.tsx)만 있음</li><li>불러오기 실패·오프라인 화면은 이 프레임에서 다루지 않음</li></ul></div></div>
       </section>
+      <section class="frame" data-doan-frame="m-toast" data-doan-title="시안 6 관리자 모바일 · 토스트 규칙">
+        <header class="frame-head"><div><div class="eyebrow">Admin · Mobile · 토스트</div><h2>토스트 — 쓰기 작업이 끝났다는 한 줄 알림</h2><p>지금 앱에는 일정 화면의 위쪽 어두운 띠와 출결·문의의 오른쪽 아래 sonner 두 가지가 섞여 있어요. 일정 화면 모양을 기준으로 언제·어떤 문구로·어디에·얼마나 보여줄지와, 토스트를 쓰지 않는 경우(실패)를 정리한 제안이에요.</p></div></header>
+        <div class="devices" style="gap: 28px; flex-wrap: wrap"><div>
+            <div class="device-label">규칙 한 장</div>
+            <div class="case-label"><b>0</b>모양 · 문구 · 종류</div>
+            <div class="tst-spec" data-doan-id="m-tst-spec"><h4>토스트 한 장 · 모양과 종류</h4><div class="tst-item"><span class="lbl">기본 · 쓰기 작업 성공</span><div class="toast static" role="status"><svg class="ic sm"><use href="#i-tick" /></svg><span class="tmsg">2명 추가했어요 · 11/18부터 매주 수</span></div>
+              <span class="why">체크 + 한 줄 · [누구·무엇]을 [했어요] · [날짜·범위]</span></div><div class="tst-item"><span class="lbl">화면 이동 뒤 · 도착한 화면에서</span><div class="toast static" role="status"><svg class="ic sm"><use href="#i-tick" /></svg><span class="tmsg">수채화 정규반을 수정했어요 · 새 예약부터 적용</span></div>
+              <span class="why">수정 완료 → 상세로 이동한 다음 보여줘요</span></div><div class="tst-item"><span class="lbl">길 때 · 한 줄 유지</span><div class="toast static" role="status"><svg class="ic sm"><use href="#i-tick" /></svg><span class="tmsg">오다은·문지우·서하준 3명 추가했어요 · 11/18부터 매주 수</span></div>
+              <span class="why">넘치면 뒤쪽(· 다음)부터 말줄임 · 두 줄로 늘리지 않아요</span></div><div class="tst-item"><span class="lbl">되돌리기 · 결정 필요</span><div class="toast static" role="status"><svg class="ic sm"><use href="#i-tick" /></svg><span class="tmsg">한소리 11/18 예약을 취소했어요</span><span class="undo">되돌리기</span></div>
+              <span class="why">취소한 자리를 그사이 다른 사람이 잡을 수 있어 정책이 먼저 필요해요 · 지금은 그리지 않은 안</span></div><div class="tst-item"><span class="lbl">실패 · 토스트를 쓰지 않음</span><div class="badbox"><svg class="ic sm"><use href="#i-alert" /></svg><span><b>등록하지 못했어요</b><br>이유 + 고칠 곳 · 입력은 그대로</span></div><span class="why">사라지면 안 되는 내용이라 폼·시트 안 오류 박스로 보여줘요</span></div></div>
+          </div><div>
+            <div class="device-label">일정 · 그 자리 갱신</div>
+            <div class="case-label"><b>1</b>수강생 추가 · 명단과 칸 숫자가 바뀌어도 무엇을 했는지 한 줄로</div>
+            <div class="phone wk-v2" data-doan-id="m-tst-schedule">
+              <div class="phone-status"><span class="tnum">16:20</span><span class="island"></span><span class="sys">5G <b></b></span></div>
+              <div class="phone-body">
+                <div class="m-body" style="gap: 8px">
+                  <div class="row-between"><div class="m-title"><h1>일정</h1></div><div class="fbar"><span class="btn sm"><svg class="ic sm"><use href="#i-plus" /></svg>일정 등록</span><span class="seg"><span class="on">주</span><span>월</span></span></div></div><div class="row-between"><div class="fbar"><span class="ab"><svg class="ic"><use href="#i-chevl" /></svg></span><b class="tnum" style="font-size:14px">11월 3주 · 11/16–22</b><span class="ab"><svg class="ic"><use href="#i-chev" /></svg></span></div><div class="fbar"><span class="chipf">오늘</span></div></div>
+                  <div class="tb compact tnum" style="grid-template-columns: 52px repeat(7, 1fr)"><div></div><div class="tb-dh past"><span>월</span><b>16</b></div><div class="tb-dh today"><span>화</span><b>17</b></div><div class="tb-dh"><span>수</span><b>18</b></div><div class="tb-dh"><span>목</span><b>19</b></div><div class="tb-dh"><span>금</span><b>20</b></div><div class="tb-dh"><span>토</span><b>21</b></div><div class="tb-dh"><span>일</span><b>22</b></div><div class="tb-rh" style="flex-direction:column;align-items:flex-start;gap:0"><b>10:00</b><small style="font-size:9.5px;display:flex;align-items:center;gap:3px;color:var(--muted-foreground)"><i class="dot draw" style="width:5px;height:5px"></i>드로잉</small></div><div class="tc none">–</div><div class="tc past"><span class="n">6</span><span class="bar thin full done" style="--p: 100%"></span></div><div class="tc none">–</div><div class="tc none">–</div><div class="tc"><span class="n">5</span><span class="bar thin" style="--p: 83%"></span></div><div class="tc multi"><span class="n">3</span><i class="mx">2</i><span class="bar thin" style="--p: 50%"></span></div><div class="tc off">휴무</div><div class="tb-rh" style="flex-direction:column;align-items:flex-start;gap:0"><b>15:00</b><small style="font-size:9.5px;display:flex;align-items:center;gap:3px;color:var(--muted-foreground)"><i class="dot water" style="width:5px;height:5px"></i>수채화</small></div><div class="tc past"><span class="n">9</span><span class="bar thin done" style="--p: 90%"></span></div><div class="tc live"><span class="n">8</span><span class="bar thin dark" style="--p: 80%"></span></div><div class="tc sel"><span class="n">9</span><span class="bar thin" style="--p: 90%"></span></div><div class="tc"><span class="n">10</span><span class="bar thin full" style="--p: 100%"></span></div><div class="tc"><span class="n">5</span><span class="bar thin" style="--p: 50%"></span></div><div class="tc"><span class="n">10</span><span class="bar thin full" style="--p: 100%"></span></div><div class="tc off">휴무</div><div class="tb-rh" style="flex-direction:column;align-items:flex-start;gap:0"><b>18:00</b><small style="font-size:9.5px;display:flex;align-items:center;gap:3px;color:var(--muted-foreground)"><i class="dot water" style="width:5px;height:5px"></i>수채화</small></div><div class="tc past"><span class="n">10</span><span class="bar thin full done" style="--p: 100%"></span></div><div class="tc"><span class="n">10</span><span class="bar thin full" style="--p: 100%"></span></div><div class="tc"><span class="n">9</span><span class="bar thin" style="--p: 90%"></span></div><div class="tc"><span class="n">6</span><span class="bar thin" style="--p: 60%"></span></div><div class="tc empty"><span class="n">0</span></div><div class="tc"><span class="n">4</span><span class="bar thin" style="--p: 40%"></span></div><div class="tc off">휴무</div></div>
+                  <div class="wk-roster"><div class="wr-head"><i class="dot water"></i><div class="mid"><b>수채화 정규반 · 11/18(수) 15:00–18:00</b><small class="tnum">김하린 강사 · <b>9</b>/10 · 1자리 남음</small></div><span class="btn sm soft">전체 보기</span></div><div class="stu-group" style="margin:0;color:var(--foreground)">예약됨 9명</div><div class="ngrid"><span>이서연<small>매주 수</small></span><span>박지호<small>매주 수</small></span><span>최민아<small>매주 수</small></span><span>정하늘<small>매주 수</small></span><span>강유진<small>이번만</small></span><span>윤태오<small>매주 수</small></span><span>한소리<small>매주 수</small></span><span class="new">오다은<small>매주 수</small></span><span class="new">문지우<small>매주 수</small></span></div><div class="stu-group" style="margin:2px 0 0;color:var(--foreground)">수강 중 · 예약 안 됨</div><div class="ngrid"><span class="free">서하준<small>학생</small></span><span class="free">유지민<small>학생</small></span><span class="free">김나래<small>성인</small></span><span class="free dis">노은채<small>시간 겹침</small></span></div></div>
+                </div>
+                <nav class="tabbar" style="--n: 5"><span><svg class="ic"><use href="#i-home" /></svg>홈</span><span class="on"><svg class="ic"><use href="#i-cal" /></svg>일정</span><span><svg class="ic"><use href="#i-check" /></svg>출결</span><span><svg class="ic"><use href="#i-users" /></svg>수강생</span><span><svg class="ic"><use href="#i-more" /></svg>더보기</span></nav>
+              </div>
+              
+              
+              <div class="toast" role="status"><svg class="ic sm"><use href="#i-tick" /></svg><span class="tmsg">2명 추가했어요 · 11/18부터 매주 수</span></div>
+              <div class="home-indicator"></div>
+            </div>
+          </div><div>
+            <div class="device-label">출결 · 저장 직후</div>
+            <div class="case-label"><b>2</b>지금 앱: 오른쪽 아래 sonner → 일정과 같은 위쪽 띠로 통일 · 코드에 없음</div>
+            <div class="phone" data-doan-id="m-tst-att">
+              <div class="phone-status"><span class="tnum">16:20</span><span class="island"></span><span class="sys">5G <b></b></span></div>
+              <div class="phone-body">
+                <div class="m-body" style="gap: 9px">
+                  <div class="row-between"><div class="m-title"><h1>출결</h1></div><span class="btn sm soft">미확인 7건 모두 출석</span></div><div class="att-date tnum"><div class="row-between"><div class="att-date-t"><b>11월 17일 화요일</b><span class="badge-today">오늘</span></div><div class="fbar"><span class="ab"><svg class="ic sm"><use href="#i-chevl" /></svg></span><span class="ab"><svg class="ic sm"><use href="#i-chev" /></svg></span><span class="ab"><svg class="ic sm"><use href="#i-cal" /></svg></span></div></div><div class="att-week"><span class="past pend"><small>월</small><b>16</b><i></i></span><span class="today sel"><small>화</small><b>17</b><i></i></span><span class=""><small>수</small><b>18</b><i></i></span><span class=""><small>목</small><b>19</b><i></i></span><span class=""><small>금</small><b>20</b><i></i></span><span class=""><small>토</small><b>21</b><i></i></span><span class="off"><small>일</small><b>22</b><i></i></span></div></div><div class="m-chips"><span class="chipf on">날짜별</span><span class="chipf">지난 미확인 <b>4</b></span></div><div class="a-strip tnum" style="height:34px;gap:12px;font-size:12px"><span>예약 <b>24</b></span><span>출석 <b>16</b></span><span>결석 <b>1</b></span><span class="warn">미확인 <b>7</b></span></div>
+                  <div class="m-sect" style="padding:12px"><h4><span>10:00–12:00 드로잉 기초 <span class="mut" style="font-size:12px;font-weight:500">· 6건</span></span><span class="link">이 회차 모두 출석</span></h4><div class="agrid"><div class="acard"><div class="row-between"><b>정서윤</b><small class="">이력</small></div><span class="seg"><span class="on-present">출석</span><span>결석</span><span>미확인</span></span></div><div class="acard"><div class="row-between"><b>윤채원</b><small class="bad">예약 취소됨</small></div><span class="seg"><span>출석</span><span class="on-absent">결석</span><span>미확인</span></span></div><div class="acard"><div class="row-between"><b>김도아</b></div><span class="seg"><span class="on-present">출석</span><span>결석</span><span>미확인</span></span></div></div></div>
+                  <div class="m-sect" style="padding:12px"><h4><span>15:00–18:00 수채화 정규반 <span class="mut" style="font-size:12px;font-weight:500">· 8건</span></span><span class="link">이 회차 모두 출석</span></h4><div class="agrid"><div class="acard"><div class="row-between"><b>김나래</b></div><span class="seg"><span class="on-present">출석</span><span>결석</span><span>미확인</span></span></div><div class="acard"><div class="row-between"><b>임지안</b></div><span class="seg"><span class="on-present">출석</span><span>결석</span><span>미확인</span></span></div><div class="acard"><div class="row-between"><b>한소리</b></div><span class="seg"><span>출석</span><span>결석</span><span class="on-pending">미확인</span></span></div></div></div>
+                  <div class="m-sect" style="padding:12px"><h4><span>18:00–21:00 수채화 정규반 <span class="mut" style="font-size:12px;font-weight:500">· 10건</span></span></h4><div class="agrid"><div class="acard lock"><div class="row-between"><b>이서연</b><small class="">시작 전</small></div><span class="seg off"><span>출석</span><span>결석</span><span class="on-pending">미확인</span></span></div><div class="acard lock"><div class="row-between"><b>박지호</b><small class="">시작 전</small></div><span class="seg off"><span>출석</span><span>결석</span><span class="on-pending">미확인</span></span></div></div></div>
+                </div>
+                
+              </div>
+              
+              <div class="toast" role="status"><svg class="ic sm"><use href="#i-tick" /></svg><span class="tmsg">출결 2건을 저장했어요 · 윤채원 예약 1건 취소</span></div>
+              <div class="home-indicator"></div>
+            </div>
+          </div><div>
+            <div class="device-label">클래스 수정 → 상세</div>
+            <div class="case-label"><b>3</b>저장 후 이동한 화면에서 · 지금 앱은 토스트 없음 · 코드에 없음</div>
+            <div class="phone" data-doan-id="m-tst-cls">
+              <div class="phone-status"><span class="tnum">16:20</span><span class="island"></span><span class="sys">5G <b></b></span></div>
+              <div class="phone-body">
+                <div class="m-body" style="gap: 10px">
+                  <div class="m-nav"><span class="ab"><svg class="ic"><use href="#i-chevl" /></svg></span><span style="flex:1"></span><span class="r" style="display:flex;gap:4px"><span class="btn sm act-edit"><svg class="ic sm"><use href="#i-edit" /></svg>수정</span><span class="btn sm" style="opacity:.45"><svg class="ic sm"><use href="#i-trash" /></svg>삭제</span></span></div>
+                  <div class="m-title"><h1><i class="dot water" style="width:10px;height:10px"></i>수채화 정규반 <span class="st ok">활성</span></h1><p>물과 색을 다루는 기본기 · 초급 · 220,000원</p></div>
+                  <div class="m-sect"><h4>운영 정보</h4><dl class="kv tnum"><dt>담당 강사</dt><dd>김하린 강사</dd><dt>수업 시간</dt><dd>3시간 <span class="mut" style="font-weight:500">· 1회 수업 길이</span></dd><dt>정원</dt><dd>10명</dd><dt>장소</dt><dd>오프라인 · 성미산로 12, 2층</dd><dt>총 회차</dt><dd>12회 <span class="mut" style="font-weight:500">소개용</span></dd></dl></div>
+                  <div class="m-sect"><h4>타임<span class="mut" style="font-size:12px;font-weight:500">주 12타임 · 하루 2개</span></h4><div class="slot-list"><div class="slot-row"><b class="tnum">15:00 – 18:00<small>3시간</small></b><div class="slot-days"><span>월</span><span>화</span><span>수</span><span>목</span><span>금</span><span>토</span><span class="no">일</span></div></div><div class="slot-row"><b class="tnum">18:00 – 21:00<small>3시간</small></b><div class="slot-days"><span>월</span><span>화</span><span>수</span><span>목</span><span>금</span><span>토</span><span class="no">일</span></div></div></div></div>
+                  <div class="m-sect"><h4>커리큘럼<span class="mut" style="font-size:12px;font-weight:500">12개</span></h4><span style="font-size:13px">1회차 도구와 물 조절 · 2회차 번짐과 겹침 …</span></div>
+                  <div class="hint"><svg class="ic sm"><use href="#i-info" /></svg>스케줄이 있어 삭제할 수 없어요 · 수정에서 "보관됨"으로 바꿀 수 있어요</div>
+                </div>
+                
+                <nav class="tabbar" style="--n: 5"><span><svg class="ic"><use href="#i-home" /></svg>홈</span><span><svg class="ic"><use href="#i-cal" /></svg>일정</span><span><svg class="ic"><use href="#i-check" /></svg>출결</span><span><svg class="ic"><use href="#i-users" /></svg>수강생</span><span class="on"><svg class="ic"><use href="#i-more" /></svg>더보기</span></nav>
+              </div>
+              
+              
+              <div class="toast" role="status"><svg class="ic sm"><use href="#i-tick" /></svg><span class="tmsg">수채화 정규반을 수정했어요 · 새 예약부터 적용</span></div>
+              <div class="home-indicator"></div>
+            </div>
+          </div><div>
+            <div class="device-label">실패는 토스트 아님</div>
+            <div class="case-label"><b>4</b>폼 위 오류 박스 · 고른 내용 유지 · 코드에 없음</div>
+            <div class="phone" data-doan-id="m-tst-fail">
+              <div class="phone-status"><span class="tnum">16:20</span><span class="island"></span><span class="sys">5G <b></b></span></div>
+              <div class="phone-body">
+                <div class="m-body" style="gap: 11px">
+                  <div class="m-nav"><span class="ab"><svg class="ic"><use href="#i-chevl" /></svg></span>일정 등록<span class="r"></span></div><div class="badbox" role="alert" data-doan-id="m-tst-fail-box"><svg class="ic sm"><use href="#i-alert" /></svg><span><b>등록하지 못했어요</b><br>그사이 오다은에게 11/20(금) 10:00 다른 예약이 생겼어요 · 고른 내용은 그대로예요</span></div>
+                  <div><div class="step-lbl">클래스</div><div class="cls-pick"><div class="on"><b><i class="dot draw"></i>드로잉 기초</b><small class="tnum">정원 6</small></div><div><b><i class="dot water"></i>수채화 정규반</b><small class="tnum">정원 10</small></div></div><div class="who-pick"><span class="lbl">강사</span><span class="who-ro"><span class="avatar">김</span>김하린 강사</span><span class="auto">클래스 담당</span></div></div>
+                  <div><div class="step-lbl">날짜</div><div class="prow tnum"><div class="dpill"><span class="w">월</span><span class="n">16</span><span class="s"></span></div><div class="dpill today"><span class="w">화</span><span class="n">17</span><span class="s">오늘</span></div><div class="dpill"><span class="w">수</span><span class="n">18</span><span class="s"></span></div><div class="dpill"><span class="w">목</span><span class="n">19</span><span class="s"></span></div><div class="dpill on"><span class="w">금</span><span class="n">20</span><span class="s"></span></div><div class="dpill"><span class="w">토</span><span class="n">21</span><span class="s"></span></div><div class="dpill off"><span class="w">일</span><span class="n">22</span><span class="s">휴무</span></div></div></div>
+                  <div><div class="step-lbl">타임<span class="tnum">여러 개 선택 가능</span></div><div class="tiles tnum"><div class="tile on"><b>10:00–12:00</b><div class="meter"><span class="bar" style="--p: 83%"></span></div><span class="lbl">5/6 · 1자리</span></div><div class="tile dis"><b>타임 없음</b><span class="lbl">금요일은 10:00만</span></div></div><div class="hint" style="margin-top:8px;color:var(--accent-foreground);font-weight:600"><svg class="ic sm"><use href="#i-clock" /></svg>타임 외 시간으로 등록</div></div>
+                  <div class="row-between"><div class="step-lbl" style="margin:0">반복</div><span class="seg"><span class="on">한 번만</span><span>매주 금요일</span></span></div>
+                  <div><div class="step-lbl">수강생 <span class="muted tnum" style="font-weight:500">5/6 · 1명 더 고를 수 있어요</span></div><div class="stu-group" style="margin:0 0 6px;color:var(--foreground)">예약됨 5명</div><div class="ngrid"><span>정서윤<small>매주 금</small></span><span>윤채원<small>매주 금</small></span><span>김도아<small>매주 금</small></span><span>최민아<small>매주 금</small></span><span>박지호<small>이번만</small></span></div><div class="stu-group" style="margin:8px 0 6px;color:var(--foreground)">수강 중 · 예약 안 됨</div><div class="ngrid"><span class="free on">오다은<small>학생</small></span><span class="free dis">문지우<small>정원 참</small></span><span class="free dis">서하준<small>정원 참</small></span><span class="free dis">한소리<small>정원 참</small></span><span class="free dis">노은채<small>시간 겹침</small></span></div></div>
+                </div>
+                
+              </div>
+              <div class="m-dock"><div class="sum"><b class="tnum">1명 · 11/20(금) 10:00–12:00</b><span>드로잉 기초 · 김하린 강사</span></div><span class="btn primary">등록</span></div>
+              
+              <div class="home-indicator"></div>
+            </div>
+          </div></div>
+        <div class="notes"><div class="note" data-doan-id="m-tst-note-rule"><strong>토스트 규칙 (제안)</strong><ul><li><b>언제</b>: 저장·추가·옮기기·취소·삭제처럼 쓰기 작업이 성공했을 때 한 번. 저장 뒤 다른 화면으로 가면 도착한 화면에서 보여줌. 조회·필터·탭 이동에는 쓰지 않음</li><li><b>문구</b>: 해요체 한 줄 "[누구·무엇]을 [했어요] · [날짜·범위]". 실제 이름·날짜·개수를 넣고, "성공적으로", "완료되었습니다", 마침표는 쓰지 않음</li><li><b>위치·모양</b>: 화면 위쪽(상태 표시줄 아래) 어두운 띠 + 체크. 하단 메뉴·고정 버튼·시트를 가리지 않음. 웹도 위쪽 가운데, 폭 420px까지</li><li><b>시간</b>: 3.2초 뒤 사라짐, 누르면 바로 닫힘. 한 번에 하나, 새 토스트가 앞의 것을 바꿈</li><li><b>실패</b>: 토스트로 알리지 않음. 폼·시트 안 오류 박스에 이유와 고칠 곳을 쓰고 입력은 그대로 둠</li><li><b>접근성</b>: role=status(aria-live polite). 동작 줄이기 설정이면 미끄러짐 없이 나타남</li></ul></div><div class="note" data-doan-id="m-tst-note-open"><strong>결정 필요</strong><ul><li>되돌리기: 예약 취소·삭제 직후 되돌리기를 줄지. 그사이 자리가 찰 수 있어 정책이 먼저 필요</li><li>문의 페이지 등 관리자 밖 화면의 sonner 토스트도 같은 모양으로 바꿀지</li></ul></div><div class="note" data-doan-id="m-tst-note-code"><strong>앱 현황</strong><ul><li>같은 모양: 일정 화면 토스트(useScheduleToast · schedule-toast.tsx) — 위쪽 어두운 띠, 3.2초</li><li>다른 모양: 출결 저장 "출결을 저장했어요."(sonner, 오른쪽 아래 · 모바일은 하단 메뉴 위), 문의 페이지 성공·오류(sonner)</li><li>없음: 클래스·수강생·강사·설정 저장 뒤 토스트 — 코드에 없음</li></ul></div></div>
+      </section>
+
     </main>
   </body>
 </html>
