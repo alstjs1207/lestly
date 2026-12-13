@@ -169,20 +169,22 @@ export function StudentWeeklySchedules({
                 >
                   이동할 날짜
                 </label>
-                <input
-                  id="student-booking-date"
-                  type="date"
-                  min="1900-01-01"
-                  max="2100-12-31"
-                  value={date}
-                  disabled={busy}
-                  onChange={(event) => {
-                    if (!isStudentScheduleDate(event.target.value)) return;
-                    onSelectDate(event.target.value);
-                    setShowDatePicker(false);
-                  }}
-                  className="bg-background min-h-11 w-full min-w-0 rounded-lg border p-2 text-base"
-                />
+                <span className="flex min-w-0">
+                  <input
+                    id="student-booking-date"
+                    type="date"
+                    min="1900-01-01"
+                    max="2100-12-31"
+                    value={date}
+                    disabled={busy}
+                    onChange={(event) => {
+                      if (!isStudentScheduleDate(event.target.value)) return;
+                      onSelectDate(event.target.value);
+                      setShowDatePicker(false);
+                    }}
+                    className="bg-background min-h-11 rounded-lg border p-2 text-base min-w-0 flex-1"
+                  />
+                </span>
                 <p className="text-muted-foreground mt-2 text-xs leading-relaxed">
                   지난 수업과 미리 등록된 수업도 날짜를 바꿔 확인할 수 있어요.
                 </p>

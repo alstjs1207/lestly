@@ -214,7 +214,7 @@ export default function AdminSignupProfile({
                 관리자 계정 정보를 입력해주세요
               </CardDescription>
             </CardHeader>
-            <CardContent className="grid gap-4">
+            <CardContent className="grid grid-cols-1 gap-4">
               <Form className="flex w-full flex-col gap-4" method="post">
                 <div className="flex flex-col items-start space-y-2">
                   <Label
@@ -300,7 +300,7 @@ export default function AdminSignupProfile({
                     <Checkbox id="terms" name="terms" required defaultChecked />
                     <Label
                       htmlFor="terms"
-                      className="cursor-pointer text-xs leading-relaxed sm:text-sm"
+                      className="block min-w-0 cursor-pointer text-xs leading-relaxed sm:text-sm"
                     >
                       <Link
                         to="/legal/terms"

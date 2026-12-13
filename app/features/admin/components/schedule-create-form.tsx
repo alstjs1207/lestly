@@ -379,14 +379,16 @@ export function ScheduleCreateForm({
             <div className="sf-manual">
               <label className="field">
                 <span>시작 시각</span>
-                <input
-                  className="input val"
-                  type="time"
-                  required
-                  name="start_time"
-                  value={manualTime}
-                  onChange={(e) => setManualTime(e.target.value)}
-                />
+                <span className="flex min-w-0">
+                  <input
+                    className="input val min-w-0 flex-1"
+                    type="time"
+                    required
+                    name="start_time"
+                    value={manualTime}
+                    onChange={(e) => setManualTime(e.target.value)}
+                  />
+                </span>
               </label>
               <label className="field">
                 <span>수업 길이(분)</span>

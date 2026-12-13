@@ -82,7 +82,10 @@ export function formFixtures(date, program) {
       },
     },
     "features/notifications/screens/templates": {
-      templates: [template],
+      templates: [
+        template,
+        { ...template, super_template_id: 2, type: "ADM_BOOK_STUDENT" },
+      ],
       testSendCount: 0,
       maxTestSendPerDay: 5,
     },
@@ -216,6 +219,7 @@ const screens = [
     },
   ],
   ["/admin/schedules/new"],
+  ["/admin/schedules/new", button("타임 외 시간으로 등록")],
   ["/admin/schedules/1/edit"],
   ...[
     "조직 정보",
@@ -231,7 +235,18 @@ const screens = [
   ["/admin/organization"],
   ["/admin/account"],
   ["/admin/consultations/1"],
-  ["/admin/notifications/templates", button("설정")],
+  [
+    "/admin/notifications/templates",
+    (page) =>
+      page.getByRole("button", { name: "설정", exact: true }).first().click(),
+  ],
+  [
+    "/admin/notifications/templates",
+    async (page) => {
+      await button("설정")(page);
+      await page.locator('input[name="scheduledSendTime"]').waitFor();
+    },
+  ],
   [
     "/super-admin/templates",
     (page) => page.locator("tbody button").first().click(),
@@ -240,7 +255,14 @@ const screens = [
   ["/dashboard", (page) => page.locator("#daily-reflection").waitFor()],
   ["/admin/signup"],
   ["/admin/signup/verify"],
-  ["/admin/signup/profile"],
+  [
+    "/admin/signup/profile",
+    async (page) => {
+      await page.locator("#name").fill("가입 검증");
+      await page.locator("#password").fill("Layout-Test-123!");
+      await page.locator("#passwordConfirm").fill("Layout-Test-123!");
+    },
+  ],
   ["/admin/signup/organization"],
   ["/login"],
   ["/auth/forgot-password/reset"],
@@ -263,6 +285,7 @@ const screens = [
     "/my-schedules",
     (page) => page.locator("#student-booking-program").waitFor(),
   ],
+  ["/my-schedules", button("다른 날짜 선택")],
   [
     "/my-schedules/list",
     async (page) => {
@@ -317,6 +340,39 @@ export async function auditMobileForms(browser, origin) {
               getComputedStyle(el).visibility !== "hidden",
           );
           const issues = [];
+          // Measure the card's content edge, even if the form itself has expanded.
+          if (location.pathname === "/admin/signup/profile") {
+            const card = document.querySelector('[data-slot="card-content"]');
+            const bounds = card.getBoundingClientRect();
+            const css = getComputedStyle(card);
+            for (const id of ["name", "password", "passwordConfirm"]) {
+              const rect = document.getElementById(id).getBoundingClientRect();
+              if (
+                rect.left < bounds.left + parseFloat(css.paddingLeft) - 1 ||
+                rect.right > bounds.right - parseFloat(css.paddingRight) + 1
+              )
+                issues.push(id + " exceeds profile card padding");
+            }
+          }
+          for (const picker of container.querySelectorAll(
+            'input#date[type="date"], input[name="start_time"][type="time"], input[name="scheduledSendTime"], input#student-booking-date',
+          )) {
+            // Reproduce native content-box sizing and compare against the field
+            // that also contains the label, not just the new flex wrapper.
+            picker.style.setProperty("box-sizing", "content-box", "important");
+            const field = picker.parentElement.parentElement;
+            const bounds = field.getBoundingClientRect();
+            const css = getComputedStyle(field);
+            const rect = picker.getBoundingClientRect();
+            if (
+              rect.left < bounds.left + parseFloat(css.paddingLeft) - 1 ||
+              rect.right > bounds.right - parseFloat(css.paddingRight) + 1
+            )
+              issues.push(
+                (picker.name || picker.id) + " exceeds native picker field",
+              );
+            picker.style.removeProperty("box-sizing");
+          }
           const studentForm = document.querySelector(".stu-form-card");
           if (studentForm) {
             const name = studentForm

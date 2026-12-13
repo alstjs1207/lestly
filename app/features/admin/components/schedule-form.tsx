@@ -360,18 +360,20 @@ export default function ScheduleForm({
                 })}
               </div>
             )}
-            <Input
-              id="date"
-              name="date"
-              type="date"
-              required
-              value={selectedDate}
-              onChange={(event) => {
-                setSelectedDate(event.target.value);
-                setExtraTimes([]);
-              }}
-              className="h-11"
-            />
+            <span className="flex min-w-0">
+              <Input
+                id="date"
+                name="date"
+                type="date"
+                required
+                value={selectedDate}
+                onChange={(event) => {
+                  setSelectedDate(event.target.value);
+                  setExtraTimes([]);
+                }}
+                className="h-11 min-w-0 flex-1"
+              />
+            </span>
           </div>
 
           <div className="space-y-2 md:col-span-2">

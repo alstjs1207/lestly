@@ -1749,7 +1749,7 @@ body:has(.concept-admin) .sch-confirm .errm {
 }
 .concept-admin .sf-new .sf-manual {
   display: grid;
-  grid-template-columns: 1fr 1fr;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 8px;
 }
 .concept-admin .sf-new .sf-manual .field {
@@ -2276,4 +2276,10 @@ html.dark .concept-admin .dpill.on :is(.w, .s, .n) {
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
+}
+
+@media (max-width: 767px) {
+  .concept-admin .sf-new .sf-manual input.input {
+    font-size: 16px;
+  }
 }

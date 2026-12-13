@@ -395,14 +395,17 @@ export default function TemplatesScreen({ loaderData }: Route.ComponentProps) {
                         <>
                           <div className="space-y-2">
                             <Label>배치 발송 시간</Label>
-                            <Input
-                              type="time"
-                              name="scheduledSendTime"
-                              defaultValue={
-                                template.orgSettings?.scheduled_send_time ||
-                                "09:00"
-                              }
-                            />
+                            <span className="flex min-w-0">
+                              <Input
+                                className="min-w-0 flex-1"
+                                type="time"
+                                name="scheduledSendTime"
+                                defaultValue={
+                                  template.orgSettings?.scheduled_send_time ||
+                                  "09:00"
+                                }
+                              />
+                            </span>
                             <p className="text-muted-foreground text-xs">
                               야간(해당 시간 이후)에 생성된 알림은 다음날 이
                               시간에 일괄 발송됩니다.
