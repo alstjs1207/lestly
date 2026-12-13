@@ -108,3 +108,73 @@ test("inline instructor creation validates input, permissions and failures witho
   assert.match(result.body.error, /저장하지 못/);
   assert.equal(result.url, undefined);
 });
+
+test("editing a free class preserves zero price and nullable total sessions", async () => {
+  const { programBookingSchema } = await import(
+    "../app/features/programs/booking-policy.ts"
+  );
+  const saved: Array<Record<string, unknown>> = [];
+  const current = {
+    program_id: 42,
+    duration_minutes: 60,
+    booking_duration_minutes: [60],
+    max_capacity: 5,
+    total_sessions: null,
+  };
+  const query = {
+    select() {
+      return query;
+    },
+    eq() {
+      return query;
+    },
+    maybeSingle: async () => ({ data: current, error: null }),
+  };
+  const route = loadMockedModule<{ action(args: any): Promise<any> }>(
+    new URL("../app/features/admin/api/programs/update.tsx", import.meta.url),
+    {
+      "react-router": {
+        data: (body: unknown, init: unknown) => ({ body, init }),
+        redirect: (url: string) => ({ url }),
+      },
+      "~/core/lib/guards.server": { requireMethod: () => () => {} },
+      "~/core/lib/supa-admin-client.server": { default: {} },
+      "~/core/lib/supa-client.server": {
+        default: () => [{ from: () => query }, new Headers()],
+      },
+      "~/features/programs/booking-policy": { programBookingSchema },
+      "~/features/programs/queries": {
+        updateProgram: async (_: unknown, { updates }: any) =>
+          saved.push(updates),
+      },
+      "../../guards.server": {
+        requireAdminRole: async () => ({ organizationId: "review-org" }),
+      },
+      "../../lib/catalog-form.server": catalog,
+    },
+  );
+  for (const sessions of ["", "7"]) {
+    const form = new FormData();
+    for (const [key, value] of Object.entries({
+      title: "무료 클래스",
+      status: "ACTIVE",
+      price: "0",
+      total_sessions: sessions,
+      duration_minutes: "60",
+      booking_duration_minutes: "[60]",
+      max_capacity: "5",
+      curriculum: "[]",
+    }))
+      form.set(key, value);
+    const result = await route.action({
+      request: new Request("https://lestly.test/api/admin/programs/42/update", {
+        method: "POST",
+        body: form,
+      }),
+      params: { programId: "42" },
+    });
+    assert.equal(result.url, "/admin/programs/42");
+    assert.equal(saved.at(-1)?.price, 0);
+    assert.equal(saved.at(-1)?.total_sessions, sessions ? 7 : null);
+  }
+});

@@ -164,3 +164,29 @@ test("start dates require explicit ends and new registrations require ends even 
     false,
   );
 });
+
+test("optional guardian phones reject partial numbers but keep empty and formatted values", () => {
+  for (const [phone, valid] of [
+    ["", true],
+    ["02-987-6543", true],
+    ["010-1234-5678", true],
+    ["010-12", false],
+  ] as const) {
+    const form = validStudentForm();
+    form.set("parent_phone", phone);
+    const result = parseStudentForm(form);
+    assert.equal(result.success, valid, phone);
+    if (!result.success)
+      assert.ok(result.error.flatten().fieldErrors.parent_phone);
+  }
+});
+
+test("birth dates cannot be future dates but the KST current day is allowed", () => {
+  const form = validStudentForm();
+  form.set("birth_date", "2999-01-01");
+  const future = parseStudentForm(form);
+  assert.equal(future.success, false);
+  if (!future.success) assert.ok(future.error.flatten().fieldErrors.birth_date);
+  form.set("birth_date", getDefaultStudentClassDates().classStartDate);
+  assert.equal(parseStudentForm(form).success, true);
+});

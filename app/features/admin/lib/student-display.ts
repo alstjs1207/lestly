@@ -23,6 +23,12 @@ export function studentScheduleTime(date: Date) {
   });
 }
 export function studentAge(birthDate: string, now = new Date()) {
+  const parsed = Date.parse(birthDate + "T00:00:00Z");
+  if (
+    !Number.isFinite(parsed) ||
+    new Date(parsed).toISOString().slice(0, 10) !== birthDate
+  )
+    return null;
   const date = new Intl.DateTimeFormat("en-CA", {
     timeZone: koreanTimeZone,
     year: "numeric",
@@ -32,11 +38,11 @@ export function studentAge(birthDate: string, now = new Date()) {
   const value = (type: string) =>
     Number(date.find((part) => part.type === type)?.value);
   const [year, month, day] = birthDate.split("-").map(Number);
-  return (
+  const age =
     value("year") -
     year -
     (value("month") < month || (value("month") === month && value("day") < day)
       ? 1
-      : 0)
-  );
+      : 0);
+  return age >= 0 ? age : null;
 }

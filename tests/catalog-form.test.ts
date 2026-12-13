@@ -250,3 +250,25 @@ test("slug is required only for external publication and instructors stay option
       assert.equal(unpublished.data.slug, "existing-Class");
   }
 });
+
+test("curriculum cannot save duplicate session numbers", () => {
+  const input = form({
+    title: "클래스",
+    status: "DRAFT",
+    curriculum: JSON.stringify([
+      { session: 2, title: "둘" },
+      { session: 2, title: "중복" },
+    ]),
+  });
+  const result = parseProgramForm(input);
+  assert.equal(result.success, false);
+  if (!result.success) assert.ok(result.error.flatten().fieldErrors.curriculum);
+  input.set(
+    "curriculum",
+    JSON.stringify([
+      { session: 1, title: "첫" },
+      { session: 2, title: "둘" },
+    ]),
+  );
+  assert.equal(parseProgramForm(input).success, true);
+});

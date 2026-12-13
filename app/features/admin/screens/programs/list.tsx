@@ -125,7 +125,9 @@ export default function ProgramListScreen({
         {programs.map((c) => {
           const active = c.status === "ACTIVE";
           const meta = [
-            c.instructor?.name ? teacherLabel(c.instructor.name) : "강사 미지정",
+            c.instructor?.name
+              ? teacherLabel(c.instructor.name)
+              : "강사 미지정",
             ...(c.status === "ARCHIVED"
               ? ["스케줄 " + (scheduleCounts[c.program_id] || 0)]
               : [
@@ -133,7 +135,7 @@ export default function ProgramListScreen({
                     ? "주 " + c.weekly_starts.length + "타임"
                     : "수업 " + c.duration_minutes + "분",
                   "정원 " + c.max_capacity,
-                  ...(active && c.price ? [won(c.price)] : []),
+                  ...(active && c.price != null ? [won(c.price)] : []),
                 ]),
           ];
           return (
@@ -223,7 +225,7 @@ export default function ProgramListScreen({
                     : "-"}
                 </span>
                 <span className="tnum">
-                  {program.price ? won(program.price) : "-"}
+                  {program.price != null ? won(program.price) : "-"}
                 </span>
                 <span className="tnum">
                   {scheduleCounts[program.program_id] || 0}

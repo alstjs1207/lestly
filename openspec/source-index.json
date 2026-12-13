@@ -242,6 +242,12 @@
       ]
     },
     {
+      "path": "app/core/hooks/use-form-validation.ts",
+      "domains": [
+        "platform"
+      ]
+    },
+    {
       "path": "app/core/hooks/use-local-storage.ts",
       "domains": [
         "platform"
@@ -306,6 +312,12 @@
     },
     {
       "path": "app/core/lib/i18next.ts",
+      "domains": [
+        "platform"
+      ]
+    },
+    {
+      "path": "app/core/lib/phone-format.ts",
       "domains": [
         "platform"
       ]

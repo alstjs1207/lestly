@@ -5,19 +5,7 @@
 
 const KST = "Asia/Seoul";
 
-export function formatStudentPhone(value: string | null | undefined) {
-  if (!value) return "";
-  const digits = value.replace(/\D/g, "");
-  if (digits.length === 11) {
-    return digits.replace(/(\d{3})(\d{4})(\d{4})/, "$1-$2-$3");
-  }
-  if (digits.length === 10) {
-    return digits.startsWith("02")
-      ? digits.replace(/(\d{2})(\d{4})(\d{4})/, "$1-$2-$3")
-      : digits.replace(/(\d{3})(\d{3})(\d{4})/, "$1-$2-$3");
-  }
-  return value;
-}
+export { formatPhoneNumber as formatStudentPhone } from "../../../core/lib/phone-format.ts";
 
 /** "2027-02-28" → "2/28" */
 export function monthDay(value: string) {

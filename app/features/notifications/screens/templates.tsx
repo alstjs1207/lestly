@@ -95,7 +95,7 @@ export async function action({ request }: Route.ActionArgs) {
       sendTiming,
       hoursBefore: hoursBefore || undefined,
       scheduledSendTime: scheduledSendTime || undefined,
-      batchStartHour: batchStartHour || undefined,
+      batchStartHour,
       status,
       alimtalkEnabled,
       emailEnabled,

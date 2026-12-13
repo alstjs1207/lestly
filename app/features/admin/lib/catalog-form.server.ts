@@ -97,14 +97,20 @@ const programSchema = z
     is_public: z.preprocess((value) => value === "on", z.boolean()),
     curriculum: z.preprocess(
       jsonInput,
-      z.array(
-        z.object({
-          session: z.number().int().positive(),
-          title: z.string(),
-          description: z.string().optional(),
-        }),
-        { invalid_type_error: "커리큘럼은 회차별 배열로 입력해 주세요." },
-      ),
+      z
+        .array(
+          z.object({
+            session: z.number().int().positive(),
+            title: z.string(),
+            description: z.string().optional(),
+          }),
+          { invalid_type_error: "커리큘럼은 회차별 배열로 입력해 주세요." },
+        )
+        .refine(
+          (items) =>
+            new Set(items.map((item) => item.session)).size === items.length,
+          "커리큘럼 회차 번호는 중복될 수 없어요.",
+        ),
     ),
     existing_cover_image_url: optionalWebUrl,
   })

@@ -144,7 +144,7 @@ const edit = await render(
 );
 assert.match(edit, /class="stu-more"[^>]*data-open=""/);
 assert.match(edit, /name="parent_name"[^>]*value="기존 보호자"/);
-assert.match(edit, /name="parent_phone"[^>]*value="01011111111"/);
+assert.match(edit, /name="parent_phone"[^>]*value="010-1111-1111"/);
 const catalog = await render(
   "features/admin/screens/programs/create",
   "/admin/programs/new",
@@ -182,6 +182,178 @@ assert.match(publicSlugInput, /value="kept-Slug"/);
 assert.match(catalog, /이 클래스의 실제 예약에 적용/);
 assert.match(catalog, /반복 예약은 이 횟수가 아닌/);
 assert.match(catalog, /같은 시간대 수업에 참여할 수 있는 최대 인원/);
+// Menu audit regressions exercise built screens without live loaders or writes.
+const menuProgram = {
+  program_id: 71,
+  title: "무료 검토 클래스",
+  status: "ACTIVE",
+  price: 0,
+  duration_minutes: 60,
+  booking_duration_minutes: [60],
+  max_capacity: 5,
+  total_sessions: null,
+  weekly_starts: ["1@10:00"],
+  description: "등록된 클래스 설명",
+  cover_image_url: "https://example.test/cover.png",
+  created_at: now,
+  updated_at: now,
+  curriculum: Array.from({ length: 3 }, (_, i) => ({
+    session: i + 1,
+    title: `과정 ${i + 1}`,
+    description: `세부 설명 ${i + 1}`,
+  })),
+};
+const menuEdit = await render(
+  "features/admin/screens/programs/edit",
+  "/admin/programs/71/edit",
+  { program: menuProgram, instructors: [] },
+);
+assert.match(menuEdit, /name="price"[^>]*value="0"/);
+assert.match(menuEdit, /name="total_sessions"[^>]*value=""/);
+const menuDetail = await render(
+  "features/admin/screens/programs/detail",
+  "/admin/programs/71",
+  { program: menuProgram, hasSchedules: false },
+);
+assert.ok(menuDetail.includes("0원"));
+assert.equal(
+  menuDetail.split("등록된 클래스 설명").length - 1,
+  2,
+  "description appears on PC and mobile",
+);
+assert.equal(
+  menuDetail.split("세부 설명 3").length - 1,
+  2,
+  "complete curriculum appears on PC and mobile",
+);
+assert.match(menuDetail, /alt="무료 검토 클래스 커버 이미지"/);
+const person = {
+  instructor_id: 71,
+  name: "검토강사",
+  photo_url: "https://example.test/teacher.png",
+  created_at: now,
+};
+const personDetail = await render(
+  "features/admin/screens/instructors/detail",
+  "/admin/instructors/71",
+  { person, classes: [], account: undefined },
+);
+assert.equal(
+  (
+    personDetail.match(
+      /<img[^>]*src="https:\/\/example\.test\/teacher\.png"/g,
+    ) ?? []
+  ).length,
+  2,
+  "photo appears on PC and mobile",
+);
+const personList = await render(
+  "features/admin/screens/instructors/list",
+  "/admin/instructors",
+  { instructors: [{ ...person, classes: [] }] },
+);
+assert.equal(
+  (
+    personList.match(/<img[^>]*src="https:\/\/example\.test\/teacher\.png"/g) ??
+    []
+  ).length,
+  2,
+  "photo appears in both lists",
+);
+const noDates = await render(
+  "features/admin/screens/students/edit",
+  "/admin/students/fixture/edit",
+  {
+    studentTypes: types,
+    student: {
+      profile_id: "fixture",
+      name: "검증",
+      type: "ADULT",
+      phone: "029876543",
+    },
+  },
+);
+assert.match(
+  noDates,
+  /필수 <!-- -->3<!-- -->개 중 <!-- -->3<!-- -->개|필수 3개 중 3개/,
+);
+const studentDetail = await render(
+  "features/admin/screens/students/detail",
+  "/admin/students/fixture",
+  {
+    studentTypes: types,
+    student: {
+      profile_id: "fixture",
+      name: "검증",
+      type: "ADULT",
+      state: "NORMAL",
+      birth_date: "2999-01-01",
+      color: "#123abc",
+    },
+    monthlySchedules: [],
+    nextMonthSchedules: [],
+    currentMonth: 12,
+    nextMonth: 1,
+    totalHours: Promise.resolve({ fixture: 0 }),
+  },
+);
+assert.equal(studentDetail.split("캘린더 색상").length - 1, 2);
+assert.doesNotMatch(studentDetail, /-\d+세/);
+const originalTz = process.env.TZ;
+try {
+  process.env.TZ = "America/Los_Angeles";
+  const monthList = await render(
+    "features/admin/screens/schedules/list",
+    "/admin/schedules/list",
+    {
+      year: 2026,
+      month: 12,
+      allDays: [
+        {
+          date: "2026-12-13",
+          day: 13,
+          isToday: true,
+          isPast: false,
+          schedules: [
+            {
+              schedule_id: 71,
+              start_time: "2026-12-13T01:00:00Z",
+              end_time: "2026-12-13T02:00:00Z",
+              student: { name: "시간검증" },
+            },
+          ],
+        },
+      ],
+    },
+  );
+  assert.match(monthList, /오전 10:00/);
+  assert.match(monthList, />일<\/td>/);
+  const notice = await render(
+    "features/notifications/screens/list",
+    "/admin/notifications",
+    {
+      notifications: [
+        {
+          notification_id: 71,
+          type: "ALIMTALK",
+          recipient_name: "시간검증",
+          recipient_phone: "0212345678",
+          created_at: "2026-12-13T01:00:00Z",
+          alimtalk_status: "SENT",
+          email_status: null,
+        },
+      ],
+      totalCount: 1,
+      totalPages: 1,
+      currentPage: 1,
+    },
+  );
+  assert.ok(notice.includes("02-1234-5678"));
+  assert.match(notice, /오전 10:00/);
+} finally {
+  if (originalTz === undefined) delete process.env.TZ;
+  else process.env.TZ = originalTz;
+}
 console.log(
   "Phase 6 built-route SSR passed: online home, ended access, short lesson heatmap, optional guardian data and catalog policy guidance.",
 );

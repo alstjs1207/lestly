@@ -5,8 +5,6 @@
  */
 import type { Route } from "./+types/update";
 
-import { adminNoticeHeaders } from "../../lib/admin-notice.server";
-import { objectLabel } from "../../components/schedule-move-format";
 import { data, redirect } from "react-router";
 
 import { requireMethod } from "~/core/lib/guards.server";
@@ -15,7 +13,9 @@ import makeServerClient from "~/core/lib/supa-client.server";
 import { programBookingSchema } from "~/features/programs/booking-policy";
 import { updateProgram } from "~/features/programs/queries";
 
+import { objectLabel } from "../../components/schedule-move-format";
 import { requireAdminRole } from "../../guards.server";
+import { adminNoticeHeaders } from "../../lib/admin-notice.server";
 import {
   getCatalogFormError,
   parseCatalogId,
@@ -73,7 +73,9 @@ export async function action({ request, params }: Route.ActionArgs) {
   // Check the selected tenant before touching its public storage path.
   const { data: currentRecord, error: targetError } = await client
     .from("programs")
-    .select("program_id,duration_minutes,booking_duration_minutes,max_capacity")
+    .select(
+      "program_id,duration_minutes,booking_duration_minutes,max_capacity,total_sessions",
+    )
     .eq("program_id", programId)
     .eq("organization_id", organizationId)
     .maybeSingle();
@@ -142,7 +144,9 @@ export async function action({ request, params }: Route.ActionArgs) {
         location_address: locationAddress || null,
         ...booking.data,
         weekly_starts: parsed.data.weekly_starts,
-        total_sessions: totalSessions ?? 4,
+        total_sessions: formData.has("total_sessions")
+          ? totalSessions
+          : currentRecord.total_sessions,
         curriculum,
 
         is_public: isPublic,
@@ -169,5 +173,12 @@ export async function action({ request, params }: Route.ActionArgs) {
   }
 
   const destination = `/admin/programs/${programId}`;
-  return redirect(destination, await adminNoticeHeaders(destination, objectLabel(title) + " 수정했어요 · 새 예약부터 적용", headers));
+  return redirect(
+    destination,
+    await adminNoticeHeaders(
+      destination,
+      objectLabel(title) + " 수정했어요 · 새 예약부터 적용",
+      headers,
+    ),
+  );
 }

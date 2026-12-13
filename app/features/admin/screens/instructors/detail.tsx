@@ -80,7 +80,9 @@ export default function InstructorDetail({
     <button
       type="button"
       className={
-        "btn" + (mobile ? " sm act-leave" : "") + (blocked ? " six-cls-blocked" : "")
+        "btn" +
+        (mobile ? " sm act-leave" : "") +
+        (blocked ? " six-cls-blocked" : "")
       }
       title={blocked ? BLOCKED_REASON : undefined}
       aria-disabled={blocked || undefined}
@@ -224,7 +226,13 @@ export default function InstructorDetail({
 
       {/* ---- Mobile ---- */}
       <div className="six-ins-id six-m">
-        <span className="avatar">{initial(person.name)}</span>
+        <span className="avatar">
+          {person.photo_url ? (
+            <img src={person.photo_url} alt={`${person.name} 프로필 사진`} />
+          ) : (
+            initial(person.name)
+          )}
+        </span>
         <div className="m-title">
           <h1>{person.name}</h1>
           <p className="tnum">등록 {ymd(person.created_at)}</p>
@@ -272,7 +280,9 @@ export default function InstructorDetail({
                 </dt>
                 <dd>
                   <span
-                    className={"st " + (PROGRAM_STATUS[c.status]?.tone ?? "off")}
+                    className={
+                      "st " + (PROGRAM_STATUS[c.status]?.tone ?? "off")
+                    }
                   >
                     {PROGRAM_STATUS[c.status]?.label ?? c.status}
                   </span>

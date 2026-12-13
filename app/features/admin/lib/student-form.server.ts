@@ -27,7 +27,11 @@ const studentFormObject = z.object({
     (value) => (String(value || "").trim() ? value : null),
     z.string().trim().email("이메일 형식을 확인해 주세요.").nullable(),
   ),
-  birth_date: optionalDate,
+  birth_date: optionalDate.refine(
+    (value) =>
+      value === null || value <= getDefaultStudentClassDates().classStartDate,
+    "생년월일은 오늘 이후 날짜를 입력할 수 없어요.",
+  ),
   class_start_date: optionalDate,
   class_end_date: optionalDate,
   parent_name: z.preprocess(
@@ -36,7 +40,7 @@ const studentFormObject = z.object({
   ),
   parent_phone: z.preprocess(
     (value) => String(value || "").trim() || null,
-    z.string().nullable(),
+    studentFields.phone.nullable(),
   ),
   description: z.preprocess(
     (value) => String(value || "").trim() || null,

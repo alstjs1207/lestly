@@ -21,6 +21,7 @@ export default function StudentCourseDates({
   errors,
   variant = "form",
   onEndChange,
+  onStartChange,
 }: {
   creating: boolean;
   startDate?: string;
@@ -28,6 +29,7 @@ export default function StudentCourseDates({
   errors?: { class_start_date?: string[]; class_end_date?: string[] };
   variant?: "form" | "bulk";
   onEndChange?: (value: string) => void;
+  onStartChange?: (value: string) => void;
 }) {
   const [start, setStart] = useState(startDate);
   const [end, setEnd] = useState(endDate);
@@ -74,7 +76,10 @@ export default function StudentCourseDates({
             aria-label="수업 시작일"
             className="tnum"
             value={start}
-            onChange={(event) => setStart(event.target.value)}
+            onChange={(event) => {
+              setStart(event.target.value);
+              onStartChange?.(event.target.value);
+            }}
             aria-invalid={Boolean(startError)}
           />
           <span aria-hidden="true">~</span>
@@ -115,7 +120,10 @@ export default function StudentCourseDates({
               type="date"
               className="tnum"
               value={start}
-              onChange={(event) => setStart(event.target.value)}
+              onChange={(event) => {
+                setStart(event.target.value);
+                onStartChange?.(event.target.value);
+              }}
               aria-invalid={Boolean(startError)}
               aria-describedby="course-start-help"
             />

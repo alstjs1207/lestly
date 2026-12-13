@@ -24,13 +24,18 @@ import {
   SelectValue,
 } from "~/core/components/ui/select";
 import { Textarea } from "~/core/components/ui/textarea";
+import { useFormValidation } from "~/core/hooks/use-form-validation";
 import { reserveMobileDockSpace } from "~/features/admin/components/mobile-dock-space";
 
 import {
   type StudentTypeOption,
   getDefaultStudentType,
 } from "../../organizations/student-types";
-import { formatStudentPhone, kstMonthDay } from "../utils/students-format";
+import {
+  formatStudentPhone,
+  kstMonthDay,
+  kstToday,
+} from "../utils/students-format";
 import { MobileNav } from "./mobile-nav";
 import StudentCourseDates from "./student-course-dates";
 
@@ -67,6 +72,7 @@ type StudentFormField =
   | "type"
   | "region"
   | "birth_date"
+  | "parent_phone"
   | "class_start_date"
   | "class_end_date"
   | "color";
@@ -99,6 +105,9 @@ function formatPhoneInput(event: ChangeEvent<HTMLInputElement>) {
   ]
     .filter(Boolean)
     .join("-");
+  event.currentTarget.setCustomValidity(
+    raw && raw.length < 9 ? "전화번호 숫자 9~11자리를 입력해 주세요." : "",
+  );
 }
 
 export default function StudentForm({
@@ -121,7 +130,10 @@ export default function StudentForm({
   const fieldErrors = fetcher.data?.fieldErrors;
   const confirmation = fetcher.data?.confirmation;
   const hasMoreErrors = Boolean(
-    fieldErrors?.region || fieldErrors?.birth_date || fieldErrors?.color,
+    fieldErrors?.region ||
+      fieldErrors?.birth_date ||
+      fieldErrors?.parent_phone ||
+      fieldErrors?.color,
   );
   // Start expanded when the student already has optional info, so saved
   // guardian/region values are visible on mobile without an extra tap.
@@ -135,6 +147,14 @@ export default function StudentForm({
     ),
   );
   const showMore = moreOpen || hasMoreErrors;
+  const validation = useFormValidation((field) => {
+    if (field.closest(".stu-more")) setMoreOpen(true);
+  });
+  const [startValue, setStartValue] = useState(
+    defaultValues?.class_start_date || "",
+  );
+  const endRequired = mode === "create" || Boolean(startValue);
+  const requiredCount = endRequired ? 4 : 3;
 
   // Mobile dock summary: 필수 4개 (이름·전화번호·유형·종료일).
   const defaultType =
@@ -156,7 +176,7 @@ export default function StudentForm({
     filled.name && !rejected("name"),
     filled.phone && !rejected("phone"),
     filled.type && !rejected("type"),
-    filled.end && !rejected("class_end_date"),
+    endRequired && filled.end && !rejected("class_end_date"),
   ].filter(Boolean).length;
 
   // Confirmation sheet for an end-date change that cancels bookings.
@@ -230,7 +250,14 @@ export default function StudentForm({
         </div>
       )}
 
+      {validation.error && (
+        <p className="badbox" role="alert">
+          {validation.error}
+        </p>
+      )}
       <fetcher.Form
+        onInvalidCapture={validation.onInvalidCapture}
+        onChangeCapture={validation.clear}
         id={formId}
         ref={formRef}
         method="post"
@@ -349,6 +376,7 @@ export default function StudentForm({
             startDate={defaultValues?.class_start_date}
             endDate={defaultValues?.class_end_date}
             errors={fieldErrors}
+            onStartChange={setStartValue}
             onEndChange={(value) => {
               setEndValue(value);
               setFilled((current) => ({ ...current, end: Boolean(value) }));
@@ -429,10 +457,11 @@ export default function StudentForm({
                   const time = Date.parse(value + "T00:00:00Z");
                   const valid =
                     Number.isFinite(time) &&
-                    new Date(time).toISOString().startsWith(value + "T");
+                    new Date(time).toISOString().startsWith(value + "T") &&
+                    value <= kstToday();
                   event.currentTarget.setCustomValidity(
                     value && !valid
-                      ? "생년월일을 연·월·일 순서로 정확히 입력해 주세요."
+                      ? "오늘까지의 올바른 생년월일을 입력해 주세요."
                       : "",
                   );
                 }}
@@ -467,10 +496,12 @@ export default function StudentForm({
                   autoComplete="section-guardian tel"
                   onChange={formatPhoneInput}
                   aria-label="보호자 연락처"
+                  aria-invalid={Boolean(fieldErrors?.parent_phone?.length)}
                   defaultValue={formatStudentPhone(defaultValues?.parent_phone)}
                   placeholder="보호자 연락처"
                 />
               </div>
+              <FieldError errors={fieldErrors?.parent_phone} />
             </div>
             <div className="field stu-o-color">
               <label htmlFor="color">캘린더 색상</label>
@@ -509,8 +540,10 @@ export default function StudentForm({
 
         <div ref={reserveMobileDockSpace} className="m-dock stu-m">
           <div className="sum">
-            <b className="tnum">필수 4개 중 {filledCount}개</b>
-            <span>이름·전화번호·유형·종료일</span>
+            <b className="tnum">
+              필수 {requiredCount}개 중 {filledCount}개
+            </b>
+            <span>이름·전화번호·유형{endRequired ? "·종료일" : ""}</span>
           </div>
           <Button type="submit" disabled={isSubmitting}>
             {dockLabel}

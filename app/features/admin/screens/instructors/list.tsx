@@ -82,7 +82,13 @@ export default function InstructorListScreen({
             className="m-card"
             to={"/admin/instructors/" + i.instructor_id}
           >
-            <span className="avatar">{initial(i.name)}</span>
+            <span className="avatar">
+              {i.photo_url ? (
+                <img src={i.photo_url} alt={`${i.name} 프로필 사진`} />
+              ) : (
+                initial(i.name)
+              )}
+            </span>
             <span className="mid">
               <b>{i.name}</b>
               <small>
@@ -100,7 +106,9 @@ export default function InstructorListScreen({
 
       <div
         className="tbl six-w"
-        style={{ "--cols": "1fr 1.4fr 1.2fr 110px 40px" } as React.CSSProperties}
+        style={
+          { "--cols": "1fr 1.4fr 1.2fr 110px 40px" } as React.CSSProperties
+        }
       >
         <div className="tr th">
           <span>강사명</span>

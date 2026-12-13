@@ -195,3 +195,60 @@ test("consult bell remains readable with AlimTalk disabled and filters both list
     2,
   );
 });
+
+test("template settings preserve midnight instead of using the default 23", async () => {
+  const saved: Array<{ batchStartHour: number | undefined }> = [];
+  const route = loadMockedModule<{ action(args: any): Promise<unknown> }>(
+    new URL(
+      "../app/features/notifications/screens/templates.tsx",
+      import.meta.url,
+    ),
+    {
+      "lucide-react": {},
+      react: {},
+      "react/jsx-runtime": {},
+      "react-router": {},
+      ...Object.fromEntries(
+        [
+          "badge",
+          "button",
+          "card",
+          "checkbox",
+          "dialog",
+          "input",
+          "label",
+          "select",
+        ].map((name) => [`~/core/components/ui/${name}`, {}]),
+      ),
+      "~/core/lib/guards.server": { requireMethod: () => () => {} },
+      "~/core/lib/supa-client.server": { default: () => [{}] },
+      "~/features/admin/guards.server": {
+        requireAdminRole: async () => ({ organizationId: "review-org" }),
+        requireNotificationsEnabled: async () => {},
+      },
+      "../queries": {
+        upsertOrgTemplate: async (
+          _: unknown,
+          value: { batchStartHour: number | undefined },
+        ) => saved.push(value),
+      },
+    },
+  );
+  for (const hour of [0, 1, 23]) {
+    const form = new FormData();
+    for (const [key, value] of Object.entries({
+      intent: "updateTemplate",
+      superTemplateId: "1",
+      sendTiming: "SCHEDULED",
+      batchStartHour: String(hour),
+    }))
+      form.set(key, value);
+    await route.action({
+      request: new Request(
+        "https://lestly.test/admin/notifications/templates",
+        { method: "POST", body: form },
+      ),
+    });
+    assert.equal(saved.at(-1)?.batchStartHour, hour);
+  }
+});

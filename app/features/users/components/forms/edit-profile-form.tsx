@@ -80,9 +80,7 @@ export default function EditProfileForm({
                 <Label htmlFor="avatar">아바타</Label>
                 <div className="relative">
                   <Avatar className="size-24">
-                    {avatar ? (
-                      <AvatarImage src={avatar} alt="Avatar" />
-                    ) : null}
+                    {avatar ? <AvatarImage src={avatar} alt="Avatar" /> : null}
                     <AvatarFallback>
                       <UserIcon className="text-muted-foreground size-10" />
                     </AvatarFallback>
@@ -103,7 +101,7 @@ export default function EditProfileForm({
               <div className="text-muted-foreground flex w-1/2 flex-col gap-2 text-sm">
                 <div className="flex flex-col gap-1">
                   <span>최대 크기: 1MB</span>
-                  <span>허용 형식: PNG, JPG, GIF</span>
+                  <span>허용 형식: PNG, JPG, GIF, WebP</span>
                 </div>
                 <Input
                   id="avatar"
@@ -111,7 +109,20 @@ export default function EditProfileForm({
                   type="file"
                   ref={fileInputRef}
                   onChange={onChangeAvatar}
+                  accept="image/png,image/jpeg,image/gif,image/webp"
+                  aria-invalid={Boolean(
+                    fetcher.data &&
+                      "fieldErrors" in fetcher.data &&
+                      fetcher.data.fieldErrors?.avatar,
+                  )}
                 />
+                {fetcher.data &&
+                  "fieldErrors" in fetcher.data &&
+                  fetcher.data.fieldErrors?.avatar && (
+                    <div role="alert">
+                      <FormErrors errors={fetcher.data.fieldErrors.avatar} />
+                    </div>
+                  )}
               </div>
               <input
                 type="hidden"
@@ -143,9 +154,7 @@ export default function EditProfileForm({
                 name="marketingConsent"
                 defaultChecked={marketingConsent}
               />
-              <Label htmlFor="marketingConsent">
-                마케팅 이메일 수신 동의
-              </Label>
+              <Label htmlFor="marketingConsent">마케팅 이메일 수신 동의</Label>
             </div>
             {fetcher.data &&
             "fieldErrors" in fetcher.data &&

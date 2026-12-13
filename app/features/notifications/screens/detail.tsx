@@ -93,7 +93,7 @@ export default function NotificationDetailScreen({
   loaderData,
 }: Route.ComponentProps) {
   const { notification } = loaderData;
-  const resendFetcher = useFetcher();
+  const resendFetcher = useFetcher<{ success?: boolean; error?: string }>();
 
   const isAlimtalk = notification.type === "ALIMTALK";
   const isConsult = notification.type === "CONSULT_REQUEST";
@@ -163,7 +163,9 @@ export default function NotificationDetailScreen({
               {getStatusBadges()}
             </div>
             <p className="text-muted-foreground">
-              {new Date(notification.created_at).toLocaleString("ko-KR")}
+              {new Date(notification.created_at).toLocaleString("ko-KR", {
+                timeZone: "Asia/Seoul",
+              })}
             </p>
           </div>
         </div>
@@ -189,6 +191,16 @@ export default function NotificationDetailScreen({
         )}
       </div>
 
+      {resendFetcher.state === "idle" && resendFetcher.data?.error && (
+        <p role="alert" className="text-destructive text-sm">
+          재발송하지 못했어요. {resendFetcher.data.error}
+        </p>
+      )}
+      {resendFetcher.state === "idle" && resendFetcher.data?.success && (
+        <p role="status" className="text-sm">
+          재발송 요청을 처리했어요. 발송 상태를 확인해 주세요.
+        </p>
+      )}
       <div className="grid gap-6 md:grid-cols-2">
         <Card>
           <CardHeader>
@@ -240,6 +252,7 @@ export default function NotificationDetailScreen({
                   <p className="font-medium">
                     {new Date(notification.alimtalk_sent_at).toLocaleString(
                       "ko-KR",
+                      { timeZone: "Asia/Seoul" },
                     )}
                   </p>
                 </div>
@@ -298,6 +311,7 @@ export default function NotificationDetailScreen({
                   <p className="font-medium">
                     {new Date(notification.email_sent_at).toLocaleString(
                       "ko-KR",
+                      { timeZone: "Asia/Seoul" },
                     )}
                   </p>
                 </div>

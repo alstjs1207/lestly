@@ -1,6 +1,11 @@
 import type { Route } from "./+types/detail";
 
-import { InfoIcon, PencilIcon, TrashIcon, TriangleAlertIcon } from "lucide-react";
+import {
+  InfoIcon,
+  PencilIcon,
+  TrashIcon,
+  TriangleAlertIcon,
+} from "lucide-react";
 import { useState } from "react";
 import { Link, useFetcher } from "react-router";
 
@@ -115,7 +120,10 @@ export default function ProgramDetailScreen({
         data-six="delete-class"
         onClick={() => setDeleteOpen(true)}
       >
-        <TrashIcon className={"ic" + (mobile ? " sm" : "")} aria-hidden="true" />
+        <TrashIcon
+          className={"ic" + (mobile ? " sm" : "")}
+          aria-hidden="true"
+        />
         삭제
       </button>
     );
@@ -169,7 +177,9 @@ export default function ProgramDetailScreen({
               <dt>난이도</dt>
               <dd>{level || "-"}</dd>
               <dt>가격</dt>
-              <dd className="tnum">{program.price ? won(program.price) : "-"}</dd>
+              <dd className="tnum">
+                {program.price != null ? won(program.price) : "-"}
+              </dd>
               <dt>클래스 설명</dt>
               <dd className="mut six-pre" style={{ fontWeight: 500 }}>
                 {program.description || "없음"}
@@ -207,8 +217,7 @@ export default function ProgramDetailScreen({
               </dd>
               <dt>장소</dt>
               <dd>
-                {program.location_type === "offline" &&
-                program.location_address
+                {program.location_type === "offline" && program.location_address
                   ? program.location_address
                   : "-"}
               </dd>
@@ -223,7 +232,8 @@ export default function ProgramDetailScreen({
             </div>
             {weekly == null ? (
               <p className="six-cls-note">
-                조직 공통 예약 시간을 사용해요 · 허용 수업 길이 {allowedDurations}
+                조직 공통 예약 시간을 사용해요 · 허용 수업 길이{" "}
+                {allowedDurations}
               </p>
             ) : groups.length ? (
               groups.map((g) => (
@@ -295,16 +305,14 @@ export default function ProgramDetailScreen({
             <div className="six-cur">
               {curriculum.length ? (
                 <>
-                  {curriculum.slice(0, 2).map((item, index) => (
-                    <span key={index}>
+                  {curriculum.map((item, index) => (
+                    <div key={index}>
                       <b>{item.session}회차</b> {item.title}
-                    </span>
+                      {item.description && (
+                        <p className="mut six-pre">{item.description}</p>
+                      )}
+                    </div>
                   ))}
-                  {curriculum.length > 2 && (
-                    <span className="mut">
-                      … {curriculum.length - 2}개 더
-                    </span>
-                  )}
                 </>
               ) : (
                 <span className="mut">등록된 커리큘럼이 없어요</span>
@@ -333,7 +341,7 @@ export default function ProgramDetailScreen({
           {[
             program.subtitle,
             level,
-            program.price ? won(program.price) : "",
+            program.price != null ? won(program.price) : "",
           ]
             .filter(Boolean)
             .join(" · ")}
@@ -402,7 +410,9 @@ export default function ProgramDetailScreen({
                       key={d}
                       className={row.days.has(d) ? undefined : "no"}
                       aria-label={
-                        DAY_NAMES[d] + "요일 " + (row.days.has(d) ? "있음" : "없음")
+                        DAY_NAMES[d] +
+                        "요일 " +
+                        (row.days.has(d) ? "있음" : "없음")
                       }
                     >
                       {DAY_NAMES[d]}
@@ -423,14 +433,38 @@ export default function ProgramDetailScreen({
             <span className="six-h4-note">{curriculum.length}개</span>
           )}
         </h4>
-        <span className="six-cur-line">
-          {curriculum.length
-            ? curriculum
-                .slice(0, 2)
-                .map((item) => `${item.session}회차 ${item.title}`)
-                .join(" · ") + (curriculum.length > 2 ? " …" : "")
-            : "등록된 커리큘럼이 없어요"}
-        </span>
+        <div className="six-cur six-cur-full">
+          {curriculum.length ? (
+            curriculum.map((item, index) => (
+              <div key={index}>
+                <b>{item.session}회차</b> {item.title}
+                {item.description && (
+                  <p className="mut six-pre">{item.description}</p>
+                )}
+              </div>
+            ))
+          ) : (
+            <span className="mut">등록된 커리큘럼이 없어요</span>
+          )}
+        </div>
+      </section>
+      <section className="m-sect six-m">
+        <h4>클래스 설명</h4>
+        <p className="six-pre">
+          {program.description || <span className="mut">없음</span>}
+        </p>
+      </section>
+      <section className="m-sect six-m">
+        <h4>커버 이미지</h4>
+        {imageUrl ? (
+          <img
+            className="six-detail-cover"
+            src={imageUrl}
+            alt={`${program.title} 커버 이미지`}
+          />
+        ) : (
+          <p className="mut">등록된 이미지가 없어요</p>
+        )}
       </section>
       {programHasSchedules && (
         <div className="hint six-m">

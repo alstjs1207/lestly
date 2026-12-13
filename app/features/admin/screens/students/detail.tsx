@@ -103,7 +103,8 @@ export default function StudentDetailScreen({
   const typeLabel = student.type
     ? typeLabels[student.type] || student.type
     : null;
-  const age = student.birth_date ? `${studentAge(student.birth_date)}세` : null;
+  const years = student.birth_date ? studentAge(student.birth_date) : null;
+  const age = years === null ? null : `${years}세`;
   const phone = formatStudentPhone(student.phone);
   const canInvite = student.state === "NORMAL" && !student.auth_user_id;
   const parent =
@@ -407,6 +408,15 @@ export default function StudentDetailScreen({
           </dd>
           <dt>지역</dt>
           <dd>{student.region || <Muted>없음</Muted>}</dd>
+          <dt>캘린더 색상</dt>
+          <dd>
+            <i
+              className="dot stu-color"
+              style={{ background: student.color || "#3B82F6" }}
+              aria-label={student.color || "#3B82F6"}
+              role="img"
+            />
+          </dd>
           <dt>설명</dt>
           <dd className="stu-desc">
             {student.description || <Muted>없음</Muted>}

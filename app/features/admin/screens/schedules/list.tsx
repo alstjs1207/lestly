@@ -71,8 +71,6 @@ export async function loader({ request }: Route.LoaderArgs) {
   return data({ allDays, year, month }, { headers });
 }
 
-const dayLabels = ["일", "월", "화", "수", "목", "금", "토"];
-
 export default function ScheduleListScreen({
   loaderData,
 }: Route.ComponentProps) {
@@ -183,7 +181,12 @@ export default function ScheduleListScreen({
               </TableRow>
             ) : (
               displayedDays.map(({ date, day, schedules, isToday, isPast }) => {
-                const dayOfWeek = new Date(date).getDay();
+                const dayOfWeek = new Date(
+                  date + "T00:00:00+09:00",
+                ).toLocaleDateString("ko-KR", {
+                  timeZone: "Asia/Seoul",
+                  weekday: "short",
+                });
                 return (
                   <TableRow
                     key={date}
@@ -193,9 +196,9 @@ export default function ScheduleListScreen({
                       {month}월 {day}일
                     </TableCell>
                     <TableCell
-                      className={`hidden md:table-cell ${dayOfWeek === 0 ? "text-red-500" : ""} ${dayOfWeek === 6 ? "text-blue-500" : ""}`}
+                      className={`hidden md:table-cell ${dayOfWeek === "일" ? "text-red-500" : ""} ${dayOfWeek === "토" ? "text-blue-500" : ""}`}
                     >
-                      {dayLabels[dayOfWeek]}
+                      {dayOfWeek}
                     </TableCell>
                     <TableCell>
                       {schedules.length === 0 ? (
@@ -226,13 +229,18 @@ export default function ScheduleListScreen({
                                 {new Date(
                                   schedule.start_time,
                                 ).toLocaleTimeString("ko-KR", {
+                                  timeZone: "Asia/Seoul",
                                   hour: "2-digit",
                                   minute: "2-digit",
                                 })}
                                 -
                                 {new Date(schedule.end_time).toLocaleTimeString(
                                   "ko-KR",
-                                  { hour: "2-digit", minute: "2-digit" },
+                                  {
+                                    timeZone: "Asia/Seoul",
+                                    hour: "2-digit",
+                                    minute: "2-digit",
+                                  },
                                 )}
                               </Link>
                             </Badge>

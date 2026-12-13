@@ -93,7 +93,8 @@
           "sources": [
             "app/features/users/api/edit-profile.tsx",
             "app/core/lib/avatar-validation.ts",
-            "app/features/users/api/delete-account.tsx"
+            "app/features/users/api/delete-account.tsx",
+            "app/features/users/components/forms/edit-profile-form.tsx"
           ],
           "tests": [
             "tests/avatar-validation.test.ts",
@@ -232,12 +233,17 @@
             "app/features/admin/utils/students-format.ts",
             "app/features/admin/lib/student-fields.ts",
             "app/features/admin/lib/student-form.server.ts",
-            "sql/migrations/0018_student_management_integrity.sql"
+            "sql/migrations/0018_student_management_integrity.sql",
+            "app/core/lib/phone-format.ts",
+            "app/core/hooks/use-form-validation.ts",
+            "app/features/admin/lib/student-display.ts",
+            "app/features/admin/screens/students/detail.tsx"
           ],
           "tests": [
             "tests/mobile-form-layout.mjs",
             "tests/student-form.test.ts",
-            "tests/student-management.test.ts"
+            "tests/student-management.test.ts",
+            "tests/service-generalization-ssr.mjs"
           ],
           "verification": "automated",
           "anchors": [
@@ -429,7 +435,12 @@
             "app/features/class/components/class-location.tsx",
             "app/features/admin/components/program-form.tsx",
             "app/features/admin/components/inline-instructor-dialog.tsx",
-            "app/features/admin/api/instructors/create.tsx"
+            "app/features/admin/api/instructors/create.tsx",
+            "app/features/admin/screens/programs/edit.tsx",
+            "app/features/admin/screens/programs/list.tsx",
+            "app/features/admin/screens/programs/detail.tsx",
+            "app/features/admin/screens/instructors/list.tsx",
+            "app/features/admin/api/programs/update.tsx"
           ],
           "tests": [
             "tests/catalog-form.test.ts",
@@ -506,12 +517,14 @@
           "id": "BOOK-002",
           "sources": [
             "app/features/app-settings/booking-window.ts",
-            "sql/migrations/0034_booking_window.sql"
+            "sql/migrations/0034_booking_window.sql",
+            "app/features/admin/screens/schedules/list.tsx"
           ],
           "tests": [
             "tests/booking-window.test.ts",
             "tests/booking-window-api.test.ts",
-            "sql/checks/booking-window.mjs"
+            "sql/checks/booking-window.mjs",
+            "tests/service-generalization-ssr.mjs"
           ],
           "verification": "automated",
           "anchors": [
@@ -889,11 +902,15 @@
             "app/features/admin/guards.server.ts",
             "app/features/notifications/screens/templates.tsx",
             "app/features/notifications/queries.ts",
-            "app/features/super-admin/screens/templates.tsx"
+            "app/features/super-admin/screens/templates.tsx",
+            "app/core/lib/phone-format.ts",
+            "app/features/notifications/screens/detail.tsx",
+            "app/features/notifications/screens/list.tsx"
           ],
           "tests": [
             "sql/checks/security-regression.mjs",
-            "tests/notification-route.test.ts"
+            "tests/notification-route.test.ts",
+            "tests/service-generalization-ssr.mjs"
           ],
           "verification": "automated",
           "anchors": [
@@ -1273,9 +1290,13 @@
             "app/features/admin/components/schedule-toast.tsx",
             "app/features/admin/lib/admin-notice.server.ts",
             "app/features/admin/components/schedule-create-form.tsx",
-            "app/features/attendance/components/attendance-manager.tsx"
+            "app/features/attendance/components/attendance-manager.tsx",
+            "app/core/hooks/use-form-validation.ts"
           ],
-          "tests": ["tests/admin-schedule-dock-browser.mjs"],
+          "tests": [
+            "tests/admin-schedule-dock-browser.mjs",
+            "tests/service-generalization-ssr.mjs"
+          ],
           "verification": "automated",
           "anchors": [
             { "path": "app/features/admin/components/schedule-toast.tsx", "contains": "AdminNoticeProvider" }

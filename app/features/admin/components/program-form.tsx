@@ -5,12 +5,23 @@ import {
   UploadIcon,
   XIcon,
 } from "lucide-react";
-import { useEffect, useLayoutEffect, useReducer, useRef, useState } from "react";
+import {
+  useEffect,
+  useLayoutEffect,
+  useReducer,
+  useRef,
+  useState,
+} from "react";
 import { Link, useBlocker, useFetcher } from "react-router";
 
-import { reserveMobileDockSpace } from "~/features/admin/components/mobile-dock-space";
-import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from "~/core/components/ui/dialog";
 import { Button } from "~/core/components/ui/button";
+import {
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogHeader,
+  DialogTitle,
+} from "~/core/components/ui/dialog";
 import { Input } from "~/core/components/ui/input";
 import { Label } from "~/core/components/ui/label";
 import {
@@ -22,6 +33,8 @@ import {
   SelectValue,
 } from "~/core/components/ui/select";
 import { Textarea } from "~/core/components/ui/textarea";
+import { useFormValidation } from "~/core/hooks/use-form-validation";
+import { reserveMobileDockSpace } from "~/features/admin/components/mobile-dock-space";
 
 import { PROGRAM_STATUS, durationLabel } from "../utils/classes-format";
 import {
@@ -30,8 +43,8 @@ import {
   timeGroupValues,
 } from "./class-time-groups";
 import InlineInstructorDialog from "./inline-instructor-dialog";
-import { useAdminNotice } from "./schedule-toast";
 import { MobileNav } from "./mobile-nav";
+import { useAdminNotice } from "./schedule-toast";
 
 interface CurriculumItem {
   session: number;
@@ -65,7 +78,7 @@ interface ProgramFormProps {
     duration_minutes?: number;
     weekly_starts?: string[] | null;
     booking_duration_minutes?: number[];
-    total_sessions?: number;
+    total_sessions?: number | null;
     curriculum?: CurriculumItem[];
     max_capacity?: number;
     is_public?: boolean;
@@ -93,6 +106,9 @@ export default function ProgramForm({
   const [, markChanged] = useReducer((version: number) => version + 1, 0);
   const [dirty, setDirty] = useState(false);
   const [moreOpen, setMoreOpen] = useState(false);
+  const validation = useFormValidation((field) => {
+    if (field.closest(".six-more-item")) setMoreOpen(true);
+  });
   const [level, setLevel] = useState(defaultValues?.level ?? "");
   const [status, setStatus] = useState(defaultValues?.status || "DRAFT");
   const [locationType, setLocationType] = useState(
@@ -124,9 +140,7 @@ export default function ProgramForm({
   const extraDurations = (defaultValues?.booking_duration_minutes ?? []).filter(
     (n) => n !== defaultValues?.duration_minutes,
   );
-  const allowedDurations = [
-    ...new Set([durationNumber, ...extraDurations]),
-  ];
+  const allowedDurations = [...new Set([durationNumber, ...extraDurations])];
 
   const timetableEntries =
     defaultValues?.weekly_starts === null
@@ -162,8 +176,12 @@ export default function ProgramForm({
       [...fields],
       level,
       status,
-      coverImageFile && [coverImageFile.name, coverImageFile.lastModified, coverImageFile.size],
-      timeGroups.map(group => [[...group.days].sort(), group.times]),
+      coverImageFile && [
+        coverImageFile.name,
+        coverImageFile.lastModified,
+        coverImageFile.size,
+      ],
+      timeGroups.map((group) => [[...group.days].sort(), group.times]),
     ]);
     original.current ??= snapshot;
     const changed = original.current !== snapshot;
@@ -179,7 +197,9 @@ export default function ProgramForm({
     return () => window.removeEventListener("beforeunload", prevent);
   }, [dirty]);
   const blocker = useBlocker(mode === "edit" && dirty && !isSubmitting);
-  const newTimes = timeGroups.flatMap(group => group.times.slice(group.savedSlots)).filter(Boolean);
+  const newTimes = timeGroups
+    .flatMap((group) => group.times.slice(group.savedSlots))
+    .filter(Boolean);
   const handleFileChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
     if (file) {
@@ -213,7 +233,11 @@ export default function ProgramForm({
     ]);
   };
   const removeCurriculum = (index: number) => {
-    setCurriculum(curriculum.filter((_, i) => i !== index));
+    setCurriculum(
+      curriculum
+        .filter((_, i) => i !== index)
+        .map((item, i) => ({ ...item, session: i + 1 })),
+    );
   };
   const updateCurriculum = (
     index: number,
@@ -252,6 +276,8 @@ export default function ProgramForm({
         encType="multipart/form-data"
         className="six-ui pg six-cls six-cls-form"
         onChange={() => markChanged()}
+        onChangeCapture={validation.clear}
+        onInvalidCapture={validation.onInvalidCapture}
       >
         <MobileNav
           title={mode === "create" ? "클래스 등록" : "클래스 수정"}
@@ -279,6 +305,11 @@ export default function ProgramForm({
             </button>
           </div>
         </header>
+        {validation.error && (
+          <p className="badbox six-form-error" role="alert">
+            {validation.error}
+          </p>
+        )}
         {fetcher.data?.error && (
           <p className="badbox six-form-error" role="alert">
             {fetcher.data.error}
@@ -370,11 +401,7 @@ export default function ProgramForm({
 
               <div className={"field " + more}>
                 <Label htmlFor="level">난이도</Label>
-                <Select
-                  name="level"
-                  value={level}
-                  onValueChange={setLevel}
-                >
+                <Select name="level" value={level} onValueChange={setLevel}>
                   <SelectTrigger id="level">
                     <SelectValue placeholder="난이도 선택" />
                   </SelectTrigger>
@@ -422,7 +449,9 @@ export default function ProgramForm({
                         </SelectItem>
                       ))}
                       <SelectSeparator />
-                      <SelectItem value={ADD_INSTRUCTOR}>+ 강사 추가</SelectItem>
+                      <SelectItem value={ADD_INSTRUCTOR}>
+                        + 강사 추가
+                      </SelectItem>
                     </SelectContent>
                   </Select>
                   <button
@@ -495,7 +524,8 @@ export default function ProgramForm({
                   {/* Policy guidance the design leaves out visually. */}
                   <span className="sr-only">
                     {" "}
-                    이 클래스의 같은 시간대 수업에 참여할 수 있는 최대 인원이에요.
+                    이 클래스의 같은 시간대 수업에 참여할 수 있는 최대
+                    인원이에요.
                   </span>
                 </span>
               </div>
@@ -537,9 +567,7 @@ export default function ProgramForm({
                       key={add}
                       onClick={() => {
                         setDefaultDuration(
-                          String(
-                            Math.min(1440, (durationNumber || 0) + add),
-                          ),
+                          String(Math.min(1440, (durationNumber || 0) + add)),
                         );
                       }}
                     >
@@ -576,7 +604,10 @@ export default function ProgramForm({
                   type="number"
                   inputMode="numeric"
                   min="1"
-                  defaultValue={defaultValues?.total_sessions || 4}
+                  defaultValue={
+                    defaultValues?.total_sessions ??
+                    (mode === "create" ? 4 : "")
+                  }
                   aria-describedby="program-sessions-help"
                 />
                 <span id="program-sessions-help" className="sr-only">
@@ -726,7 +757,11 @@ export default function ProgramForm({
             <section className={"card2 " + more}>
               <div className="hd">
                 <h3>커리큘럼</h3>
-                <button type="button" className="btn sm" onClick={addCurriculum}>
+                <button
+                  type="button"
+                  className="btn sm"
+                  onClick={addCurriculum}
+                >
                   <PlusIcon className="ic" aria-hidden="true" />
                   회차 추가
                 </button>
@@ -781,23 +816,44 @@ export default function ProgramForm({
             <span>{summary.sub}</span>
           </div>
           <Button type="submit" disabled={submitDisabled}>
-            {isSubmitting ? "저장 중..." : mode === "create" ? "등록" : "수정 완료"}
+            {isSubmitting
+              ? "저장 중..."
+              : mode === "create"
+                ? "등록"
+                : "수정 완료"}
           </Button>
         </div>
       </fetcher.Form>
-      <Dialog open={blocker.state === "blocked"} onOpenChange={open => {
-        if (!open && blocker.state === "blocked") blocker.reset();
-      }}>
+      <Dialog
+        open={blocker.state === "blocked"}
+        onOpenChange={(open) => {
+          if (!open && blocker.state === "blocked") blocker.reset();
+        }}
+      >
         <DialogContent className="schedule-sheet scope-sheet">
           <DialogHeader>
             <DialogTitle>저장하지 않고 나갈까요?</DialogTitle>
             <DialogDescription>
-              {newTimes.length === 1 ? `바꾼 내용(${newTimes[0]} 회차 추가)은 저장되지 않아요` : "바꾼 내용은 저장되지 않아요"}
+              {newTimes.length === 1
+                ? `바꾼 내용(${newTimes[0]} 회차 추가)은 저장되지 않아요`
+                : "바꾼 내용은 저장되지 않아요"}
             </DialogDescription>
           </DialogHeader>
           <div className="acts">
-            <button type="button" className="btn" onClick={() => blocker.reset?.()}>계속 수정</button>
-            <button type="button" className="btn danger" onClick={() => blocker.proceed?.()}>나가기</button>
+            <button
+              type="button"
+              className="btn"
+              onClick={() => blocker.reset?.()}
+            >
+              계속 수정
+            </button>
+            <button
+              type="button"
+              className="btn danger"
+              onClick={() => blocker.proceed?.()}
+            >
+              나가기
+            </button>
           </div>
         </DialogContent>
       </Dialog>
@@ -813,9 +869,7 @@ export default function ProgramForm({
               instructor,
             ]);
             setInstructorId(String(instructor.instructor_id));
-            showNotice(
-              `${instructor.name} 강사를 추가하고 선택했어요`,
-            );
+            showNotice(`${instructor.name} 강사를 추가하고 선택했어요`);
           }}
         />
       )}

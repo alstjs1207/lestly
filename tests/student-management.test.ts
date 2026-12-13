@@ -265,3 +265,30 @@ test("update API validates input and maps atomic RPC errors without separate wri
     assert.equal((await submit()).init.status, status);
   }
 });
+
+test("stored phone display formats Seoul and regional numbers without changing digits", async () => {
+  const { formatPhoneNumber } = await import("../app/core/lib/phone-format.ts");
+  for (const [raw, expected] of [
+    ["029876543", "02-987-6543"],
+    ["0212345678", "02-1234-5678"],
+    ["0311234567", "031-123-4567"],
+    ["01012345678", "010-1234-5678"],
+    ["010-1234-5678", "010-1234-5678"],
+  ]) {
+    assert.equal(formatPhoneNumber(raw), expected);
+    assert.equal(
+      formatPhoneNumber(raw).replace(/\D/g, ""),
+      raw.replace(/\D/g, ""),
+    );
+  }
+  assert.equal(formatPhoneNumber(null), "");
+  assert.equal(formatPhoneNumber("01012"), "01012");
+});
+
+test("legacy invalid or future birthdays never display a negative age", () => {
+  const now = new Date("2026-12-13T01:00:00Z");
+  assert.equal(studentAge("2099-01-01", now), null);
+  assert.equal(studentAge("2026-02-30", now), null);
+  assert.equal(studentAge("not-a-date", now), null);
+  assert.equal(studentAge("2026-12-13", now), 0);
+});

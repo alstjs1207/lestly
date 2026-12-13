@@ -37,6 +37,7 @@ import {
   TooltipProvider,
   TooltipTrigger,
 } from "~/core/components/ui/tooltip";
+import { formatPhoneNumber } from "~/core/lib/phone-format";
 import makeServerClient from "~/core/lib/supa-client.server";
 import {
   requireAdminRole,
@@ -116,18 +117,6 @@ const consultStatusLabels: Record<
   WAITING: { label: "상담 대기", variant: "warning" },
   COMPLETED: { label: "상담 완료", variant: "success" },
 };
-
-function formatPhoneNumber(value: string | null) {
-  if (!value) return null;
-  const digits = value.replace(/\D/g, "");
-  if (digits.length === 11) {
-    return digits.replace(/(\d{3})(\d{4})(\d{4})/, "$1-$2-$3");
-  }
-  if (digits.length === 10) {
-    return digits.replace(/(\d{3})(\d{3})(\d{4})/, "$1-$2-$3");
-  }
-  return value;
-}
 
 export default function NotificationListScreen({
   loaderData,
@@ -317,6 +306,7 @@ export default function NotificationListScreen({
                 </Badge>
                 <time className="text-muted-foreground text-xs">
                   {new Date(notification.created_at).toLocaleString("ko-KR", {
+                    timeZone: "Asia/Seoul",
                     month: "numeric",
                     day: "numeric",
                     hour: "2-digit",
@@ -418,6 +408,7 @@ export default function NotificationListScreen({
                   </TableCell>
                   <TableCell>
                     {new Date(notification.created_at).toLocaleString("ko-KR", {
+                      timeZone: "Asia/Seoul",
                       year: "numeric",
                       month: "2-digit",
                       day: "2-digit",
