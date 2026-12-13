@@ -177,7 +177,7 @@ export function StudentBookingDialog({
         if (!open && !busy) onClose();
       }}
     >
-      <DialogContent className="max-h-[90dvh] overflow-y-auto">
+      <DialogContent className="max-h-[90dvh] grid-cols-1 overflow-y-auto">
         <DialogHeader>
           <DialogTitle>수업 예약</DialogTitle>
           <DialogDescription>
@@ -204,7 +204,7 @@ export function StudentBookingDialog({
                   id="booking-program"
                   value={program}
                   onChange={(e) => setProgram(e.target.value)}
-                  className="bg-background w-full rounded-lg border p-3 text-sm"
+                  className="bg-background w-full min-w-0 rounded-lg border p-3 text-base md:text-sm"
                 >
                   <option value="" disabled>
                     클래스를 선택해주세요
@@ -232,7 +232,7 @@ export function StudentBookingDialog({
                   setTime("");
                   setError("");
                 }}
-                className="bg-background w-full rounded-lg border p-3 text-sm"
+                className="bg-background w-full min-w-0 rounded-lg border p-3 text-base md:text-sm"
               >
                 {DURATION_OPTIONS.map((d) => (
                   <option key={d.value} value={d.value}>

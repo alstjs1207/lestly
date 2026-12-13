@@ -226,7 +226,7 @@ export function StudentBookingPanel({
                   setProgram(e.target.value);
                   setError("");
                 }}
-                className="bg-background w-full rounded-lg border p-2 text-sm"
+                className="bg-background w-full min-w-0 rounded-lg border p-2 text-base md:text-sm"
               >
                 <option value="" disabled>
                   클래스를 선택해주세요

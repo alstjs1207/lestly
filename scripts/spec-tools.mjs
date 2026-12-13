@@ -61,6 +61,7 @@ export function sourceFiles(root) {
 }
 
 function topicDomains(name) {
+  if (name === "mobile-form-layout.mjs") return ["platform", "student-management", "identity", "public-service"];
   const found = new Set();
   if (
     /booking|schedule|calendar|desktop-booking|cancellation-policy/.test(name)

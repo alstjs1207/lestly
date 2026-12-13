@@ -38,7 +38,7 @@ import {
   civilAddDays,
   civilDateLabel,
   civilLongLabel,
-  civilWeekStart,
+  attendanceStripDays,
   civilWeekday,
   kstMonthDay,
   kstMonthDayWeekday,
@@ -170,7 +170,19 @@ function AttendanceEditor({
     changeParams({ date: value, page: null, view: null });
   const moveDate = (offset: number) => goDate(civilAddDays(date, offset));
   const today = toKSTDateString(new Date(now));
-  const weekStart = civilWeekStart(date);
+  const dateStrip = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    const row = dateStrip.current;
+    const selected = row?.querySelector<HTMLButtonElement>('[aria-pressed="true"]');
+    if (!row || !selected) return;
+    const centerSelected = () => {
+      row.scrollLeft = selected.offsetLeft - (row.clientWidth - selected.offsetWidth) / 2;
+    };
+    centerSelected();
+    const observer = new ResizeObserver(centerSelected);
+    observer.observe(row);
+    return () => observer.disconnect();
+  }, [date, pendingOnly]);
   const groups = new Map<string, Lesson[]>();
   schedules.forEach((s) => {
     const group = `${s.program_id}|${s.start_time}|${s.end_time}`;
@@ -352,9 +364,8 @@ function AttendanceEditor({
               </PickDate>
             </div>
           </div>
-          <div className="att-week" role="group" aria-label="이번 주 날짜 선택">
-            {Array.from("월화수목금토일", (day, i) => {
-              const d = civilAddDays(weekStart, i);
+          <div ref={dateStrip} className="att-week" role="group" aria-label="출결 날짜 선택">
+            {attendanceStripDays(date).map(d => {
               const off = daysOff.includes(civilWeekday(d));
               const pend = pendingDays.includes(d);
               const cls = [
@@ -368,7 +379,7 @@ function AttendanceEditor({
                 .join(" ");
               return (
                 <button
-                  key={day}
+                  key={d}
                   type="button"
                   className={cls}
                   aria-label={`${civilLongLabel(d)}${off ? " · 휴무" : ""}${pend ? " · 미확인 있음" : ""}`}
@@ -376,7 +387,7 @@ function AttendanceEditor({
                   disabled={busy}
                   onClick={() => goDate(d)}
                 >
-                  <small>{day}</small>
+                  <small>{"일월화수목금토"[civilWeekday(d)]}</small>
                   <b>{+d.slice(-2)}</b>
                   <i />
                 </button>

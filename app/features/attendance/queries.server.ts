@@ -8,7 +8,7 @@ import {
 } from "../app-settings/booking-days.ts";
 import { toKSTDateString } from "../schedules/utils/kst.ts";
 import { type AttendanceChange, attendanceDate } from "./lib/attendance.ts";
-import { civilWeekStart } from "./lib/format.ts";
+import { attendanceStripDays } from "./lib/format.ts";
 
 export async function getAttendanceSchedules(
   client: SupabaseClient<Database>,
@@ -70,7 +70,7 @@ export async function getAttendanceSchedules(
 
 /**
  * Cheap decorations for the screen: the "지난 미확인" count (same filter as the
- * pending view), the days of the shown week that still have started PENDING
+ * pending view), the days in the date strip that still have started PENDING
  * bookings, and the organization's closed weekdays (휴무).
  */
 export async function getAttendanceMarks(
@@ -81,12 +81,12 @@ export async function getAttendanceMarks(
     now = new Date(),
   }: { organizationId: string; date: string; now?: Date },
 ) {
-  const weekStart = civilWeekStart(attendanceDate(date));
-  const from = new Date(`${weekStart}T00:00:00+09:00`);
+  const stripDays = attendanceStripDays(attendanceDate(date));
+  const from = new Date(`${stripDays[0]}T00:00:00+09:00`);
   const to = new Date(
-    Math.min(from.getTime() + 7 * 86400000 - 1, now.getTime()),
+    Math.min(from.getTime() + stripDays.length * 86400000 - 1, now.getTime()),
   );
-  const [count, week, days] = await Promise.all([
+  const [count, pendingRows, days] = await Promise.all([
     client
       .from("schedules")
       .select(
@@ -100,16 +100,19 @@ export async function getAttendanceMarks(
       .eq("attendance_status", "PENDING")
       .lte("start_time", now.toISOString()),
     from <= to
-      ? client
-          .from("schedules")
-          .select("start_time")
-          .eq("organization_id", organizationId)
-          .eq("attendance_status", "PENDING")
-          .gte("start_time", from.toISOString())
-          .lte("start_time", to.toISOString())
-          .order("start_time")
-          .limit(1000)
-      : Promise.resolve({ data: [], error: null }),
+      ? fetchAllRows<{ start_time: string }>((first, last) =>
+          client
+            .from("schedules")
+            .select("start_time")
+            .eq("organization_id", organizationId)
+            .eq("attendance_status", "PENDING")
+            .gte("start_time", from.toISOString())
+            .lte("start_time", to.toISOString())
+            .order("start_time")
+            .order("schedule_id")
+            .range(first, last),
+        )
+      : [],
     client
       .from("settings")
       .select("setting_value")
@@ -118,15 +121,14 @@ export async function getAttendanceMarks(
       .maybeSingle(),
   ]);
   if (count.error) throw count.error;
-  if (week.error) throw week.error;
   if (days.error) throw days.error;
   const setting = days.data?.setting_value as { value?: unknown } | null;
   return {
     pendingCount: count.count ?? 0,
     pendingDays: [
-      ...new Set((week.data ?? []).map((row) =>
-        toKSTDateString(new Date(row.start_time)),
-      )),
+      ...new Set(
+        pendingRows.map((row) => toKSTDateString(new Date(row.start_time))),
+      ),
     ],
     daysOff: setting ? parseDisabledBookingDays(setting.value) : [],
   };

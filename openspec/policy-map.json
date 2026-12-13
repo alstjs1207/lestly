@@ -33,12 +33,14 @@
         {
           "id": "AUTH-002",
           "sources": [
+            "app/features/auth/screens/admin-signup-verify.tsx",
+            "app/core/components/ui/input-otp.tsx",
             "app/features/auth/screens/admin-signup.tsx",
             "app/features/auth/screens/admin-signup-profile.tsx",
             "app/features/auth/screens/admin-organization-setup.tsx"
           ],
-          "tests": [],
-          "verification": "source-reviewed",
+          "tests": ["tests/mobile-form-layout.mjs"],
+          "verification": "automated",
           "anchors": [
             {
               "path": "app/features/auth/screens/admin-organization-setup.tsx",
@@ -225,11 +227,14 @@
         {
           "id": "STU-001",
           "sources": [
+            "app/features/admin/layouts/six-students.css",
+            "app/features/admin/components/student-form.tsx",
             "app/features/admin/lib/student-fields.ts",
             "app/features/admin/lib/student-form.server.ts",
             "sql/migrations/0018_student_management_integrity.sql"
           ],
           "tests": [
+            "tests/mobile-form-layout.mjs",
             "tests/student-form.test.ts",
             "tests/student-management.test.ts"
           ],
@@ -1101,6 +1106,7 @@
             "sql/migrations/0042_secure_consultations.sql"
           ],
           "tests": [
+            "tests/mobile-form-layout.mjs",
             "tests/consult-route.test.ts",
             "tests/consult-security.test.ts",
             "sql/checks/consult-security.mjs"

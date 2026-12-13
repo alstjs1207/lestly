@@ -6,6 +6,7 @@ import { adminNoticeHeaders, readAdminNotice } from "../app/features/admin/lib/a
 import { addDays, monday } from "../app/features/admin/utils/session-board.ts";
 import { createRequestHandler } from "@react-router/express";
 import express from "express";
+import { formFixtures, auditMobileForms } from "./mobile-form-layout.mjs";
 import assert from "node:assert/strict";
 import { once } from "node:events";
 
@@ -60,6 +61,7 @@ function calendarFixture(request) {
   };
 }
 const fixtures = {
+  ...formFixtures(date, programs[0]),
   "features/admin/screens/dashboard": {
     now: date + "T00:59:30.000Z", today: date, week: "2026-12-07", defaultWeek: "2026-12-07",
     board: { sessions, programs: [{ id: 1, title: classTitle, active: true }], daysOff: [] },
@@ -119,7 +121,15 @@ const routes = Object.fromEntries(
                 return data({ ...fixtures[id], notice }, { headers });
               }
               if (id === "features/attendance/screens/attendance") {
-                return { ...fixtures[id], pendingOnly: new URL(request.url).searchParams.get("view") === "pending" };
+                const params = new URL(request.url).searchParams;
+                const selectedDate = params.get("date") ?? date;
+                return { ...fixtures[id], date: selectedDate, pendingOnly: params.get("view") === "pending",
+                  ...(selectedDate === date ? {} : { schedules: [], totalCount: 0 }) };
+              }
+              if (id === "features/schedules/api/booking-availability") {
+                const params = new URL(request.url).searchParams;
+                const hours = Number(params.get("minutes")) / 60;
+                return { key: [params.get("program_id"), params.get("date"), hours].join(":"), slots: [] };
               }
               if (id === "features/admin/api/schedules/registration-day") {
                 return { date: new URL(request.url).searchParams.get("date"), bookings: [] };
@@ -136,6 +146,9 @@ const routes = Object.fromEntries(
               }
               if (id === "features/attendance/screens/attendance") {
                 return data({ success: true, changed: (await request.json()).length, error: null });
+              }
+              if (id === "features/admin/api/schedules/update") {
+                return data({ success: false, error: "겹치는 예약이 있습니다." }, { status: 400 });
               }
               if (id === "features/admin/api/schedules/create") {
                 const form = await request.formData();
@@ -163,6 +176,7 @@ try {
     process.env.PLAYWRIGHT_BROWSER === "webkit"
       ? await webkit.launch()
       : await chromium.launch({ channel: process.env.PLAYWRIGHT_CHANNEL });
+  await auditMobileForms(browser, origin);
   const desktop = await browser.newPage({ viewport: { width: 768, height: 640 } });
   desktop.setDefaultTimeout(10000);
   await desktop.route("**/*", route =>
@@ -320,7 +334,8 @@ try {
   for (const width of [320, 375, 390, 430]) {
     await pickerPage.setViewportSize({ width, height: 844 });
     const pageWidths = await pickerPage.evaluate(() => {
-      const elements = [...document.querySelectorAll(".att6 *")];
+      // Date buttons scroll inside the strip. Its outer edge still has to fit.
+      const elements = [...document.querySelectorAll(".att6 *:not(.att-week *)")];
       return {
         width: document.documentElement.scrollWidth,
         outside: elements.filter(el => el.getBoundingClientRect().right > document.documentElement.clientWidth + 1)
@@ -369,9 +384,9 @@ try {
   if (browser.browserType().name() === "chromium") {
     const cdp = await pickerPage.context().newCDPSession(pickerPage);
     const board = pickerPage.locator(".six-board");
-    async function swipe(dx, dy) {
-      await board.scrollIntoViewIfNeeded();
-      const box = await board.boundingBox();
+    async function swipe(dx, dy, surface = board) {
+      await surface.scrollIntoViewIfNeeded();
+      const box = await surface.boundingBox();
       const x = Math.round(box.x + box.width / 2);
       const y = Math.round(box.y + Math.min(20, box.height / 2));
       const dispatch = (type, touchPoints) => cdp.send("Input.dispatchTouchEvent", { type, touchPoints });
@@ -381,6 +396,18 @@ try {
       }
       await dispatch("touchEnd", []);
     }
+    await pickerPage.goto(origin + "/admin/attendance");
+    const strip = pickerPage.getByRole("group", { name: "출결 날짜 선택" });
+    await pickerPage.waitForFunction(() => document.querySelector(".att-week")?.scrollLeft > 0);
+    const initialOffset = await strip.evaluate(row => row.scrollLeft);
+    await swipe(-120, 1, strip);
+    await pickerPage.waitForFunction(left => document.querySelector(".att-week").scrollLeft > left + 20, initialOffset);
+    assert.equal(new URL(pickerPage.url()).searchParams.get("date"), null);
+    await strip.getByRole("button", { name: /12월 16일/ }).tap();
+    await pickerPage.waitForURL(url => url.searchParams.get("date") === "2026-12-16");
+    assert.equal(await strip.getByRole("button", { name: /12월 16일/ }).getAttribute("aria-pressed"), "true");
+    await pickerPage.getByText("이 날짜에 등록된 예약이 없습니다.", { exact: true }).first().waitFor();
+    assert.equal(await pickerPage.evaluate(() => document.documentElement.scrollWidth), 390);
     await pickerPage.goto(origin + "/admin/schedules?date=" + date + "&class=1");
     // A hydrated session cell opens a group with a regular tap.
     await pickerPage.locator(".tc.multi").tap();
@@ -515,6 +542,26 @@ try {
   console.log(
     "Mobile dock checks passed for the roster, edit actions, navigation and dialog",
   );
+  await page.setViewportSize({ width: 390, height: 844 });
+  const sourceKey = [sessions[0].program, sessions[0].start, sessions[0].end].join("|");
+  await page.goto(origin + "/admin/schedules?date=" + date + "&session=" + encodeURIComponent(sourceKey));
+  async function openMoveConfirmation() {
+    await page.getByRole("button", { name: /회원 11/ }).click();
+    await page.getByRole("dialog").getByRole("button", { name: "옮기기" }).click();
+    await page.locator(".tc.multi").click();
+    await page.getByRole("region", { name: "회차 목록" }).getByRole("button", { name: /10:00–13:00/ }).click();
+    await page.getByRole("region", { name: "예약 옮기기" }).getByRole("button", { name: "옮기기" }).click();
+  }
+  const confirmation = page.getByRole("dialog", { name: "예약을 옮길까요?" });
+  await openMoveConfirmation();
+  await confirmation.getByRole("button", { name: "옮기기" }).click();
+  await confirmation.getByRole("alert").filter({ hasText: "겹치는 예약이 있습니다." }).waitFor();
+  await confirmation.getByRole("button", { name: "닫기" }).click();
+  await page.getByRole("button", { name: "그만두기" }).click();
+  await openMoveConfirmation();
+  await confirmation.waitFor();
+  assert.equal(await confirmation.getByRole("alert").count(), 0);
+  console.log("Mobile move confirmation clears the previous error after quitting");
 } finally {
   await browser?.close();
   await new Promise((resolve) => server.close(resolve));

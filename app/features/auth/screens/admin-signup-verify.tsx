@@ -196,7 +196,7 @@ export default function AdminSignupVerify({
                 으로 발송된 인증 코드를 입력해주세요
               </CardDescription>
             </CardHeader>
-            <CardContent className="grid gap-4">
+            <CardContent className="grid grid-cols-1 gap-4">
               <Form className="flex w-full flex-col gap-6" method="post">
                 <input type="hidden" name="email" value={email} />
                 <input type="hidden" name="intent" value="verify" />

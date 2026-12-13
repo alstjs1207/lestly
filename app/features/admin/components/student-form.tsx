@@ -3,10 +3,9 @@ import {
   CircleAlertIcon,
   TriangleAlertIcon,
 } from "lucide-react";
-import { useEffect, useId, useRef, useState } from "react";
+import { type ChangeEvent, useEffect, useId, useRef, useState } from "react";
 import { Link, useFetcher } from "react-router";
 
-import { reserveMobileDockSpace } from "~/features/admin/components/mobile-dock-space";
 import { Button } from "~/core/components/ui/button";
 import {
   Dialog,
@@ -25,6 +24,7 @@ import {
   SelectValue,
 } from "~/core/components/ui/select";
 import { Textarea } from "~/core/components/ui/textarea";
+import { reserveMobileDockSpace } from "~/features/admin/components/mobile-dock-space";
 
 import {
   type StudentTypeOption,
@@ -87,11 +87,12 @@ function FieldError({ errors }: { errors?: string[] }) {
   );
 }
 
-function formatPhoneInput(value: string) {
+function formatPhoneInput(event: ChangeEvent<HTMLInputElement>) {
+  const value = event.currentTarget.value;
   const raw = value.replace(/\D/g, "").slice(0, 11);
   const prefix = raw.startsWith("02") ? 2 : 3;
   const tail = raw.slice(prefix);
-  return [
+  event.currentTarget.value = [
     raw.slice(0, prefix),
     tail.length > 4 ? tail.slice(0, -4) : tail,
     tail.length > 4 ? tail.slice(-4) : "",
@@ -291,9 +292,7 @@ export default function StudentForm({
               className="tnum"
               required
               defaultValue={defaultValues?.phone}
-              onChange={(e) => {
-                e.currentTarget.value = formatPhoneInput(e.currentTarget.value);
-              }}
+              onChange={formatPhoneInput}
               placeholder="010-1234-5678"
               autoComplete="tel"
               aria-invalid={Boolean(fieldErrors?.phone?.length)}
@@ -409,7 +408,34 @@ export default function StudentForm({
               <Input
                 id="birth_date"
                 name="birth_date"
-                type="date"
+                type="text"
+                inputMode="numeric"
+                autoComplete="bday"
+                placeholder="예: 2000-03-15"
+                pattern="[0-9]{4}-[0-9]{2}-[0-9]{2}"
+                title="생년월일 숫자 8자리를 입력해 주세요"
+                onChange={(event) => {
+                  const digits = event.currentTarget.value
+                    .replace(/\D/g, "")
+                    .slice(0, 8);
+                  const value = [
+                    digits.slice(0, 4),
+                    digits.slice(4, 6),
+                    digits.slice(6),
+                  ]
+                    .filter(Boolean)
+                    .join("-");
+                  event.currentTarget.value = value;
+                  const time = Date.parse(value + "T00:00:00Z");
+                  const valid =
+                    Number.isFinite(time) &&
+                    new Date(time).toISOString().startsWith(value + "T");
+                  event.currentTarget.setCustomValidity(
+                    value && !valid
+                      ? "생년월일을 연·월·일 순서로 정확히 입력해 주세요."
+                      : "",
+                  );
+                }}
                 className="tnum"
                 defaultValue={defaultValues?.birth_date}
                 aria-invalid={Boolean(fieldErrors?.birth_date?.length)}
@@ -437,6 +463,9 @@ export default function StudentForm({
                   name="parent_phone"
                   type="tel"
                   className="tnum"
+                  inputMode="numeric"
+                  autoComplete="section-guardian tel"
+                  onChange={formatPhoneInput}
                   aria-label="보호자 연락처"
                   defaultValue={defaultValues?.parent_phone}
                   placeholder="보호자 연락처"

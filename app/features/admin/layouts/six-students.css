@@ -372,7 +372,7 @@ body:has(.concept-admin) :is(.stu-invite, .stu-state) :is(.infobox, .badbox) {
 }
 .concept-admin .stu-form .stu-parent {
   display: grid;
-  grid-template-columns: 1fr 1fr;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 14px 16px;
 }
 .concept-admin .stu-form .stu-o-desc [data-slot="textarea"] {
@@ -666,7 +666,9 @@ body:has(.concept-admin) :is(.stu-invite, .stu-state) :is(.infobox, .badbox) {
     grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
     gap: 14px 16px;
   }
-  .concept-admin .stu-form .stu-dates [data-slot="input"] {
+  .concept-admin .stu-form .field,
+  .concept-admin .stu-form .field [data-slot="input"] {
+    max-width: 100%;
     min-width: 0;
   }
   .concept-admin .stu-form .stu-start-help {
@@ -833,4 +835,11 @@ body:has(.concept-admin) :is(.stu-invite, .stu-state) .hint > svg {
 /* Keep a date or a time range on one line; wrap between them instead. */
 .concept-admin .six-stu .stu-nw {
   white-space: nowrap;
+}
+
+@media (max-width: 399px) {
+  .concept-admin .stu-form .stu-dates,
+  .concept-admin .stu-form .stu-parent {
+    grid-template-columns: minmax(0, 1fr);
+  }
 }

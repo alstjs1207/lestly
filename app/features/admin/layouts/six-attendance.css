@@ -426,11 +426,16 @@ body:has(.concept-admin) .att-dialog .infobox > svg {
 
   /* Week strip (canvas .att-week) */
   .concept-admin .att6 .att-week {
-    display: grid;
-    grid-template-columns: repeat(7, 1fr);
+    position: relative;
+    display: flex;
+    max-width: 100%;
+    overflow-x: auto;
+    scrollbar-width: none;
+    overscroll-behavior-x: contain;
     gap: 4px;
   }
   .concept-admin .att6 .att-week > button {
+    flex: 0 0 50px;
     position: relative;
     height: 46px;
     padding: 0;

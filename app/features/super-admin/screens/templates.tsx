@@ -298,7 +298,7 @@ export default function SuperAdminTemplatesScreen({
                   name="content"
                   rows={6}
                   defaultValue={selectedTemplate.content}
-                  className="font-mono text-sm"
+                  className="font-mono text-base md:text-sm"
                 />
                 <p className="text-muted-foreground text-xs">
                   변수는 {"{{변수명}}"} 형식으로 사용합니다.
@@ -311,7 +311,7 @@ export default function SuperAdminTemplatesScreen({
                   id="variables"
                   name="variables"
                   defaultValue={JSON.stringify(selectedTemplate.variables)}
-                  className="font-mono text-sm"
+                  className="font-mono text-base md:text-sm"
                 />
                 <p className="text-muted-foreground text-xs">
                   예: ["studentName", "programName", "scheduledAt"]

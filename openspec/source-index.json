@@ -3695,6 +3695,15 @@
       ]
     },
     {
+      "path": "tests/mobile-form-layout.mjs",
+      "domains": [
+        "identity",
+        "platform",
+        "public-service",
+        "student-management"
+      ]
+    },
+    {
       "path": "tests/node-runtime-policy.test.ts",
       "domains": [
         "platform"

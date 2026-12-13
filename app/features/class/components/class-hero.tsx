@@ -51,11 +51,11 @@ export default function ClassHero({
         <div
           className={`flex flex-col items-center justify-center px-4 text-center text-white ${coverImageUrl ? "absolute inset-0" : "relative min-h-[180px] py-10 md:min-h-[220px]"}`}
         >
-          <h1 className="mb-4 max-w-4xl text-3xl font-bold break-words md:text-5xl">
+          <h1 className="mb-4 w-full max-w-4xl text-3xl font-bold wrap-anywhere md:text-5xl">
             {title}
           </h1>
           {subtitle && (
-            <p className="max-w-3xl text-lg break-words text-white/90 md:text-2xl">
+            <p className="w-full max-w-3xl text-lg wrap-anywhere text-white/90 md:text-2xl">
               {subtitle}
             </p>
           )}

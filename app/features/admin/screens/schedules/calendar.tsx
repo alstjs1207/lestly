@@ -364,6 +364,10 @@ export default function Calendar({ loaderData: d }: Route.ComponentProps) {
     }
     go({ date: s.date, session: sessionKey(s) });
   }
+  function openConfirmation() {
+    f.reset();
+    setConfirm(true);
+  }
   function stop() {
     setMoveGroup(null);
     setMode(null);
@@ -468,7 +472,7 @@ export default function Calendar({ loaderData: d }: Route.ComponentProps) {
         possible={possible}
         series={mode.series}
         onClose={stop}
-        onSave={() => setConfirm(true)}
+        onSave={openConfirmation}
         onMonth={(n) => go({ date: monthStart(d.day, n), session: null })}
       />
     );
@@ -702,7 +706,7 @@ export default function Calendar({ loaderData: d }: Route.ComponentProps) {
                       type="button"
                       className="btn primary"
                       disabled={!target}
-                      onClick={() => setConfirm(true)}
+                      onClick={openConfirmation}
                     >
                       옮기기
                     </button>
@@ -758,7 +762,7 @@ export default function Calendar({ loaderData: d }: Route.ComponentProps) {
                       series: d.series?.[member.id],
                     });
                     setTarget(null);
-                    if (kind === "cancel") setConfirm(true);
+                    if (kind === "cancel") openConfirmation();
                     else if (!d.monthly && p.get("roster") === "full")
                       go({ session: sessionKey(selected) });
                   }}

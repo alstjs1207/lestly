@@ -524,20 +524,26 @@
   .concept-admin .six-settings .set-body {
     gap: 10px;
   }
-  /* 조직 정보: .m-form, 42px / 14px inputs. */
+  /* Mobile organization fields. */
   .concept-admin .six-settings .fgrid.set-org {
     grid-template-columns: 1fr;
     gap: 12px;
   }
   .concept-admin .six-settings .set-org .input {
     height: 42px;
-    font-size: 14px;
+    font-size: 16px;
   }
   .concept-admin .six-settings textarea.set-org-desc {
     padding: 10px 12px;
   }
   .concept-admin .six-settings .set-defaults .durq {
     display: flex;
+    flex-wrap: wrap;
+  }
+  .concept-admin .six-settings .set-defaults input.input,
+  .concept-admin .six-settings .input > input,
+  .concept-admin .six-settings .set-lead > input.input {
+    font-size: 16px;
   }
   /* 신청 마감 reads as one input box: "수업 시작 60분 전까지". */
   .concept-admin .six-settings .set-lead {
@@ -609,7 +615,7 @@
   }
   .concept-admin .six-settings .set-types .input {
     height: 42px;
-    font-size: 14px;
+    font-size: 16px;
   }
   .concept-admin .six-settings .set-type-default {
     width: 44px;

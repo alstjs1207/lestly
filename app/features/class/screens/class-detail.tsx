@@ -179,10 +179,10 @@ export default function ClassDetail({ loaderData }: Route.ComponentProps) {
           if (!open && fetcher.state === "idle") resetForm();
         }}
       >
-        <DialogContent className="max-h-[calc(100dvh-2rem)] overflow-y-auto bg-white text-gray-900 sm:max-w-md">
+        <DialogContent className="max-h-[calc(100dvh-2rem)] grid-cols-1 overflow-y-auto bg-white text-gray-900 sm:max-w-md">
           <DialogHeader>
             <DialogTitle className="text-gray-900">상담 신청</DialogTitle>
-            <DialogDescription className="text-gray-600">
+            <DialogDescription className="wrap-anywhere text-gray-600">
               {program.title} 클래스에 대해 상담을 신청합니다.
             </DialogDescription>
           </DialogHeader>

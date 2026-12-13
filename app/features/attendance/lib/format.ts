@@ -63,15 +63,15 @@ export function civilLongLabel(date: string) {
   return `${m}월 ${d}일 ${WEEKDAYS[civilWeekday(date)]}요일`;
 }
 
-/** Monday of the civil week containing `date`. */
-export function civilWeekStart(date: string) {
-  const time = Date.parse(`${date}T00:00:00Z`);
-  const offset = (civilWeekday(date) + 6) % 7;
-  return new Date(time - offset * 86400000).toISOString().slice(0, 10);
-}
-
 export function civilAddDays(date: string, days: number) {
   return new Date(Date.parse(`${date}T00:00:00Z`) + days * 86400000)
     .toISOString()
     .slice(0, 10);
+}
+
+/** One week of selectable dates on either side of the active attendance day. */
+export function attendanceStripDays(date: string) {
+  return Array.from({ length: 15 }, (_, i) => civilAddDays(date, i - 7)).filter(
+    (day) => day >= "2000-01-01" && day <= "2100-12-31",
+  );
 }

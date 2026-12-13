@@ -186,7 +186,7 @@ export default function OtpComplete({
             Enter the code we sent you.
           </CardDescription>
         </CardHeader>
-        <CardContent className="grid gap-4">
+        <CardContent className="grid grid-cols-1 gap-4">
           {/* OTP verification form */}
           <Form
             className="flex w-full flex-col items-center gap-4"
@@ -213,14 +213,14 @@ export default function OtpComplete({
               onComplete={handleComplete} // Auto-submit when all digits are entered
             >
               {/* First group of 3 digits */}
-              <InputOTPGroup className="*:p-6 *:text-lg">
+              <InputOTPGroup className="*:text-lg sm:*:size-12">
                 <InputOTPSlot index={0} />
                 <InputOTPSlot index={1} />
                 <InputOTPSlot index={2} />
               </InputOTPGroup>
               <InputOTPSeparator />
               {/* Second group of 3 digits */}
-              <InputOTPGroup className="*:p-6 *:text-lg">
+              <InputOTPGroup className="*:text-lg sm:*:size-12">
                 <InputOTPSlot index={3} />
                 <InputOTPSlot index={4} />
                 <InputOTPSlot index={5} />
