@@ -30,7 +30,7 @@ import {
   type StudentTypeOption,
   getDefaultStudentType,
 } from "../../organizations/student-types";
-import { kstMonthDay } from "../utils/students-format";
+import { formatStudentPhone, kstMonthDay } from "../utils/students-format";
 import { MobileNav } from "./mobile-nav";
 import StudentCourseDates from "./student-course-dates";
 
@@ -291,7 +291,7 @@ export default function StudentForm({
               inputMode="numeric"
               className="tnum"
               required
-              defaultValue={defaultValues?.phone}
+              defaultValue={formatStudentPhone(defaultValues?.phone)}
               onChange={formatPhoneInput}
               placeholder="010-1234-5678"
               autoComplete="tel"
@@ -467,7 +467,7 @@ export default function StudentForm({
                   autoComplete="section-guardian tel"
                   onChange={formatPhoneInput}
                   aria-label="보호자 연락처"
-                  defaultValue={defaultValues?.parent_phone}
+                  defaultValue={formatStudentPhone(defaultValues?.parent_phone)}
                   placeholder="보호자 연락처"
                 />
               </div>
