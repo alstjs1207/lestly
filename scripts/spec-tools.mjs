@@ -231,6 +231,7 @@ export function classify(file) {
       45: ["catalog", "access-control"],
       46: ["public-service", "notifications", "access-control"],
       47: ["booking", "recurring-schedules", "catalog", "access-control"],
+      48: ["identity", "access-control"],
     };
     if (mapping[n]) return mapping[n];
     if (n <= 14)

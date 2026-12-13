@@ -2282,6 +2282,79 @@ try {
       "utf8",
     ),
   });
+  const invitePrivileges = await readFile(
+    new URL("0048_student_invite_server_privileges.sql", migrationRoot),
+    "utf8",
+  );
+  await check(
+    "invite server privileges work without default table grants",
+    async () => {
+      const clientGrants = (
+        await db.query(
+          "SELECT grantee,privilege_type FROM information_schema.role_table_grants WHERE table_schema='public' AND table_name='student_invites' AND grantee<>'service_role' ORDER BY grantee,privilege_type",
+        )
+      ).rows;
+      await db.exec("REVOKE ALL ON public.student_invites FROM service_role");
+      await asRole("service_role");
+      await blocked(
+        "SELECT invite_id FROM student_invites",
+        [],
+        /permission denied/,
+      );
+      await blocked(
+        "UPDATE student_invites SET revoked_at=now() WHERE false",
+        [],
+        /permission denied/,
+      );
+      await asRole("postgres");
+      await db.exec(invitePrivileges);
+      await db.exec(invitePrivileges);
+      assert.deepEqual(
+        (
+          await db.query(
+            "SELECT grantee,privilege_type FROM information_schema.role_table_grants WHERE table_schema='public' AND table_name='student_invites' AND grantee<>'service_role' ORDER BY grantee,privilege_type",
+          )
+        ).rows,
+        clientGrants,
+      );
+      assert.equal(
+        (
+          await db.query(
+            "SELECT has_table_privilege('service_role','public.student_invites','DELETE') allowed",
+          )
+        ).rows[0].allowed,
+        false,
+      );
+      await asRole("service_role");
+      const previous = (
+        await db.query(
+          "SELECT invite_id FROM student_invites WHERE profile_id=$1 AND used_at IS NULL AND revoked_at IS NULL",
+          [managedStudent],
+        )
+      ).rows;
+      assert.ok(previous.length > 0);
+      const revoked = await db.query(
+        "UPDATE student_invites SET revoked_at=now() WHERE organization_id=$1 AND profile_id=$2 AND used_at IS NULL AND revoked_at IS NULL RETURNING invite_id",
+        [orgA, managedStudent],
+      );
+      assert.equal(revoked.rows.length, previous.length);
+      const created = await db.query(
+        "INSERT INTO student_invites(organization_id,profile_id,token_hash,expires_at,created_by_profile_id) VALUES($1,$2,$3,now()+interval '7 days',$4) RETURNING invite_id",
+        [orgA, managedStudent, "server-issued-invite", adminA],
+      );
+      assert.equal(created.rows.length, 1);
+      await blocked(
+        "INSERT INTO student_invites(organization_id,profile_id,token_hash,expires_at,created_by_profile_id) VALUES($1,$2,$3,now()+interval '7 days',$4)",
+        [orgB, managedStudent, "wrong-tenant-invite", adminB],
+        /student_not_eligible|foreign key/,
+      );
+      await blocked(
+        "DELETE FROM student_invites WHERE false",
+        [],
+        /permission denied/,
+      );
+    },
+  );
   console.log(
     `SQL security regression: ${passed} checks passed; migrations from ${fileURLToPath(migrationRoot)}`,
   );

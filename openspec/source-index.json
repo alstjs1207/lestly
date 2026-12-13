@@ -3191,6 +3191,13 @@
       ]
     },
     {
+      "path": "sql/migrations/0048_student_invite_server_privileges.sql",
+      "domains": [
+        "access-control",
+        "identity"
+      ]
+    },
+    {
       "path": "sql/operations/20261018_schedule_performance.sql",
       "domains": [
         "booking",
@@ -3445,6 +3452,12 @@
         "catalog",
         "platform",
         "recurring-schedules"
+      ]
+    },
+    {
+      "path": "sql/operations/20261213_student_invite_privileges.mjs",
+      "domains": [
+        "platform"
       ]
     },
     {

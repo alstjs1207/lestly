@@ -53,6 +53,7 @@
           "sources": [
             "app/features/admin/api/students/invite.tsx",
             "app/features/admin/lib/student-invite.server.ts",
+            "sql/migrations/0048_student_invite_server_privileges.sql",
             "app/features/auth/screens/social/complete.tsx",
             "sql/migrations/0017_student_invite_contact_email.sql"
           ],
