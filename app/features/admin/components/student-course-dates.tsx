@@ -10,7 +10,7 @@ const PERIODS = [1, 3, 6, 12] as const;
 /**
  * Course start/end dates with period chips (1개월 · 3개월 · 6개월 · 1년).
  * - `form`: two `.field`s. On web they sit in the parent 2-column grid with the
- *   chips under the end date; on mobile they share one row and the chips get
+ *   chips under the end date; on mobile each has a full row and the chips get
  *   their own row below (`.m-chips`).
  * - `bulk`: one row "start ~ end [chips]" for the bulk page.
  */
@@ -108,16 +108,18 @@ export default function StudentCourseDates({
           <label htmlFor="class_start_date">
             수업 시작일 <span className="optl">선택</span>
           </label>
-          <Input
-            id="class_start_date"
-            name="class_start_date"
-            type="date"
-            className="tnum"
-            value={start}
-            onChange={(event) => setStart(event.target.value)}
-            aria-invalid={Boolean(startError)}
-            aria-describedby="course-start-help"
-          />
+          <div className="stu-date-control">
+            <Input
+              id="class_start_date"
+              name="class_start_date"
+              type="date"
+              className="tnum"
+              value={start}
+              onChange={(event) => setStart(event.target.value)}
+              aria-invalid={Boolean(startError)}
+              aria-describedby="course-start-help"
+            />
+          </div>
           {startError && (
             <p role="alert" className="errm">
               {startError}
@@ -140,17 +142,19 @@ export default function StudentCourseDates({
               <span className="optl">선택</span>
             )}
           </label>
-          <Input
-            id="class_end_date"
-            name="class_end_date"
-            type="date"
-            className="tnum"
-            value={end}
-            min={start || undefined}
-            required={endRequired}
-            onChange={(event) => updateEnd(event.target.value)}
-            aria-invalid={Boolean(endError)}
-          />
+          <div className="stu-date-control">
+            <Input
+              id="class_end_date"
+              name="class_end_date"
+              type="date"
+              className="tnum"
+              value={end}
+              min={start || undefined}
+              required={endRequired}
+              onChange={(event) => updateEnd(event.target.value)}
+              aria-invalid={Boolean(endError)}
+            />
+          </div>
           {chips("fbar stu-chips stu-w")}
           {endError && (
             <p role="alert" className="errm">

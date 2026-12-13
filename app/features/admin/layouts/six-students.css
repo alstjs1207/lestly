@@ -364,6 +364,9 @@ body:has(.concept-admin) :is(.stu-invite, .stu-state) :is(.infobox, .badbox) {
 }
 
 /* ===== Forms (both widths) ===== */
+.concept-admin .stu-form .stu-date-control {
+  display: contents;
+}
 .concept-admin
   .stu-form
   .field
@@ -663,13 +666,59 @@ body:has(.concept-admin) :is(.stu-invite, .stu-state) :is(.infobox, .badbox) {
   }
   .concept-admin .stu-form .stu-dates {
     display: grid;
-    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
-    gap: 14px 16px;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 11px;
   }
   .concept-admin .stu-form .field,
   .concept-admin .stu-form .field [data-slot="input"] {
     max-width: 100%;
     min-width: 0;
+  }
+  /* Draw the field on an ordinary box. Native iOS date controls can add
+     their own intrinsic padding and width even when the track can shrink. */
+  .concept-admin .stu-form .stu-date-control {
+    box-sizing: border-box;
+    display: flex;
+    align-items: stretch;
+    width: 100%;
+    min-width: 0;
+    height: 2.25rem;
+    padding-inline: 0.75rem;
+    overflow: hidden;
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    background: var(--card);
+  }
+  .concept-admin .stu-form .stu-date-control input[type="date"] {
+    appearance: none;
+    -webkit-appearance: none;
+    box-sizing: border-box;
+    display: block;
+    flex: 1 1 0%;
+    width: 0;
+    min-width: 0;
+    height: 100%;
+    padding: 0;
+    border: 0;
+    border-radius: 0;
+    background: transparent;
+    outline: none;
+    box-shadow: none;
+    font-size: 16px;
+  }
+  .concept-admin .stu-form .stu-date-control:focus-within {
+    outline: 2px solid var(--ring);
+    outline-offset: 2px;
+  }
+  .concept-admin .stu-form .stu-date-control:has([aria-invalid="true"]) {
+    border-color: var(--destructive);
+  }
+  .concept-admin .stu-form .m-nav .r {
+    min-width: 0;
+    max-width: 50%;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
   }
   .concept-admin .stu-form .stu-start-help {
     display: none;
@@ -838,7 +887,6 @@ body:has(.concept-admin) :is(.stu-invite, .stu-state) .hint > svg {
 }
 
 @media (max-width: 399px) {
-  .concept-admin .stu-form .stu-dates,
   .concept-admin .stu-form .stu-parent {
     grid-template-columns: minmax(0, 1fr);
   }

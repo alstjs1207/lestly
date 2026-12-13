@@ -17,6 +17,7 @@ export function formFixtures(date, program) {
   const account = { user, profile, identities: { data: { identities: [] } } };
   const student = {
     ...profile,
+    name: "StudentFullName".repeat(5),
     profile_id: "1",
     birth_date: "1996-02-29",
     class_start_date: date,
@@ -316,6 +317,25 @@ export async function auditMobileForms(browser, origin) {
               getComputedStyle(el).visibility !== "hidden",
           );
           const issues = [];
+          const studentForm = document.querySelector(".stu-form-card");
+          if (studentForm) {
+            const name = studentForm
+              .querySelector("#name")
+              .getBoundingClientRect();
+            for (const field of ["class_start_date", "class_end_date"]) {
+              const input = studentForm.elements.namedItem(field);
+              const frame = input.parentElement.getBoundingClientRect();
+              const editor = input.getBoundingClientRect();
+              if (
+                Math.abs(frame.left - name.left) > 1 ||
+                Math.abs(frame.right - name.right) > 1 ||
+                Math.abs(frame.height - name.height) > 1 ||
+                editor.left < frame.left ||
+                editor.right > frame.right
+              )
+                issues.push(field + " does not fit the name field dimensions");
+            }
+          }
           if (!fields.length) issues.push("no editable controls rendered");
           for (const el of fields) {
             const rect = el.getBoundingClientRect();
