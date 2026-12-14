@@ -2235,6 +2235,101 @@
       .tst-item { display: flex; flex-direction: column; gap: 6px; }
       .tst-item .lbl { font-size: 11.5px; font-weight: 700; color: var(--muted-foreground); }
       .tst-item .why { font-size: 11.5px; color: var(--muted-foreground); line-height: 1.45; }
+      .lg-body { gap: 14px; padding-top: 18px; padding-bottom: 34px; }
+      .lg-body .field .row-between label, .sheet .field .row-between label { font-size: 12.5px; font-weight: 700; color: var(--secondary-foreground); }
+      .lg-word { display: inline-flex; align-items: center; gap: 7px; font-size: 20px; font-weight: 800; letter-spacing: -0.02em; }
+      .lg-word .lg-favicon { width: 24px; height: 24px; border-radius: 6px; display: block; }
+      .lg-hero { flex: none; display: flex; flex-direction: column; justify-content: flex-start; gap: 14px; padding: 44px 4px 0; }
+      .lg-hero.sm { flex: none; padding-top: 20px; gap: 10px; }
+      .lg-hero.sm h1 { font-size: 24px; }
+      .lg-hero h1 { margin: 0; font-size: 30px; line-height: 1.25; letter-spacing: -0.02em; }
+      .lg-top p, .lg-hero p { margin: 0; font-size: 14px; color: var(--muted-foreground); }
+      .lg-top { display: flex; flex-direction: column; gap: 10px; padding: 6px 2px 4px; }
+      .lg-top h1 { margin: 0; font-size: 26px; }
+      .lg-body { position: relative; isolation: isolate; }
+      .lg-body::before { content: ""; position: absolute; z-index: -1; inset: 70px -90px auto auto; width: 360px; height: 360px; border-radius: 50%; background: radial-gradient(closest-side, rgb(222 230 70 / 0.55), rgb(222 230 70 / 0) 100%); filter: blur(8px); }
+      .lg-hero { flex: none; padding: 6px 4px 6px; justify-content: flex-start; }
+      .lg-hero .lg-word { margin-bottom: 18px; }
+      .lg-hero h1 { font-size: 34px; line-height: 1.22; letter-spacing: -0.03em; }
+      .org-mono { display: inline-grid; place-items: center; flex: none; background: var(--primary); color: #231e1e; font-weight: 800; box-shadow: inset 0 0 0 1.5px var(--primary-edge); }
+      .org-mono.sm { width: 30px; height: 30px; border-radius: 9px; font-size: 15px; }
+      .iv2-favicon { width: 30px; height: 30px; border-radius: 8px; flex: none; display: block; }
+      .org-mono.lg { width: 72px; height: 72px; border-radius: 22px; font-size: 34px; }
+      .inv-top { display: flex; padding-top: 6px; }
+      .inv-chip { font-size: 12px; font-weight: 700; padding: 5px 10px; border-radius: 999px; background: var(--muted); color: var(--muted-foreground); }
+      .inv-org { display: flex; flex-direction: column; gap: 10px; padding: 26px 2px 4px; }
+      .inv-org h1 { margin: 6px 0 0; font-size: 34px; line-height: 1.2; letter-spacing: -0.03em; }
+      .inv-org p { margin: 0; font-size: 14px; color: var(--muted-foreground); }
+      .inv-card { display: flex; flex-direction: column; gap: 4px; padding: 16px; border-radius: 16px; background: var(--card); border: 1px solid var(--border); }
+      .inv-card b { font-size: 15px; }
+      .inv-card span { font-size: 13px; color: var(--muted-foreground); line-height: 1.5; }
+      .org-bar { display: flex; align-items: center; gap: 9px; padding-top: 6px; }
+      .org-bar b { font-size: 15px; flex: 1; }
+      .org-recent { flex: 1; font-size: 12.5px; font-weight: 600; color: var(--muted-foreground); }
+      .org-hero .org-mono { margin-top: auto; margin-bottom: 4px; }
+      .org-switch { font-size: 12px; color: var(--muted-foreground); text-decoration: underline; text-underline-offset: 3px; }
+      .iv2 .lg-body::before { display: none; }
+      .iv-body { gap: 14px; }
+      .iv-body h1 { margin: 0; }
+      .iv2-head { display: flex; align-items: center; gap: 10px; padding: 6px 0 12px; border-bottom: 1px solid var(--border); }
+      .iv2-head div { display: flex; flex-direction: column; flex: 1; }
+      .iv2-head b { font-size: 15px; }
+      .iv2-head small { font-size: 12px; color: var(--muted-foreground); }
+      .iv2-thread { display: flex; flex-direction: column; align-items: flex-start; gap: 8px; padding-top: 8px; }
+      .iv2-time { align-self: center; font-size: 11px; color: var(--muted-foreground); margin-bottom: 4px; }
+      .iv2-b { max-width: 82%; padding: 11px 14px; border-radius: 6px 18px 18px 18px; background: var(--card); border: 1px solid var(--border); font-size: 14px; line-height: 1.5; }
+      .iv2-cta { margin-top: 86px; }
+      .iv2-cta-back { margin-top: 139px; }
+      .iv2-b:first-of-type { font-weight: 700; }
+      .lg-hero + .lg-sp { min-height: 30px; }
+      /* A · 이메일 로그인 펼침 모션 (코드에 없음) */
+      .lg-tg { position: absolute; width: 1px; height: 1px; opacity: 0; pointer-events: none; }
+      .lg-stack label { cursor: pointer; }
+      .lg-xz { display: flex; flex-direction: column; }
+      .lg-xh, .lg-x { display: grid; transition: grid-template-rows 320ms cubic-bezier(.2, .8, .2, 1), opacity 200ms ease; }
+      .lg-xh { grid-template-rows: 1fr; }
+      .lg-x { grid-template-rows: 0fr; opacity: 0; }
+      .lg-xh > div, .lg-x > div { min-height: 0; overflow: hidden; display: flex; flex-direction: column; gap: 14px; padding: 2px; margin: -2px; }
+      .lg-x > div { transform: translateY(-8px); transition: transform 320ms cubic-bezier(.2, .8, .2, 1); }
+      .lg-tg:checked ~ .lg-xz .lg-xh { grid-template-rows: 0fr; opacity: 0; }
+      .lg-tg:checked ~ .lg-xz .lg-x { grid-template-rows: 1fr; opacity: 1; transition-delay: 0ms, 80ms; }
+      .lg-tg:checked ~ .lg-xz .lg-x > div { transform: none; }
+      .lg-tg:focus-visible ~ .lg-xz .lg-more { outline: 2px solid var(--foreground); outline-offset: 4px; border-radius: 6px; }
+      @media (prefers-reduced-motion: reduce) { .lg-xh, .lg-x, .lg-x > div { transition: none; } }
+      .fav-card { width: 390px; box-sizing: border-box; display: flex; flex-direction: column; gap: 18px; padding: 22px; border-radius: 24px; background: var(--card); border: 1px solid var(--border); }
+      .fav-head { display: flex; flex-direction: column; gap: 4px; }
+      .fav-head b { font-size: 15px; }
+      .fav-head span { font-size: 12px; color: var(--muted-foreground); line-height: 1.45; }
+      .fav-sizes { display: flex; align-items: flex-end; gap: 18px; }
+      .fav-sizes img { display: block; }
+      .fav-ctx { display: flex; gap: 10px; }
+      .fav-word { flex: 1; display: flex; align-items: center; gap: 8px; padding: 14px; border-radius: 14px; background: var(--background); font-size: 18px; font-weight: 800; letter-spacing: -0.02em; }
+      .fav-word.dark { background: #1b1818; color: #f3f1ea; }
+      .fav-word img { width: 24px; height: 24px; display: block; }
+      .fav-tab { align-self: flex-start; display: flex; align-items: center; gap: 8px; padding: 8px 12px; border-radius: 10px 10px 0 0; background: var(--secondary); font-size: 12px; }
+      .fav-tab img { width: 16px; height: 16px; display: block; }
+      .fav-tab span { color: var(--muted-foreground); margin-left: 14px; }
+      .lg-stack { display: flex; flex-direction: column; gap: 14px; padding-bottom: 8px; }
+      .lg-kakao { height: 52px; border-radius: 14px; background: #fee500; color: #191919; display: flex; align-items: center; justify-content: center; gap: 8px; font-size: 15px; font-weight: 700; flex: none; }
+      .lg-kakao .kk-ic { width: 18px; height: 18px; }
+      .lg-note { margin: 0; text-align: center; font-size: 12.5px; color: var(--muted-foreground); }
+      .lg-note b { color: var(--foreground); }
+      .lg-or { display: flex; align-items: center; gap: 10px; font-size: 11.5px; color: var(--muted-foreground); }
+      .lg-or::before, .lg-or::after { content: ""; flex: 1; height: 1px; background: var(--border); }
+      .lg-or .lg-fold { flex: none; display: inline-flex; align-items: center; gap: 2px; font-weight: 600; color: var(--foreground); order: 3; }
+      .lg-or .lg-fold .ic { transform: rotate(-90deg); }
+      .lg-more { align-self: center; display: inline-flex; align-items: center; gap: 2px; font-size: 13.5px; font-weight: 600; }
+      .lg-foot { text-align: center; font-size: 12.5px; color: var(--muted-foreground); }
+      .lg-foot b { color: var(--foreground); text-decoration: underline; text-underline-offset: 3px; }
+      .lg-seg { display: grid; grid-template-columns: 1fr 1fr; height: 42px; border-radius: 12px; }
+      .lg-seg > span { height: 38px; justify-content: center; font-size: 13.5px; border-radius: 10px; }
+      .lg-in { height: 46px; font-size: 14px; }
+      .lg-in.ph { color: var(--muted-foreground); }
+      .lg-link { font-size: 12px; color: var(--muted-foreground); text-decoration: underline; text-underline-offset: 3px; }
+      .lg-btn { height: 50px; border-radius: 14px; font-size: 15px; }
+      .lg-invite { display: flex; gap: 10px; align-items: flex-start; padding: 12px 14px; border-radius: 14px; background: var(--accent); color: var(--accent-foreground); font-size: 12.5px; line-height: 1.5; }
+      .lg-invite .ic { margin-top: 2px; flex: none; }
+      .lg-sp { flex: 1; }
       .entry-chip {
         display: flex;
         align-items: center;
@@ -4875,6 +4970,56 @@
           </div></div>
         <div class="notes"><div class="note" data-doan-id="m-tst-note-rule"><strong>토스트 규칙 (제안)</strong><ul><li><b>언제</b>: 저장·추가·옮기기·취소·삭제처럼 쓰기 작업이 성공했을 때 한 번. 저장 뒤 다른 화면으로 가면 도착한 화면에서 보여줌. 조회·필터·탭 이동에는 쓰지 않음</li><li><b>문구</b>: 해요체 한 줄 "[누구·무엇]을 [했어요] · [날짜·범위]". 실제 이름·날짜·개수를 넣고, "성공적으로", "완료되었습니다", 마침표는 쓰지 않음</li><li><b>위치·모양</b>: 화면 위쪽(상태 표시줄 아래) 어두운 띠 + 체크. 하단 메뉴·고정 버튼·시트를 가리지 않음. 웹도 위쪽 가운데, 폭 420px까지</li><li><b>시간</b>: 3.2초 뒤 사라짐, 누르면 바로 닫힘. 한 번에 하나, 새 토스트가 앞의 것을 바꿈</li><li><b>실패</b>: 토스트로 알리지 않음. 폼·시트 안 오류 박스에 이유와 고칠 곳을 쓰고 입력은 그대로 둠</li><li><b>접근성</b>: role=status(aria-live polite). 동작 줄이기 설정이면 미끄러짐 없이 나타남</li></ul></div><div class="note" data-doan-id="m-tst-note-open"><strong>결정 필요</strong><ul><li>되돌리기: 예약 취소·삭제 직후 되돌리기를 줄지. 그사이 자리가 찰 수 있어 정책이 먼저 필요</li><li>문의 페이지 등 관리자 밖 화면의 sonner 토스트도 같은 모양으로 바꿀지</li></ul></div><div class="note" data-doan-id="m-tst-note-code"><strong>앱 현황</strong><ul><li>같은 모양: 일정 화면 토스트(useScheduleToast · schedule-toast.tsx) — 위쪽 어두운 띠, 3.2초</li><li>다른 모양: 출결 저장 "출결을 저장했어요."(sonner, 오른쪽 아래 · 모바일은 하단 메뉴 위), 문의 페이지 성공·오류(sonner)</li><li>없음: 클래스·수강생·강사·설정 저장 뒤 토스트 — 코드에 없음</li></ul></div></div>
       </section>
+      <section class="frame" data-doan-frame="m-login" data-doan-title="시안 6 모바일 · 로그인 시안">
+        <header class="frame-head"><div><div class="eyebrow">Mobile · 로그인</div><h2>로그인 — 카카오 우선 · 초대는 업체 메시지로</h2><p>카카오·이메일·비밀번호 찾기·초대 링크 안내·관리자 회원가입은 지금 앱과 같아요. 처음 수강생은 업체가 보낸 메시지 모양의 초대 화면으로, 다시 올 때는 기억한 업체 이름으로 맞이해요.</p></div></header>
+        <div class="devices" style="gap: 28px"><div>
+            <div class="device-label">A · 카카오 하나로</div>
+            <div class="case-label"><b>A</b>카카오 버튼 하나 + 이메일은 접어 둠 · "이메일 계정으로 로그인"을 누르면 펼쳐져요</div>
+            <div class="phone" data-doan-id="m-login-a">
+              <div class="phone-status"><span class="tnum">16:20</span><span class="island"></span><span class="sys">5G <b></b></span></div>
+              <div class="phone-body">
+                <div class="m-body lg-body"><div class="lg-hero"><div class="lg-word"><img class="lg-favicon" src="../assets/lestly-fav-a.svg" alt="" />Lestly</div><h1>클래스를 위한<br>예약 · 출결 관리</h1><p>화실 · 공방 · 스튜디오의 수업 일정을 한 곳에서</p></div><div class="lg-sp"></div><div class="lg-stack"><input type="checkbox" id="lg-mail-a" class="lg-tg" aria-label="이메일 계정으로 로그인 펼치기"><span class="lg-kakao"><svg class="kk-ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3.5c-5.2 0-9.4 3.3-9.4 7.4 0 2.6 1.7 4.9 4.3 6.2l-1 3.6c-.1.3.3.6.6.4l4.3-2.8c.4 0 .8.1 1.2.1 5.2 0 9.4-3.3 9.4-7.4S17.2 3.5 12 3.5z" fill="currentColor"/></svg>카카오로 시작하기</span><p class="lg-note">처음이라면 관리자에게 받은 <b>초대 링크</b>로 접속해 주세요</p><div class="lg-xz"><div class="lg-xh"><div><div class="lg-or"><span>또는</span></div><label for="lg-mail-a" class="lg-more">이메일 계정으로 로그인<svg class="ic sm"><use href="#i-chev" /></svg></label></div></div><div class="lg-x"><div><div class="lg-or"><span>이메일 계정으로 로그인</span><label for="lg-mail-a" class="lg-fold">접기<svg class="ic sm"><use href="#i-chev" /></svg></label></div><div class="m-form"><div class="field"><label>이메일</label><span class="input full lg-in ph">example@lestly.io</span></div><div class="field"><div class="row-between"><label>비밀번호</label><span class="lg-link">비밀번호 찾기</span></div><span class="input full lg-in ph">비밀번호를 입력하세요</span></div><span class="btn primary lg-btn">로그인</span></div></div></div></div></div><div class="lg-sp"></div><div class="lg-foot">클래스를 운영하시나요? <b>관리자 회원가입</b></div></div>
+              </div>
+              <div class="home-indicator"></div>
+            </div>
+          </div><div>
+            <div class="device-label">A-1 · 그 자리에서 펼침</div>
+            <div class="case-label"><b>A-1</b>카카오 아래로 이메일 칸이 열림 · 소개 문구는 줄임 · [접기]로 되돌림</div>
+            <div class="phone" data-doan-id="m-login-a1">
+              <div class="phone-status"><span class="tnum">16:20</span><span class="island"></span><span class="sys">5G <b></b></span></div>
+              <div class="phone-body">
+                <div class="m-body lg-body"><div class="lg-hero"><div class="lg-word"><img class="lg-favicon" src="../assets/lestly-fav-a.svg" alt="" />Lestly</div><h1>클래스를 위한<br>예약 · 출결 관리</h1><p>화실 · 공방 · 스튜디오의 수업 일정을 한 곳에서</p></div><div class="lg-sp"></div><div class="lg-stack"><span class="lg-kakao"><svg class="kk-ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3.5c-5.2 0-9.4 3.3-9.4 7.4 0 2.6 1.7 4.9 4.3 6.2l-1 3.6c-.1.3.3.6.6.4l4.3-2.8c.4 0 .8.1 1.2.1 5.2 0 9.4-3.3 9.4-7.4S17.2 3.5 12 3.5z" fill="currentColor"/></svg>카카오로 시작하기</span><p class="lg-note">처음이라면 관리자에게 받은 <b>초대 링크</b>로 접속해 주세요</p><div class="lg-or"><span>이메일 계정으로 로그인</span><span class="lg-fold">접기<svg class="ic sm"><use href="#i-chev" /></svg></span></div><div class="m-form"><div class="field"><label>이메일</label><span class="input full lg-in ph">example@lestly.io</span></div><div class="field"><div class="row-between"><label>비밀번호</label><span class="lg-link">비밀번호 찾기</span></div><span class="input full lg-in ph">비밀번호를 입력하세요</span></div><span class="btn primary lg-btn">로그인</span></div></div><div class="lg-sp"></div><div class="lg-foot">클래스를 운영하시나요? <b>관리자 회원가입</b></div></div>
+              </div>
+              <div class="home-indicator"></div>
+            </div>
+          </div><div>
+            <div class="device-label">초대 링크로 처음</div>
+            <div class="case-label"><b>초대</b>업체 프로필 + 말풍선으로 안내 · 코드에 없음</div>
+            <div class="phone iv2" data-doan-id="m-inv-2">
+              <div class="phone-status"><span class="tnum">16:20</span><span class="island"></span><span class="sys">5G <b></b></span></div>
+              <div class="phone-body">
+                <div class="m-body lg-body iv-body"><div class="iv2-head"><img class="iv2-favicon" src="../assets/lestly-fav-a.svg" alt="" /><div><b>오후의 작업실</b><small>마포 성미산로의 작은 화실</small></div></div><div class="iv2-thread"><span class="iv2-time">오늘</span><div class="iv2-b">오다은님, 안녕하세요!</div><div class="iv2-b">이제 수업 예약과 출결을 휴대폰에서 바로 확인할 수 있어요.</div><div class="iv2-b">아래 버튼으로 연결해 주세요 🙂</div></div><div class="lg-stack iv2-cta"><span class="lg-kakao "><svg class="kk-ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3.5c-5.2 0-9.4 3.3-9.4 7.4 0 2.6 1.7 4.9 4.3 6.2l-1 3.6c-.1.3.3.6.6.4l4.3-2.8c.4 0 .8.1 1.2.1 5.2 0 9.4-3.3 9.4-7.4S17.2 3.5 12 3.5z" fill="currentColor"/></svg>카카오로 연결하기</span><p class="lg-note">한 번만 쓸 수 있어요 · <span class="tnum">11/24(화)</span>까지</p></div><div class="lg-sp"></div></div>
+              </div>
+              <div class="home-indicator"></div>
+            </div>
+          </div><div>
+            <div class="device-label">다시 들어올 때</div>
+            <div class="case-label"><b>재방문</b>초대와 같은 메시지 모양 · 이 기기에 기억한 조직 이름만 표시 · 코드에 없음</div>
+            <div class="phone iv2" data-doan-id="m-login-back">
+              <div class="phone-status"><span class="tnum">16:20</span><span class="island"></span><span class="sys">5G <b></b></span></div>
+              <div class="phone-body">
+                <div class="m-body lg-body iv-body"><div class="iv2-head"><img class="iv2-favicon" src="../assets/lestly-fav-a.svg" alt="" /><div><b>오후의 작업실</b><small>최근 이용한 곳</small></div><span class="org-switch">다른 곳이에요?</span></div><div class="iv2-thread"><span class="iv2-time">다시 방문</span><div class="iv2-b">다시 오셨네요! 👋</div><div class="iv2-b">로그인하면 예약한 수업과 출결을 바로 볼 수 있어요.</div></div><div class="lg-stack iv2-cta iv2-cta-back"><span class="lg-kakao"><svg class="kk-ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3.5c-5.2 0-9.4 3.3-9.4 7.4 0 2.6 1.7 4.9 4.3 6.2l-1 3.6c-.1.3.3.6.6.4l4.3-2.8c.4 0 .8.1 1.2.1 5.2 0 9.4-3.3 9.4-7.4S17.2 3.5 12 3.5z" fill="currentColor"/></svg>카카오로 계속하기</span><div class="lg-or"><span>또는</span></div><span class="lg-more">이메일 계정으로 로그인<svg class="ic sm"><use href="#i-chev" /></svg></span></div><div class="lg-sp"></div></div>
+              </div>
+              <div class="home-indicator"></div>
+            </div>
+          </div></div>
+        <h3 class="row-title">파비콘 — 시안 6 색으로 새로 · 코드에 없음</h3>
+        <div class="devices fav-row" style="gap: 28px; flex-wrap: wrap; max-width: 1230px" data-doan-id="m-fav-row"><div class="fav-card" data-doan-id="m-fav-a"><div class="fav-head"><b>1 · 샤르트뢰즈 바탕 · 확정</b><span>샤르트뢰즈 #e9e97e + 잉크 L · 버튼·진행 중 카드와 같은 색</span></div><div class="fav-sizes"><img src="../assets/lestly-fav-a.svg" alt="" style="width:96px;height:96px" /><img src="../assets/lestly-fav-a.svg" alt="" style="width:48px;height:48px" /><img src="../assets/lestly-fav-a.svg" alt="" style="width:32px;height:32px" /><img src="../assets/lestly-fav-a.svg" alt="" style="width:16px;height:16px" /></div><div class="fav-ctx"><div class="fav-word"><img src="../assets/lestly-fav-a.svg" alt="" />Lestly</div><div class="fav-word dark"><img src="../assets/lestly-fav-a.svg" alt="" />Lestly</div></div><div class="fav-tab"><img src="../assets/lestly-fav-a.svg" alt="" />Lestly · 일정<span>×</span></div></div><div class="fav-card" data-doan-id="m-fav-b"><div class="fav-head"><b>2 · 잉크 바탕</b><span>잉크 #231e1e + 샤르트뢰즈 L · 작은 크기에서 가장 또렷함</span></div><div class="fav-sizes"><img src="../assets/lestly-fav-b.svg" alt="" style="width:96px;height:96px" /><img src="../assets/lestly-fav-b.svg" alt="" style="width:48px;height:48px" /><img src="../assets/lestly-fav-b.svg" alt="" style="width:32px;height:32px" /><img src="../assets/lestly-fav-b.svg" alt="" style="width:16px;height:16px" /></div><div class="fav-ctx"><div class="fav-word"><img src="../assets/lestly-fav-b.svg" alt="" />Lestly</div><div class="fav-word dark"><img src="../assets/lestly-fav-b.svg" alt="" />Lestly</div></div><div class="fav-tab"><img src="../assets/lestly-fav-b.svg" alt="" />Lestly · 일정<span>×</span></div></div><div class="fav-card" data-doan-id="m-fav-c"><div class="fav-head"><b>3 · L + 점</b><span>샤르트뢰즈 바탕 + 잉크 L과 점 · 이전 글자 로고의 점을 이어받음</span></div><div class="fav-sizes"><img src="../assets/lestly-fav-c.svg" alt="" style="width:96px;height:96px" /><img src="../assets/lestly-fav-c.svg" alt="" style="width:48px;height:48px" /><img src="../assets/lestly-fav-c.svg" alt="" style="width:32px;height:32px" /><img src="../assets/lestly-fav-c.svg" alt="" style="width:16px;height:16px" /></div><div class="fav-ctx"><div class="fav-word"><img src="../assets/lestly-fav-c.svg" alt="" />Lestly</div><div class="fav-word dark"><img src="../assets/lestly-fav-c.svg" alt="" />Lestly</div></div><div class="fav-tab"><img src="../assets/lestly-fav-c.svg" alt="" />Lestly · 일정<span>×</span></div></div><div class="fav-card" data-doan-id="m-fav-d"><div class="fav-head"><b>4 · 샤르트뢰즈 + 흰 L</b><span>1번 바탕에 흰 글씨 · 대비 약 1.3:1이라 작은 크기에서 L이 흐려짐</span></div><div class="fav-sizes"><img src="../assets/lestly-fav-d.svg" alt="" style="width:96px;height:96px" /><img src="../assets/lestly-fav-d.svg" alt="" style="width:48px;height:48px" /><img src="../assets/lestly-fav-d.svg" alt="" style="width:32px;height:32px" /><img src="../assets/lestly-fav-d.svg" alt="" style="width:16px;height:16px" /></div><div class="fav-ctx"><div class="fav-word"><img src="../assets/lestly-fav-d.svg" alt="" />Lestly</div><div class="fav-word dark"><img src="../assets/lestly-fav-d.svg" alt="" />Lestly</div></div><div class="fav-tab"><img src="../assets/lestly-fav-d.svg" alt="" />Lestly · 일정<span>×</span></div></div><div class="fav-card" data-doan-id="m-fav-e"><div class="fav-head"><b>5 · 짙은 샤르트뢰즈 + 흰 L</b><span>바탕을 #b4b81c로 낮춰 흰 글씨 대비를 올림 · 올리브에 가까워짐</span></div><div class="fav-sizes"><img src="../assets/lestly-fav-e.svg" alt="" style="width:96px;height:96px" /><img src="../assets/lestly-fav-e.svg" alt="" style="width:48px;height:48px" /><img src="../assets/lestly-fav-e.svg" alt="" style="width:32px;height:32px" /><img src="../assets/lestly-fav-e.svg" alt="" style="width:16px;height:16px" /></div><div class="fav-ctx"><div class="fav-word"><img src="../assets/lestly-fav-e.svg" alt="" />Lestly</div><div class="fav-word dark"><img src="../assets/lestly-fav-e.svg" alt="" />Lestly</div></div><div class="fav-tab"><img src="../assets/lestly-fav-e.svg" alt="" />Lestly · 일정<span>×</span></div></div><div class="fav-card" data-doan-id="m-fav-f"><div class="fav-head"><b>6 · 그라데이션 + 흰 L</b><span>#e2e45a → #9ea214 대각선 · 지금 주황 아이콘과 같은 구성, 색만 시안 6으로</span></div><div class="fav-sizes"><img src="../assets/lestly-fav-f.svg" alt="" style="width:96px;height:96px" /><img src="../assets/lestly-fav-f.svg" alt="" style="width:48px;height:48px" /><img src="../assets/lestly-fav-f.svg" alt="" style="width:32px;height:32px" /><img src="../assets/lestly-fav-f.svg" alt="" style="width:16px;height:16px" /></div><div class="fav-ctx"><div class="fav-word"><img src="../assets/lestly-fav-f.svg" alt="" />Lestly</div><div class="fav-word dark"><img src="../assets/lestly-fav-f.svg" alt="" />Lestly</div></div><div class="fav-tab"><img src="../assets/lestly-fav-f.svg" alt="" />Lestly · 일정<span>×</span></div></div></div>
+        <h3 class="row-title">파비콘 — 새 콘셉트 · L에 수업 의미 더하기 · 코드에 없음</h3>
+        <div class="devices fav-row" style="gap: 28px; flex-wrap: wrap; max-width: 1650px" data-doan-id="m-fav-row2"><div class="fav-card" data-doan-id="m-fav-g"><div class="fav-head"><b>7 · 일정 칸 L</b><span>주간 보드 칸 다섯 개로 L을 만듦 · 마지막 칸은 진행 중 빨강</span></div><div class="fav-sizes"><img src="../assets/lestly-fav-g.svg" alt="" style="width:96px;height:96px" /><img src="../assets/lestly-fav-g.svg" alt="" style="width:48px;height:48px" /><img src="../assets/lestly-fav-g.svg" alt="" style="width:32px;height:32px" /><img src="../assets/lestly-fav-g.svg" alt="" style="width:16px;height:16px" /></div><div class="fav-ctx"><div class="fav-word"><img src="../assets/lestly-fav-g.svg" alt="" />Lestly</div><div class="fav-word dark"><img src="../assets/lestly-fav-g.svg" alt="" />Lestly</div></div><div class="fav-tab"><img src="../assets/lestly-fav-g.svg" alt="" />Lestly · 일정<span>×</span></div></div><div class="fav-card" data-doan-id="m-fav-h"><div class="fav-head"><b>8 · 시계 L</b><span>3시를 가리키는 시곗바늘이 L 모양 · 수업 시간을 뜻함</span></div><div class="fav-sizes"><img src="../assets/lestly-fav-h.svg" alt="" style="width:96px;height:96px" /><img src="../assets/lestly-fav-h.svg" alt="" style="width:48px;height:48px" /><img src="../assets/lestly-fav-h.svg" alt="" style="width:32px;height:32px" /><img src="../assets/lestly-fav-h.svg" alt="" style="width:16px;height:16px" /></div><div class="fav-ctx"><div class="fav-word"><img src="../assets/lestly-fav-h.svg" alt="" />Lestly</div><div class="fav-word dark"><img src="../assets/lestly-fav-h.svg" alt="" />Lestly</div></div><div class="fav-tab"><img src="../assets/lestly-fav-h.svg" alt="" />Lestly · 일정<span>×</span></div></div><div class="fav-card" data-doan-id="m-fav-i"><div class="fav-head"><b>9 · 출석 체크 L</b><span>L의 끝이 체크로 올라감 · 예약·출결 확인</span></div><div class="fav-sizes"><img src="../assets/lestly-fav-i.svg" alt="" style="width:96px;height:96px" /><img src="../assets/lestly-fav-i.svg" alt="" style="width:48px;height:48px" /><img src="../assets/lestly-fav-i.svg" alt="" style="width:32px;height:32px" /><img src="../assets/lestly-fav-i.svg" alt="" style="width:16px;height:16px" /></div><div class="fav-ctx"><div class="fav-word"><img src="../assets/lestly-fav-i.svg" alt="" />Lestly</div><div class="fav-word dark"><img src="../assets/lestly-fav-i.svg" alt="" />Lestly</div></div><div class="fav-tab"><img src="../assets/lestly-fav-i.svg" alt="" />Lestly · 일정<span>×</span></div></div><div class="fav-card" data-doan-id="m-fav-j"><div class="fav-head"><b>10 · 말풍선 L</b><span>초대·재방문 화면의 메시지 콘셉트와 연결</span></div><div class="fav-sizes"><img src="../assets/lestly-fav-j.svg" alt="" style="width:96px;height:96px" /><img src="../assets/lestly-fav-j.svg" alt="" style="width:48px;height:48px" /><img src="../assets/lestly-fav-j.svg" alt="" style="width:32px;height:32px" /><img src="../assets/lestly-fav-j.svg" alt="" style="width:16px;height:16px" /></div><div class="fav-ctx"><div class="fav-word"><img src="../assets/lestly-fav-j.svg" alt="" />Lestly</div><div class="fav-word dark"><img src="../assets/lestly-fav-j.svg" alt="" />Lestly</div></div><div class="fav-tab"><img src="../assets/lestly-fav-j.svg" alt="" />Lestly · 일정<span>×</span></div></div></div>
+        <div class="notes"><div class="note" data-doan-id="m-login-note-common"><strong>로그인 화면 공통</strong><ul><li>로그인 방법은 지금 앱과 같음: 카카오(수강생·카카오를 연결한 관리자), 이메일·비밀번호(관리자·기존 이메일 계정), 비밀번호 찾기</li><li>수강생은 처음에 관리자가 보낸 초대 링크로 들어와 계정을 연결함 · 로그인 화면에서 바로 가입하지 않음</li><li>관리자 회원가입은 맨 아래 한 줄 · 하단 메뉴 없음</li></ul></div><div class="note" data-doan-id="m-login-note-email"><strong>이메일 로그인 (A-1)</strong><ul><li>펼침 모션: A안에서 직접 눌러 볼 수 있음. 높이 0→자동 320ms(cubic-bezier .2,.8,.2,1), 입력 칸은 80ms 늦게 나타나며 8px 아래로 내려옴. "또는 · 이메일 계정으로 로그인" 줄은 같이 접힘. 버튼 묶음은 위아래 빈 공간이 함께 줄어 부드럽게 위로 올라감. [접기]는 반대로. 움직임 줄이기 설정이면 바로 바뀜</li><li><b>A-1</b>: 지금 앱과 같은 동작(접힌 영역 펼치기). 화면 하나로 끝나고 오류도 그 자리에 보임. 대신 펼치면 화면이 빽빽해짐</li><li>문구: "관리자 · 이메일로 로그인" → "이메일 계정으로 로그인". 카카오를 연결하지 않은 관리자와 기존 이메일 계정 모두 해당돼서 역할 이름을 뺌</li></ul></div><div class="note" data-doan-id="m-login-note-org"><strong>업체 이름 표시 (제안)</strong><ul><li><b>초대</b>: 지금 앱도 초대 링크로 조직 이름·수강생 이름을 가져옴(student-invite.tsx). 화면만 조직 중심으로 바꾸면 되고 새 데이터·권한은 없음. 조직 로고가 없어 이름 첫 글자로 표시</li><li><b>재방문</b>: 초대 연결이나 로그인이 끝나면 이 기기에 마지막 조직 이름을 저장하고, 다음 /login에서 위에 보여줌. 로그인 방법·권한은 그대로이고 이름은 표시용</li><li>"다른 곳이에요?"를 누르면 저장한 조직을 지우고 기본 로그인(A안)으로 돌아감. 처음 보는 기기도 A안</li><li>결정 필요: 로그아웃해도 조직 이름을 남길지 · 여러 곳을 다니는 수강생에게 최근 조직 목록을 보여줄지</li></ul></div><div class="note" data-doan-id="m-login-note-code"><strong>앱 현황</strong><ul><li>지금 앱(login.tsx)은 A와 가까움: 카카오 버튼 + 초대 링크 안내 + 접힌 "관리자 · 기존 이메일 계정으로 로그인". 웹은 왼쪽에 소개 패널이 더 있음</li><li>네 화면의 모양은 코드에 없음(시안). 로고는 글자 로고로 대신함</li></ul></div></div>
+      </section>
+
 
     </main>
   </body>

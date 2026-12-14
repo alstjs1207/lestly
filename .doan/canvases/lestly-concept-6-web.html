@@ -2642,6 +2642,107 @@
 
       .seg .on-absent { background: var(--destructive); color: oklch(0.99 0 0); }
       .btn.danger { background: var(--destructive); border-color: var(--destructive); color: oklch(0.99 0 0); }
+
+      /* ---------- 로그인 시안 (lg-) ---------- */
+      .lg-kakao-c { --kakao: #fee500; --kakao-ink: #191919; }
+      .lg-wrap { flex: 1; display: flex; min-height: 0; }
+      .lg-word { display: inline-flex; align-items: center; gap: 10px; font-size: 20px; font-weight: 800; letter-spacing: -0.03em; color: var(--foreground); }
+      .lg-word .logo { width: 34px; height: 34px; border-radius: 11px; font-size: 17px; }
+      .lg-word .lg-fav { width: 34px; height: 34px; display: block; }
+      .lg-kakao { display: flex; align-items: center; justify-content: center; gap: 8px; height: 50px; border-radius: 14px; background: var(--kakao); color: var(--kakao-ink); font-size: 15px; font-weight: 700; width: 100%; }
+      .lg-kakao svg { width: 18px; height: 18px; fill: var(--kakao-ink); stroke: none; }
+      .lg-or { display: flex; align-items: center; gap: 12px; font-size: 12px; color: var(--muted-foreground); }
+      .lg-or::before, .lg-or::after { content: ""; flex: 1; height: 1px; background: var(--border); }
+      .lg-in { height: 44px; border-radius: 12px; border: 1px solid var(--border); background: var(--card); display: flex; align-items: center; gap: 8px; padding: 0 14px; font-size: 14px; color: var(--muted-foreground); width: 100%; }
+      .lg-in.val { color: var(--foreground); }
+      .lg-in.focus { border-color: var(--foreground); box-shadow: 0 0 0 3px var(--accent); }
+      .lg-in.err { border-color: var(--destructive); }
+      .lg-lab { display: flex; justify-content: space-between; align-items: baseline; font-size: 13px; font-weight: 700; }
+      .lg-lab a { font-size: 12.5px; font-weight: 500; color: var(--muted-foreground); text-decoration: underline; text-underline-offset: 3px; }
+      .lg-f { display: flex; flex-direction: column; gap: 7px; }
+      .lg-submit { height: 48px; border-radius: 14px; background: var(--foreground); color: var(--background); font-size: 15px; font-weight: 700; display: flex; align-items: center; justify-content: center; width: 100%; }
+      .lg-submit.lime { background: var(--primary); color: var(--primary-foreground); }
+      .lg-note { font-size: 12.5px; color: var(--muted-foreground); line-height: 1.55; }
+      .lg-alert { border-radius: 12px; background: var(--destructive-muted); color: var(--destructive-muted-foreground); padding: 12px 14px; font-size: 12.5px; display: flex; gap: 10px; align-items: flex-start; }
+      .lg-alert b { display: block; font-size: 13px; margin-bottom: 2px; }
+      .lg-alert .btn { margin-top: 8px; height: 30px; font-size: 12px; }
+      .nic { display: inline-flex; align-items: center; height: 20px; padding: 0 8px; border-radius: 999px; border: 1px dashed var(--muted-foreground); color: var(--muted-foreground); font-size: 10.5px; font-weight: 700; letter-spacing: 0.02em; white-space: nowrap; vertical-align: middle; }
+
+      /* ---------- 로그인 반반 분할 시안 (ls-) · 왼쪽은 모션 영역 ---------- */
+      .ls { flex: 1; display: grid; grid-template-columns: 1fr 1fr; min-height: 0; }
+      .ls-half { padding: 48px 56px; display: flex; flex-direction: column; gap: 18px; min-width: 0; position: relative; overflow: hidden; }
+      .ls-form { justify-content: center; }
+      .ls-form .inner { width: 400px; margin: 0 auto; display: flex; flex-direction: column; gap: 16px; }
+      .ls-form h2 { font-size: 28px; letter-spacing: -0.03em; }
+      .ls-form .sub { font-size: 14px; color: var(--muted-foreground); margin-top: 6px; }
+      .ls-acc { border-top: 1px solid var(--border); border-bottom: 1px solid var(--border); padding: 14px 0; display: flex; justify-content: space-between; align-items: center; font-size: 13.5px; font-weight: 600; }
+      .ls-foot { font-size: 13px; color: var(--muted-foreground); }
+      .ls-foot a { color: var(--foreground); font-weight: 700; text-decoration: underline; text-underline-offset: 3px; }
+      .ls-kbox { border-radius: 16px; border: 1px solid var(--border); background: var(--card); padding: 16px; display: flex; flex-direction: column; gap: 10px; }
+      .ls-kbox .t { font-size: 13px; font-weight: 700; display: flex; align-items: center; gap: 8px; }
+      .ls-copy { position: relative; display: flex; flex-direction: column; gap: 10px; }
+      .ls-copy h1 { font-size: 34px; line-height: 1.2; letter-spacing: -0.035em; }
+      .ls-copy p { font-size: 14.5px; line-height: 1.6; opacity: 0.7; }
+      .ls-motion { width: 1280px; margin-top: 14px; display: grid; grid-template-columns: 150px 1fr; gap: 6px 16px; font-size: 12.5px; color: var(--muted-foreground); padding: 14px 18px; border-radius: 14px; border: 1px dashed var(--border); background: var(--card); }
+      .ls-motion b { color: var(--foreground); font-weight: 700; }
+      .ls-motion .th { grid-column: 1 / -1; font-size: 13.5px; color: var(--foreground); display: flex; gap: 8px; align-items: center; }
+      .ls-ease { --ease-out: cubic-bezier(0.16, 1, 0.3, 1); }
+
+      /* E · 흐르는 일주일 */
+      .mE { --mE-bg: var(--accent); background: var(--mE-bg); padding: 0; }
+      .mE-cols { position: absolute; inset: -20px 0 230px 0; display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; padding: 0 24px; transform: rotate(-8deg) scale(1.18); transform-origin: 60% 40%; -webkit-mask-image: linear-gradient(to bottom, transparent, black 16%, black 72%, transparent 100%); mask-image: linear-gradient(to bottom, transparent, black 16%, black 72%, transparent 100%); }
+      .mE-col { display: flex; flex-direction: column; gap: 12px; }
+      .mE-col .day { font-size: 12px; font-weight: 700; color: var(--muted-foreground); padding: 64px 4px 0; }
+      .mE-track { display: flex; flex-direction: column; gap: 12px; }
+      .mE-c { border-radius: 16px; padding: 14px; background: var(--card); border: 1px solid var(--border); display: flex; flex-direction: column; gap: 4px; font-size: 12px; }
+      .mE-c b { font-size: 15px; }
+      .mE-c small { color: var(--muted-foreground); }
+      .mE-c .bar { height: 5px; border-radius: 3px; background: var(--track); margin-top: 6px; position: relative; overflow: hidden; }
+      .mE-c .bar i { position: absolute; inset: 0 auto 0 0; width: var(--p); background: var(--foreground); border-radius: 3px; }
+      .mE-c.live { background: var(--primary); border-color: var(--pine-edge); }
+      .mE-c.full { background: var(--foreground); color: var(--background); border-color: var(--foreground); }
+      .mE-c.full small { color: inherit; opacity: 0.65; }
+      .mE-c.full .bar { background: color-mix(in oklab, var(--background) 20%, transparent); }
+      .mE-c.full .bar i { background: var(--primary); }
+      .mE-c.tall { min-height: 150px; }
+      @media (prefers-reduced-motion: no-preference) {
+        .mE-track { animation: mE-up var(--dur) linear infinite; }
+        .mE-col:nth-child(even) .mE-track { animation-direction: reverse; }
+      }
+      @keyframes mE-up { from { transform: translateY(0); } to { transform: translateY(-50%); } }
+      /* 제목은 흐르는 카드 레이어와 겹치지 않게 불투명 바탕 + 별도 레이어로 분리 (겹치면 매 프레임 다시 그려져 글자가 떨림) */
+      .mE-copy { position: absolute; left: 0; right: 0; bottom: 0; z-index: 1; padding: 56px 56px 48px; background: linear-gradient(to bottom, transparent, var(--mE-bg) 48px); transform: translateZ(0); }
+      .mE-copy .lg-word { margin-bottom: 18px; }
+      .mE-top { position: absolute; left: 56px; top: 44px; }
+
+      /* E2 · 흐르는 일주일 (다분야) */
+      .mE2 { --mE-bg: var(--background); }
+      .mE-tag { align-self: flex-start; display: inline-flex; align-items: center; gap: 5px; height: 22px; padding: 0 9px; border-radius: 999px; font-size: 11px; font-weight: 700; background: var(--tg, var(--secondary)); color: var(--foreground); margin-bottom: 4px; }
+      .mE-tag i { width: 6px; height: 6px; border-radius: 50%; background: var(--td, var(--foreground)); }
+      .mE-c.full .mE-tag { background: color-mix(in oklab, var(--background) 16%, transparent); color: var(--background); }
+      .mE-c.full .mE-tag i { background: var(--primary); }
+      .t-pil { --tg: var(--cls-water-soft); --td: var(--cls-water); }
+      .t-flo { --tg: var(--destructive-muted); --td: var(--now); }
+      .t-pt { --tg: var(--secondary); --td: var(--foreground); }
+      .t-yog { --tg: var(--accent); --td: var(--pine-edge); }
+      .t-bak { --tg: var(--cls-draw-soft); --td: var(--cls-draw); }
+      .t-cer { --tg: color-mix(in oklab, var(--full) 16%, var(--card)); --td: var(--full); }
+      .t-voc { --tg: var(--cls-water-soft); --td: var(--full); }
+      .t-art { --tg: var(--cls-draw-soft); --td: var(--cls-draw); }
+      .ls-mail { display: flex; flex-direction: column; gap: 8px; }
+      .ls-mail .lg-in { height: 40px; font-size: 13.5px; }
+      .ls-mail .row { display: flex; justify-content: space-between; align-items: center; margin-top: 2px; }
+      .ls-mail .row a { font-size: 12.5px; color: var(--muted-foreground); text-decoration: underline; text-underline-offset: 3px; }
+      .ls-mail .btn { height: 38px; padding: 0 16px; }
+      /* 이메일 로그인 접힘: 기본은 숨김, 보드에서는 마우스를 올리면 펼친 모습 미리보기 (실제는 클릭으로 펼침 — 지금 코드의 details와 같음) */
+      .ls-fold { display: flex; flex-direction: column; }
+      .ls-fold .ls-acc { color: var(--muted-foreground); }
+      .ls-fold .ls-acc svg { transform: rotate(90deg); transition: transform 200ms var(--ease-out); }
+      .ls-fold .ls-mail { display: grid; grid-template-rows: 0fr; opacity: 0; overflow: hidden; transition: grid-template-rows 300ms var(--ease-out), opacity 200ms; }
+      .ls-fold .ls-mail-in { min-height: 0; display: flex; flex-direction: column; gap: 8px; padding-top: 12px; }
+      .ls-fold:hover .ls-mail { grid-template-rows: 1fr; opacity: 1; transition-delay: 150ms; }
+      .ls-fold:hover .ls-acc { color: var(--foreground); }
+      .ls-fold:hover .ls-acc svg { transform: rotate(-90deg); }
     </style>
   </head>
   <body>
@@ -2677,6 +2778,10 @@
       <symbol id="i-history" viewBox="0 0 24 24"><path d="M4 12a8 8 0 1 0 2.5-5.8M4 5v4h4M12 8v4l3 2" /></symbol>
       <symbol id="i-phone" viewBox="0 0 24 24"><path d="M6 4h3l1.5 4-2 1.5a10 10 0 0 0 6 6l1.5-2 4 1.5v3a2 2 0 0 1-2 2A16 16 0 0 1 4 6a2 2 0 0 1 2-2z" /></symbol>
       <symbol id="i-chalk" viewBox="0 0 24 24"><circle cx="12" cy="8" r="3.5" /><path d="M5 20c1-3.5 3.8-5.5 7-5.5s6 2 7 5.5" /></symbol>
+      <symbol id="i-kakao" viewBox="0 0 24 24"><path d="M12 4C6.9 4 3 7.2 3 11.1c0 2.5 1.6 4.7 4.1 5.9l-1 3.6c-.1.3.3.6.6.4l4.2-2.8c.4 0 .7.1 1.1.1 5.1 0 9-3.2 9-7.2S17.1 4 12 4z" /></symbol>
+      <symbol id="i-lock" viewBox="0 0 24 24"><rect x="5" y="10" width="14" height="10" rx="2.5" /><path d="M8 10V7.5a4 4 0 0 1 8 0V10" /></symbol>
+      <symbol id="i-mail" viewBox="0 0 24 24"><rect x="3.5" y="5.5" width="17" height="13" rx="2.5" /><path d="M4 7l8 6 8-6" /></symbol>
+      <symbol id="i-eye" viewBox="0 0 24 24"><path d="M2.5 12S6 5.5 12 5.5 21.5 12 21.5 12 18 18.5 12 18.5 2.5 12 2.5 12z" /><circle cx="12" cy="12" r="3" /></symbol>
 </svg>
     <main class="board board-w">
 
@@ -3695,6 +3800,46 @@
             
           </div></div>
         <div class="notes"><div class="note" data-doan-id="w-set-note-rule"><strong>규칙 (현재 정책)</strong>영역마다 따로 저장, 다른 영역 입력은 유지. 조직 이름은 필수, 설명은 선택. 조직 기본값은 새 클래스에만 복사. 휴무 요일·신청 가능 시간은 학생 신청만 막고 관리자 등록은 예외. 취소 기한은 새 예약부터 적용(기존 예약은 당시 규칙).</div><div class="note" data-doan-id="w-set-note-more"><strong>확인할 것</strong><ul><li>타임 도입(결정): 시작 시각은 클래스 타임이 정하므로 "예약 시간" 영역(첫·마지막 시작, 간격, 막아 둔 시각)을 없앰. 학생 신청을 막을 타임은 클래스에서 지움</li><li>알림은 설정이 아니라 알림 관리 메뉴에 있어요</li><li>조직 이름을 비웠을 때 "조직 이름을 입력해 주세요." 오류(그리지 않음)</li></ul></div><div class="note" data-doan-id="w-set-note-org"><strong>현재 범위</strong>로고·연락처·주소·멤버 관리는 지금 앱에 없음. 관리자가 여러 조직에 속하면 첫 조직만 보이는 한계가 있음(미확정 항목).</div><div class="note" data-doan-id="w-set-note-new"><strong>앱에 없는 것</strong><ul><li>시안 6 카드 스타일, 위쪽 이동 칩 모양(지금 앱에도 앵커 칩은 있음)</li><li>조직 정보 메뉴를 없애고 설정의 첫 영역으로 합침(지금 앱은 /admin/organization 별도 화면 · 사이드바 "조직" 그룹)</li><li>"예약 규칙" 영역(신청 마감 + 취소 기한) · "예약 시간" 영역 제거 · 클래스 기본값의 허용 수업 길이 제거</li></ul></div></div>
+      </section>
+
+
+      <section class="frame lg-kakao-c ls-ease" data-doan-frame="login-split" data-doan-title="시안 6 웹 · 로그인">
+        <header class="frame-head"><div><div class="eyebrow">Admin Web · 로그인</div><h2>로그인 — 흐르는 일주일 · 다분야</h2><p>화면을 반으로 나눠 왼쪽은 여러 분야의 수업 카드가 흐르는 모션 영역, 오른쪽은 로그인 폼입니다. 카카오 로그인이 메인이고, 관리자 이메일 로그인은 기본 접힘입니다(보드에서는 접힌 줄에 마우스를 올리면 펼친 모습). 폼 문구와 기능은 지금 코드와 같고, 모션·분야 태그는 코드에 없습니다.</p></div></header>
+        <div class="wrow">
+
+          <div data-doan-id="ls-e2">
+            <div class="device-label">흐르는 일주일 · 다분야 — 필라테스·플라워·PT·요가·베이킹·도자기·보컬·미술 · 1280 × 800</div>
+            <div class="web">
+              <div class="web-bar"><i></i><i></i><i></i><div class="url">lestly.app/login</div></div>
+              <div class="ls">
+                <aside class="ls-half mE mE2" data-doan-id="ls-e2-brand">
+                  <div class="mE-cols tnum" data-doan-id="ls-e2-motion"><div class="mE-col"><div class="day">월</div><div class="mE-track" style="--dur:26s"><div class="mE-c  "><span class="mE-tag t-pil"><i></i>필라테스</span><small>07:00</small><b>기구 필라테스 그룹</b><small>5/6 · 1자리</small><div class="bar"><i style="--p:83%"></i></div></div><div class="mE-c full "><span class="mE-tag t-pt"><i></i>PT</span><small>12:30</small><b>1:1 PT</b><small>1/1 · 마감</small><div class="bar"><i style="--p:100%"></i></div></div><div class="mE-c  tall"><span class="mE-tag t-flo"><i></i>플라워</span><small>19:30</small><b>꽃다발 원데이</b><small>8/12 · 4자리</small><div class="bar"><i style="--p:67%"></i></div></div><div class="mE-c  "><span class="mE-tag t-yog"><i></i>요가</span><small>21:00</small><b>빈야사 요가</b><small>9/15 · 6자리</small><div class="bar"><i style="--p:60%"></i></div></div><div class="mE-c  "><span class="mE-tag t-pil"><i></i>필라테스</span><small>07:00</small><b>기구 필라테스 그룹</b><small>5/6 · 1자리</small><div class="bar"><i style="--p:83%"></i></div></div><div class="mE-c full "><span class="mE-tag t-pt"><i></i>PT</span><small>12:30</small><b>1:1 PT</b><small>1/1 · 마감</small><div class="bar"><i style="--p:100%"></i></div></div><div class="mE-c  tall"><span class="mE-tag t-flo"><i></i>플라워</span><small>19:30</small><b>꽃다발 원데이</b><small>8/12 · 4자리</small><div class="bar"><i style="--p:67%"></i></div></div><div class="mE-c  "><span class="mE-tag t-yog"><i></i>요가</span><small>21:00</small><b>빈야사 요가</b><small>9/15 · 6자리</small><div class="bar"><i style="--p:60%"></i></div></div></div></div><div class="mE-col"><div class="day">화</div><div class="mE-track" style="--dur:32s"><div class="mE-c full "><span class="mE-tag t-pil"><i></i>필라테스</span><small>10:00</small><b>매트 필라테스</b><small>8/8 · 마감</small><div class="bar"><i style="--p:100%"></i></div></div><div class="mE-c live tall"><span class="mE-tag t-bak"><i></i>베이킹</span><small>14:00</small><b>휘낭시에 원데이</b><small>6/8 · 진행 중</small><div class="bar"><i style="--p:75%"></i></div></div><div class="mE-c  "><span class="mE-tag t-voc"><i></i>보컬</span><small>20:00</small><b>보컬 2:1 레슨</b><small>1/2 · 1자리</small><div class="bar"><i style="--p:50%"></i></div></div><div class="mE-c  "><span class="mE-tag t-cer"><i></i>도자기</span><small>11:00</small><b>물레 체험 원데이</b><small>4/6 · 2자리</small><div class="bar"><i style="--p:67%"></i></div></div><div class="mE-c full "><span class="mE-tag t-pil"><i></i>필라테스</span><small>10:00</small><b>매트 필라테스</b><small>8/8 · 마감</small><div class="bar"><i style="--p:100%"></i></div></div><div class="mE-c live tall"><span class="mE-tag t-bak"><i></i>베이킹</span><small>14:00</small><b>휘낭시에 원데이</b><small>6/8 · 진행 중</small><div class="bar"><i style="--p:75%"></i></div></div><div class="mE-c  "><span class="mE-tag t-voc"><i></i>보컬</span><small>20:00</small><b>보컬 2:1 레슨</b><small>1/2 · 1자리</small><div class="bar"><i style="--p:50%"></i></div></div><div class="mE-c  "><span class="mE-tag t-cer"><i></i>도자기</span><small>11:00</small><b>물레 체험 원데이</b><small>4/6 · 2자리</small><div class="bar"><i style="--p:67%"></i></div></div></div></div><div class="mE-col"><div class="day">수</div><div class="mE-track" style="--dur:22s"><div class="mE-c  "><span class="mE-tag t-pt"><i></i>PT</span><small>06:30</small><b>1:1 PT</b><small>0/1 · 1자리</small><div class="bar"><i style="--p:0%"></i></div></div><div class="mE-c  "><span class="mE-tag t-art"><i></i>미술</span><small>15:00</small><b>수채화 정규반</b><small>7/10 · 3자리</small><div class="bar"><i style="--p:70%"></i></div></div><div class="mE-c full tall"><span class="mE-tag t-flo"><i></i>플라워</span><small>19:00</small><b>센터피스 원데이</b><small>10/10 · 마감</small><div class="bar"><i style="--p:100%"></i></div></div><div class="mE-c  "><span class="mE-tag t-pil"><i></i>필라테스</span><small>20:00</small><b>기구 필라테스 그룹</b><small>3/6 · 3자리</small><div class="bar"><i style="--p:50%"></i></div></div><div class="mE-c  "><span class="mE-tag t-pt"><i></i>PT</span><small>06:30</small><b>1:1 PT</b><small>0/1 · 1자리</small><div class="bar"><i style="--p:0%"></i></div></div><div class="mE-c  "><span class="mE-tag t-art"><i></i>미술</span><small>15:00</small><b>수채화 정규반</b><small>7/10 · 3자리</small><div class="bar"><i style="--p:70%"></i></div></div><div class="mE-c full tall"><span class="mE-tag t-flo"><i></i>플라워</span><small>19:00</small><b>센터피스 원데이</b><small>10/10 · 마감</small><div class="bar"><i style="--p:100%"></i></div></div><div class="mE-c  "><span class="mE-tag t-pil"><i></i>필라테스</span><small>20:00</small><b>기구 필라테스 그룹</b><small>3/6 · 3자리</small><div class="bar"><i style="--p:50%"></i></div></div></div></div><div class="mE-col"><div class="day">목</div><div class="mE-track" style="--dur:30s"><div class="mE-c  tall"><span class="mE-tag t-yog"><i></i>요가</span><small>07:00</small><b>모닝 하타 요가</b><small>6/12 · 6자리</small><div class="bar"><i style="--p:50%"></i></div></div><div class="mE-c full "><span class="mE-tag t-pt"><i></i>PT</span><small>18:00</small><b>2:1 그룹 PT</b><small>2/2 · 마감</small><div class="bar"><i style="--p:100%"></i></div></div><div class="mE-c  "><span class="mE-tag t-bak"><i></i>베이킹</span><small>11:00</small><b>쿠키 원데이</b><small>5/10 · 5자리</small><div class="bar"><i style="--p:50%"></i></div></div><div class="mE-c  "><span class="mE-tag t-cer"><i></i>도자기</span><small>19:30</small><b>핸드빌딩 정규반</b><small>3/6 · 3자리</small><div class="bar"><i style="--p:50%"></i></div></div><div class="mE-c  tall"><span class="mE-tag t-yog"><i></i>요가</span><small>07:00</small><b>모닝 하타 요가</b><small>6/12 · 6자리</small><div class="bar"><i style="--p:50%"></i></div></div><div class="mE-c full "><span class="mE-tag t-pt"><i></i>PT</span><small>18:00</small><b>2:1 그룹 PT</b><small>2/2 · 마감</small><div class="bar"><i style="--p:100%"></i></div></div><div class="mE-c  "><span class="mE-tag t-bak"><i></i>베이킹</span><small>11:00</small><b>쿠키 원데이</b><small>5/10 · 5자리</small><div class="bar"><i style="--p:50%"></i></div></div><div class="mE-c  "><span class="mE-tag t-cer"><i></i>도자기</span><small>19:30</small><b>핸드빌딩 정규반</b><small>3/6 · 3자리</small><div class="bar"><i style="--p:50%"></i></div></div></div></div></div>
+                  <div class="mE-copy ls-copy"><span class="lg-word"><img class="lg-fav" src="../assets/lestly-fav-a.svg" alt="" />Lestly</span><h1>수강생 관리부터 일정까지<br />한 곳에서.</h1><p>더 쉽고 효율적인 일정 관리를 경험하세요.</p></div>
+                </aside>
+                <div class="ls-half ls-form" data-doan-id="ls-e2-form">
+                  <div class="inner">
+                    <div><h2>로그인</h2><div class="sub">이메일 없이 카카오 계정으로 시작하세요</div></div>
+                    <span class="lg-kakao" style="height:54px;font-size:16px"><svg><use href="#i-kakao" /></svg>카카오로 시작하기</span>
+                    <div class="lg-note">처음 이용하는 수강생은 관리자에게 받은 초대 링크로 접속해 주세요.</div>
+                    <div class="ls-fold" data-doan-id="ls-e2-fold">
+                    <div class="ls-acc"><span>관리자 · 기존 이메일 계정으로 로그인</span><svg class="ic sm"><use href="#i-chev" /></svg></div>
+                    <div class="ls-mail" data-doan-id="ls-e2-email"><div class="ls-mail-in">
+                      <span class="lg-in val">coach@morning.studio</span>
+                      <span class="lg-in">비밀번호</span>
+                      <div class="row"><a>비밀번호 찾기</a><span class="btn">로그인</span></div>
+                    </div></div>
+                    </div>
+                    <div class="ls-foot" style="text-align:center;margin-top:6px">지금 바로 Lestly 사용해보기 → <a>관리자 회원가입하기</a></div>
+                  </div>
+                </div>
+              </div>
+            </div>
+            <div class="ls-motion" data-doan-id="ls-e2-note"><div class="th"><span class="nic">코드에 없음 · 모션·분야 태그</span>여러 분야의 수업 카드가 요일별로 서로 다른 속도로 흐르는 주간 일정</div><b>트리거·모션</b><span>페이지에 들어오면 자동 무한 반복 · transform(translateY 0 → −50%) · 열마다 22·26·30·32초 linear 무한 반복 · 짝수 열 반대 방향 · 줄인 모션에서는 정지</span><b>내용</b><span>분야 태그(필라테스·PT·플라워·요가·베이킹·도자기·보컬·미술)와 형태(1:1 PT, 2:1 레슨, 그룹, 원데이, 정규반)를 섞어 "어떤 수업이든"을 보여 줌 · 요일만 남기고 날짜는 뺌</span><b>태그 색</b><span>시안 6 팔레트 안의 연한 색만 사용 · 마감 카드(잉크 바탕)에서는 태그도 반전</span></div>
+          </div>
+
+          
+        </div>
+        <p class="screen-note">왼쪽 수업 이름·숫자는 장식용 샘플입니다. 모든 모션은 <code>prefers-reduced-motion</code>에서 멈춥니다. 로그인 후 역할은 서버가 계정으로 판단합니다.</p>
       </section>
     </main>
   </body>
