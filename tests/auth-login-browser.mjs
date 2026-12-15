@@ -187,6 +187,33 @@ try {
         "auth uses real system colors even with the opposite saved app theme",
       );
       await contained();
+      if (width < 1024) {
+        const glow = await page.locator(".login-panel").evaluate((el) => {
+          const circle = getComputedStyle(el, "::before");
+          return {
+            right: circle.right,
+            width: circle.width,
+            height: circle.height,
+            top: circle.top,
+            radius: circle.borderRadius,
+            filter: circle.filter,
+            overflowX: getComputedStyle(el).overflowX,
+          };
+        });
+        assert.deepEqual(
+          glow,
+          {
+            right: "-90px",
+            width: "360px",
+            height: "360px",
+            top: "70px",
+            radius: "50%",
+            filter: "blur(8px)",
+            overflowX: "clip",
+          },
+          "mobile glow matches the canvas and extends across the right edge without page overflow",
+        );
+      }
       if (process.env.CAPTURE && [390, 1280].includes(width))
         await page.screenshot({
           path: `/private/tmp/lestly-login-${width}-${theme}.png`,

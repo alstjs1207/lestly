@@ -445,16 +445,23 @@
     align-items: stretch;
     position: relative;
     isolation: isolate;
+    overflow-x: clip;
   }
   .login-panel::before {
     content: "";
     position: absolute;
     z-index: -1;
     top: 70px;
-    right: 0;
-    width: min(100%, 360px);
+    right: -90px;
+    width: 360px;
     height: 360px;
-    background: radial-gradient(closest-side, #dee6468c, transparent);
+    border-radius: 50%;
+    background: radial-gradient(
+      closest-side,
+      rgb(222 230 70 / 0.55),
+      rgb(222 230 70 / 0)
+    );
+    filter: blur(8px);
   }
   .login-inner {
     min-height: 630px;
@@ -501,7 +508,11 @@
     margin-top: auto;
   }
   .dark .login-panel::before {
-    background: radial-gradient(closest-side, #dee6461c, transparent);
+    background: radial-gradient(
+      closest-side,
+      rgb(222 230 70 / 0.16),
+      rgb(222 230 70 / 0)
+    );
   }
 }
 
