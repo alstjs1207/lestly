@@ -1,3 +1,5 @@
+import "../components/concept-login.css";
+
 /**
  * Login Screen Component
  *
@@ -8,8 +10,8 @@
  */
 import type { Route } from "./+types/login";
 
-import { AlertCircle, CalendarIcon, Loader2Icon } from "lucide-react";
-import { useRef } from "react";
+import { AlertCircle, ChevronDownIcon, Loader2Icon } from "lucide-react";
+import { useEffect, useRef, useState } from "react";
 import {
   Form,
   Link,
@@ -27,13 +29,6 @@ import {
   AlertTitle,
 } from "~/core/components/ui/alert";
 import { Button } from "~/core/components/ui/button";
-import {
-  Card,
-  CardContent,
-  CardDescription,
-  CardHeader,
-  CardTitle,
-} from "~/core/components/ui/card";
 import { Input } from "~/core/components/ui/input";
 import { Label } from "~/core/components/ui/label";
 import { requireMethod } from "~/core/lib/guards.server";
@@ -43,6 +38,12 @@ import makeServerClient, { getAuthUser } from "~/core/lib/supa-client.server";
 import FormErrors from "../../../core/components/form-error";
 import { isAdmin } from "../../admin/guards.server";
 import { SignInButtons } from "../components/auth-login-buttons";
+import {
+  LoginBrand,
+  LoginMessageHeader,
+  LoginThreads,
+} from "../components/login-brand";
+import { LAST_ORGANIZATION_KEY } from "../lib/remember-organization";
 
 /**
  * Meta function for the login page
@@ -160,6 +161,30 @@ export async function action({ request }: Route.ActionArgs) {
  * @param actionData - Data returned from the form action, including any errors
  */
 export default function Login({ actionData }: Route.ComponentProps) {
+  const [emailOpen, setEmailOpen] = useState(Boolean(actionData));
+  const [recentOrganization, setRecentOrganization] = useState<string | null>(
+    null,
+  );
+  useEffect(() => {
+    try {
+      setRecentOrganization(
+        localStorage.getItem(LAST_ORGANIZATION_KEY)?.slice(0, 200) || null,
+      );
+    } catch {
+      /* Storage may be disabled. */
+    }
+  }, []);
+  useEffect(() => {
+    if (actionData) setEmailOpen(true);
+  }, [actionData]);
+  const forgetOrganization = () => {
+    try {
+      localStorage.removeItem(LAST_ORGANIZATION_KEY);
+    } catch {
+      /* Login still works. */
+    }
+    setRecentOrganization(null);
+  };
   // Reference to the form element for accessing form data
   const formRef = useRef<HTMLFormElement>(null);
   const rootData = useRouteLoaderData<{ env: { SHOW_ADMIN_SIGNUP: boolean } }>(
@@ -191,84 +216,87 @@ export default function Login({ actionData }: Route.ComponentProps) {
   };
 
   return (
-    <div className="flex min-h-screen">
-      {/* 왼쪽 패널 - 서비스 소개 (데스크톱만 표시) */}
-      <div className="hidden flex-col items-center justify-center border-r border-neutral-200 bg-white p-12 text-neutral-900 lg:flex lg:w-1/2">
-        <div className="max-w-md space-y-8 pb-18 text-center">
-          {/* 로고 */}
-          <div className="flex items-center justify-center">
-            <img
-              src="/logo/08_primary_transparent.png"
-              alt="Lestly"
-              className="h-28 object-contain"
-            />
+    <main
+      className="concept-login login-page"
+      data-returning={Boolean(recentOrganization)}
+    >
+      <LoginBrand />
+      <section className="login-panel" aria-label="로그인">
+        <div className="login-inner">
+          <div className="login-mobile-intro">
+            {recentOrganization ? (
+              <>
+                <LoginMessageHeader
+                  organization={recentOrganization}
+                  onForget={forgetOrganization}
+                />
+                <LoginThreads returning />
+              </>
+            ) : (
+              <div className="login-hero">
+                <div className="login-word">
+                  <img src="/favicon.svg" alt="" />
+                  Lestly
+                </div>
+                <h1>
+                  클래스를 위한
+                  <br />
+                  예약 · 출결 관리
+                </h1>
+                <p>화실 · 공방 · 스튜디오의 수업 일정을 한 곳에서</p>
+              </div>
+            )}
           </div>
-
-          {/* 서비스 소개 */}
-          <div className="space-y-4">
-            <h1 className="text-3xl font-bold">스케줄 관리의 새로운 방법</h1>
-            <p className="text-lg text-neutral-600">
-              수강생 관리부터 일정까지 한 곳에서.
-              <br />더 쉽고 효율적인 일정 관리를 경험하세요.
+          <div className="login-desktop-heading">
+            <h1>로그인</h1>
+            <p>이메일 없이 카카오 계정으로 시작하세요</p>
+          </div>
+          <div className="login-stack">
+            <SignInButtons returning={Boolean(recentOrganization)} />
+            <p
+              className={`login-note ${recentOrganization ? "login-note-desktop" : ""}`}
+            >
+              처음 이용하는 수강생은 관리자에게 받은 <b>초대 링크</b>로 접속해
+              주세요.
             </p>
-          </div>
-
-          {/* CTA */}
-          {showAdminSignup && (
-            <div className="space-y-4 pt-8">
-              <p className="text-xl font-semibold">
-                지금 바로 Lestly 사용해보기
-              </p>
-              <Button
-                asChild
-                size="lg"
-                variant="secondary"
-                className="w-full max-w-xs"
-              >
-                <Link to="/admin/signup">관리자 회원가입하기</Link>
-              </Button>
+            <div
+              className="login-alternative"
+              data-open={emailOpen}
+              aria-hidden="true"
+            >
+              <div>
+                <span className="login-or">또는</span>
+              </div>
             </div>
-          )}
-        </div>
-      </div>
-
-      {/* 오른쪽 패널 - 로그인 폼 */}
-      <div className="flex w-full flex-col items-center justify-center p-6 lg:w-1/2">
-        <div className="w-full max-w-md space-y-6">
-          {/* 모바일용 로고 */}
-          <div className="mb-8 flex items-center justify-center lg:hidden">
-            <img
-              src="/logo/09_dark_transparent.png"
-              alt="Lestly"
-              className="h-28 object-contain"
-            />
-          </div>
-
-          <Card>
-            <CardHeader className="flex flex-col items-center">
-              <CardTitle className="text-2xl font-semibold">로그인</CardTitle>
-              <CardDescription className="text-base">
-                이메일 없이 카카오 계정으로 시작하세요
-              </CardDescription>
-            </CardHeader>
-            <CardContent className="grid gap-4">
-              <SignInButtons />
-              <p className="text-muted-foreground text-center text-sm">
-                처음 이용하는 수강생은 관리자에게 받은 초대 링크로 접속해
-                주세요.
-              </p>
-              <details
-                open={Boolean(actionData)}
-                className="group border-t pt-4"
-              >
-                <summary className="text-muted-foreground cursor-pointer text-center text-sm">
-                  관리자 · 기존 이메일 계정으로 로그인
-                </summary>
-                <Form
-                  className="mt-5 flex w-full flex-col gap-5"
-                  method="post"
-                  ref={formRef}
-                >
+            <button
+              type="button"
+              className="login-email-toggle"
+              aria-expanded={emailOpen}
+              aria-controls="login-email"
+              onClick={() => setEmailOpen(!emailOpen)}
+            >
+              <span className="login-email-label-mobile">
+                이메일 계정으로 로그인
+              </span>
+              <span className="login-email-label-web">
+                관리자 · 기존 이메일 계정으로 로그인
+              </span>
+              <span className="login-email-toggle-end">
+                <span className="login-collapse-label">
+                  {emailOpen ? "접기" : ""}
+                </span>
+                <ChevronDownIcon size={16} />
+              </span>
+            </button>
+            <div
+              id="login-email"
+              className="login-email"
+              data-open={emailOpen}
+              inert={!emailOpen}
+              aria-hidden={!emailOpen}
+            >
+              <div className="login-email-inner">
+                <Form className="login-email-form" method="post" ref={formRef}>
                   <div className="flex flex-col items-start space-y-2">
                     <Label
                       htmlFor="email"
@@ -279,6 +307,7 @@ export default function Login({ actionData }: Route.ComponentProps) {
                     <Input
                       id="email"
                       name="email"
+                      autoComplete="username"
                       required
                       type="email"
                       placeholder="example@lestly.io"
@@ -289,8 +318,8 @@ export default function Login({ actionData }: Route.ComponentProps) {
                       <FormErrors errors={actionData.fieldErrors.email} />
                     ) : null}
                   </div>
-                  <div className="flex flex-col items-start space-y-2">
-                    <div className="flex w-full items-center justify-between">
+                  <div className="login-password flex flex-col items-start space-y-2">
+                    <div className="login-password-heading flex w-full items-center justify-between">
                       <Label
                         htmlFor="password"
                         className="flex flex-col items-start gap-1"
@@ -299,8 +328,7 @@ export default function Login({ actionData }: Route.ComponentProps) {
                       </Label>
                       <Link
                         to="/auth/forgot-password/reset"
-                        className="text-muted-foreground text-underline hover:text-foreground self-end text-sm underline transition-colors"
-                        tabIndex={-1}
+                        className="login-forgot login-forgot-mobile"
                         viewTransition
                       >
                         비밀번호 찾기
@@ -309,6 +337,7 @@ export default function Login({ actionData }: Route.ComponentProps) {
                     <Input
                       id="password"
                       name="password"
+                      autoComplete="current-password"
                       required
                       type="password"
                       placeholder="비밀번호를 입력하세요"
@@ -320,7 +349,16 @@ export default function Login({ actionData }: Route.ComponentProps) {
                       <FormErrors errors={actionData.fieldErrors.password} />
                     ) : null}
                   </div>
-                  <FormButton label="로그인" className="w-full" />
+                  <div className="login-email-actions">
+                    <Link
+                      to="/auth/forgot-password/reset"
+                      className="login-forgot login-forgot-web"
+                      viewTransition
+                    >
+                      비밀번호 찾기
+                    </Link>
+                    <FormButton label="로그인" className="login-submit" />
+                  </div>
                   {actionData && "error" in actionData ? (
                     actionData.error === "Email not confirmed" ? (
                       <Alert
@@ -351,27 +389,23 @@ export default function Login({ actionData }: Route.ComponentProps) {
                     )
                   ) : null}
                 </Form>
-              </details>
-            </CardContent>
-          </Card>
-
-          {/* 모바일용 관리자 회원가입 링크 */}
-          {showAdminSignup && (
-            <div className="flex flex-col items-center justify-center gap-4 text-sm lg:hidden">
-              <p className="text-muted-foreground">
-                소규모 클래스 또는 개인 레슨, 프라이빗 레슨을 운영하시나요?{" "}
-                <Link
-                  to="/admin/signup"
-                  viewTransition
-                  className="text-primary hover:text-primary/80 font-medium underline transition-colors"
-                >
-                  관리자 회원가입
-                </Link>
-              </p>
+              </div>
             </div>
+          </div>
+          {showAdminSignup && (
+            <p className="login-foot">
+              <span className="login-foot-mobile">
+                클래스를 운영하시나요?{" "}
+                <Link to="/admin/signup">관리자 회원가입</Link>
+              </span>
+              <span className="login-foot-web">
+                지금 바로 Lestly 사용해보기 →{" "}
+                <Link to="/admin/signup">관리자 회원가입하기</Link>
+              </span>
+            </p>
           )}
         </div>
-      </div>
-    </div>
+      </section>
+    </main>
   );
 }

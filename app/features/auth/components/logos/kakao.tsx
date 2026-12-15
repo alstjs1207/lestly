@@ -16,3 +16,15 @@ export function KakaoLogo(props: SVGProps<SVGSVGElement>) {
     </svg>
   );
 }
+
+// Speech-bubble mark drawn on the concept 6 authentication canvases.
+export function KakaoLoginMark(props: SVGProps<SVGSVGElement>) {
+  return (
+    <svg viewBox="0 0 24 24" aria-hidden="true" {...props}>
+      <path
+        fill="currentColor"
+        d="M12 3.5c-5.2 0-9.4 3.3-9.4 7.4 0 2.6 1.7 4.9 4.3 6.2l-1 3.6c-.1.3.3.6.6.4l4.3-2.8c.4 0 .8.1 1.2.1 5.2 0 9.4-3.3 9.4-7.4S17.2 3.5 12 3.5z"
+      />
+    </svg>
+  );
+}

@@ -54,7 +54,7 @@ import { PushSessionSync } from "./features/notifications/components/push-sessio
 export { revalidateHomeWeek as shouldRevalidate } from "./features/admin/utils/home-week";
 
 export const links: Route.LinksFunction = () => [
-  { rel: "icon", href: "/favicon.ico" },
+  { rel: "icon", type: "image/svg+xml", href: "/favicon.svg" },
   { rel: "manifest", href: "/manifest.webmanifest" },
   { rel: "apple-touch-icon", href: "/apple-touch-icon.png" },
   { rel: "preconnect", href: "https://fonts.googleapis.com" },

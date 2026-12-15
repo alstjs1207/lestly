@@ -1,6 +1,7 @@
+import "../components/concept-login.css";
+
 import type { Route } from "./+types/student-invite";
 
-import { CheckCircle2Icon, Clock3Icon } from "lucide-react";
 import { Link } from "react-router";
 
 import { Button } from "~/core/components/ui/button";
@@ -13,6 +14,9 @@ import {
 } from "~/core/components/ui/card";
 import adminClient from "~/core/lib/supa-admin-client.server";
 import { hashStudentInviteToken } from "~/features/admin/lib/student-invite.server";
+
+import { LoginMessageHeader, LoginThreads } from "../components/login-brand";
+import { KakaoLoginMark } from "../components/logos/kakao";
 
 export async function loader({ params }: Route.LoaderArgs) {
   const tokenHash = hashStudentInviteToken(params.token);
@@ -77,28 +81,11 @@ export default function StudentInviteScreen({
   }
 
   return (
-    <main className="bg-muted/30 flex min-h-screen items-center justify-center p-4">
-      <Card className="w-full max-w-md shadow-sm">
-        <CardHeader className="space-y-3 text-center">
-          <div className="bg-primary/10 text-primary mx-auto flex size-12 items-center justify-center rounded-full">
-            <CheckCircle2Icon className="size-6" />
-          </div>
-          <CardTitle>{loaderData.organizationName} 초대</CardTitle>
-          <CardDescription className="text-base">
-            <strong className="text-foreground">
-              {loaderData.studentName}
-            </strong>
-            님으로 등록된 일정과 수강 정보를 연결합니다.
-          </CardDescription>
-        </CardHeader>
-        <CardContent className="space-y-4">
-          <div className="text-muted-foreground flex items-start gap-2 rounded-lg border p-3 text-sm">
-            <Clock3Icon className="mt-0.5 size-4 shrink-0" />
-            <p>
-              본인에게 전달된 링크인지 확인해 주세요. 이메일 입력이나 추가
-              전화번호 인증 없이 카카오 로그인으로 연결됩니다.
-            </p>
-          </div>
+    <main className="concept-login login-invite">
+      <div className="login-invite-inner">
+        <LoginMessageHeader organization={loaderData.organizationName} />
+        <LoginThreads studentName={loaderData.studentName} />
+        <div className="login-invite-cta">
           <Button
             className="min-h-12 w-full bg-[#FEE500] text-[#191919] hover:bg-[#F5DC00]"
             asChild
@@ -107,18 +94,32 @@ export default function StudentInviteScreen({
               to={`/auth/social/start/kakao?invite=${encodeURIComponent(loaderData.token)}`}
               reloadDocument
             >
-              카카오로 시작하기
+              <KakaoLoginMark className="size-[18px]" />
+              카카오로 연결하기
             </Link>
           </Button>
-          <p className="text-muted-foreground text-center text-xs">
+          <p className="login-note">
+            한 번만 쓸 수 있어요 ·{" "}
+            {new Intl.DateTimeFormat("ko-KR", {
+              timeZone: "Asia/Seoul",
+              month: "numeric",
+              day: "numeric",
+              weekday: "short",
+            }).format(new Date(loaderData.expiresAt))}
+            까지
+          </p>
+        </div>
+        <div className="login-invite-details">
+          <p>
+            본인에게 전달된 링크인지 확인해 주세요. 이메일 입력이나 추가
+            전화번호 인증 없이 카카오 로그인으로 연결됩니다.
+          </p>
+          <p>
             카카오에서 인증된 이메일을 제공하면 비어 있는 연락 이메일에
             저장합니다. 기존에 등록된 이메일은 유지됩니다.
           </p>
-          <p className="text-muted-foreground text-center text-xs">
-            이 링크는 1회만 사용할 수 있으며 연결 후 다시 사용할 수 없습니다.
-          </p>
-        </CardContent>
-      </Card>
+        </div>
+      </div>
     </main>
   );
 }

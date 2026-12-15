@@ -16,6 +16,7 @@ import { useIsMobile } from "~/core/hooks/use-mobile";
 import { getAuthenticatedProfile } from "~/core/lib/authenticated-profile.server";
 import adminClient from "~/core/lib/supa-admin-client.server";
 import makeServerClient from "~/core/lib/supa-client.server";
+import { useRememberOrganization } from "~/features/auth/lib/remember-organization";
 import { getNotificationsEnabled } from "~/features/app-settings/queries";
 import { getOrganization } from "~/features/organizations/queries";
 import { toKSTDateString } from "~/features/schedules/utils/kst";
@@ -107,6 +108,7 @@ export function shouldRevalidate({
 
 export default function AdminLayout({ loaderData }: Route.ComponentProps) {
   const { pathname } = useLocation();
+  useRememberOrganization(loaderData.organizationName);
   const navigation = useNavigation();
   const mobile = useIsMobile();
   const target = navigation.location?.pathname;

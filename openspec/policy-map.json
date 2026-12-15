@@ -108,6 +108,34 @@
               "contains": "getAvatarValidationError"
             }
           ]
+        },
+        {
+          "id": "AUTH-006",
+          "sources": [
+            "app/features/auth/screens/login.tsx",
+            "app/features/auth/screens/student-invite.tsx",
+            "app/features/auth/components/concept-login.css",
+            "app/features/auth/components/login-brand.tsx",
+            "app/features/auth/components/auth-login-buttons.tsx",
+            "app/features/auth/components/logos/kakao.tsx",
+            "app/features/auth/lib/remember-organization.ts",
+            "app/features/users/layouts/dashboard.layout.tsx",
+            "app/features/admin/layouts/admin.layout.tsx"
+          ],
+          "tests": [
+            "tests/auth-login-browser.mjs"
+          ],
+          "verification": "automated",
+          "anchors": [
+            {
+              "path": "app/features/auth/lib/remember-organization.ts",
+              "contains": "LAST_ORGANIZATION_KEY"
+            },
+            {
+              "path": "app/features/auth/screens/login.tsx",
+              "contains": "aria-expanded={emailOpen}"
+            }
+          ]
         }
       ]
     },

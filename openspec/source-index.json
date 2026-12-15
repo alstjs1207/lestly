@@ -1351,6 +1351,18 @@
       ]
     },
     {
+      "path": "app/features/auth/components/concept-login.css",
+      "domains": [
+        "identity"
+      ]
+    },
+    {
+      "path": "app/features/auth/components/login-brand.tsx",
+      "domains": [
+        "identity"
+      ]
+    },
+    {
       "path": "app/features/auth/components/logos/apple.tsx",
       "domains": [
         "identity"
@@ -1376,6 +1388,12 @@
     },
     {
       "path": "app/features/auth/lib/queries.server.ts",
+      "domains": [
+        "identity"
+      ]
+    },
+    {
+      "path": "app/features/auth/lib/remember-organization.ts",
       "domains": [
         "identity"
       ]
@@ -3497,6 +3515,12 @@
       "path": "tests/attendance.test.ts",
       "domains": [
         "attendance"
+      ]
+    },
+    {
+      "path": "tests/auth-login-browser.mjs",
+      "domains": [
+        "identity"
       ]
     },
     {

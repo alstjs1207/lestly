@@ -21,7 +21,7 @@ import { Button } from "~/core/components/ui/button";
 import { AppleLogo } from "./logos/apple";
 import { GithubLogo } from "./logos/github";
 import { GoogleLogo } from "./logos/google";
-import { KakaoLogo } from "./logos/kakao";
+import { KakaoLoginMark } from "./logos/kakao";
 
 /**
  * Generic authentication button component
@@ -118,7 +118,7 @@ function _SignInButtons() {
  * OAuth flow. The styling is consistent while respecting each provider's
  * brand guidelines for their logo presentation.
  */
-function SocialLoginButtons() {
+function SocialLoginButtons({ returning = false }: { returning?: boolean }) {
   return (
     <>
       {/* <AuthLoginButton
@@ -141,8 +141,8 @@ function SocialLoginButtons() {
         asChild
       >
         <Link to="/auth/social/start/kakao" reloadDocument>
-          <KakaoLogo className="size-4" />
-          카카오로 시작하기
+          <KakaoLoginMark className="size-[18px]" />
+          {returning ? "카카오로 계속하기" : "카카오로 시작하기"}
         </Link>
       </Button>
     </>
@@ -160,10 +160,10 @@ function SocialLoginButtons() {
  * <SignInButtons />
  * ```
  */
-export function SignInButtons() {
+export function SignInButtons({ returning = false }: { returning?: boolean }) {
   return (
     <>
-      <SocialLoginButtons />
+      <SocialLoginButtons returning={returning} />
       {/* <_SignInButtons /> */}
     </>
   );
