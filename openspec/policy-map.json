@@ -112,6 +112,7 @@
         {
           "id": "AUTH-006",
           "sources": [
+            "app/root.tsx",
             "app/features/auth/screens/login.tsx",
             "app/features/auth/screens/student-invite.tsx",
             "app/features/auth/components/concept-login.css",

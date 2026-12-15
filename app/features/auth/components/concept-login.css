@@ -4,6 +4,7 @@
   --foreground: #231e1e;
   --card: #fbfaf7;
   --ring: var(--foreground);
+  color-scheme: light;
   --primary: #e9e97e;
   --primary-foreground: #231e1e;
   --secondary: #eeeeeb;
@@ -499,21 +500,6 @@
   .login-foot {
     margin-top: auto;
   }
-  .dark .concept-login {
-    --background: #171413;
-    --foreground: #f1efe8;
-    --card: #211d1c;
-    --primary: #e3e37c;
-    --primary-foreground: #231e1e;
-    --secondary: #2b2725;
-    --secondary-foreground: #f1efe8;
-    --muted: #2b2725;
-    --muted-foreground: #a8a29b;
-    --accent: #33331d;
-    --accent-foreground: #e3e37c;
-    --border: #37322f;
-    color-scheme: dark;
-  }
   .dark .login-panel::before {
     background: radial-gradient(closest-side, #dee6461c, transparent);
   }
@@ -694,4 +680,53 @@
   .login-foot-web {
     display: none;
   }
+}
+
+.dark .concept-login {
+  --background: #171413;
+  --foreground: #f1efe8;
+  --card: #211d1c;
+  --primary: #e3e37c;
+  --primary-foreground: #231e1e;
+  --secondary: #2b2725;
+  --secondary-foreground: #f1efe8;
+  --muted: #2b2725;
+  --muted-foreground: #a8a29b;
+  --accent: #33331d;
+  --accent-foreground: #e3e37c;
+  --border: #37322f;
+  color-scheme: dark;
+}
+
+/* Keep decorative cards legible when desktop auth follows a dark system theme. */
+.dark .concept-login {
+  color-scheme: dark;
+  --login-tag-blue: #262b44;
+  --login-tag-rose: #3a201f;
+  --login-tag-neutral: #2f2a28;
+  --login-tag-purple: #302841;
+}
+.dark .concept-login .tag-pil,
+.dark .concept-login .tag-voc {
+  --tag-bg: var(--login-tag-blue);
+}
+.dark .concept-login .tag-flo {
+  --tag-bg: var(--login-tag-rose);
+}
+.dark .concept-login .tag-art,
+.dark .concept-login .tag-bak {
+  --tag-bg: var(--login-tag-neutral);
+}
+.dark .concept-login .tag-cer {
+  --tag-bg: var(--login-tag-purple);
+}
+.concept-login .login-sample-card.live {
+  color: var(--primary-foreground);
+}
+.concept-login .login-sample-card.live small {
+  color: var(--primary-foreground);
+  opacity: 0.7;
+}
+.concept-login .login-sample-card.live .login-tag {
+  color: var(--foreground);
 }

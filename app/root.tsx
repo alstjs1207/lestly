@@ -41,10 +41,10 @@ import {
 } from "remix-themes";
 import { Toaster } from "sonner";
 
-import { withAuthRequest } from "./core/lib/supa-client.server";
 import { Dialog } from "./core/components/ui/dialog";
 import { Sheet } from "./core/components/ui/sheet";
 import i18next from "./core/lib/i18next.server";
+import { withAuthRequest } from "./core/lib/supa-client.server";
 import { themeSessionResolver } from "./core/lib/theme-session.server";
 import { cn } from "./core/lib/utils";
 import NotFound from "./core/screens/404";
@@ -141,14 +141,19 @@ export const handle = {
  */
 export function Layout({ children }: { children: React.ReactNode }) {
   const data = useRouteLoaderData("root");
-  const adminTheme = useLocation().pathname.split("/")[1] === "admin";
+  const { pathname } = useLocation();
+  const adminTheme = pathname.split("/")[1] === "admin";
+  const systemAuthTheme =
+    pathname === "/login" || pathname.startsWith("/invite/");
   return (
     <ThemeProvider
-      key={adminTheme ? "admin" : "public"}
-      specifiedTheme={data?.theme ?? (adminTheme ? null : "dark")}
+      key={systemAuthTheme ? "system-auth" : adminTheme ? "admin" : "public"}
+      specifiedTheme={
+        systemAuthTheme ? null : (data?.theme ?? (adminTheme ? null : "dark"))
+      }
       themeAction="/api/settings/theme" // API endpoint for changing theme
     >
-      <InnerLayout>{children}</InnerLayout>
+      <InnerLayout systemAuthTheme={systemAuthTheme}>{children}</InnerLayout>
     </ThemeProvider>
   );
 }
@@ -164,7 +169,13 @@ export function Layout({ children }: { children: React.ReactNode }) {
  *
  * @param children - Child components to render within the layout
  */
-function InnerLayout({ children }: { children: React.ReactNode }) {
+function InnerLayout({
+  children,
+  systemAuthTheme,
+}: {
+  children: React.ReactNode;
+  systemAuthTheme: boolean;
+}) {
   const [theme] = useTheme();
   const data = useRouteLoaderData<typeof loader>("root");
   const { i18n } = useTranslation();
@@ -210,7 +221,7 @@ function InnerLayout({ children }: { children: React.ReactNode }) {
         ) : (
           <PreventFlashOnWrongTheme
             nonce={data?.nonce}
-            ssrTheme={Boolean(data?.theme)}
+            ssrTheme={!systemAuthTheme && Boolean(data?.theme)}
           />
         )}
       </head>

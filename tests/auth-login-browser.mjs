@@ -4,6 +4,7 @@ import { createRequestHandler } from "@react-router/express";
 import express from "express";
 import assert from "node:assert/strict";
 import { once } from "node:events";
+import { createCookieSessionStorage } from "react-router";
 
 Object.assign(process.env, {
   DATABASE_URL: "postgres://local:local@127.0.0.1:1/test",
@@ -29,10 +30,6 @@ const routes = Object.fromEntries(
                   const result = await route.module.loader(args);
                   return {
                     ...result,
-                    theme:
-                      url.searchParams.get("theme") === "dark"
-                        ? "dark"
-                        : "light",
                     env: {
                       ...result.env,
                       SHOW_ADMIN_SIGNUP: !url.searchParams.has("noSignup"),
@@ -98,6 +95,29 @@ try {
         });
   const page = await browser.newPage();
   const errors = [];
+  const themeWrites = [];
+  page.on("request", (request) => {
+    if (
+      new URL(request.url()).pathname === "/api/settings/theme" &&
+      request.method() === "POST"
+    )
+      themeWrites.push(request.url());
+  });
+  const themeStorage = createCookieSessionStorage({
+    cookie: { name: "theme", path: "/" },
+  });
+  async function saveOppositeTheme(theme) {
+    const session = await themeStorage.getSession();
+    session.set("theme", theme === "light" ? "dark" : "light");
+    const cookie = (await themeStorage.commitSession(session)).split(";")[0];
+    await page.context().addCookies([
+      {
+        name: "theme",
+        value: cookie.slice(cookie.indexOf("=") + 1),
+        url: base,
+      },
+    ]);
+  }
   page.on("pageerror", (error) => errors.push(error.message));
   const base = `http://127.0.0.1:${server.address().port}`;
   async function open(path) {
@@ -127,13 +147,45 @@ try {
       );
     assert.equal(out, 0, "controls fit the viewport");
   }
+  // A first visit has no app preference at all.
+  for (const width of [390, 1280]) {
+    await page.setViewportSize({ width, height: 800 });
+    for (const theme of ["light", "dark"]) {
+      await page.emulateMedia({ colorScheme: theme });
+      await open("/login");
+      await page.waitForFunction(
+        (expected) => document.documentElement.classList.contains(expected),
+        theme,
+      );
+      assert.equal(
+        await page
+          .locator(".concept-login")
+          .evaluate((el) => getComputedStyle(el).backgroundColor),
+        theme === "light" ? "rgb(245, 244, 239)" : "rgb(23, 20, 19)",
+        "first auth visit follows the system without a cookie",
+      );
+    }
+  }
   for (const width of process.env.CAPTURE_ONLY
     ? [390, 1280]
     : [320, 390, 768, 1024, 1280, 1440]) {
     await page.setViewportSize({ width, height: 800 });
     for (const theme of ["light", "dark"]) {
       console.log(`Checking login ${width}px ${theme}`);
+      await page.emulateMedia({ colorScheme: theme });
+      await saveOppositeTheme(theme);
       await open(`/login?theme=${theme}`);
+      await page.waitForFunction(
+        (expected) => document.documentElement.classList.contains(expected),
+        theme,
+      );
+      assert.equal(
+        await page
+          .locator(".concept-login")
+          .evaluate((el) => getComputedStyle(el).backgroundColor),
+        theme === "light" ? "rgb(245, 244, 239)" : "rgb(23, 20, 19)",
+        "auth uses real system colors even with the opposite saved app theme",
+      );
       await contained();
       if (process.env.CAPTURE && [390, 1280].includes(width))
         await page.screenshot({
@@ -220,7 +272,7 @@ try {
           await page
             .locator(".login-submit")
             .evaluate((el) => getComputedStyle(el).backgroundColor),
-          "rgb(251, 250, 247)",
+          theme === "light" ? "rgb(251, 250, 247)" : "rgb(33, 29, 28)",
           "web submit uses canvas card background",
         );
         assert(submit.width < input.width / 2, "compact web submit");
@@ -283,6 +335,25 @@ try {
       );
     }
   }
+  // System changes must update the current auth page without persisting an app preference.
+  for (const theme of ["light", "dark", "light"]) {
+    await page.emulateMedia({ colorScheme: theme });
+    await page.waitForFunction(
+      (expected) => document.documentElement.classList.contains(expected),
+      theme,
+    );
+    assert.equal(
+      await page
+        .locator(".concept-login")
+        .evaluate((el) => getComputedStyle(el).backgroundColor),
+      theme === "light" ? "rgb(245, 244, 239)" : "rgb(23, 20, 19)",
+    );
+  }
+  assert.equal(
+    themeWrites.length,
+    0,
+    "auth does not overwrite saved app settings",
+  );
   await page.setViewportSize({ width: 390, height: 844 });
   await open("/login?unconfirmed");
   await page.getByRole("button", { name: /이메일 계정으로 로그인/ }).click();
@@ -295,7 +366,14 @@ try {
     await page.getByRole("link", { name: "관리자 회원가입" }).count(),
     0,
   );
+  await page.emulateMedia({ colorScheme: "dark" });
   await open("/invite/fixture?theme=dark");
+  assert.equal(
+    await page
+      .locator(".concept-login")
+      .evaluate((el) => getComputedStyle(el).backgroundColor),
+    "rgb(23, 20, 19)",
+  );
   await page.getByText("오다은님, 안녕하세요!").waitFor();
   assert.match(
     await page.locator(".login-invite-cta").innerText(),
@@ -311,14 +389,22 @@ try {
   await open("/invite/invalid");
   await page.getByText("사용할 수 없는 초대 링크입니다").waitFor();
   await open("/dashboard/payments");
+  assert(
+    await page.locator("html").evaluate((el) => el.classList.contains("light")),
+    "authenticated pages keep the saved light theme",
+  );
   assert.equal(
     await page.evaluate(() =>
       localStorage.getItem("lestly:last-organization-name"),
     ),
     "오후의 작업실",
   );
-  await open("/login");
+  await page.evaluate(() => window.__reactRouterDataRouter.navigate("/login"));
   await page.getByText("최근 이용한 곳").waitFor();
+  assert(
+    await page.locator("html").evaluate((el) => el.classList.contains("dark")),
+    "returning to login resumes the system theme",
+  );
   assert.equal(
     await page
       .locator(".login-panel")
