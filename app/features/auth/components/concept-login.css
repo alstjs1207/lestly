@@ -672,6 +672,7 @@
   }
   .login-email-form input {
     height: 42px;
+    font-size: 16px;
   }
   .login-email-actions {
     display: block;

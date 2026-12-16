@@ -1,14 +1,21 @@
-import { ChevronRight } from "lucide-react";
 import type { CSSProperties } from "react";
 
+import { ChevronRight, Plus } from "lucide-react";
+import { Link } from "react-router";
+
+import { calendarGroups, calendarState } from "../utils/calendar-view";
 import {
   type AdminSession,
   classTone,
+  classToneVar,
   clock,
+  groupOccupancy,
+  sessionGroupKey,
   sessionKey,
   teacherLabel,
 } from "../utils/session-board";
 import { topic } from "./schedule-move-format";
+import { useBoardTime } from "./week-board";
 
 export function dayLabel(day: string) {
   return new Intl.DateTimeFormat("ko-KR", {
@@ -23,6 +30,7 @@ export function MonthBoard({
   dates,
   day,
   today,
+  now,
   sessions,
   daysOff,
   onDay,
@@ -30,31 +38,25 @@ export function MonthBoard({
   dates: string[];
   day: string;
   today: string;
+  now: string;
   sessions: AdminSession[];
   /** Kept for API symmetry with DaySessions; not needed for the grid. */
   programs?: { id: number; title: string; active: boolean }[];
   daysOff: number[];
   onDay: (date: string, sessions: AdminSession[], mobile: boolean) => void;
 }) {
+  const time = useBoardTime(now, sessions);
   const cells = dates.map((date, index) => {
     const outside = date.slice(0, 7) !== day.slice(0, 7);
     const rows = sessions.filter((s) => s.date === date);
     const off = !outside && daysOff.includes((index + 1) % 7);
-    const groups = new Map<
-      number,
-      { id: number; title: string; count: number }
-    >();
-    for (const s of outside ? [] : rows)
-      groups.set(s.program, {
-        id: s.program,
-        title: s.title,
-        count: (groups.get(s.program)?.count ?? 0) + 1,
-      });
+    const calendarOff = daysOff.includes((index + 1) % 7);
     return {
       date,
       rows,
       off,
-      groups: [...groups.values()],
+      calendarOff,
+      groups: calendarGroups(rows),
       outside,
       full:
         date >= today &&
@@ -101,7 +103,7 @@ export function MonthBoard({
         </p>
       </div>
       <div
-        className="mo tnum sch-web"
+        className="cal-month tnum sch-web"
         style={{ "--weeks": cells.length / 7 } as CSSProperties}
       >
         {weekdays.map((w) => (
@@ -109,31 +111,57 @@ export function MonthBoard({
             {w}
           </div>
         ))}
-        {cells.map(({ date, rows, off, outside, groups }) => (
+        {cells.map(({ date, rows, calendarOff, outside, groups }) => (
           <button
             key={date}
             aria-label={dayLabel(date) + " 회차 " + rows.length + "개"}
             aria-pressed={date === day}
             className={[
               "month-cell",
+              date < today && "past",
               date === today && "today",
               date === day && "sel",
-              off && "hol",
+              calendarOff && "hol",
               outside && "out",
             ]
               .filter(Boolean)
               .join(" ")}
             onClick={() => onDay(date, rows, false)}
           >
-            <b className="d">{Number(date.slice(-2))}</b>
-            {off && <span className="ln">휴무</span>}
-            {groups.map((g) => (
-              <span className="ln" key={g.id} title={g.title}>
-                <i className={"dot " + classTone(g.id)} />
-                <span className="nm">{g.title}</span>
-                {g.count}
-              </span>
-            ))}
+            <b className="d">
+              {date.slice(-2) === "01"
+                ? `${Number(date.slice(5, 7))}/1`
+                : Number(date.slice(-2))}
+            </b>
+            {calendarOff && <span className="cal-month-off">휴무</span>}
+            {groups.map((group) => {
+              const first = group[0];
+              const occupancy = groupOccupancy(group);
+              return (
+                <span
+                  className={"cal-month-chip " + calendarState(group, time)}
+                  key={sessionGroupKey(first)}
+                  title={group
+                    .map((s) => `${s.title} ${clock(s.start)}–${clock(s.end)}`)
+                    .join("\n")}
+                  style={
+                    {
+                      "--cal-class-color": `var(${classToneVar(first.program)})`,
+                    } as CSSProperties
+                  }
+                >
+                  <i />
+                  <em>{clock(first.start)}</em>
+                  <b>
+                    {occupancy.booked}/{occupancy.capacity}
+                  </b>
+                  <span className="sr-only">
+                    {first.title}
+                    {group.length > 1 ? ` 회차 ${group.length}개` : ""}
+                  </span>
+                </span>
+              );
+            })}
           </button>
         ))}
       </div>
@@ -147,44 +175,89 @@ export function DaySessions({
   programs = [],
   select,
   possible,
+  now,
+  selected,
+  desktopOnly = false,
 }: {
   date: string;
   rows: AdminSession[];
   programs?: { id: number; title: string; active: boolean }[];
   select: (s: AdminSession) => void;
   possible: (s: AdminSession) => boolean;
+  now: string;
+  selected?: string;
+  desktopOnly?: boolean;
 }) {
-  const students = rows.reduce((n, s) => n + s.booked, 0);
+  const time = useBoardTime(now, rows);
+  const sorted = [...rows].sort(
+    (a, b) => a.start.localeCompare(b.start) || a.end.localeCompare(b.end),
+  );
+  const totals = calendarGroups(rows).map(groupOccupancy);
+  const students = totals.reduce((n, s) => n + s.booked, 0);
+  const capacity = totals.reduce((n, s) => n + s.capacity, 0);
   const missing = programs.filter(
     (p) => p.active && !rows.some((s) => s.program === p.id),
   );
   return (
-    <section className="day-sessions" aria-label={dayLabel(date) + " 회차"}>
+    <section
+      className={"day-sessions" + (desktopOnly ? " sch-web" : "")}
+      aria-label={dayLabel(date) + " 회차"}
+    >
       <div className="sch-web dsw">
         <header>
           <h3>{dayLabel(date)}</h3>
           <div className="meta tnum">
-            회차 {rows.length}개 · 수강생 {students}명
+            수업 {rows.length}개 · 예약 {students} / {capacity}
           </div>
         </header>
         <div className="slots tnum">
-          {rows.map((s) => (
+          {sorted.map((s) => (
             <button
               type="button"
               key={sessionKey(s)}
-              className="slot"
+              className={[
+                "cal-agenda-card",
+                calendarState([s], time),
+                selected === sessionKey(s) && "sel",
+              ]
+                .filter(Boolean)
+                .join(" ")}
+              style={
+                {
+                  "--cal-class-color": `var(${classToneVar(s.program)})`,
+                } as CSSProperties
+              }
+              aria-pressed={selected === sessionKey(s)}
               disabled={!possible(s)}
               onClick={() => select(s)}
             >
-              <span className="t">{clock(s.start)}</span>
-              <span className="c">
-                <i className={"dot " + classTone(s.program)} /> {s.title}
-                <small>
-                  {clock(s.start)}–{clock(s.end)} · {s.teacher}
-                </small>
+              <span className="cal-agenda-time">
+                <b>{clock(s.start)}</b>
+                <small>{clock(s.end)}</small>
               </span>
-              <span className="k">
-                <b>{s.booked}</b>/{s.capacity}
+              <span className="cal-agenda-info">
+                <b>{s.title}</b>
+                <small>{teacherLabel(s.teacher)}</small>
+                <span className="cal-seat-meter">
+                  <i
+                    style={{
+                      width: `${Math.min(100, (100 * (s.capacity - s.remaining)) / Math.max(1, s.capacity))}%`,
+                    }}
+                  />
+                </span>
+              </span>
+              <span className="cal-agenda-count">
+                <b>{s.booked}</b>
+                <small>/{s.capacity}</small>
+                <small>
+                  {calendarState([s], time) === "past"
+                    ? "끝남"
+                    : calendarState([s], time) === "live"
+                      ? "진행 중"
+                      : s.remaining
+                        ? `${s.remaining}자리`
+                        : "마감"}
+                </small>
               </span>
             </button>
           ))}
@@ -196,15 +269,18 @@ export function DaySessions({
               {topic(p.title)} 이 날 타임이 없어요
             </p>
           ))}
-        <p className="hint foot">
-          회차를 누르면 주간 보기에서 명단이 열려요
-        </p>
+        <Link
+          className="btn cal-agenda-add"
+          to={"/admin/schedules/new?date=" + date}
+        >
+          <Plus className="ic sm" />이 날 일정 등록
+        </Link>
       </div>
       <div className="sch-m dsm">
         <div className="stu-group tnum">
           {dayLabel(date)} · 회차 {rows.length}개 · 수강생 {students}명
         </div>
-        {rows.map((s) => (
+        {sorted.map((s) => (
           <button
             type="button"
             key={sessionKey(s)}

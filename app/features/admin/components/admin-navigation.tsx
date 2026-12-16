@@ -1,12 +1,23 @@
-import { CircleUser, LogOut } from "lucide-react";
+import {
+  ChevronUp,
+  CircleUser,
+  LogOut,
+  Monitor,
+  Moon,
+  Sun,
+} from "lucide-react";
 import { useLayoutEffect, useRef, useState } from "react";
 import { Link, NavLink, useLocation, useNavigation } from "react-router";
+import { Theme, useTheme } from "remix-themes";
 
 import LogoutMenuItem from "~/core/components/logout-menu-item";
 import {
   DropdownMenu,
   DropdownMenuContent,
   DropdownMenuItem,
+  DropdownMenuLabel,
+  DropdownMenuRadioGroup,
+  DropdownMenuRadioItem,
   DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from "~/core/components/ui/dropdown-menu";
@@ -53,6 +64,11 @@ const entries = [
   { to: "/admin/settings", label: "설정", Icon: GearIcon },
 ];
 const mainTabs = entries.slice(0, 4);
+const themeOptions = [
+  { value: "system", label: "시스템", Icon: Monitor },
+  { value: "light", label: "라이트", Icon: Sun },
+  { value: "dark", label: "다크", Icon: Moon },
+];
 
 type MenuCounts = { programs?: number | null; instructors?: number | null };
 
@@ -172,6 +188,7 @@ function MobileAdminMenu({
 export function AdminNavigation({
   org,
   name,
+  email,
   notifications,
   pending,
   organizationId,
@@ -181,23 +198,70 @@ export function AdminNavigation({
   counts?: MenuCounts;
   org: string;
   name: string;
+  email?: string;
   notifications: boolean;
   pending: number;
 }) {
+  const [theme, setTheme, metadata] = useTheme();
+  const preference =
+    metadata.definedBy === "SYSTEM" ? "system" : (theme ?? "system");
   const menu = entries.filter((e) => notifications || e.to !== NOTIFICATIONS);
   const account = (
     <DropdownMenu>
-      <DropdownMenuTrigger className="a-user">
+      <DropdownMenuTrigger
+        className="a-user"
+        aria-label={(name || "관리자") + " 계정 메뉴"}
+      >
         <span className="avatar">{name.slice(0, 1)}</span>
         <span>
           <b>{name}</b>
           <small>관리자</small>
         </span>
+        <ChevronUp className="ic sm account-chevron" aria-hidden="true" />
       </DropdownMenuTrigger>
-      <DropdownMenuContent>
-        <DropdownMenuItem asChild>
+      <DropdownMenuContent
+        className="six-account-menu"
+        side="top"
+        align="start"
+        sideOffset={8}
+      >
+        <DropdownMenuLabel className="account-identity">
+          <b>{name}</b>
+          {email && <small>{email}</small>}
+        </DropdownMenuLabel>
+        <DropdownMenuItem asChild className="account-menu-item">
           <Link to="/admin/account">계정 설정</Link>
         </DropdownMenuItem>
+        <div className="account-mode">
+          <span>화면 모드</span>
+          <DropdownMenuRadioGroup
+            className="account-mode-options"
+            aria-label="화면 모드"
+            value={preference}
+            onValueChange={(value) =>
+              setTheme(
+                value === "system"
+                  ? null
+                  : value === "light"
+                    ? Theme.LIGHT
+                    : Theme.DARK,
+              )
+            }
+          >
+            {themeOptions.map(({ value, label, Icon }) => (
+              <DropdownMenuRadioItem
+                key={value}
+                value={value}
+                className="account-mode-option"
+                onSelect={(event) => event.preventDefault()}
+              >
+                <Icon className="ic sm" aria-hidden="true" />
+                {label}
+              </DropdownMenuRadioItem>
+            ))}
+          </DropdownMenuRadioGroup>
+        </div>
+        <DropdownMenuSeparator />
         <LogoutMenuItem>로그아웃</LogoutMenuItem>
       </DropdownMenuContent>
     </DropdownMenu>

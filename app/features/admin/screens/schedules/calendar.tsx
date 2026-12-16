@@ -1,10 +1,15 @@
 import type { Route } from "./+types/calendar";
 
 import { ChevronLeft, ChevronRight, Info, Plus, Repeat } from "lucide-react";
-import { type ReactNode, useEffect, useLayoutEffect, useRef, useState } from "react";
+import {
+  type ReactNode,
+  useEffect,
+  useLayoutEffect,
+  useRef,
+  useState,
+} from "react";
 import { Link, data, useFetcher, useSearchParams } from "react-router";
 
-import { reserveMobileDockSpace } from "~/features/admin/components/mobile-dock-space";
 import { Button } from "~/core/components/ui/button";
 import {
   Dialog,
@@ -15,8 +20,10 @@ import {
   DialogTitle,
 } from "~/core/components/ui/dialog";
 import makeServerClient from "~/core/lib/supa-client.server";
+import { reserveMobileDockSpace } from "~/features/admin/components/mobile-dock-space";
 import { toKSTDateString } from "~/features/schedules/utils/kst";
 
+import { CalendarLanes } from "../../components/calendar-lanes";
 import { DaySessions, MonthBoard } from "../../components/month-board";
 import { MoveEditor } from "../../components/schedule-move-editor";
 import {
@@ -25,27 +32,25 @@ import {
   objectLabel,
   ordinalWeek,
 } from "../../components/schedule-move-format";
-import {
-  useAdminNotice,
-} from "../../components/schedule-toast";
+import { useAdminNotice } from "../../components/schedule-toast";
 import { type Scope, SessionRoster } from "../../components/session-roster";
-import { durationLabel } from "../../utils/classes-format";
 import { WeekBoard } from "../../components/week-board";
 import { requireAdminRole } from "../../guards.server";
+import { durationLabel } from "../../utils/classes-format";
+import { readSeriesCounts } from "../../utils/schedule-move.server";
 import {
   type AdminSession,
   type BoardMember,
   addDays,
+  classTone,
   clock,
+  groupOccupancy,
   monday,
   sessionGroupKey,
-  groupOccupancy,
-  classTone,
-  teacherLabel,
   sessionKey,
+  teacherLabel,
   validDay,
 } from "../../utils/session-board";
-import { readSeriesCounts } from "../../utils/schedule-move.server";
 import {
   readSessionBoard,
   readSessionStudents,
@@ -82,12 +87,15 @@ export async function loader({ request }: Route.LoaderArgs) {
   );
   const requestedSession = params.get("session");
   const requestedGroup = params.get("group");
-  const grouped = !monthly && requestedGroup && !requestedSession
-    ? board.sessions.filter(s => sessionGroupKey(s) === requestedGroup)
-    : [];
+  const grouped =
+    !monthly && requestedGroup && !requestedSession
+      ? board.sessions.filter((s) => sessionGroupKey(s) === requestedGroup)
+      : [];
   const selected = requestedSession
-    ? board.sessions.find(s => sessionKey(s) === requestedSession)
-    : grouped.length === 1 ? grouped[0] : undefined;
+    ? board.sessions.find((s) => sessionKey(s) === requestedSession)
+    : grouped.length === 1
+      ? grouped[0]
+      : undefined;
   const [candidates, series] = await Promise.all([
     selected
       ? readSessionStudents(
@@ -127,7 +135,11 @@ type Mode = {
   /** Future bookings in the member's series (for "이후 회차까지"). */
   series?: number;
 };
-function ScheduleBoard({ week, onStep, children }: {
+function ScheduleBoard({
+  week,
+  onStep,
+  children,
+}: {
   week?: string;
   onStep: (direction: -1 | 1) => void;
   children: ReactNode;
@@ -139,10 +151,20 @@ function ScheduleBoard({ week, onStep, children }: {
   useLayoutEffect(() => {
     const previous = previousWeek.current;
     previousWeek.current = week;
-    if (!previous || !week || previous === week ||
-        !window.matchMedia("(max-width: 767px) and (prefers-reduced-motion: no-preference)").matches) return;
+    if (
+      !previous ||
+      !week ||
+      previous === week ||
+      !window.matchMedia(
+        "(max-width: 767px) and (prefers-reduced-motion: no-preference)",
+      ).matches
+    )
+      return;
     const animation = board.current?.firstElementChild?.animate(
-      [{ transform: `translateX(${week > previous ? 48 : -48}px)` }, { transform: "translateX(0)" }],
+      [
+        { transform: `translateX(${week > previous ? 48 : -48}px)` },
+        { transform: "translateX(0)" },
+      ],
       { duration: 180, easing: "ease-out" },
     );
     return () => animation?.cancel();
@@ -157,26 +179,36 @@ function ScheduleBoard({ week, onStep, children }: {
     <div
       ref={board}
       className={week ? "six-board swipe-week" : "six-board"}
-      onPointerDownCapture={() => { suppressTap.current = false; }}
-      onTouchStart={e => {
+      onPointerDownCapture={() => {
+        suppressTap.current = false;
+      }}
+      onTouchStart={(e) => {
         resetDrag();
         suppressTap.current = false;
-        if (!week || e.touches.length !== 1 || !window.matchMedia("(max-width: 767px)").matches) return;
+        if (
+          !week ||
+          e.touches.length !== 1 ||
+          !window.matchMedia("(max-width: 767px)").matches
+        )
+          return;
         const { clientX: x, clientY: y } = e.touches[0];
         start.current = { x, y };
       }}
-      onTouchMove={e => {
+      onTouchMove={(e) => {
         if (!start.current) return;
         const dx = e.touches[0].clientX - start.current.x;
         const dy = e.touches[0].clientY - start.current.y;
         if (Math.abs(dy) > 10 && Math.abs(dy) >= Math.abs(dx)) {
           resetDrag();
         } else if (Math.abs(dx) > 10 && Math.abs(dx) > Math.abs(dy) * 1.5) {
-          board.current?.style.setProperty("--week-drag", Math.max(-48, Math.min(48, dx / 3)) + "px");
+          board.current?.style.setProperty(
+            "--week-drag",
+            Math.max(-48, Math.min(48, dx / 3)) + "px",
+          );
         }
       }}
       onTouchCancel={resetDrag}
-      onTouchEnd={e => {
+      onTouchEnd={(e) => {
         if (!start.current) return;
         const dx = e.changedTouches[0].clientX - start.current.x;
         const dy = e.changedTouches[0].clientY - start.current.y;
@@ -186,7 +218,7 @@ function ScheduleBoard({ week, onStep, children }: {
           onStep(dx < 0 ? 1 : -1);
         }
       }}
-      onClickCapture={e => {
+      onClickCapture={(e) => {
         if (suppressTap.current && e.detail) {
           suppressTap.current = false;
           e.preventDefault();
@@ -217,7 +249,8 @@ function SessionChoices({
         <i className={"dot " + classTone(first.program)} />
         <div className="mid">
           <b>
-            {first.title} <span className="session-time">{clock(first.start)} 시작</span>
+            {first.title}{" "}
+            <span className="session-time">{clock(first.start)} 시작</span>
           </b>
           <small>
             회차 {slots.length}개 · {teacherLabel(first.teacher)} · {booked}/
@@ -383,7 +416,8 @@ export default function Calendar({ loaderData: d }: Route.ComponentProps) {
   );
   const from = (n: number) =>
     d.monthly ? monthStart(d.day, n) : addDays(d.day, n * 7);
-  const stepPeriod = (direction: -1 | 1) => go({ date: from(direction), session: null });
+  const stepPeriod = (direction: -1 | 1) =>
+    go({ date: from(direction), session: null });
   const fields = (s: AdminSession) => (
     <>
       <input type="hidden" name="program_id" value={s.program} />
@@ -433,11 +467,10 @@ export default function Calendar({ loaderData: d }: Route.ComponentProps) {
       go({ date: day, session: sessionKey(sessions[0]), roster: "full" });
     else go({ date: day, session: null });
   }
-  const when = (s: AdminSession) => mdw(s.date) + " " + clock(s.start) + "–" + clock(s.end);
+  const when = (s: AdminSession) =>
+    mdw(s.date) + " " + clock(s.start) + "–" + clock(s.end);
   const scopeLabel = (m: Mode) =>
-    m.scope === "single"
-      ? "이 회차만"
-      : "이후 회차까지";
+    m.scope === "single" ? "이 회차만" : "이후 회차까지";
   const scopeCount = (m: Mode) =>
     m.scope === "single"
       ? "1건"
@@ -491,13 +524,6 @@ export default function Calendar({ loaderData: d }: Route.ComponentProps) {
           일정<span className="web-schedule"> 관리</span>
         </h1>
         <div className="actions">
-          <Link
-            className="btn schedule-register"
-            to={"/admin/schedules/new?date=" + d.day}
-          >
-            <Plus className="ic sm" />
-            일정 등록
-          </Link>
           <span className="seg2" role="group" aria-label="보기">
             {[false, true].map((month) => (
               <button
@@ -513,6 +539,13 @@ export default function Calendar({ loaderData: d }: Route.ComponentProps) {
               </button>
             ))}
           </span>
+          <Link
+            className="btn schedule-register"
+            to={"/admin/schedules/new?date=" + d.day}
+          >
+            <Plus className="ic sm" />
+            일정 등록
+          </Link>
         </div>
       </header>
       <div className="sc-bar sch-m">
@@ -576,6 +609,13 @@ export default function Calendar({ loaderData: d }: Route.ComponentProps) {
           오늘
         </button>
         <span className="sp" />
+        <span className="cal-legend">
+          <i />
+          예약 가능
+          <i className="live" />
+          진행 중<i className="full" />
+          마감
+        </span>
         <span className="input select val sc-class">
           <select
             aria-label="클래스 필터"
@@ -595,7 +635,10 @@ export default function Calendar({ loaderData: d }: Route.ComponentProps) {
         </span>
       </div>
       <div className="sc-wrap">
-        <ScheduleBoard week={d.monthly ? undefined : d.first} onStep={stepPeriod}>
+        <ScheduleBoard
+          week={d.monthly ? undefined : d.first}
+          onStep={stepPeriod}
+        >
           {d.monthly ? (
             <MonthBoard
               dates={dates}
@@ -603,46 +646,88 @@ export default function Calendar({ loaderData: d }: Route.ComponentProps) {
               programs={d.programs}
               day={d.day}
               today={d.today}
+              now={d.now}
               daysOff={d.daysOff}
               onDay={openDay}
             />
           ) : (
-            <WeekBoard
-              programs={
-                moving
-                  ? undefined
-                  : d.programs.filter((p) => !program || p.id === Number(program))
-              }
-              first={d.first}
-              today={d.today}
-              sessions={rows}
-              now={d.now}
-              daysOff={d.daysOff}
-              selected={
-                moving
-                  ? target
-                    ? sessionKey(target)
-                    : undefined
-                  : selected ? sessionKey(selected) : groupKey ?? undefined
-              }
-              onSelect={choose}
-              onGroup={openGroup}
-              canSelect={possible}
-              from={moving ? sessionKey(mode.source) : undefined}
-              moved={moved}
-            />
+            <>
+              <CalendarLanes
+                first={d.first}
+                today={d.today}
+                sessions={rows}
+                now={d.now}
+                daysOff={d.daysOff}
+                selected={
+                  moving
+                    ? target
+                      ? sessionKey(target)
+                      : undefined
+                    : selected
+                      ? sessionKey(selected)
+                      : (groupKey ?? undefined)
+                }
+                onSelect={choose}
+                onGroup={openGroup}
+                canSelect={possible}
+                from={moving ? sessionKey(mode.source) : undefined}
+                moved={moved}
+              />
+              <div className="sch-m">
+                <WeekBoard
+                  programs={
+                    moving
+                      ? undefined
+                      : d.programs.filter(
+                          (p) => !program || p.id === Number(program),
+                        )
+                  }
+                  first={d.first}
+                  today={d.today}
+                  sessions={rows}
+                  now={d.now}
+                  daysOff={d.daysOff}
+                  selected={
+                    moving
+                      ? target
+                        ? sessionKey(target)
+                        : undefined
+                      : selected
+                        ? sessionKey(selected)
+                        : (groupKey ?? undefined)
+                  }
+                  onSelect={choose}
+                  onGroup={openGroup}
+                  canSelect={possible}
+                  from={moving ? sessionKey(mode.source) : undefined}
+                  moved={moved}
+                />
+              </div>
+            </>
           )}
         </ScheduleBoard>
         <aside
           className={
             "schedule-panel" +
-            (!selected && !showChoices && !d.monthly && !moving ? " no-selection" : "") +
+            (!selected && !showChoices && !d.monthly && !moving
+              ? " no-selection"
+              : "") +
             (moving ? " editing" : "")
           }
         >
-          {showChoices && <SessionChoices slots={siblings} choose={choose} possible={possible} />}
+          {showChoices && (
+            <SessionChoices
+              slots={siblings}
+              choose={choose}
+              possible={possible}
+            />
+          )}
           {selected && siblings.length > 1 && !moving && !full && (
-            <button type="button" className="session-list-back" onClick={() => openGroup(siblings)}>
+            <button
+              type="button"
+              className="session-list-back"
+              onClick={() => openGroup(siblings)}
+            >
               <ChevronLeft className="ic sm" aria-hidden="true" /> 회차 목록
             </button>
           )}
@@ -716,20 +801,22 @@ export default function Calendar({ loaderData: d }: Route.ComponentProps) {
             </>
           ) : (
             <>
-              {d.monthly && !selected && (
+              {d.monthly && (
                 <DaySessions
                   date={d.day}
                   rows={dayRows}
                   programs={d.programs}
                   possible={possible}
+                  now={d.now}
+                  selected={selected ? sessionKey(selected) : undefined}
+                  desktopOnly={!!selected}
                   select={(s) => {
-                    const mobile = window.matchMedia(
-                      "(max-width:767px)",
-                    ).matches;
+                    const mobile =
+                      window.matchMedia("(max-width:767px)").matches;
                     go({
                       date: s.date,
                       session: sessionKey(s),
-                      view: mobile ? "month" : "week",
+                      view: "month",
                       roster: mobile ? "full" : null,
                     });
                   }}
@@ -739,9 +826,16 @@ export default function Calendar({ loaderData: d }: Route.ComponentProps) {
                 <SessionRoster
                   key={sessionKey(selected)}
                   session={selected}
-                  students={siblingConflicts.size ? d.candidates.map(c => ({
-                    ...c, reason: c.reason && (siblingConflicts.get(c.id) ?? c.reason),
-                  })) : d.candidates}
+                  students={
+                    siblingConflicts.size
+                      ? d.candidates.map((c) => ({
+                          ...c,
+                          reason:
+                            c.reason &&
+                            (siblingConflicts.get(c.id) ?? c.reason),
+                        }))
+                      : d.candidates
+                  }
                   full={full}
                   now={d.now}
                   fields={fields(selected)}
@@ -768,7 +862,9 @@ export default function Calendar({ loaderData: d }: Route.ComponentProps) {
                   }}
                 />
               ) : (
-                !showChoices && !d.monthly && rows.length > 0 && (
+                !showChoices &&
+                !d.monthly &&
+                rows.length > 0 && (
                   <p className="hint sc-empty-hint">
                     <Info className="ic sm" aria-hidden="true" />
                     <span>
@@ -832,9 +928,7 @@ export default function Calendar({ loaderData: d }: Route.ComponentProps) {
               />
               <div className="mv-route tnum">
                 <div>
-                  <small>
-                    {mode.kind === "move" ? "지금" : "취소할 예약"}
-                  </small>
+                  <small>{mode.kind === "move" ? "지금" : "취소할 예약"}</small>
                   <b>{when(mode.source)}</b>
                   <span>{mode.source.title}</span>
                 </div>

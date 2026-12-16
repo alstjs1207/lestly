@@ -134,7 +134,8 @@
             "tests/auth-login-browser.mjs",
             "tests/auth-flow-browser.mjs",
             "tests/auth-flow-actions.test.ts",
-            "tests/auth-login-background-browser.mjs"
+            "tests/auth-login-background-browser.mjs",
+            "tests/mobile-form-layout.mjs"
           ],
           "verification": "automated",
           "anchors": [
@@ -820,14 +821,19 @@
             "app/features/admin/components/month-board.tsx",
             "app/features/admin/components/session-roster.tsx",
             "sql/migrations/0047_class_session_foundation.sql",
-            "app/features/admin/screens/schedules/sessions.tsx"
+            "app/features/admin/screens/schedules/sessions.tsx",
+            "app/features/admin/components/calendar-lanes.tsx",
+            "app/features/admin/utils/calendar-view.ts",
+            "app/features/admin/layouts/six-calendar-canvas.css"
           ],
           "tests": [
             "tests/admin-schedule-dock-browser.mjs",
             "tests/registration-roster.test.ts",
             "tests/admin-session-board.test.ts",
             "tests/booking-policy-ssr.mjs",
-            "sql/checks/class-session-foundation.mjs"
+            "sql/checks/class-session-foundation.mjs",
+            "tests/admin-calendar-view.test.ts",
+            "tests/admin-calendar-canvas-browser.mjs"
           ],
           "verification": "automated",
           "anchors": [
@@ -1444,10 +1450,15 @@
             "app/features/admin/layouts/six-attendance.css",
             "app/features/admin/layouts/six-classes.css",
             "app/features/admin/screens/dashboard.tsx",
-            "app/features/admin/screens/programs/list.tsx"
+            "app/features/admin/screens/programs/list.tsx",
+            "app/features/admin/components/admin-navigation.tsx",
+            "app/features/admin/layouts/admin.layout.tsx",
+            "app/features/admin/layouts/six-account.css",
+            "app/features/admin/layouts/six-calendar-canvas.css"
           ],
           "tests": [
-            "tests/admin-schedule-dock-browser.mjs"
+            "tests/admin-schedule-dock-browser.mjs",
+            "tests/admin-calendar-canvas-browser.mjs"
           ],
           "verification": "automated",
           "anchors": [

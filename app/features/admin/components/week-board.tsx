@@ -52,7 +52,11 @@ export function Meter({
   );
 }
 /** Hydrate with the loader clock, then refresh only when a session changes phase. */
-function useBoardTime(now: string, sessions: AdminSession[]) {
+export function useBoardTime(
+  now: string,
+  sessions: AdminSession[],
+  minuteTick = false,
+) {
   const [time, setTime] = useState(() => Date.parse(now));
   useEffect(() => {
     let timer: number | undefined;
@@ -60,7 +64,9 @@ function useBoardTime(now: string, sessions: AdminSession[]) {
       window.clearTimeout(timer);
       const current = Date.now();
       setTime(current);
-      let next = Infinity;
+      let next = minuteTick
+        ? (Math.floor(current / 60_000) + 1) * 60_000
+        : Infinity;
       for (const session of sessions) {
         for (const timestamp of [session.start, session.end]) {
           const boundary = Date.parse(timestamp);
@@ -68,7 +74,10 @@ function useBoardTime(now: string, sessions: AdminSession[]) {
         }
       }
       if (Number.isFinite(next)) {
-        timer = window.setTimeout(refresh, Math.min(next - current, 2_147_483_647));
+        timer = window.setTimeout(
+          refresh,
+          Math.min(next - current, 2_147_483_647),
+        );
       }
     }
     refresh();
@@ -77,7 +86,7 @@ function useBoardTime(now: string, sessions: AdminSession[]) {
       window.clearTimeout(timer);
       document.removeEventListener("visibilitychange", refresh);
     };
-  }, [now, sessions]);
+  }, [now, sessions, minuteTick]);
   return time;
 }
 
@@ -116,10 +125,20 @@ export function WeekBoard({
   const sorted = weekRows(sessions, dates, programs);
   const isOff = (i: number) => daysOff.includes((i + 1) % 7);
   const time = useBoardTime(now, sessions);
-  const liveSessions = new Set(sessions.filter(s => Date.parse(s.start) <= time && time < Date.parse(s.end)));
-  const liveRows = new Set(sorted.filter(([, row]) =>
-    [...row.cells.values()].some(slots => slots.some(s => liveSessions.has(s))),
-  ).map(([key]) => key));
+  const liveSessions = new Set(
+    sessions.filter(
+      (s) => Date.parse(s.start) <= time && time < Date.parse(s.end),
+    ),
+  );
+  const liveRows = new Set(
+    sorted
+      .filter(([, row]) =>
+        [...row.cells.values()].some((slots) =>
+          slots.some((s) => liveSessions.has(s)),
+        ),
+      )
+      .map(([key]) => key),
+  );
 
   function cell(
     row: (typeof sorted)[number][1],
@@ -143,8 +162,8 @@ export function WeekBoard({
     const firstSlot = slots[0];
     const multi = slots.length > 1;
     const { booked, capacity, remaining } = groupOccupancy(slots);
-    const live = slots.some(s => liveSessions.has(s));
-    const past = slots.every(s => Date.parse(s.end) <= time);
+    const live = slots.some((s) => liveSessions.has(s));
+    const past = slots.every((s) => Date.parse(s.end) <= time);
     const matches = (key?: string) =>
       !!key && slots.some((s) => sessionKey(s) === key);
     const active = matches(selected) || sessionGroupKey(firstSlot) === selected;

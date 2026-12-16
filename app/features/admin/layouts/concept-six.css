@@ -50,7 +50,7 @@ body:has(.concept-admin) {
   --r-md: 18px;
 
   /* Status tokens from lestly-base.css. Set explicitly so html.dark at
-     desktop widths (light-only admin) cannot leak dark status colours. */
+     desktop widths cannot leak unrelated status colours. */
   --destructive: oklch(0.577 0.245 27.325);
   --destructive-foreground: #fff;
   --success: oklch(0.49 0.14 150);
@@ -2684,56 +2684,6 @@ body:has(.concept-admin) {
 }
 
 @media (max-width: 767px) {
-  html.dark body:has(.concept-admin) {
-    color-scheme: dark;
-    --background: #171413;
-    --card: #211d1c;
-    --foreground: #f1efe8;
-    --primary: #e3e37c;
-    --primary-edge: #c9c95c;
-    --primary-foreground: #231e1e;
-    --secondary: #2b2725;
-    --secondary-foreground: #e6e3dc;
-    --muted: #2b2725;
-    --muted-foreground: #a8a29b;
-    --accent: #33331d;
-    --accent-foreground: #eeeeb4;
-    --border: #37322f;
-    --sidebar: #1c1918;
-
-    --pine: #e3e37c;
-    --pine-edge: #b9b950;
-    --pine-2: #cdcd62;
-    --pine-ink: #231e1e;
-    --pine-faint: #4d4a2a;
-    --mint: #231e1e;
-    --now: #f37b7b;
-    --now-soft: rgb(243 123 123 / 0.16);
-    --cls-water: #a9b4ee;
-    --cls-water-soft: #262b44;
-    --cls-draw: #bdb6af;
-    --cls-draw-soft: #2f2a28;
-    --destructive: #e5534b;
-    --destructive-muted: #3a201f;
-    --destructive-muted-foreground: #f4a19b;
-    --success: #3f9a5e;
-    --success-muted: #1f3326;
-    --success-muted-foreground: #8fd3a4;
-    --warning: #d9a53a;
-    --warning-muted: #3a2f17;
-    --warning-muted-foreground: #f0cd7d;
-    --info: #6f8ff0;
-    --info-muted: #1f2840;
-    --info-muted-foreground: #a9bdf6;
-    --track: #37322f;
-    --full: #a08ff2;
-    --scrim: rgb(0 0 0 / 0.6);
-    --success-foreground: #fcfcfc;
-    --board-bg: #0e0c0c;
-    --board-ink: #ece9e2;
-    --board-note: #2e2b1c;
-    --board-note-ink: #e8e4b8;
-  }
   html.dark .concept-admin .m-dock {
     background: rgb(23 20 19 / 0.96);
   }

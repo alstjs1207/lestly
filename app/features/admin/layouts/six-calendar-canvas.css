@@ -1,0 +1,431 @@
+/* Confirmed web canvas: CAL-C week lanes and CAL-B month + day agenda. */
+@media (min-width: 768px) {
+  .concept-admin .six-calendar .sc-wrap {
+    grid-template-columns: minmax(0, 1fr) 300px;
+  }
+  .concept-admin .six-calendar:has(.schedule-panel.no-selection) .sc-wrap {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .concept-admin .six-calendar .schedule-panel.no-selection {
+    display: none;
+  }
+  .concept-admin .six-calendar .six-board {
+    gap: 0;
+  }
+  .concept-admin .six-calendar .cal-legend {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 11.5px;
+    color: var(--muted-foreground);
+    white-space: nowrap;
+  }
+  .concept-admin .cal-legend i {
+    width: 10px;
+    height: 10px;
+    margin-left: 6px;
+    border-radius: 3px;
+    background: var(--card);
+    border: 1px solid var(--border);
+  }
+  .concept-admin .cal-legend .live {
+    background: var(--primary);
+    border-color: var(--pine-edge);
+  }
+  .concept-admin .cal-legend .full {
+    background: color-mix(in oklab, var(--full) 22%, var(--card));
+    border-color: var(--full);
+  }
+  .concept-admin .cal-lanes {
+    display: grid;
+    grid-template-columns: repeat(7, minmax(0, 1fr));
+    gap: 8px;
+    flex: 1;
+    min-width: 740px;
+  }
+  .concept-admin .cal-lane {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    min-width: 0;
+    padding: 8px;
+    border-radius: 18px;
+    background: color-mix(in oklab, var(--card) 60%, transparent);
+    border: 1px solid var(--border);
+  }
+  .concept-admin .cal-lane.today {
+    background: var(--accent);
+    border-color: var(--pine-edge);
+  }
+  .concept-admin .cal-lane.off,
+  .concept-admin .cal-month .month-cell.hol {
+    background: repeating-linear-gradient(
+      135deg,
+      transparent 0 7px,
+      color-mix(in oklab, var(--border) 60%, transparent) 7px 8px
+    );
+  }
+  .concept-admin .cal-lane-heading {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: 4px 6px;
+    padding: 4px 4px 6px;
+    font-size: 12px;
+    color: var(--muted-foreground);
+  }
+  .concept-admin .cal-lane-heading b {
+    font-size: 20px;
+    color: var(--foreground);
+  }
+  .concept-admin .cal-lane-heading small {
+    flex-basis: 100%;
+    font-size: 11px;
+  }
+  .concept-admin .cal-lane.today .cal-lane-heading b {
+    background: var(--foreground);
+    color: var(--background);
+    border-radius: 999px;
+    padding: 0 8px;
+  }
+  .concept-admin .cal-lane-body {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+  .concept-admin .cal-lane-card {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    padding: 11px 11px 12px;
+    border-radius: 14px;
+    background: var(--card);
+    border: 1px solid var(--border);
+    font-size: 12px;
+    text-align: left;
+    color: var(--foreground);
+    min-width: 0;
+    overflow-wrap: anywhere;
+  }
+  .concept-admin .cal-card-heading {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 4px;
+    font-size: 11.5px;
+    color: var(--muted-foreground);
+  }
+  .concept-admin .cal-card-heading i {
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: var(--cal-class-color);
+    flex: none;
+  }
+  .concept-admin .cal-lane-card > b {
+    font-size: 13.5px;
+  }
+  .concept-admin .cal-card-count {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: 2px;
+    margin-top: 4px;
+  }
+  .concept-admin .cal-card-count > b {
+    font-size: 20px;
+  }
+  .concept-admin .cal-card-count > small {
+    color: var(--muted-foreground);
+  }
+  .concept-admin .cal-card-count > span {
+    margin-left: auto;
+    font-size: 11px;
+    color: var(--muted-foreground);
+  }
+  .concept-admin .cal-seat-meter {
+    display: block;
+    height: 4px;
+    flex: none;
+    border-radius: 2px;
+    background: var(--track);
+    overflow: hidden;
+    margin-top: 2px;
+    width: 100%;
+  }
+  .concept-admin .cal-seat-meter i {
+    display: block;
+    height: 100%;
+    background: var(--foreground);
+  }
+  .concept-admin :is(.cal-lane-card, .cal-agenda-card).past {
+    opacity: 0.5;
+  }
+  .concept-admin .six-calendar :is(.cal-lane-card, .cal-agenda-card).live {
+    background: var(--primary);
+    border-color: var(--pine-edge);
+    color: var(--primary-foreground);
+  }
+  .concept-admin
+    .live
+    :is(
+      .cal-card-heading,
+      .cal-card-count small,
+      .cal-card-count > span,
+      .cal-agenda-info small,
+      .cal-agenda-time small,
+      .cal-agenda-count small
+    ) {
+    color: var(--primary-foreground);
+    opacity: 0.75;
+  }
+  .concept-admin :is(.cal-lane-card, .cal-agenda-card).live .cal-seat-meter i {
+    background: var(--primary-foreground);
+  }
+  .concept-admin .six-calendar :is(.cal-lane-card, .cal-agenda-card).full {
+    background: color-mix(in oklab, var(--full) 12%, var(--card));
+    color: var(--foreground);
+    border-color: color-mix(in oklab, var(--full) 45%, var(--card));
+  }
+  .concept-admin .full .cal-card-count > span,
+  .concept-admin .cal-agenda-card.full .cal-agenda-count small:last-child {
+    color: color-mix(in oklab, var(--full) 80%, var(--foreground));
+    font-weight: 700;
+  }
+  .concept-admin :is(.cal-lane-card, .cal-agenda-card).full .cal-seat-meter {
+    background: color-mix(in oklab, var(--full) 20%, transparent);
+  }
+  .concept-admin :is(.cal-lane-card, .cal-agenda-card).full .cal-seat-meter i {
+    background: var(--full);
+  }
+  .concept-admin :is(.cal-lane-card, .cal-agenda-card).sel {
+    box-shadow: 0 0 0 2px var(--foreground);
+  }
+  .concept-admin .cal-lane-card.from {
+    border-style: dashed;
+    border-color: var(--foreground);
+  }
+  .concept-admin .cal-lane-card.moved {
+    outline: 2px solid var(--pine-edge);
+  }
+  .concept-admin .cal-lane-card:disabled {
+    opacity: 0.35;
+    cursor: default;
+  }
+  .concept-admin .cal-lane-card:focus-visible,
+  .concept-admin .cal-day-add:focus-visible,
+  .concept-admin .cal-agenda-card:focus-visible {
+    outline: 2px solid var(--foreground);
+    outline-offset: 2px;
+  }
+  .concept-admin .cal-multi {
+    color: var(--muted-foreground);
+    font-size: 10px;
+  }
+  .concept-admin .cal-now {
+    position: relative;
+    height: 0;
+    border-top: 2px solid var(--now);
+    margin: 2px 0;
+  }
+  .concept-admin .cal-now b {
+    position: absolute;
+    right: 0;
+    top: -9px;
+    font-size: 10px;
+    color: var(--now);
+    background: var(--accent);
+    padding-left: 4px;
+  }
+  .concept-admin .cal-day-add {
+    display: grid;
+    place-items: center;
+    height: 34px;
+    flex: none;
+    border-radius: 12px;
+    border: 1px dashed var(--border);
+    color: var(--muted-foreground);
+  }
+  .concept-admin .cal-day-off {
+    margin: auto;
+    font-size: 12px;
+    font-weight: 700;
+    color: var(--muted-foreground);
+  }
+  .concept-admin .cal-month {
+    display: grid;
+    grid-template-columns: repeat(7, minmax(0, 1fr));
+    grid-template-rows: 35px repeat(var(--weeks, 6), minmax(94px, auto));
+    border: 1px solid var(--border);
+    border-radius: 18px;
+    overflow: hidden;
+    background: var(--card);
+    min-height: 100%;
+    flex: 1 0 auto;
+  }
+  .concept-admin .cal-month .h {
+    padding: 9px 10px;
+    font-size: 11.5px;
+    font-weight: 700;
+    color: var(--muted-foreground);
+    border-bottom: 1px solid var(--border);
+  }
+  .concept-admin .cal-month .month-cell {
+    border-right: 1px solid var(--border);
+    border-bottom: 1px solid var(--border);
+    padding: 5px 6px 3px;
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    min-width: 0;
+    text-align: left;
+    color: var(--foreground);
+    background: transparent;
+  }
+  .concept-admin .cal-month .month-cell:nth-child(7n) {
+    border-right: 0;
+  }
+  .concept-admin .cal-month .d {
+    font-size: 12px;
+    font-weight: 700;
+    margin: 0 0 2px 2px;
+    align-self: flex-start;
+  }
+  .concept-admin .cal-month .out .d {
+    color: var(--muted-foreground);
+    opacity: 0.6;
+  }
+  .concept-admin .cal-month .today .d {
+    background: var(--foreground);
+    color: var(--background);
+    border-radius: 999px;
+    padding: 0 7px;
+    margin-left: 0;
+  }
+  .concept-admin .cal-month .sel {
+    background: var(--accent);
+    box-shadow: inset 0 0 0 2px var(--foreground);
+  }
+  .concept-admin .cal-month .month-cell:focus-visible {
+    outline: 2px solid var(--foreground);
+    outline-offset: -3px;
+  }
+  .concept-admin .cal-month-off {
+    font-size: 11px;
+    color: var(--muted-foreground);
+    padding-left: 2px;
+  }
+  .concept-admin .cal-month-chip {
+    display: flex;
+    align-items: center;
+    gap: 5px;
+    min-height: 19px;
+    padding: 0 7px;
+    border-radius: 6px;
+    font-size: 10.5px;
+    white-space: nowrap;
+    background: var(--secondary);
+    width: 100%;
+    overflow: hidden;
+  }
+  .concept-admin .cal-month-chip i {
+    width: 5px;
+    height: 5px;
+    border-radius: 50%;
+    background: var(--cal-class-color);
+    flex: none;
+  }
+  .concept-admin .cal-month-chip em {
+    font-style: normal;
+    color: var(--muted-foreground);
+  }
+  .concept-admin .cal-month-chip b {
+    margin-left: auto;
+    font-weight: 700;
+  }
+  .concept-admin .cal-month-chip.full {
+    background: color-mix(in oklab, var(--full) 16%, var(--card));
+    color: color-mix(in oklab, var(--full) 75%, var(--foreground));
+  }
+  .concept-admin .cal-month-chip.live {
+    background: var(--primary);
+    color: var(--primary-foreground);
+  }
+  .concept-admin .cal-month-chip.live em {
+    color: inherit;
+    opacity: 0.75;
+  }
+  .concept-admin .cal-month .past .cal-month-chip {
+    opacity: 0.45;
+  }
+  .concept-admin .six-calendar.month-view .day-sessions {
+    flex: none;
+  }
+  .concept-admin .six-calendar .cal-agenda-card {
+    display: flex;
+    gap: 10px;
+    align-items: stretch;
+    padding: 10px 12px;
+    border-radius: 14px;
+    border: 1px solid var(--border);
+    border-left: 3px solid var(--cal-class-color);
+    background: var(--card);
+    text-align: left;
+    min-width: 0;
+    color: var(--foreground);
+  }
+  .concept-admin .cal-agenda-time {
+    display: flex;
+    flex-direction: column;
+    font-size: 13px;
+    flex: none;
+  }
+  .concept-admin .cal-agenda-card small {
+    font-size: 11px;
+    color: var(--muted-foreground);
+  }
+  .concept-admin .cal-agenda-info {
+    flex: 1;
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    font-size: 13px;
+    overflow-wrap: anywhere;
+  }
+  .concept-admin .cal-agenda-info .cal-seat-meter {
+    margin-top: auto;
+  }
+  .concept-admin .cal-agenda-count {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-end;
+    color: var(--muted-foreground);
+    flex: none;
+  }
+  .concept-admin .cal-agenda-count > b {
+    font-size: 18px;
+    color: var(--foreground);
+  }
+  .concept-admin .cal-agenda-card.live .cal-agenda-count > b {
+    color: var(--primary-foreground);
+  }
+  .concept-admin .cal-agenda-add {
+    width: 100%;
+    flex: none;
+  }
+}
+@media (min-width: 768px) and (max-width: 1199px) {
+  .concept-admin .six-calendar .sc-fbar {
+    flex-wrap: wrap;
+  }
+  .concept-admin .six-calendar .cal-legend {
+    margin-left: auto;
+  }
+  .concept-admin .cal-month-chip {
+    padding-inline: 3px;
+    gap: 2px;
+    font-size: 10px;
+  }
+}

@@ -235,12 +235,12 @@ try {
   await desktop.getByRole("button", { name: "등록", exact: true }).click();
   await desktop.waitForURL(url => url.pathname === "/admin/schedules" &&
     url.searchParams.get("date") === "2026-12-19" && url.searchParams.get("view") === "week");
-  await desktop.locator(".wk").waitFor();
+  await desktop.locator(".cal-lanes").waitFor();
   assert.match(await desktop.locator(".sc-range").innerText(), /12\/14/);
   await desktop.getByRole("button", { name: "월", exact: true }).click();
-  await desktop.locator(".mo").waitFor();
-  assert.equal(await desktop.locator(".mo .month-cell").count(), 35);
-  await desktop.locator(".mo .month-cell").filter({ hasText: classTitle }).click();
+  await desktop.locator(".cal-month").waitFor();
+  assert.equal(await desktop.locator(".cal-month .month-cell").count(), 35);
+  await desktop.locator(".cal-month .month-cell").filter({ hasText: classTitle }).click();
   await checkDesktopBounds(".schedule-panel");
   await desktop.close();
   console.log("Desktop layout, wheel scrolling, class editing and registration navigation passed");
@@ -312,11 +312,13 @@ try {
   await back.click();
   await pickerPage.waitForURL("**/admin/programs/1");
   await pickerPage.goBack();
+  await pickerPage.waitForURL("**/admin/programs/1/edit");
   await pickerPage.locator('input[name="title"]').fill("테스트반");
   await back.click();
   await leave.getByRole("button", { name: "나가기", exact: true }).click();
   await pickerPage.waitForURL("**/admin/programs/1");
   await pickerPage.goBack();
+  await pickerPage.waitForURL("**/admin/programs/1/edit");
   await pickerPage.locator('input[name="title"]').fill("테스트반");
   await pickerPage.getByRole("button", { name: "수정 완료", exact: true }).click();
   await pickerPage.waitForURL("**/admin/programs/1");
@@ -434,7 +436,7 @@ try {
     await pickerPage.setViewportSize({ width, height: 844 });
     await pickerPage.goto(origin + "/admin/schedules?date=" + date);
     if (width === 320) await pickerPage.evaluate(() => document.documentElement.classList.add("dark"));
-    const cell = pickerPage.locator(width < 768 ? ".tc.multi" : ".wk .cell.multi");
+    const cell = pickerPage.locator(width < 768 ? ".tc.multi" : ".cal-lane-card.multi");
     await cell.click();
     assert.equal(await pickerPage.evaluate(() => document.documentElement.scrollWidth), width);
     const choices = pickerPage.getByRole("region", { name: "회차 목록" });
@@ -484,9 +486,11 @@ try {
   await pickerPage.clock.fastForward(3_600_000);
   await pickerPage.setViewportSize({ width: 1280, height: 844 });
   await pickerPage.evaluate(() => document.documentElement.classList.add("dark"));
-  await checkLiveRing(schedule, ".rl", ".cell");
+  const liveCard = schedule.locator(".cal-lane-card.live");
+  await liveCard.waitFor();
+  assert.match(await liveCard.getAttribute("aria-label"), /진행 중/);
   await pickerPage.clock.fastForward(7_200_000);
-  await schedule.locator(".cell.past").waitFor();
+  await schedule.locator(".cal-lane-card.past").waitFor();
   assert.equal(await schedule.locator(".live").count(), 0);
   await pickerPage.close();
   // A native date editor can have a wider intrinsic size than its icon.

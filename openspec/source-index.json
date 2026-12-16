@@ -668,6 +668,13 @@
       ]
     },
     {
+      "path": "app/features/admin/components/calendar-lanes.tsx",
+      "domains": [
+        "platform",
+        "student-management"
+      ]
+    },
+    {
       "path": "app/features/admin/components/cancellation-policy-fields.tsx",
       "domains": [
         "organization-settings"
@@ -876,7 +883,19 @@
       ]
     },
     {
+      "path": "app/features/admin/layouts/six-account.css",
+      "domains": [
+        "access-control"
+      ]
+    },
+    {
       "path": "app/features/admin/layouts/six-attendance.css",
+      "domains": [
+        "access-control"
+      ]
+    },
+    {
+      "path": "app/features/admin/layouts/six-calendar-canvas.css",
       "domains": [
         "access-control"
       ]
@@ -1139,6 +1158,13 @@
     },
     {
       "path": "app/features/admin/screens/today.tsx",
+      "domains": [
+        "platform",
+        "student-management"
+      ]
+    },
+    {
+      "path": "app/features/admin/utils/calendar-view.ts",
       "domains": [
         "platform",
         "student-management"
@@ -3520,6 +3546,18 @@
       "domains": [
         "access-control",
         "notifications"
+      ]
+    },
+    {
+      "path": "tests/admin-calendar-canvas-browser.mjs",
+      "domains": [
+        "booking"
+      ]
+    },
+    {
+      "path": "tests/admin-calendar-view.test.ts",
+      "domains": [
+        "booking"
       ]
     },
     {

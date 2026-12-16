@@ -264,7 +264,10 @@ const screens = [
     },
   ],
   ["/admin/signup/organization"],
-  ["/login"],
+  ["/login", async (page) => {
+    await page.getByRole("button", { name: /이메일.*로그인/ }).click();
+    await page.locator("#email").waitFor({ state: "visible" });
+  }],
   ["/auth/forgot-password/reset"],
   ["/auth/forgot-password/create"],
   ["/auth/set-password"],
