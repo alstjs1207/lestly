@@ -1,10 +1,28 @@
 import type { Route } from "./+types/public.layout";
 
-import { Outlet, redirect } from "react-router";
+import { Outlet, type ShouldRevalidateFunction, redirect } from "react-router";
 
 import { isAdmin } from "~/features/admin/guards.server";
 
 import makeServerClient from "../lib/supa-client.server";
+
+// Let the code form display the server-confirmed success state before it navigates.
+// The next navigation still runs this loader and all destination access guards.
+export const shouldRevalidate: ShouldRevalidateFunction = ({
+  actionResult,
+  formAction,
+  defaultShouldRevalidate,
+}) => {
+  if (
+    actionResult?.verified === true &&
+    formAction &&
+    ["/login", "/admin/signup/verify"].includes(
+      new URL(formAction, "https://lestly.test").pathname,
+    )
+  )
+    return false;
+  return defaultShouldRevalidate;
+};
 
 export async function loader({ request }: Route.LoaderArgs) {
   const [client] = makeServerClient(request);

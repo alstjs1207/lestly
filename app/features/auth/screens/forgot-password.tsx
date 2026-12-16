@@ -1,3 +1,21 @@
+import type { Route } from "./+types/forgot-password";
+
+import { Mail } from "lucide-react";
+import { useState } from "react";
+import { Form, Link, data, useFetcher } from "react-router";
+import { z } from "zod";
+
+import { requireMethod } from "~/core/lib/guards.server";
+import makeServerClient from "~/core/lib/supa-client.server";
+
+import { EmailSendForm, type EmailSendResult } from "../components/auth-email";
+import {
+  AuthError,
+  AuthShell,
+  AuthSubmit,
+  KakaoHint,
+} from "../components/auth-flow";
+
 /**
  * Password Reset Request Screen Component
  *
@@ -10,28 +28,6 @@
  * - Success confirmation after sending reset link
  * - Error handling for invalid emails or server issues
  */
-import type { Route } from "./+types/forgot-password";
-
-import { CalendarIcon } from "lucide-react";
-import { useEffect, useRef } from "react";
-import { Form, Link, data } from "react-router";
-import { z } from "zod";
-
-import FormButton from "~/core/components/form-button";
-import FormErrors from "~/core/components/form-error";
-import FormSuccess from "~/core/components/form-success";
-import { Button } from "~/core/components/ui/button";
-import {
-  Card,
-  CardContent,
-  CardDescription,
-  CardHeader,
-  CardTitle,
-} from "~/core/components/ui/card";
-import { Input } from "~/core/components/ui/input";
-import { Label } from "~/core/components/ui/label";
-import { requireMethod } from "~/core/lib/guards.server";
-import makeServerClient from "~/core/lib/supa-client.server";
 
 /**
  * Meta function for the forgot password page
@@ -86,18 +82,24 @@ export async function action({ request }: Route.ActionArgs) {
     );
   }
   // Create Supabase client
-  const [client] = makeServerClient(request);
+  const [client, headers] = makeServerClient(request);
 
   // Request password reset email from Supabase
   const { error } = await client.auth.resetPasswordForEmail(result.data.email);
 
   // Return error if request fails
   if (error) {
-    return data({ error: error.message }, { status: 400 });
+    return data(
+      { error: "메일을 보내지 못했어요. 잠시 후 다시 시도해 주세요." },
+      { status: 400, headers },
+    );
   }
 
   // Return success response
-  return { success: true };
+  return data(
+    { success: true, sent: true, email: result.data.email },
+    { headers },
+  );
 }
 
 /**
@@ -112,127 +114,96 @@ export async function action({ request }: Route.ActionArgs) {
  *
  * @param actionData - Data returned from the form action, including errors or success status
  */
-export default function ForgotPassword({ actionData }: Route.ComponentProps) {
-  // Reference to the form element for resetting after successful submission
-  const formRef = useRef<HTMLFormElement>(null);
-
-  // Reset the form when the reset link is successfully sent
-  useEffect(() => {
-    if (actionData && "success" in actionData && actionData.success) {
-      formRef.current?.reset();
-      formRef.current?.blur();
-    }
-  }, [actionData]);
+function ResetMailSent({ email }: { email: string }) {
+  const resend = useFetcher<EmailSendResult>();
   return (
-    <div className="flex min-h-screen">
-      {/* 왼쪽 패널 - 서비스 소개 (데스크톱만 표시) */}
-      <div className="bg-primary text-primary-foreground hidden flex-col items-center justify-center p-12 lg:flex lg:w-1/2">
-        <div className="max-w-md space-y-8 pb-18 text-center">
-          {/* 로고 */}
-          <div className="flex items-center justify-center">
-            <img
-              src="/logo/08_primary_transparent.png"
-              alt="Lestly"
-              className="h-28 object-contain"
-            />
-          </div>
-
-          {/* 서비스 소개 */}
-          <div className="space-y-4">
-            <h1 className="text-3xl font-bold">스케줄 관리의 새로운 방법</h1>
-            <p className="text-primary-foreground/80 text-lg">
-              수강생 관리부터 일정까지 한 곳에서.
-              <br />더 쉽고 효율적인 일정 관리를 경험하세요.
-            </p>
-          </div>
-
-          {/* CTA */}
-          <div className="space-y-4 pt-8">
-            <p className="text-xl font-semibold">지금 바로 Lestly 사용해보기</p>
-            <Button
-              asChild
-              size="lg"
-              variant="secondary"
-              className="w-full max-w-xs"
-            >
-              <Link to="/admin/signup">관리자 회원가입하기</Link>
-            </Button>
-          </div>
-        </div>
-      </div>
-
-      {/* 오른쪽 패널 - 비밀번호 찾기 폼 */}
-      <div className="flex w-full flex-col items-center justify-center p-6 lg:w-1/2">
-        <div className="w-full max-w-md space-y-6">
-          {/* 모바일용 로고 */}
-          <div className="mb-8 flex items-center justify-center lg:hidden">
-            <img
-              src="/logo/09_dark_transparent.png"
-              alt="Lestly"
-              className="h-28 object-contain"
-            />
-          </div>
-
-          <Card>
-            <CardHeader className="flex flex-col items-center">
-              <CardTitle className="text-2xl font-semibold">
-                비밀번호 찾기
-              </CardTitle>
-              <CardDescription className="text-center text-base">
-                이메일을 입력하시면 비밀번호 재설정 링크를 보내드립니다.
-              </CardDescription>
-            </CardHeader>
-            <CardContent className="grid gap-4">
-              <Form
-                className="flex w-full flex-col gap-5"
-                method="post"
-                ref={formRef}
+    <AuthShell
+      step={2}
+      reset
+      centered
+      title="메일을 보냈어요"
+      description={
+        <>
+          <b className="auth-address">{email}</b>
+          <br />
+          메일함에서 링크를 눌러 주세요. 이 탭은 닫으셔도 됩니다.
+        </>
+      }
+      aside={
+        <>
+          <p className="auth-help auth-sent-help">
+            메일이 안 보이면 스팸 메일함을 확인해 주세요.
+          </p>
+          <AuthError>{resend.data?.error}</AuthError>
+          <div className="auth-done-actions">
+            <resend.Form method="post">
+              <input type="hidden" name="email" value={email} />
+              <button
+                className="auth-secondary"
+                type="submit"
+                disabled={resend.state !== "idle"}
               >
-                <div className="flex flex-col items-start space-y-2">
-                  <Label
-                    htmlFor="email"
-                    className="flex flex-col items-start gap-1"
-                  >
-                    이메일
-                  </Label>
-                  <Input
-                    id="email"
-                    name="email"
-                    required
-                    type="email"
-                    placeholder="example@lestly.io"
-                  />
-                  {actionData &&
-                  "fieldErrors" in actionData &&
-                  actionData.fieldErrors.email ? (
-                    <FormErrors errors={actionData.fieldErrors.email} />
-                  ) : null}
-                </div>
-                <FormButton label="재설정 링크 보내기" className="w-full" />
-                {actionData && "error" in actionData && actionData.error ? (
-                  <FormErrors errors={[actionData.error]} />
-                ) : null}
-                {actionData && "success" in actionData && actionData.success ? (
-                  <FormSuccess message="비밀번호 재설정 링크가 이메일로 전송되었습니다. 이 탭을 닫으셔도 됩니다." />
-                ) : null}
-              </Form>
-            </CardContent>
-          </Card>
-
-          <div className="flex flex-col items-center justify-center text-sm">
-            <p className="text-muted-foreground">
-              비밀번호가 기억나셨나요?{" "}
-              <Link
-                to="/login"
-                viewTransition
-                className="text-primary hover:text-primary/80 font-medium underline transition-colors"
-              >
-                로그인
-              </Link>
-            </p>
+                {resend.state !== "idle" ? "보내고 있어요" : "메일 다시 보내기"}
+              </button>
+            </resend.Form>
+            <Link className="auth-reset-return" to="/login">
+              로그인으로 돌아가기
+            </Link>
           </div>
+          {resend.state === "idle" && resend.data?.sent && (
+            <p className="auth-help" role="status">
+              메일을 다시 보냈어요.
+            </p>
+          )}
+        </>
+      }
+    >
+      <span className="auth-badge">
+        <Mail size={28} />
+      </span>
+    </AuthShell>
+  );
+}
+
+export default function ForgotPassword({ actionData }: Route.ComponentProps) {
+  const [sentEmail, setSentEmail] = useState(
+    actionData && "success" in actionData && actionData.success
+      ? actionData.email
+      : "",
+  );
+  if (sentEmail) return <ResetMailSent email={sentEmail} />;
+  return (
+    <AuthShell
+      step={1}
+      reset
+      title={
+        <>
+          비밀번호를
+          <br />
+          잊으셨나요?
+        </>
+      }
+      description="가입한 이메일로 재설정 링크를 보내 드려요."
+      aside={
+        <div className="auth-kakao-desktop">
+          <KakaoHint />
         </div>
+      }
+    >
+      <EmailSendForm
+        purpose="reset"
+        onSent={setSentEmail}
+        initialError={
+          actionData && "error" in actionData
+            ? actionData.error
+            : actionData && "fieldErrors" in actionData
+              ? actionData.fieldErrors.email?.[0]
+              : undefined
+        }
+      />
+      <div className="auth-kakao-mobile">
+        <KakaoHint />
       </div>
-    </div>
+    </AuthShell>
   );
 }

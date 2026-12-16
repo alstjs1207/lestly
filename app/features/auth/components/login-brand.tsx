@@ -1,4 +1,12 @@
-import type { CSSProperties } from "react";
+import { type CSSProperties, useEffect, useRef, useState } from "react";
+
+const CARD_WIDTH = 160;
+const CARD_HEIGHT = 156;
+const CARD_GAP = 12;
+const DAY_HEIGHT = 96;
+const GRID_SCALE = 1.18;
+const GRID_TILT = 8;
+const initialLayout = { columns: 4, rows: 4, height: 640 };
 
 const columns = [
   [
@@ -32,42 +40,112 @@ const columns = [
 ] as const;
 
 export function LoginBrand() {
+  const background = useRef<HTMLDivElement>(null);
+  const [layout, setLayout] = useState(initialLayout);
+
+  useEffect(() => {
+    const element = background.current;
+    if (!element) return;
+
+    const observer = new ResizeObserver(([entry]) => {
+      const { width, height } = entry.contentRect;
+      if (!width || !height) {
+        setLayout(initialLayout);
+        return;
+      }
+
+      // Cover the inverse-rotated viewport, including the off-screen headers.
+      const radians = (GRID_TILT * Math.PI) / 180;
+      const gridWidth =
+        (width * Math.cos(radians) + height * Math.sin(radians)) / GRID_SCALE;
+      const gridHeight =
+        Math.ceil(
+          (height * Math.cos(radians) + width * Math.sin(radians)) / GRID_SCALE,
+        ) +
+        DAY_HEIGHT * 2;
+      const next = {
+        columns: Math.ceil((gridWidth + CARD_GAP) / (CARD_WIDTH + CARD_GAP)),
+        rows: Math.max(
+          4,
+          Math.ceil(
+            (gridHeight - DAY_HEIGHT) / ((CARD_HEIGHT + CARD_GAP) * 4),
+          ) * 4,
+        ),
+        height: gridHeight,
+      };
+      setLayout((current) =>
+        current.columns === next.columns &&
+        current.rows === next.rows &&
+        current.height === next.height
+          ? current
+          : next,
+      );
+    });
+    observer.observe(element);
+    return () => observer.disconnect();
+  }, []);
+
   return (
     <aside className="login-brand">
-      <div className="login-columns" aria-hidden="true">
-        {columns.map(([day, ...cards], col) => (
-          <div className="login-column" key={day}>
-            <div className="login-day">{day}</div>
-            <div
-              className="login-track"
-              style={
-                { "--duration": `${[26, 32, 22, 30][col]}s` } as CSSProperties
-              }
-            >
-              {[0, 1].map((copy) => (
-                <div className="login-card-group" key={copy}>
-                  {cards.map(([tag, time, title, count, percent, color]) => (
-                    <div
-                      className={`login-sample-card ${percent === 100 ? "full" : ""} ${count.includes("진행 중") ? "live" : ""}`}
-                      key={title}
-                    >
-                      <span className={`login-tag tag-${color}`}>
-                        <i />
-                        {tag}
-                      </span>
-                      <small>{time}</small>
-                      <b>{title}</b>
-                      <small>{count}</small>
-                      <div className="login-meter">
-                        <i style={{ width: `${percent}%` }} />
-                      </div>
+      <div className="login-columns" ref={background} aria-hidden="true">
+        <div
+          className="login-grid"
+          style={
+            {
+              "--login-columns": layout.columns,
+              "--login-card-width": `${CARD_WIDTH}px`,
+              "--login-card-height": `${CARD_HEIGHT}px`,
+              "--login-card-gap": `${CARD_GAP}px`,
+              "--login-day-height": `${DAY_HEIGHT}px`,
+              "--login-grid-height": `${layout.height}px`,
+              "--login-grid-scale": GRID_SCALE,
+              "--login-grid-tilt": `${-GRID_TILT}deg`,
+            } as CSSProperties
+          }
+        >
+          {Array.from({ length: layout.columns }, (_, col) => {
+            const [day, ...cards] = columns[col % columns.length];
+            return (
+              <div className="login-column" key={col}>
+                <div className="login-day">{day}</div>
+                <div
+                  className="login-track"
+                  style={
+                    {
+                      "--duration": `${([26, 32, 22, 30][col % columns.length] * layout.rows) / 4}s`,
+                    } as CSSProperties
+                  }
+                >
+                  {[0, 1].map((copy) => (
+                    <div className="login-card-group" key={copy}>
+                      {Array.from({ length: layout.rows }, (_, row) => {
+                        const [tag, time, title, count, percent, color] =
+                          cards[row % cards.length];
+                        return (
+                          <div
+                            className={`login-sample-card ${percent === 100 ? "full" : ""} ${count.includes("진행 중") ? "live" : ""}`}
+                            key={row}
+                          >
+                            <span className={`login-tag tag-${color}`}>
+                              <i />
+                              {tag}
+                            </span>
+                            <small>{time}</small>
+                            <b>{title}</b>
+                            <small>{count}</small>
+                            <div className="login-meter">
+                              <i style={{ width: `${percent}%` }} />
+                            </div>
+                          </div>
+                        );
+                      })}
                     </div>
                   ))}
                 </div>
-              ))}
-            </div>
-          </div>
-        ))}
+              </div>
+            );
+          })}
+        </div>
       </div>
       <div className="login-brand-copy">
         <div className="login-word">
@@ -87,16 +165,18 @@ export function LoginBrand() {
 export function LoginMessageHeader({
   organization,
   onForget,
+  subtitle,
 }: {
   organization: string;
   onForget?: () => void;
+  subtitle?: string;
 }) {
   return (
     <header className="login-message-header">
       <img src="/favicon.svg" alt="" />
       <div>
         <b>{organization}</b>
-        <small>{onForget ? "최근 이용한 곳" : "수업 초대"}</small>
+        <small>{subtitle ?? (onForget ? "최근 이용한 곳" : "수업 초대")}</small>
       </div>
       {onForget && (
         <button type="button" onClick={onForget}>

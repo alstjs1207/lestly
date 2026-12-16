@@ -71,7 +71,7 @@ const routes = Object.fromEntries(
           ? {
               action: async (args) => {
                 if (new URL(args.request.url).searchParams.has("unconfirmed"))
-                  return { error: "Email not confirmed" };
+                  return { verificationEmail: "coach@example.test" };
                 return route.module.action(args); // Invalid input exercises the real validation action without a DB.
               },
             }
@@ -387,7 +387,12 @@ try {
   await page.getByLabel("이메일", { exact: true }).fill("coach@example.test");
   await page.getByLabel("비밀번호", { exact: true }).fill("password123");
   await page.getByRole("button", { name: "로그인", exact: true }).click();
-  await page.getByRole("button", { name: "인증 이메일 재발송" }).waitFor();
+  await page.getByRole("button", { name: "인증 코드 받기" }).waitFor();
+  assert.equal(
+    await page.locator(".login-email").count(),
+    0,
+    "unconfirmed account replaces the password form",
+  );
   await open("/login?noSignup");
   assert.equal(
     await page.getByRole("link", { name: "관리자 회원가입" }).count(),

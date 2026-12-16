@@ -9,7 +9,10 @@
     {
       "id": "identity",
       "title": "인증·초대·계정",
-      "commands": ["npm run test:unit", "npm run test:db"],
+      "commands": [
+        "npm run test:unit",
+        "npm run test:db"
+      ],
       "requirements": [
         {
           "id": "AUTH-001",
@@ -39,7 +42,11 @@
             "app/features/auth/screens/admin-signup-profile.tsx",
             "app/features/auth/screens/admin-organization-setup.tsx"
           ],
-          "tests": ["tests/mobile-form-layout.mjs"],
+          "tests": [
+            "tests/mobile-form-layout.mjs",
+            "tests/auth-flow-browser.mjs",
+            "tests/auth-flow-actions.test.ts"
+          ],
           "verification": "automated",
           "anchors": [
             {
@@ -124,7 +131,10 @@
             "app/features/admin/layouts/admin.layout.tsx"
           ],
           "tests": [
-            "tests/auth-login-browser.mjs"
+            "tests/auth-login-browser.mjs",
+            "tests/auth-flow-browser.mjs",
+            "tests/auth-flow-actions.test.ts",
+            "tests/auth-login-background-browser.mjs"
           ],
           "verification": "automated",
           "anchors": [
@@ -135,6 +145,51 @@
             {
               "path": "app/features/auth/screens/login.tsx",
               "contains": "aria-expanded={emailOpen}"
+            },
+            {
+              "path": "app/features/auth/components/concept-login.css",
+              "contains": "Web login dark B"
+            }
+          ]
+        },
+        {
+          "id": "AUTH-007",
+          "sources": [
+            "app/features/auth/components/auth-flow.tsx",
+            "app/features/auth/components/auth-flow.css",
+            "app/features/auth/lib/auth-flow.ts",
+            "app/features/auth/screens/admin-signup.tsx",
+            "app/features/auth/screens/admin-signup-verify.tsx",
+            "app/features/auth/screens/admin-signup-profile.tsx",
+            "app/features/auth/screens/admin-organization-setup.tsx",
+            "app/features/auth/screens/forgot-password.tsx",
+            "app/features/auth/screens/new-password.tsx",
+            "app/features/auth/screens/login.tsx",
+            "app/features/auth/screens/social/complete.tsx",
+            "app/features/auth/screens/student-invite.tsx",
+            "app/core/layouts/public.layout.tsx",
+            "app/root.tsx",
+            "app/routes.ts",
+            "app/features/auth/components/auth-email.tsx",
+            "app/features/auth/lib/auth-motion.ts"
+          ],
+          "tests": [
+            "tests/auth-flow-actions.test.ts",
+            "tests/auth-flow-browser.mjs",
+            "tests/auth-login-browser.mjs",
+            "tests/auth-motion.test.ts",
+            "tests/auth-motion-browser.mjs",
+            "tests/helpers/auth-browser-fixture.mjs"
+          ],
+          "verification": "automated",
+          "anchors": [
+            {
+              "path": "app/features/auth/lib/auth-flow.ts",
+              "contains": "verificationSchema"
+            },
+            {
+              "path": "app/features/auth/components/auth-flow.tsx",
+              "contains": "CodeVerification"
             }
           ]
         }
@@ -143,7 +198,10 @@
     {
       "id": "access-control",
       "title": "조직 권한·보안",
-      "commands": ["npm run test:unit", "npm run test:db"],
+      "commands": [
+        "npm run test:unit",
+        "npm run test:db"
+      ],
       "requirements": [
         {
           "id": "SEC-001",
@@ -189,7 +247,9 @@
             "app/core/lib/guards.server.ts",
             "app/core/lib/request-security.ts"
           ],
-          "tests": ["tests/request-security.test.ts"],
+          "tests": [
+            "tests/request-security.test.ts"
+          ],
           "verification": "automated",
           "anchors": [
             {
@@ -291,7 +351,9 @@
             "app/features/admin/screens/students/bulk-create.tsx",
             "app/features/admin/components/student-course-dates.tsx"
           ],
-          "tests": ["tests/student-bulk.test.ts"],
+          "tests": [
+            "tests/student-bulk.test.ts"
+          ],
           "verification": "automated",
           "anchors": [
             {
@@ -387,7 +449,10 @@
     {
       "id": "catalog",
       "title": "클래스·강사",
-      "commands": ["npm run test:unit", "npm run test:db"],
+      "commands": [
+        "npm run test:unit",
+        "npm run test:db"
+      ],
       "requirements": [
         {
           "id": "CAT-001",
@@ -496,7 +561,9 @@
             "app/features/admin/components/program-form.tsx",
             "app/features/admin/screens/programs/detail.tsx"
           ],
-          "tests": ["tests/consultations-ssr.mjs"],
+          "tests": [
+            "tests/consultations-ssr.mjs"
+          ],
           "verification": "automated",
           "anchors": [
             {
@@ -671,7 +738,10 @@
     {
       "id": "recurring-schedules",
       "title": "관리자 반복 예약",
-      "commands": ["npm run test:unit", "npm run test:db"],
+      "commands": [
+        "npm run test:unit",
+        "npm run test:db"
+      ],
       "requirements": [
         {
           "id": "SER-001",
@@ -807,7 +877,11 @@
             "sql/migrations/0027_attendance.sql",
             "sql/migrations/0036_class_booking_policy.sql"
           ],
-          "tests": ["tests/attendance.test.ts", "tests/admin-schedule-dock-browser.mjs", "sql/checks/attendance.mjs"],
+          "tests": [
+            "tests/attendance.test.ts",
+            "tests/admin-schedule-dock-browser.mjs",
+            "sql/checks/attendance.mjs"
+          ],
           "verification": "automated",
           "anchors": [
             {
@@ -823,7 +897,10 @@
             "sql/migrations/0027_attendance.sql",
             "sql/migrations/0036_class_booking_policy.sql"
           ],
-          "tests": ["tests/attendance.test.ts", "sql/checks/attendance.mjs"],
+          "tests": [
+            "tests/attendance.test.ts",
+            "sql/checks/attendance.mjs"
+          ],
           "verification": "automated",
           "anchors": [
             {
@@ -924,7 +1001,10 @@
     {
       "id": "notifications",
       "title": "알림과 기기 푸시",
-      "commands": ["npm run test:unit", "npm run test:db"],
+      "commands": [
+        "npm run test:unit",
+        "npm run test:db"
+      ],
       "requirements": [
         {
           "id": "NOT-001",
@@ -994,7 +1074,9 @@
             "app/features/notifications/components/notification-bell.tsx",
             "app/features/notifications/hooks/use-in-app-notifications.ts"
           ],
-          "tests": ["tests/notification-route.test.ts"],
+          "tests": [
+            "tests/notification-route.test.ts"
+          ],
           "verification": "automated",
           "anchors": [
             {
@@ -1029,7 +1111,9 @@
         },
         {
           "id": "NOT-006",
-          "sources": ["app/features/notifications/api/test-send.tsx"],
+          "sources": [
+            "app/features/notifications/api/test-send.tsx"
+          ],
           "tests": [],
           "verification": "source-reviewed",
           "anchors": [
@@ -1041,7 +1125,9 @@
         },
         {
           "id": "NOT-007",
-          "sources": ["app/features/cron/api/mailer.tsx"],
+          "sources": [
+            "app/features/cron/api/mailer.tsx"
+          ],
           "tests": [],
           "verification": "source-reviewed",
           "anchors": [
@@ -1128,7 +1214,9 @@
             "app/features/users/utils/reflections.ts",
             "app/features/users/components/coaching/reflection-journal.tsx"
           ],
-          "tests": ["tests/student-learning.test.ts"],
+          "tests": [
+            "tests/student-learning.test.ts"
+          ],
           "verification": "automated",
           "anchors": [
             {
@@ -1142,7 +1230,10 @@
     {
       "id": "public-service",
       "title": "공개 서비스 경계",
-      "commands": ["npm run test:unit", "npm run test:db"],
+      "commands": [
+        "npm run test:unit",
+        "npm run test:db"
+      ],
       "requirements": [
         {
           "id": "PUB-001",
@@ -1236,7 +1327,9 @@
     {
       "id": "payments",
       "title": "결제 데모",
-      "commands": ["npm run test:unit"],
+      "commands": [
+        "npm run test:unit"
+      ],
       "requirements": [
         {
           "id": "PAY-001",
@@ -1245,7 +1338,9 @@
             "app/features/payments/screens/checkout.tsx",
             "app/features/payments/screens/success.tsx"
           ],
-          "tests": ["tests/payment-demo.test.ts"],
+          "tests": [
+            "tests/payment-demo.test.ts"
+          ],
           "verification": "automated",
           "anchors": [
             {
@@ -1261,7 +1356,9 @@
             "app/features/payments/screens/success.tsx",
             "app/features/payments/queries.ts"
           ],
-          "tests": ["tests/payment-demo.test.ts"],
+          "tests": [
+            "tests/payment-demo.test.ts"
+          ],
           "verification": "automated",
           "anchors": [
             {
@@ -1304,8 +1401,12 @@
         },
         {
           "id": "PLAT-002",
-          "sources": ["app/entry.server.tsx"],
-          "tests": ["tests/ssr-stream.test.ts"],
+          "sources": [
+            "app/entry.server.tsx"
+          ],
+          "tests": [
+            "tests/ssr-stream.test.ts"
+          ],
           "verification": "automated",
           "anchors": [
             {
@@ -1329,7 +1430,10 @@
           ],
           "verification": "automated",
           "anchors": [
-            { "path": "app/features/admin/components/schedule-toast.tsx", "contains": "AdminNoticeProvider" }
+            {
+              "path": "app/features/admin/components/schedule-toast.tsx",
+              "contains": "AdminNoticeProvider"
+            }
           ]
         },
         {
@@ -1342,10 +1446,15 @@
             "app/features/admin/screens/dashboard.tsx",
             "app/features/admin/screens/programs/list.tsx"
           ],
-          "tests": ["tests/admin-schedule-dock-browser.mjs"],
+          "tests": [
+            "tests/admin-schedule-dock-browser.mjs"
+          ],
           "verification": "automated",
           "anchors": [
-            { "path": "app/features/admin/layouts/six-schedules.css", "contains": ".six-calendar.pg" }
+            {
+              "path": "app/features/admin/layouts/six-schedules.css",
+              "contains": ".six-calendar.pg"
+            }
           ]
         },
         {
@@ -1356,7 +1465,9 @@
             "docs/booking-integrity-fixes.md",
             "sql/operations/20261104_apply_catalog_entry.mjs"
           ],
-          "tests": ["sql/checks/booking-lifecycle.mjs"],
+          "tests": [
+            "sql/checks/booking-lifecycle.mjs"
+          ],
           "verification": "automated",
           "anchors": [
             {
@@ -1370,12 +1481,20 @@
     {
       "id": "spec-governance",
       "title": "정책 관리",
-      "commands": ["npm run spec:check", "npm run test:unit"],
+      "commands": [
+        "npm run spec:check",
+        "npm run test:unit"
+      ],
       "requirements": [
         {
           "id": "SPEC-001",
-          "sources": ["scripts/spec-tools.mjs", "openspec/policy-map.json"],
-          "tests": ["tests/spec-tools.test.mjs"],
+          "sources": [
+            "scripts/spec-tools.mjs",
+            "openspec/policy-map.json"
+          ],
+          "tests": [
+            "tests/spec-tools.test.mjs"
+          ],
           "verification": "automated",
           "anchors": [
             {
@@ -1386,8 +1505,13 @@
         },
         {
           "id": "SPEC-002",
-          "sources": ["scripts/spec-tools.mjs", "openspec/source-index.json"],
-          "tests": ["tests/spec-tools.test.mjs"],
+          "sources": [
+            "scripts/spec-tools.mjs",
+            "openspec/source-index.json"
+          ],
+          "tests": [
+            "tests/spec-tools.test.mjs"
+          ],
           "verification": "automated",
           "anchors": [
             {
@@ -1402,7 +1526,9 @@
             "scripts/spec-tools.mjs",
             ".github/workflows/policy-checks.yml"
           ],
-          "tests": ["tests/spec-tools.test.mjs"],
+          "tests": [
+            "tests/spec-tools.test.mjs"
+          ],
           "verification": "automated",
           "anchors": [
             {

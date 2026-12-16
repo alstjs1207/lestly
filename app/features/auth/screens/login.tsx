@@ -1,3 +1,4 @@
+import "../components/auth-flow.css";
 import "../components/concept-login.css";
 
 /**
@@ -10,25 +11,19 @@ import "../components/concept-login.css";
  */
 import type { Route } from "./+types/login";
 
-import { AlertCircle, ChevronDownIcon, Loader2Icon } from "lucide-react";
+import { ChevronDownIcon } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 import {
   Form,
   Link,
   data,
   redirect,
-  useFetcher,
+  useLocation,
   useRouteLoaderData,
 } from "react-router";
 import { z } from "zod";
 
 import FormButton from "~/core/components/form-button";
-import {
-  Alert,
-  AlertDescription,
-  AlertTitle,
-} from "~/core/components/ui/alert";
-import { Button } from "~/core/components/ui/button";
 import { Input } from "~/core/components/ui/input";
 import { Label } from "~/core/components/ui/label";
 import { requireMethod } from "~/core/lib/guards.server";
@@ -37,12 +32,14 @@ import makeServerClient, { getAuthUser } from "~/core/lib/supa-client.server";
 
 import FormErrors from "../../../core/components/form-error";
 import { isAdmin } from "../../admin/guards.server";
+import { AuthError, CodeVerification } from "../components/auth-flow";
 import { SignInButtons } from "../components/auth-login-buttons";
 import {
   LoginBrand,
   LoginMessageHeader,
   LoginThreads,
 } from "../components/login-brand";
+import { verificationError, verificationSchema } from "../lib/auth-flow";
 import { LAST_ORGANIZATION_KEY } from "../lib/remember-organization";
 
 /**
@@ -92,35 +89,101 @@ export async function action({ request }: Route.ActionArgs) {
   requireMethod("POST")(request);
   // Parse form data from the request
   const formData = await request.formData();
-  const {
-    data: validData,
-    success,
-    error,
-  } = loginSchema.safeParse(Object.fromEntries(formData));
-
-  // Return validation errors if form data is invalid
-  if (!success) {
-    return data({ fieldErrors: error.flatten().fieldErrors }, { status: 400 });
+  const input = Object.fromEntries(formData);
+  const verificationIntent =
+    input.intent === "verify" || input.intent === "resend";
+  if (verificationIntent) {
+    const result = verificationSchema.safeParse(input);
+    if (!result.success)
+      return data(
+        { error: "이메일과 8자리 인증 코드를 확인해 주세요." },
+        { status: 400 },
+      );
+    const [client, headers] = makeServerClient(request);
+    if (result.data.intent === "resend") {
+      const { error } = await client.auth.resend({
+        type: "signup",
+        email: result.data.email,
+      });
+      return error
+        ? data(
+            { error: verificationError(error.code, true) },
+            { status: 400, headers },
+          )
+        : data({ sent: true }, { headers });
+    }
+    const { error } = await client.auth.verifyOtp({
+      email: result.data.email,
+      token: result.data.token,
+      type: "email",
+    });
+    if (error)
+      return data(
+        { error: verificationError(error.code) },
+        { status: 400, headers },
+      );
+    if (!(await getAuthUser(client)))
+      return data(
+        {
+          errorKind: "blocked" as const,
+          error: "탈퇴 처리된 계정입니다. 수업 운영자에게 문의해 주세요.",
+        },
+        { status: 403, headers },
+      );
+    const adminUser = await isAdmin(client);
+    const redirectParam = getSafeRedirectPath(
+      new URL(request.url).searchParams.get("redirect"),
+    );
+    const next =
+      redirectParam &&
+      adminUser &&
+      /^\/(?:admin|super-admin)(?:\/|\?|#|$)/.test(redirectParam)
+        ? redirectParam
+        : adminUser
+          ? "/admin"
+          : "/dashboard";
+    return data({ verified: true, next }, { headers });
   }
-
-  // Create Supabase client with request cookies for authentication
+  const { data: validData, success, error } = loginSchema.safeParse(input);
+  if (!success)
+    return data({ fieldErrors: error.flatten().fieldErrors }, { status: 400 });
   const [client, headers] = makeServerClient(request);
-
-  // Attempt to sign in with email and password
-  const { error: signInError } = await client.auth.signInWithPassword({
-    ...validData,
-  });
-
-  // Return error if authentication fails
+  const { error: signInError } =
+    await client.auth.signInWithPassword(validData);
   if (signInError) {
-    // Signup recovery is available through the email verification signup flow.
-    // Failed passwords must not reveal account state or trigger unsolicited OTPs.
-    return data({ error: signInError.message }, { status: 400, headers });
+    // An incorrect password must not send OTPs or query additional account state.
+    if (
+      signInError.code === "email_not_confirmed" ||
+      signInError.message === "Email not confirmed"
+    ) {
+      return data(
+        { verificationEmail: validData.email },
+        { status: 400, headers },
+      );
+    }
+    return data(
+      {
+        errorKind:
+          signInError.code === "invalid_credentials" ||
+          signInError.message === "Invalid login credentials"
+            ? ("credentials" as const)
+            : ("other" as const),
+        error:
+          signInError.code === "invalid_credentials" ||
+          signInError.message === "Invalid login credentials"
+            ? "이메일 또는 비밀번호가 맞지 않아요"
+            : "로그인하지 못했어요. 잠시 후 다시 시도해 주세요.",
+      },
+      { status: 400, headers },
+    );
   }
 
   if (!(await getAuthUser(client))) {
     return data(
-      { error: "탈퇴 처리된 계정입니다. 수업 운영자에게 문의해 주세요." },
+      {
+        errorKind: "blocked" as const,
+        error: "탈퇴 처리된 계정입니다. 수업 운영자에게 문의해 주세요.",
+      },
       { status: 403, headers },
     );
   }
@@ -192,28 +255,34 @@ export default function Login({ actionData }: Route.ComponentProps) {
   );
   const showAdminSignup = rootData?.env?.SHOW_ADMIN_SIGNUP ?? true;
 
-  // Fetcher for submitting the email verification resend request
-  const fetcher = useFetcher();
-
-  /**
-   * Handler for resending email verification
-   *
-   * When a user tries to log in with an unverified email, they can click
-   * to resend the verification email. This function:
-   * 1. Prevents the default button behavior
-   * 2. Gets the current form data (email only)
-   * 3. Submits it to the resend endpoint
-   */
-  const onResendClick = async (event: React.MouseEvent<HTMLButtonElement>) => {
-    event.preventDefault();
-    if (!formRef.current) return;
-    const formData = new FormData(formRef.current);
-    formData.delete("password"); // Only need the email for resending verification
-    fetcher.submit(formData, {
-      method: "post",
-      action: "/auth/api/resend",
-    });
-  };
+  const location = useLocation();
+  const verificationEmail =
+    actionData && "verificationEmail" in actionData
+      ? actionData.verificationEmail
+      : undefined;
+  if (verificationEmail)
+    return (
+      <main className="concept-login login-page">
+        <LoginBrand />
+        <section className="auth-failure-panel">
+          <div className="login-verification-panel">
+            <Link
+              className="login-verification-back"
+              to={location.pathname + location.search}
+              reloadDocument
+            >
+              ‹ 다른 계정으로 로그인
+            </Link>
+            <CodeVerification
+              key={verificationEmail}
+              email={verificationEmail}
+              initiallySent={false}
+              action={location.pathname + location.search}
+            />
+          </div>
+        </section>
+      </main>
+    );
 
   return (
     <main
@@ -296,7 +365,12 @@ export default function Login({ actionData }: Route.ComponentProps) {
               aria-hidden={!emailOpen}
             >
               <div className="login-email-inner">
-                <Form className="login-email-form" method="post" ref={formRef}>
+                <Form
+                  className="login-email-form"
+                  method="post"
+                  ref={formRef}
+                  noValidate
+                >
                   <div className="flex flex-col items-start space-y-2">
                     <Label
                       htmlFor="email"
@@ -307,6 +381,11 @@ export default function Login({ actionData }: Route.ComponentProps) {
                     <Input
                       id="email"
                       name="email"
+                      aria-invalid={Boolean(
+                        actionData &&
+                          "fieldErrors" in actionData &&
+                          actionData.fieldErrors.email,
+                      )}
                       autoComplete="username"
                       required
                       type="email"
@@ -337,6 +416,14 @@ export default function Login({ actionData }: Route.ComponentProps) {
                     <Input
                       id="password"
                       name="password"
+                      aria-invalid={Boolean(
+                        (actionData &&
+                          "fieldErrors" in actionData &&
+                          actionData.fieldErrors.password) ||
+                          (actionData &&
+                            "errorKind" in actionData &&
+                            actionData.errorKind === "credentials"),
+                      )}
                       autoComplete="current-password"
                       required
                       type="password"
@@ -360,33 +447,31 @@ export default function Login({ actionData }: Route.ComponentProps) {
                     <FormButton label="로그인" className="login-submit" />
                   </div>
                   {actionData && "error" in actionData ? (
-                    actionData.error === "Email not confirmed" ? (
-                      <Alert
-                        variant="destructive"
-                        className="bg-destructive/10"
-                      >
-                        <AlertCircle className="h-4 w-4" />
-                        <AlertTitle>이메일 인증 필요</AlertTitle>
-                        <AlertDescription className="flex flex-col items-start gap-2">
-                          로그인하기 전에 이메일을 인증해주세요.
-                          <Button
-                            variant="outline"
-                            className="text-foreground flex items-center justify-between gap-2"
-                            onClick={onResendClick}
-                          >
-                            인증 이메일 재발송
-                            {fetcher.state === "submitting" ? (
-                              <Loader2Icon
-                                data-testid="resend-confirmation-email-spinner"
-                                className="size-4 animate-spin"
-                              />
-                            ) : null}
-                          </Button>
-                        </AlertDescription>
-                      </Alert>
-                    ) : (
-                      <FormErrors errors={[actionData.error]} />
-                    )
+                    <AuthError>
+                      <div className="login-inline-error">
+                        {"errorKind" in actionData &&
+                        actionData.errorKind === "blocked" ? (
+                          <>
+                            <b>로그인할 수 없어요</b>
+                            <span>{actionData.error}</span>
+                          </>
+                        ) : (
+                          <>
+                            <b>{actionData.error}</b>
+                            {"errorKind" in actionData &&
+                              actionData.errorKind === "credentials" && (
+                                <span>
+                                  다시 확인하거나{" "}
+                                  <Link to="/auth/forgot-password/reset">
+                                    비밀번호 찾기
+                                  </Link>
+                                  로 재설정해 주세요.
+                                </span>
+                              )}
+                          </>
+                        )}
+                      </div>
+                    </AuthError>
                   ) : null}
                 </Form>
               </div>

@@ -1345,6 +1345,24 @@
       ]
     },
     {
+      "path": "app/features/auth/components/auth-email.tsx",
+      "domains": [
+        "identity"
+      ]
+    },
+    {
+      "path": "app/features/auth/components/auth-flow.css",
+      "domains": [
+        "identity"
+      ]
+    },
+    {
+      "path": "app/features/auth/components/auth-flow.tsx",
+      "domains": [
+        "identity"
+      ]
+    },
+    {
       "path": "app/features/auth/components/auth-login-buttons.tsx",
       "domains": [
         "identity"
@@ -1382,6 +1400,18 @@
     },
     {
       "path": "app/features/auth/components/logos/kakao.tsx",
+      "domains": [
+        "identity"
+      ]
+    },
+    {
+      "path": "app/features/auth/lib/auth-flow.ts",
+      "domains": [
+        "identity"
+      ]
+    },
+    {
+      "path": "app/features/auth/lib/auth-motion.ts",
       "domains": [
         "identity"
       ]
@@ -3518,7 +3548,37 @@
       ]
     },
     {
+      "path": "tests/auth-flow-actions.test.ts",
+      "domains": [
+        "identity"
+      ]
+    },
+    {
+      "path": "tests/auth-flow-browser.mjs",
+      "domains": [
+        "identity"
+      ]
+    },
+    {
+      "path": "tests/auth-login-background-browser.mjs",
+      "domains": [
+        "identity"
+      ]
+    },
+    {
       "path": "tests/auth-login-browser.mjs",
+      "domains": [
+        "identity"
+      ]
+    },
+    {
+      "path": "tests/auth-motion-browser.mjs",
+      "domains": [
+        "identity"
+      ]
+    },
+    {
+      "path": "tests/auth-motion.test.ts",
       "domains": [
         "identity"
       ]
@@ -3717,6 +3777,12 @@
     },
     {
       "path": "tests/email-optional-auth.test.ts",
+      "domains": [
+        "identity"
+      ]
+    },
+    {
+      "path": "tests/helpers/auth-browser-fixture.mjs",
       "domains": [
         "identity"
       ]

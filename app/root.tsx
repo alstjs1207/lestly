@@ -144,7 +144,11 @@ export function Layout({ children }: { children: React.ReactNode }) {
   const { pathname } = useLocation();
   const adminTheme = pathname.split("/")[1] === "admin";
   const systemAuthTheme =
-    pathname === "/login" || pathname.startsWith("/invite/");
+    pathname === "/login" ||
+    pathname.startsWith("/invite/") ||
+    /^\/admin\/signup(?:\/|$)/.test(pathname) ||
+    /^\/auth\/forgot-password(?:\/|$)/.test(pathname) ||
+    /^\/auth\/social\/complete(?:\/|$)/.test(pathname);
   return (
     <ThemeProvider
       key={systemAuthTheme ? "system-auth" : adminTheme ? "admin" : "public"}

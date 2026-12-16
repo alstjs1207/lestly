@@ -5,17 +5,15 @@ import type { Route } from "./+types/student-invite";
 import { Link } from "react-router";
 
 import { Button } from "~/core/components/ui/button";
-import {
-  Card,
-  CardContent,
-  CardDescription,
-  CardHeader,
-  CardTitle,
-} from "~/core/components/ui/card";
 import adminClient from "~/core/lib/supa-admin-client.server";
 import { hashStudentInviteToken } from "~/features/admin/lib/student-invite.server";
 
-import { LoginMessageHeader, LoginThreads } from "../components/login-brand";
+import { AuthFailure } from "../components/auth-flow";
+import {
+  LoginBrand,
+  LoginMessageHeader,
+  LoginThreads,
+} from "../components/login-brand";
 import { KakaoLoginMark } from "../components/logos/kakao";
 
 export async function loader({ params }: Route.LoaderArgs) {
@@ -66,60 +64,58 @@ export default function StudentInviteScreen({
 }: Route.ComponentProps) {
   if (!loaderData.valid) {
     return (
-      <main className="bg-muted/30 flex min-h-screen items-center justify-center p-4">
-        <Card className="w-full max-w-md">
-          <CardHeader>
-            <CardTitle>사용할 수 없는 초대 링크입니다</CardTitle>
-            <CardDescription>
-              이미 사용했거나 만료된 링크입니다. 관리자에게 새 링크를 요청해
-              주세요.
-            </CardDescription>
-          </CardHeader>
-        </Card>
-      </main>
+      <AuthFailure
+        invite
+        title="사용할 수 없는 초대 링크입니다"
+        message="이미 사용했거나 만료된 링크입니다. 관리자에게 새 링크를 요청해 주세요."
+        hint="초대 링크는 한 번만 쓸 수 있고, 정해진 날짜가 지나면 열리지 않아요."
+      />
     );
   }
 
   return (
-    <main className="concept-login login-invite">
-      <div className="login-invite-inner">
-        <LoginMessageHeader organization={loaderData.organizationName} />
-        <LoginThreads studentName={loaderData.studentName} />
-        <div className="login-invite-cta">
-          <Button
-            className="min-h-12 w-full bg-[#FEE500] text-[#191919] hover:bg-[#F5DC00]"
-            asChild
-          >
-            <Link
-              to={`/auth/social/start/kakao?invite=${encodeURIComponent(loaderData.token)}`}
-              reloadDocument
+    <main className="concept-login login-invite login-page">
+      <LoginBrand />
+      <section className="login-invite-panel">
+        <div className="login-invite-inner">
+          <LoginMessageHeader organization={loaderData.organizationName} />
+          <LoginThreads studentName={loaderData.studentName} />
+          <div className="login-invite-cta">
+            <Button
+              className="min-h-12 w-full bg-[#FEE500] text-[#191919] hover:bg-[#F5DC00]"
+              asChild
             >
-              <KakaoLoginMark className="size-[18px]" />
-              카카오로 연결하기
-            </Link>
-          </Button>
-          <p className="login-note">
-            한 번만 쓸 수 있어요 ·{" "}
-            {new Intl.DateTimeFormat("ko-KR", {
-              timeZone: "Asia/Seoul",
-              month: "numeric",
-              day: "numeric",
-              weekday: "short",
-            }).format(new Date(loaderData.expiresAt))}
-            까지
-          </p>
+              <Link
+                to={`/auth/social/start/kakao?invite=${encodeURIComponent(loaderData.token)}`}
+                reloadDocument
+              >
+                <KakaoLoginMark className="size-[18px]" />
+                카카오로 연결하기
+              </Link>
+            </Button>
+            <p className="login-note">
+              한 번만 쓸 수 있어요 ·{" "}
+              {new Intl.DateTimeFormat("ko-KR", {
+                timeZone: "Asia/Seoul",
+                month: "numeric",
+                day: "numeric",
+                weekday: "short",
+              }).format(new Date(loaderData.expiresAt))}
+              까지
+            </p>
+          </div>
+          <div className="login-invite-details">
+            <p>
+              본인에게 전달된 링크인지 확인해 주세요. 이메일 입력이나 추가
+              전화번호 인증 없이 카카오 로그인으로 연결됩니다.
+            </p>
+            <p>
+              카카오에서 인증된 이메일을 제공하면 비어 있는 연락 이메일에
+              저장합니다. 기존에 등록된 이메일은 유지됩니다.
+            </p>
+          </div>
         </div>
-        <div className="login-invite-details">
-          <p>
-            본인에게 전달된 링크인지 확인해 주세요. 이메일 입력이나 추가
-            전화번호 인증 없이 카카오 로그인으로 연결됩니다.
-          </p>
-          <p>
-            카카오에서 인증된 이메일을 제공하면 비어 있는 연락 이메일에
-            저장합니다. 기존에 등록된 이메일은 유지됩니다.
-          </p>
-        </div>
-      </div>
+      </section>
     </main>
   );
 }

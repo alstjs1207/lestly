@@ -342,7 +342,7 @@ export async function auditMobileForms(browser, origin) {
           const issues = [];
           // Measure the card's content edge, even if the form itself has expanded.
           if (location.pathname === "/admin/signup/profile") {
-            const card = document.querySelector('[data-slot="card-content"]');
+            const card = document.querySelector(".auth-card");
             const bounds = card.getBoundingClientRect();
             const css = getComputedStyle(card);
             for (const id of ["name", "password", "passwordConfirm"]) {
