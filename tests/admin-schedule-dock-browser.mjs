@@ -311,12 +311,15 @@ try {
   await newSlot.click();
   await back.click();
   await pickerPage.waitForURL("**/admin/programs/1");
+  // WebKit exposes the new URL before the prior client navigation settles.
+  await pickerPage.waitForLoadState("networkidle");
   await pickerPage.goBack();
   await pickerPage.waitForURL("**/admin/programs/1/edit");
   await pickerPage.locator('input[name="title"]').fill("테스트반");
   await back.click();
   await leave.getByRole("button", { name: "나가기", exact: true }).click();
   await pickerPage.waitForURL("**/admin/programs/1");
+  await pickerPage.waitForLoadState("networkidle");
   await pickerPage.goBack();
   await pickerPage.waitForURL("**/admin/programs/1/edit");
   await pickerPage.locator('input[name="title"]').fill("테스트반");

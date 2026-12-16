@@ -1432,7 +1432,8 @@
           ],
           "tests": [
             "tests/admin-schedule-dock-browser.mjs",
-            "tests/service-generalization-ssr.mjs"
+            "tests/service-generalization-ssr.mjs",
+            "tests/admin-calendar-canvas-browser.mjs"
           ],
           "verification": "automated",
           "anchors": [

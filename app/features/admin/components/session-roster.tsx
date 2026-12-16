@@ -8,7 +8,6 @@ import {
 } from "react";
 import { Link, useFetcher } from "react-router";
 
-import { reserveMobileDockSpace } from "~/features/admin/components/mobile-dock-space";
 import {
   Dialog,
   DialogContent,
@@ -17,6 +16,7 @@ import {
   DialogTitle,
 } from "~/core/components/ui/dialog";
 import { useIsMobile } from "~/core/hooks/use-mobile";
+import { reserveMobileDockSpace } from "~/features/admin/components/mobile-dock-space";
 
 import {
   type AdminSession,
@@ -43,6 +43,7 @@ export function SessionRoster({
   students,
   now,
   full,
+  month = false,
   fields,
   onFull,
   onBack,
@@ -55,6 +56,7 @@ export function SessionRoster({
   students: Student[];
   now: string;
   full: boolean;
+  month?: boolean;
   fields: ReactNode;
   moving: boolean;
   onFull: () => void;
@@ -194,7 +196,8 @@ export function SessionRoster({
       <header className="rp-head">
         <h3>{s.title}</h3>
         <div className="meta tnum">
-          <span className="session-time">{timeRange}</span> · {teacherLabel(s.teacher)}
+          <span className="session-time">{timeRange}</span> ·{" "}
+          {teacherLabel(s.teacher)}
         </div>
       </header>
       <div className="cap tnum">
@@ -344,8 +347,7 @@ export function SessionRoster({
         <section className="actbox" aria-label={member.name + " 예약 변경"}>
           <div className="row-between">
             <span className="who">
-              <b>{member.name}</b>{" "}
-              <span className="mut">· {kind(member)}</span>
+              <b>{member.name}</b> <span className="mut">· {kind(member)}</span>
             </span>
             <button
               type="button"
@@ -415,9 +417,7 @@ export function SessionRoster({
             </p>
             <div className="meter tnum">
               <span
-                className={
-                  "bar" + (remainingSeats === 0 ? " full" : "")
-                }
+                className={"bar" + (remainingSeats === 0 ? " full" : "")}
                 style={
                   {
                     "--p": pct(s.capacity - remainingSeats),
@@ -449,7 +449,8 @@ export function SessionRoster({
           <i className={"dot " + classTone(s.program)} />
           <div className="mid">
             <b>
-              {s.title} <span className="session-time">{timeRange}</span>
+              {s.title} {month && <>{date} </>}
+              <span className="session-time">{timeRange}</span>
             </b>
             <small className="tnum">
               {teacherLabel(s.teacher)} · <b>{shown}</b>/{s.capacity} ·{" "}
@@ -461,39 +462,43 @@ export function SessionRoster({
           </button>
         </header>
       )}
-      <div className="stu-group">예약됨 {s.booked}명</div>
-      <div className="ngrid">{visibleBooked.map(nameTile)}</div>
-      <div className="stu-group">수강 중 · 예약 안 됨</div>
-      <div className="ngrid">
-        {remaining.map((c) => {
-          const on = selected.includes(c.id);
-          return (
-            <button
-              type="button"
-              key={c.id}
-              className={"free " + (c.reason ? "dis" : on ? "on" : "")}
-              aria-pressed={on}
-              disabled={
-                locked || !!c.reason || (!on && selected.length >= s.remaining)
-              }
-              onClick={() => toggle(c.id)}
-            >
-              {c.name}
-              <small>{c.reason || c.type}</small>
-            </button>
-          );
-        })}
+      <div className="m-roster-list">
+        <div className="stu-group">예약됨 {s.booked}명</div>
+        <div className="ngrid">{visibleBooked.map(nameTile)}</div>
+        <div className="stu-group">수강 중 · 예약 안 됨</div>
+        <div className="ngrid">
+          {remaining.map((c) => {
+            const on = selected.includes(c.id);
+            return (
+              <button
+                type="button"
+                key={c.id}
+                className={"free " + (c.reason ? "dis" : on ? "on" : "")}
+                aria-pressed={on}
+                disabled={
+                  locked ||
+                  !!c.reason ||
+                  (!on && selected.length >= s.remaining)
+                }
+                onClick={() => toggle(c.id)}
+              >
+                {c.name}
+                <small>{c.reason || c.type}</small>
+              </button>
+            );
+          })}
+        </div>
+        {!remaining.length && (
+          <p className="hint">
+            {search ? "검색 결과가 없어요" : "예약 안 된 수강생이 없어요"}
+          </p>
+        )}
+        {s.start <= now && (
+          <Link className="btn rs-att" to={attHref(s)}>
+            출결 처리
+          </Link>
+        )}
       </div>
-      {!remaining.length && (
-        <p className="hint">
-          {search ? "검색 결과가 없어요" : "예약 안 된 수강생이 없어요"}
-        </p>
-      )}
-      {s.start <= now && (
-        <Link className="btn rs-att" to={attHref(s)}>
-          출결 처리
-        </Link>
-      )}
       {selected.length > 0 && mobile && (
         <f.Form
           ref={reserveMobileDockSpace}
@@ -553,8 +558,7 @@ export function SessionRoster({
           <DialogHeader>
             <DialogTitle>{member?.name}</DialogTitle>
             <DialogDescription className="tnum">
-              {date} {timeRange} ·{" "}
-              {member && kind(member)}
+              {date} {timeRange} · {member && kind(member)}
             </DialogDescription>
           </DialogHeader>
           {scopeOptions("sheet")}

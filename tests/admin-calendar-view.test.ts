@@ -3,6 +3,7 @@ import test from "node:test";
 
 import {
   calendarGroups,
+  calendarOccupancy,
   calendarState,
 } from "../app/features/admin/utils/calendar-view.ts";
 import {
@@ -59,4 +60,25 @@ test("calendar phase honors half-open intervals and keeps an overlapping longer 
   assert.equal(calendarState([full], Date.parse(a.start)), "live");
   assert.equal(calendarState([full], Date.parse(a.end)), "past");
   assert.equal(calendarState([a], Date.parse(a.start) - 1), "available");
+});
+
+test("monthly occupancy sums bookings but counts shared capacity once", () => {
+  assert.deepEqual(calendarOccupancy([a, b, c, d]), {
+    booked: 7,
+    capacity: 24,
+    full: false,
+  });
+  assert.deepEqual(calendarOccupancy([]), {
+    booked: 0,
+    capacity: 0,
+    full: false,
+  });
+  assert.equal(calendarOccupancy([{ ...a, remaining: 0 }, b]).full, false);
+  assert.equal(
+    calendarOccupancy([
+      { ...a, remaining: 0 },
+      { ...b, remaining: 0 },
+    ]).full,
+    true,
+  );
 });

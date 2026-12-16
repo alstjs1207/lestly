@@ -3,7 +3,11 @@ import type { CSSProperties } from "react";
 import { ChevronRight, Plus } from "lucide-react";
 import { Link } from "react-router";
 
-import { calendarGroups, calendarState } from "../utils/calendar-view";
+import {
+  calendarGroups,
+  calendarOccupancy,
+  calendarState,
+} from "../utils/calendar-view";
 import {
   type AdminSession,
   classTone,
@@ -58,10 +62,7 @@ export function MonthBoard({
       calendarOff,
       groups: calendarGroups(rows),
       outside,
-      full:
-        date >= today &&
-        rows.length > 0 &&
-        rows.every((s) => s.remaining === 0),
+      occupancy: calendarOccupancy(rows),
     };
   });
   const weekdays = Array.from("월화수목금토일");
@@ -74,10 +75,20 @@ export function MonthBoard({
           ))}
         </div>
         <div className="mcal-g">
-          {cells.map(({ date, rows, off, outside, full }) => (
+          {cells.map(({ date, rows, off, outside, occupancy }) => (
             <button
               key={date}
-              aria-label={dayLabel(date) + " 회차 " + rows.length + "개"}
+              aria-label={
+                dayLabel(date) +
+                " 회차 " +
+                rows.length +
+                "개" +
+                (date >= today && rows.length
+                  ? occupancy.full
+                    ? " · 모두 정원 마감"
+                    : ` · 예약 ${occupancy.booked}명 / 정원 ${occupancy.capacity}명`
+                  : "")
+              }
               aria-pressed={date === day}
               className={[
                 "mc",
@@ -86,20 +97,46 @@ export function MonthBoard({
                 off && "off",
                 date === today && "today",
                 date === day && "sel",
+                date >= today && rows.length > 0 && "occ",
               ]
                 .filter(Boolean)
                 .join(" ")}
               onClick={() => onDay(date, rows, true)}
             >
               <b>{Number(date.slice(-2))}</b>
-              {off && <small>휴무</small>}
-              {full && <i className="mfull" />}
+              {date >= today && rows.length > 0 ? (
+                occupancy.full ? (
+                  <i className="mfull" aria-hidden="true" />
+                ) : (
+                  <>
+                    <small>
+                      <u>{occupancy.booked}</u>/{occupancy.capacity}
+                    </small>
+                    <i
+                      className="ob"
+                      aria-hidden="true"
+                      style={
+                        {
+                          "--p": `${Math.min(100, (100 * occupancy.booked) / Math.max(1, occupancy.capacity))}%`,
+                        } as CSSProperties
+                      }
+                    />
+                  </>
+                )
+              ) : (
+                off && <small>휴무</small>
+              )}
             </button>
           ))}
         </div>
         <p className="hint">
-          <i className="mfull" />
-          그날 회차가 모두 정원 마감 · 바 없는 날은 자리가 남아 있어요
+          <i
+            className="ob lg"
+            aria-hidden="true"
+            style={{ "--p": "60%" } as CSSProperties}
+          />
+          예약 인원/정원 <i className="mfull" aria-hidden="true" /> 모두 정원
+          마감
         </p>
       </div>
       <div

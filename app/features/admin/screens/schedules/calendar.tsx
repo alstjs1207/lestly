@@ -464,7 +464,7 @@ export default function Calendar({ loaderData: d }: Route.ComponentProps) {
       return;
     }
     if (mobile && sessions.length === 1)
-      go({ date: day, session: sessionKey(sessions[0]), roster: "full" });
+      go({ date: day, session: sessionKey(sessions[0]) });
     else go({ date: day, session: null });
   }
   const when = (s: AdminSession) =>
@@ -811,13 +811,10 @@ export default function Calendar({ loaderData: d }: Route.ComponentProps) {
                   selected={selected ? sessionKey(selected) : undefined}
                   desktopOnly={!!selected}
                   select={(s) => {
-                    const mobile =
-                      window.matchMedia("(max-width:767px)").matches;
                     go({
                       date: s.date,
                       session: sessionKey(s),
                       view: "month",
-                      roster: mobile ? "full" : null,
                     });
                   }}
                 />
@@ -837,6 +834,7 @@ export default function Calendar({ loaderData: d }: Route.ComponentProps) {
                       : d.candidates
                   }
                   full={full}
+                  month={d.monthly}
                   now={d.now}
                   fields={fields(selected)}
                   moving={!!mode}
