@@ -1,0 +1,169 @@
+/* Account screen modes use the existing mobile dark palette at every width. */
+html.dark body:has(.concept-admin) {
+  color-scheme: dark;
+  --background: #171413;
+  --card: #211d1c;
+  --foreground: #f1efe8;
+  --primary: #e3e37c;
+  --primary-edge: #c9c95c;
+  --primary-foreground: #231e1e;
+  --secondary: #2b2725;
+  --secondary-foreground: #e6e3dc;
+  --muted: #2b2725;
+  --muted-foreground: #a8a29b;
+  --accent: #33331d;
+  --accent-foreground: #eeeeb4;
+  --border: #37322f;
+  --sidebar: #1c1918;
+
+  --pine: #e3e37c;
+  --pine-edge: #b9b950;
+  --pine-2: #cdcd62;
+  --pine-ink: #231e1e;
+  --pine-faint: #4d4a2a;
+  --mint: #231e1e;
+  --now: #f37b7b;
+  --now-soft: rgb(243 123 123 / 0.16);
+  --cls-water: #a9b4ee;
+  --cls-water-soft: #262b44;
+  --cls-draw: #bdb6af;
+  --cls-draw-soft: #2f2a28;
+  --destructive: #e5534b;
+  --destructive-muted: #3a201f;
+  --destructive-muted-foreground: #f4a19b;
+  --success: #3f9a5e;
+  --success-muted: #1f3326;
+  --success-muted-foreground: #8fd3a4;
+  --warning: #d9a53a;
+  --warning-muted: #3a2f17;
+  --warning-muted-foreground: #f0cd7d;
+  --info: #6f8ff0;
+  --info-muted: #1f2840;
+  --info-muted-foreground: #a9bdf6;
+  --track: #37322f;
+  --full: #a08ff2;
+  --scrim: rgb(0 0 0 / 0.6);
+  --success-foreground: #fcfcfc;
+  --board-bg: #0e0c0c;
+  --board-ink: #ece9e2;
+  --board-note: #2e2b1c;
+  --board-note-ink: #e8e4b8;
+}
+.concept-admin .six-account {
+  gap: 2px;
+  padding-top: 4px;
+}
+.concept-admin .six-account .a-user {
+  border-radius: 10px;
+  gap: 10px;
+}
+.concept-admin .six-account .a-user:hover,
+.concept-admin .six-account .a-user[data-state="open"] {
+  background: var(--secondary);
+}
+.concept-admin .six-account .account-chevron {
+  margin-left: auto;
+  color: var(--muted-foreground);
+}
+.concept-admin .six-account > button:not(.a-user) {
+  width: 36px;
+  height: 36px;
+  border-radius: 10px;
+  flex: none;
+}
+.concept-admin .six-account > button:not(.a-user):hover {
+  background: var(--secondary);
+}
+.concept-admin .six-account [data-slot="badge"] {
+  min-width: 15px;
+  height: 15px;
+  padding: 0 4px;
+  top: 4px;
+  right: 3px;
+  font-size: 9.5px;
+  box-shadow: 0 0 0 2px var(--sidebar);
+}
+.six-account-menu {
+  width: 190px;
+  padding: 6px;
+  border-radius: 14px;
+  background: var(--card);
+  color: var(--foreground);
+  border: 1px solid var(--border);
+  box-shadow: 0 12px 32px rgb(35 30 30 / 0.14);
+  max-height: var(--radix-dropdown-menu-content-available-height);
+  overflow-y: auto;
+}
+.six-account-menu .account-identity {
+  padding: 8px 10px 10px;
+  border-bottom: 1px solid var(--border);
+  margin-bottom: 4px;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  overflow-wrap: anywhere;
+}
+.six-account-menu .account-identity b {
+  font-size: 13px;
+}
+.six-account-menu .account-identity small {
+  font-size: 11px;
+  color: var(--muted-foreground);
+  font-weight: 400;
+}
+.six-account-menu [data-slot="dropdown-menu-item"] {
+  padding: 8px 10px;
+  border-radius: 8px;
+  font-size: 13px;
+  font-weight: 600;
+}
+.six-account-menu [data-slot="dropdown-menu-item"][data-highlighted] {
+  background: var(--secondary);
+}
+.six-account-menu [data-slot="dropdown-menu-item"]:last-child {
+  color: var(--muted-foreground);
+}
+.six-account-menu .account-mode {
+  padding: 6px 10px 8px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  font-size: 11.5px;
+  font-weight: 700;
+  color: var(--muted-foreground);
+}
+.six-account-menu .account-mode-options {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 2px;
+  padding: 3px;
+  border-radius: 10px;
+  background: var(--secondary);
+}
+.six-account-menu .account-mode-option {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 3px;
+  padding: 6px 0 5px;
+  border-radius: 8px;
+  font-size: 10.5px;
+  font-weight: 700;
+  color: var(--muted-foreground);
+}
+.six-account-menu .account-mode-option > span:first-child {
+  display: none;
+}
+.six-account-menu .account-mode-option[data-state="checked"] {
+  background: var(--card);
+  color: var(--foreground);
+  box-shadow: 0 1px 2px rgb(35 30 30 / 0.1);
+}
+.six-account-menu .account-mode-option[data-highlighted] {
+  outline: 1px solid var(--foreground);
+  outline-offset: -1px;
+}
+.six-account-menu .account-mode-option svg {
+  width: 13px;
+  height: 13px;
+}

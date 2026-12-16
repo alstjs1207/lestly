@@ -2235,6 +2235,168 @@
       .tst-item { display: flex; flex-direction: column; gap: 6px; }
       .tst-item .lbl { font-size: 11.5px; font-weight: 700; color: var(--muted-foreground); }
       .tst-item .why { font-size: 11.5px; color: var(--muted-foreground); line-height: 1.45; }
+      .lg-body { gap: 14px; padding-top: 18px; padding-bottom: 34px; }
+      .lg-body .field .row-between label, .sheet .field .row-between label { font-size: 12.5px; font-weight: 700; color: var(--secondary-foreground); }
+      .lg-word { display: inline-flex; align-items: center; gap: 7px; font-size: 20px; font-weight: 800; letter-spacing: -0.02em; }
+      .lg-word .lg-favicon { width: 24px; height: 24px; border-radius: 6px; display: block; }
+      .lg-hero { flex: none; display: flex; flex-direction: column; justify-content: flex-start; gap: 14px; padding: 44px 4px 0; }
+      .lg-hero.sm { flex: none; padding-top: 20px; gap: 10px; }
+      .lg-hero.sm h1 { font-size: 24px; }
+      .lg-hero h1 { margin: 0; font-size: 30px; line-height: 1.25; letter-spacing: -0.02em; }
+      .lg-top p, .lg-hero p { margin: 0; font-size: 14px; color: var(--muted-foreground); }
+      .lg-top { display: flex; flex-direction: column; gap: 10px; padding: 6px 2px 4px; }
+      .lg-top h1 { margin: 0; font-size: 26px; }
+      .lg-body { position: relative; isolation: isolate; }
+      .lg-body::before { content: ""; position: absolute; z-index: -1; inset: 70px -90px auto auto; width: 360px; height: 360px; border-radius: 50%; background: radial-gradient(closest-side, rgb(222 230 70 / 0.55), rgb(222 230 70 / 0) 100%); filter: blur(8px); }
+      .lg-hero { flex: none; padding: 6px 4px 6px; justify-content: flex-start; }
+      .lg-hero .lg-word { margin-bottom: 18px; }
+      .lg-hero h1 { font-size: 34px; line-height: 1.22; letter-spacing: -0.03em; }
+      .org-mono { display: inline-grid; place-items: center; flex: none; background: var(--primary); color: #231e1e; font-weight: 800; box-shadow: inset 0 0 0 1.5px var(--primary-edge); }
+      .org-mono.sm { width: 30px; height: 30px; border-radius: 9px; font-size: 15px; }
+      .iv2-favicon { width: 30px; height: 30px; border-radius: 8px; flex: none; display: block; }
+      .org-mono.lg { width: 72px; height: 72px; border-radius: 22px; font-size: 34px; }
+      .inv-top { display: flex; padding-top: 6px; }
+      .inv-chip { font-size: 12px; font-weight: 700; padding: 5px 10px; border-radius: 999px; background: var(--muted); color: var(--muted-foreground); }
+      .inv-org { display: flex; flex-direction: column; gap: 10px; padding: 26px 2px 4px; }
+      .inv-org h1 { margin: 6px 0 0; font-size: 34px; line-height: 1.2; letter-spacing: -0.03em; }
+      .inv-org p { margin: 0; font-size: 14px; color: var(--muted-foreground); }
+      .inv-card { display: flex; flex-direction: column; gap: 4px; padding: 16px; border-radius: 16px; background: var(--card); border: 1px solid var(--border); }
+      .inv-card b { font-size: 15px; }
+      .inv-card span { font-size: 13px; color: var(--muted-foreground); line-height: 1.5; }
+      .org-bar { display: flex; align-items: center; gap: 9px; padding-top: 6px; }
+      .org-bar b { font-size: 15px; flex: 1; }
+      .org-recent { flex: 1; font-size: 12.5px; font-weight: 600; color: var(--muted-foreground); }
+      .org-hero .org-mono { margin-top: auto; margin-bottom: 4px; }
+      .org-switch { font-size: 12px; color: var(--muted-foreground); text-decoration: underline; text-underline-offset: 3px; }
+      .iv2 .lg-body::before { display: none; }
+      .iv-body { gap: 14px; }
+      .iv-body h1 { margin: 0; }
+      .iv2-head { display: flex; align-items: center; gap: 10px; padding: 6px 0 12px; border-bottom: 1px solid var(--border); }
+      .iv2-head div { display: flex; flex-direction: column; flex: 1; }
+      .iv2-head b { font-size: 15px; }
+      .iv2-head small { font-size: 12px; color: var(--muted-foreground); }
+      .iv2-thread { display: flex; flex-direction: column; align-items: flex-start; gap: 8px; padding-top: 8px; }
+      .iv2-time { align-self: center; font-size: 11px; color: var(--muted-foreground); margin-bottom: 4px; }
+      .iv2-b { max-width: 82%; padding: 11px 14px; border-radius: 6px 18px 18px 18px; background: var(--card); border: 1px solid var(--border); font-size: 14px; line-height: 1.5; }
+      .iv2-cta { margin-top: 86px; }
+      .iv2-cta-back { margin-top: 139px; }
+      .iv2-b:first-of-type { font-weight: 700; }
+      .lg-hero + .lg-sp { min-height: 30px; }
+      /* A · 이메일 로그인 펼침 모션 (코드에 없음) */
+      .lg-tg { position: absolute; width: 1px; height: 1px; opacity: 0; pointer-events: none; }
+      .lg-stack label { cursor: pointer; }
+      .lg-xz { display: flex; flex-direction: column; }
+      .lg-xh, .lg-x { display: grid; transition: grid-template-rows 320ms cubic-bezier(.2, .8, .2, 1), opacity 200ms ease; }
+      .lg-xh { grid-template-rows: 1fr; }
+      .lg-x { grid-template-rows: 0fr; opacity: 0; }
+      .lg-xh > div, .lg-x > div { min-height: 0; overflow: hidden; display: flex; flex-direction: column; gap: 14px; padding: 2px; margin: -2px; }
+      .lg-x > div { transform: translateY(-8px); transition: transform 320ms cubic-bezier(.2, .8, .2, 1); }
+      .lg-tg:checked ~ .lg-xz .lg-xh { grid-template-rows: 0fr; opacity: 0; }
+      .lg-tg:checked ~ .lg-xz .lg-x { grid-template-rows: 1fr; opacity: 1; transition-delay: 0ms, 80ms; }
+      .lg-tg:checked ~ .lg-xz .lg-x > div { transform: none; }
+      .lg-tg:focus-visible ~ .lg-xz .lg-more { outline: 2px solid var(--foreground); outline-offset: 4px; border-radius: 6px; }
+      @media (prefers-reduced-motion: reduce) { .lg-xh, .lg-x, .lg-x > div { transition: none; } }
+      /* 관리자 회원가입 · 비밀번호 찾기 (au-) */
+      .au-body { gap: 16px; }
+      .au-body::before { display: none; }
+      .au-nav { display: flex; align-items: center; gap: 4px; height: 40px; font-size: 14px; font-weight: 600; }
+      .au-nav .ab { display: inline-flex; margin-left: -6px; }
+      .au-back { color: var(--muted-foreground); }
+      .au-step { margin-left: auto; font-size: 12.5px; font-weight: 700; color: var(--muted-foreground); }
+      .au-bar { display: grid; grid-template-columns: repeat(4, 1fr); gap: 4px; margin-top: -8px; }
+      .au-bar i { height: 4px; border-radius: 999px; background: var(--track); }
+      .au-bar i.on { background: var(--foreground); }
+      .au-top { padding-top: 10px; }
+      .au-top p b, .au-mail { color: var(--foreground); font-weight: 700; }
+      .au-cta { display: flex; flex-direction: column; gap: 14px; }
+      .btn.au-dim { opacity: 0.45; }
+      .btn.au-ghost { background: var(--card); border: 1px solid var(--border); color: var(--foreground); }
+      .lg-in.focus { border-color: var(--foreground); box-shadow: 0 0 0 3px var(--accent); }
+      .lg-in.err { border-color: var(--destructive); }
+      .au-ok { display: inline-flex; align-items: center; gap: 4px; font-size: 11.5px; font-weight: 600; color: oklch(0.5 0.12 150); }
+      .au-err { font-size: 11.5px; font-weight: 600; color: var(--destructive); }
+      .au-otp { display: grid; grid-template-columns: repeat(8, 1fr); gap: 6px; }
+      .au-cell { height: 50px; border-radius: 12px; border: 1px solid var(--border); background: var(--card); display: grid; place-items: center; font-size: 20px; font-weight: 700; }
+      .au-cell.on { border-color: var(--primary-edge); background: var(--accent); }
+      .au-cell.cur { border-color: var(--foreground); box-shadow: 0 0 0 3px var(--accent); }
+      .au-cell.cur::after { content: ""; width: 2px; height: 22px; background: var(--foreground); }
+      .au-resend { display: flex; gap: 8px; align-items: center; font-size: 12.5px; color: var(--muted-foreground); }
+      .au-resend b { color: var(--foreground); text-decoration: underline; text-underline-offset: 3px; }
+      .au-resend .tnum { margin-left: auto; }
+      .au-tip { font-size: 12px; color: var(--muted-foreground); line-height: 1.5; padding: 10px 12px; border-radius: 12px; background: var(--secondary); }
+      .au-tip.c { text-align: center; }
+      .au-terms { display: flex; flex-direction: column; gap: 10px; padding-top: 4px; }
+      .au-chk { display: flex; align-items: center; gap: 10px; font-size: 13px; }
+      .au-chk i { width: 20px; height: 20px; flex: none; border-radius: 6px; border: 1.5px solid var(--border); background: var(--card); display: grid; place-items: center; }
+      .au-chk.on i { background: var(--foreground); border-color: var(--foreground); color: var(--background); }
+      .au-chk span { flex: 1; }
+      .au-chk em { font-style: normal; font-weight: 700; margin-right: 6px; }
+      .au-chk em.au-opt { color: var(--muted-foreground); }
+      .au-chk u { font-size: 12px; color: var(--muted-foreground); text-underline-offset: 3px; }
+      .au-prev { display: flex; flex-direction: column; gap: 8px; padding: 12px 14px; border-radius: 16px; border: 1px dashed var(--border); }
+      .au-prev-l { font-size: 11.5px; font-weight: 700; color: var(--muted-foreground); }
+      .au-prev .iv2-head { border-bottom: 0; padding: 0; }
+      .au-done { display: flex; flex-direction: column; align-items: center; text-align: center; gap: 10px; padding-top: 70px; }
+      .au-done.mid { padding-top: 190px; }
+      .au-done h1 { margin: 6px 0 0; font-size: 26px; }
+      .au-done p { margin: 0; font-size: 14px; color: var(--muted-foreground); line-height: 1.55; }
+      .au-badge { width: 64px; height: 64px; border-radius: 22px; display: grid; place-items: center; background: var(--accent); border: 1px solid var(--primary-edge); }
+      .au-badge .ic { width: 28px; height: 28px; }
+      .au-badge.ok { background: #e9e97e; border-color: #d4d44a; }
+      .au-pill { height: 50px; border-radius: 14px; display: flex; align-items: center; justify-content: center; gap: 12px; position: relative; }
+      .au-pill.wait { background: var(--accent); border: 1px solid var(--primary-edge); }
+      .au-dg { display: flex; gap: 14px; font-size: 20px; font-weight: 700; font-variant-numeric: tabular-nums; }
+      .au-dg i { font-style: normal; }
+      .au-spin { position: absolute; right: 14px; width: 16px; height: 16px; border-radius: 50%; border: 2px solid var(--primary-edge); border-top-color: var(--foreground); animation: au-spin 0.9s linear infinite; }
+      @keyframes au-spin { to { transform: rotate(360deg); } }
+      .au-pill.ok { background: #e9e97e; border: 1px solid #d4d44a; color: #231e1e; }
+      .au-okt { display: inline-flex; align-items: center; gap: 8px; font-size: 16px; font-weight: 800; }
+      .au-cell.bad { border-color: var(--destructive); background: var(--destructive-muted); }
+      .au-cell.bad.cur { box-shadow: 0 0 0 3px var(--destructive-muted); }
+      .au-shake { position: relative; }
+      .au-shake::before, .au-shake::after { content: "‹"; position: absolute; top: 50%; transform: translateY(-50%); font-size: 16px; color: var(--destructive); opacity: 0.6; }
+      .au-shake::before { left: -12px; }
+      .au-shake::after { content: "›"; right: -12px; }
+      .au-mspec { width: 360px; }
+      @media (prefers-reduced-motion: reduce) { .au-spin { animation: none; } }
+      .au-em { position: relative; height: 60px; border-radius: 30px; background: var(--card); box-shadow: inset 0 0 0 1px var(--border); display: flex; align-items: center; padding: 0 62px 0 22px; }
+      .au-em-lab { position: absolute; left: 22px; top: 50%; transform: translateY(-50%); font-size: 15px; color: var(--muted-foreground); transform-origin: left center; }
+      .au-em.ok .au-em-lab, .au-em.bad .au-em-lab { transform: translateY(calc(-50% - 13px)) scale(0.7); }
+      .au-em-val { font-size: 16px; font-weight: 600; padding-top: 14px; display: inline-flex; align-items: center; }
+      .au-caret { display: inline-block; width: 2px; height: 20px; margin-left: 2px; background: var(--foreground); border-radius: 1px; }
+      .au-em-go { position: absolute; right: 8px; top: 8px; width: 44px; height: 44px; border-radius: 50%; display: grid; place-items: center; background: var(--foreground); color: var(--background); transform: scale(0.82); opacity: 0.35; }
+      .au-em.ok { box-shadow: inset 0 0 0 1.5px var(--foreground); }
+      .au-em.ok .au-em-go { transform: none; opacity: 1; }
+      .au-em.bad { box-shadow: inset 0 0 0 1.5px var(--destructive); }
+      .au-em.bad .au-em-go { opacity: 0.35; }
+      .au-em.bad::before, .au-em.bad::after { content: "‹"; position: absolute; top: 50%; transform: translateY(-50%); left: -12px; color: var(--destructive); opacity: 0.6; }
+      .au-em.bad::after { content: "›"; left: auto; right: -12px; }
+      .au-em.sent { background: #e9e97e; box-shadow: inset 0 0 0 1px #d4d44a; color: #231e1e; justify-content: center; padding: 0; }
+      .au-em-ok { display: inline-flex; align-items: center; gap: 8px; font-size: 16px; font-weight: 800; }
+      .au-em-help { min-height: 18px; margin-top: -6px; padding-left: 22px; font-size: 12.5px; color: var(--muted-foreground); }
+      .au-em-help b { color: var(--foreground); }
+      .au-em.bad + .au-em-help { color: var(--destructive); font-weight: 600; }
+      .lg-stack { display: flex; flex-direction: column; gap: 14px; padding-bottom: 8px; }
+      .lg-kakao { height: 52px; border-radius: 14px; background: #fee500; color: #191919; display: flex; align-items: center; justify-content: center; gap: 8px; font-size: 15px; font-weight: 700; flex: none; }
+      .lg-kakao .kk-ic { width: 18px; height: 18px; }
+      .lg-note { margin: 0; text-align: center; font-size: 12.5px; color: var(--muted-foreground); }
+      .lg-note b { color: var(--foreground); }
+      .lg-or { display: flex; align-items: center; gap: 10px; font-size: 11.5px; color: var(--muted-foreground); }
+      .lg-or::before, .lg-or::after { content: ""; flex: 1; height: 1px; background: var(--border); }
+      .lg-or .lg-fold { flex: none; display: inline-flex; align-items: center; gap: 2px; font-weight: 600; color: var(--foreground); order: 3; }
+      .lg-or .lg-fold .ic { transform: rotate(-90deg); }
+      .lg-more { align-self: center; display: inline-flex; align-items: center; gap: 2px; font-size: 13.5px; font-weight: 600; }
+      .lg-foot { text-align: center; font-size: 12.5px; color: var(--muted-foreground); }
+      .lg-foot b { color: var(--foreground); text-decoration: underline; text-underline-offset: 3px; }
+      .lg-seg { display: grid; grid-template-columns: 1fr 1fr; height: 42px; border-radius: 12px; }
+      .lg-seg > span { height: 38px; justify-content: center; font-size: 13.5px; border-radius: 10px; }
+      .lg-in { height: 46px; font-size: 14px; }
+      .lg-in.ph { color: var(--muted-foreground); }
+      .lg-link { font-size: 12px; color: var(--muted-foreground); text-decoration: underline; text-underline-offset: 3px; }
+      .lg-btn { height: 50px; border-radius: 14px; font-size: 15px; }
+      .lg-invite { display: flex; gap: 10px; align-items: flex-start; padding: 12px 14px; border-radius: 14px; background: var(--accent); color: var(--accent-foreground); font-size: 12.5px; line-height: 1.5; }
+      .lg-invite .ic { margin-top: 2px; flex: none; }
+      .lg-sp { flex: 1; }
       .entry-chip {
         display: flex;
         align-items: center;
@@ -2787,6 +2949,20 @@
       .slot-days { flex: 1; display: grid; grid-template-columns: repeat(7, 1fr); gap: 4px; }
       .slot-days span { height: 30px; border-radius: 8px; display: flex; align-items: center; justify-content: center; font-size: 12px; font-weight: 600; background: var(--primary); box-shadow: inset 0 0 0 1px var(--primary-edge); }
       .slot-days span.no { background: transparent; box-shadow: inset 0 0 0 1px var(--border); color: var(--muted-foreground); font-weight: 500; }
+          /* ---------- 모바일 로그인 오류 상태 (코드에 없음) ---------- */
+      .mle-hero { padding-top: 18px; }
+      .mle-word { font-size: 17px; }
+      .mle-top { display: flex; flex-direction: column; gap: 8px; }
+      .mle-top .au-badge { margin-bottom: 6px; }
+      .mle-top p { line-height: 1.55; }
+      .au-badge.mle-bad { background: var(--destructive-muted); border-color: transparent; color: var(--destructive-muted-foreground); }
+      .mle-box { display: flex; gap: 10px; align-items: flex-start; padding: 12px 14px; border-radius: 14px; font-size: 12.5px; line-height: 1.5; }
+      .mle-box .ic { flex: none; margin-top: 1px; }
+      .mle-box div { display: flex; flex-direction: column; gap: 2px; }
+      .mle-box b { font-size: 13.5px; }
+      .mle-box u { font-weight: 700; text-underline-offset: 3px; }
+      .mle-box.bad { background: var(--destructive-muted); color: var(--destructive-muted-foreground); }
+      .au-resend b.mle-dim { opacity: 0.4; text-decoration: none; }
     </style>
     <style>
       /* ---------- 시안 6 다크 모드 (코드에 없음 · 제안) ----------
@@ -2917,6 +3093,9 @@
           .tc .mx { background: #f1efe8; color: #231e1e; }
       .wk-v2 .tc.sel .mx { background: #231e1e; color: #f1efe8; }
       .toast .undo { color: #5a5634; }
+      .lg-body::before { background: radial-gradient(closest-side, rgb(222 230 70 / 0.16), rgb(222 230 70 / 0) 100%); }
+      .au-badge.ok { color: #231e1e; }
+      .au-ok { color: oklch(0.78 0.14 150); }
 </style>
   </head>
   <body>
@@ -5025,6 +5204,326 @@
             </div>
           </div></div>
         <div class="notes"><div class="note" data-doan-id="m-tst-note-rule"><strong>토스트 규칙 (제안)</strong><ul><li><b>언제</b>: 저장·추가·옮기기·취소·삭제처럼 쓰기 작업이 성공했을 때 한 번. 저장 뒤 다른 화면으로 가면 도착한 화면에서 보여줌. 조회·필터·탭 이동에는 쓰지 않음</li><li><b>문구</b>: 해요체 한 줄 "[누구·무엇]을 [했어요] · [날짜·범위]". 실제 이름·날짜·개수를 넣고, "성공적으로", "완료되었습니다", 마침표는 쓰지 않음</li><li><b>위치·모양</b>: 화면 위쪽(상태 표시줄 아래) 어두운 띠 + 체크. 하단 메뉴·고정 버튼·시트를 가리지 않음. 웹도 위쪽 가운데, 폭 420px까지</li><li><b>시간</b>: 3.2초 뒤 사라짐, 누르면 바로 닫힘. 한 번에 하나, 새 토스트가 앞의 것을 바꿈</li><li><b>실패</b>: 토스트로 알리지 않음. 폼·시트 안 오류 박스에 이유와 고칠 곳을 쓰고 입력은 그대로 둠</li><li><b>접근성</b>: role=status(aria-live polite). 동작 줄이기 설정이면 미끄러짐 없이 나타남</li></ul></div><div class="note" data-doan-id="m-tst-note-open"><strong>결정 필요</strong><ul><li>되돌리기: 예약 취소·삭제 직후 되돌리기를 줄지. 그사이 자리가 찰 수 있어 정책이 먼저 필요</li><li>문의 페이지 등 관리자 밖 화면의 sonner 토스트도 같은 모양으로 바꿀지</li></ul></div><div class="note" data-doan-id="m-tst-note-code"><strong>앱 현황</strong><ul><li>같은 모양: 일정 화면 토스트(useScheduleToast · schedule-toast.tsx) — 위쪽 어두운 띠, 3.2초</li><li>다른 모양: 출결 저장 "출결을 저장했어요."(sonner, 오른쪽 아래 · 모바일은 하단 메뉴 위), 문의 페이지 성공·오류(sonner)</li><li>없음: 클래스·수강생·강사·설정 저장 뒤 토스트 — 코드에 없음</li></ul></div></div>
+      </section>
+      <section class="frame" data-doan-frame="m-login" data-doan-title="시안 6 모바일 · 로그인 시안">
+        <header class="frame-head"><div><div class="eyebrow">Mobile · 로그인</div><h2>로그인 — 카카오 우선 · 초대는 업체 메시지로</h2><p>카카오·이메일·비밀번호 찾기·초대 링크 안내·관리자 회원가입은 지금 앱과 같아요. 처음 수강생은 업체가 보낸 메시지 모양의 초대 화면으로, 다시 올 때는 기억한 업체 이름으로 맞이해요.</p></div></header>
+        <div class="devices" style="gap: 28px"><div>
+            <div class="device-label">A · 카카오 하나로</div>
+            <div class="case-label"><b>A</b>카카오 버튼 하나 + 이메일은 접어 둠 · "이메일 계정으로 로그인"을 누르면 펼쳐져요</div>
+            <div class="phone" data-doan-id="m-login-a">
+              <div class="phone-status"><span class="tnum">16:20</span><span class="island"></span><span class="sys">5G <b></b></span></div>
+              <div class="phone-body">
+                <div class="m-body lg-body"><div class="lg-hero"><div class="lg-word"><img class="lg-favicon" src="../assets/lestly-fav-a.svg" alt="" />Lestly</div><h1>클래스를 위한<br>예약 · 출결 관리</h1><p>화실 · 공방 · 스튜디오의 수업 일정을 한 곳에서</p></div><div class="lg-sp"></div><div class="lg-stack"><input type="checkbox" id="lg-mail-a" class="lg-tg" aria-label="이메일 계정으로 로그인 펼치기"><span class="lg-kakao"><svg class="kk-ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3.5c-5.2 0-9.4 3.3-9.4 7.4 0 2.6 1.7 4.9 4.3 6.2l-1 3.6c-.1.3.3.6.6.4l4.3-2.8c.4 0 .8.1 1.2.1 5.2 0 9.4-3.3 9.4-7.4S17.2 3.5 12 3.5z" fill="currentColor"/></svg>카카오로 시작하기</span><p class="lg-note">처음이라면 관리자에게 받은 <b>초대 링크</b>로 접속해 주세요</p><div class="lg-xz"><div class="lg-xh"><div><div class="lg-or"><span>또는</span></div><label for="lg-mail-a" class="lg-more">이메일 계정으로 로그인<svg class="ic sm"><use href="#i-chev" /></svg></label></div></div><div class="lg-x"><div><div class="lg-or"><span>이메일 계정으로 로그인</span><label for="lg-mail-a" class="lg-fold">접기<svg class="ic sm"><use href="#i-chev" /></svg></label></div><div class="m-form"><div class="field"><label>이메일</label><span class="input full lg-in ph">example@lestly.io</span></div><div class="field"><div class="row-between"><label>비밀번호</label><span class="lg-link">비밀번호 찾기</span></div><span class="input full lg-in ph">비밀번호를 입력하세요</span></div><span class="btn primary lg-btn">로그인</span></div></div></div></div></div><div class="lg-sp"></div><div class="lg-foot">클래스를 운영하시나요? <b>관리자 회원가입</b></div></div>
+              </div>
+              <div class="home-indicator"></div>
+            </div>
+          </div><div>
+            <div class="device-label">A-1 · 그 자리에서 펼침</div>
+            <div class="case-label"><b>A-1</b>카카오 아래로 이메일 칸이 열림 · 소개 문구는 줄임 · [접기]로 되돌림</div>
+            <div class="phone" data-doan-id="m-login-a1">
+              <div class="phone-status"><span class="tnum">16:20</span><span class="island"></span><span class="sys">5G <b></b></span></div>
+              <div class="phone-body">
+                <div class="m-body lg-body"><div class="lg-hero"><div class="lg-word"><img class="lg-favicon" src="../assets/lestly-fav-a.svg" alt="" />Lestly</div><h1>클래스를 위한<br>예약 · 출결 관리</h1><p>화실 · 공방 · 스튜디오의 수업 일정을 한 곳에서</p></div><div class="lg-sp"></div><div class="lg-stack"><span class="lg-kakao"><svg class="kk-ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3.5c-5.2 0-9.4 3.3-9.4 7.4 0 2.6 1.7 4.9 4.3 6.2l-1 3.6c-.1.3.3.6.6.4l4.3-2.8c.4 0 .8.1 1.2.1 5.2 0 9.4-3.3 9.4-7.4S17.2 3.5 12 3.5z" fill="currentColor"/></svg>카카오로 시작하기</span><p class="lg-note">처음이라면 관리자에게 받은 <b>초대 링크</b>로 접속해 주세요</p><div class="lg-or"><span>이메일 계정으로 로그인</span><span class="lg-fold">접기<svg class="ic sm"><use href="#i-chev" /></svg></span></div><div class="m-form"><div class="field"><label>이메일</label><span class="input full lg-in ph">example@lestly.io</span></div><div class="field"><div class="row-between"><label>비밀번호</label><span class="lg-link">비밀번호 찾기</span></div><span class="input full lg-in ph">비밀번호를 입력하세요</span></div><span class="btn primary lg-btn">로그인</span></div></div><div class="lg-sp"></div><div class="lg-foot">클래스를 운영하시나요? <b>관리자 회원가입</b></div></div>
+              </div>
+              <div class="home-indicator"></div>
+            </div>
+          </div><div>
+            <div class="device-label">초대 링크로 처음</div>
+            <div class="case-label"><b>초대</b>업체 프로필 + 말풍선으로 안내 · 코드에 없음</div>
+            <div class="phone iv2" data-doan-id="m-inv-2">
+              <div class="phone-status"><span class="tnum">16:20</span><span class="island"></span><span class="sys">5G <b></b></span></div>
+              <div class="phone-body">
+                <div class="m-body lg-body iv-body"><div class="iv2-head"><img class="iv2-favicon" src="../assets/lestly-fav-a.svg" alt="" /><div><b>오후의 작업실</b><small>마포 성미산로의 작은 화실</small></div></div><div class="iv2-thread"><span class="iv2-time">오늘</span><div class="iv2-b">오다은님, 안녕하세요!</div><div class="iv2-b">이제 수업 예약과 출결을 휴대폰에서 바로 확인할 수 있어요.</div><div class="iv2-b">아래 버튼으로 연결해 주세요 🙂</div></div><div class="lg-stack iv2-cta"><span class="lg-kakao "><svg class="kk-ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3.5c-5.2 0-9.4 3.3-9.4 7.4 0 2.6 1.7 4.9 4.3 6.2l-1 3.6c-.1.3.3.6.6.4l4.3-2.8c.4 0 .8.1 1.2.1 5.2 0 9.4-3.3 9.4-7.4S17.2 3.5 12 3.5z" fill="currentColor"/></svg>카카오로 연결하기</span><p class="lg-note">한 번만 쓸 수 있어요 · <span class="tnum">11/24(화)</span>까지</p></div><div class="lg-sp"></div></div>
+              </div>
+              <div class="home-indicator"></div>
+            </div>
+          </div><div>
+            <div class="device-label">다시 들어올 때</div>
+            <div class="case-label"><b>재방문</b>초대와 같은 메시지 모양 · 이 기기에 기억한 조직 이름만 표시 · 코드에 없음</div>
+            <div class="phone iv2" data-doan-id="m-login-back">
+              <div class="phone-status"><span class="tnum">16:20</span><span class="island"></span><span class="sys">5G <b></b></span></div>
+              <div class="phone-body">
+                <div class="m-body lg-body iv-body"><div class="iv2-head"><img class="iv2-favicon" src="../assets/lestly-fav-a.svg" alt="" /><div><b>오후의 작업실</b><small>최근 이용한 곳</small></div><span class="org-switch">다른 곳이에요?</span></div><div class="iv2-thread"><span class="iv2-time">다시 방문</span><div class="iv2-b">다시 오셨네요! 👋</div><div class="iv2-b">로그인하면 예약한 수업과 출결을 바로 볼 수 있어요.</div></div><div class="lg-stack iv2-cta iv2-cta-back"><span class="lg-kakao"><svg class="kk-ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3.5c-5.2 0-9.4 3.3-9.4 7.4 0 2.6 1.7 4.9 4.3 6.2l-1 3.6c-.1.3.3.6.6.4l4.3-2.8c.4 0 .8.1 1.2.1 5.2 0 9.4-3.3 9.4-7.4S17.2 3.5 12 3.5z" fill="currentColor"/></svg>카카오로 계속하기</span><div class="lg-or"><span>또는</span></div><span class="lg-more">이메일 계정으로 로그인<svg class="ic sm"><use href="#i-chev" /></svg></span></div><div class="lg-sp"></div></div>
+              </div>
+              <div class="home-indicator"></div>
+            </div>
+          </div></div>
+        <div class="notes"><div class="note" data-doan-id="m-login-note-common"><strong>로그인 화면 공통</strong><ul><li>로그인 방법은 지금 앱과 같음: 카카오(수강생·카카오를 연결한 관리자), 이메일·비밀번호(관리자·기존 이메일 계정), 비밀번호 찾기</li><li>수강생은 처음에 관리자가 보낸 초대 링크로 들어와 계정을 연결함 · 로그인 화면에서 바로 가입하지 않음</li><li>관리자 회원가입은 맨 아래 한 줄 · 하단 메뉴 없음</li></ul></div><div class="note" data-doan-id="m-login-note-email"><strong>이메일 로그인 (A-1)</strong><ul><li>펼침 모션: A안에서 직접 눌러 볼 수 있음. 높이 0→자동 320ms(cubic-bezier .2,.8,.2,1), 입력 칸은 80ms 늦게 나타나며 8px 아래로 내려옴. "또는 · 이메일 계정으로 로그인" 줄은 같이 접힘. 버튼 묶음은 위아래 빈 공간이 함께 줄어 부드럽게 위로 올라감. [접기]는 반대로. 움직임 줄이기 설정이면 바로 바뀜</li><li><b>A-1</b>: 지금 앱과 같은 동작(접힌 영역 펼치기). 화면 하나로 끝나고 오류도 그 자리에 보임. 대신 펼치면 화면이 빽빽해짐</li><li>문구: "관리자 · 이메일로 로그인" → "이메일 계정으로 로그인". 카카오를 연결하지 않은 관리자와 기존 이메일 계정 모두 해당돼서 역할 이름을 뺌</li></ul></div><div class="note" data-doan-id="m-login-note-org"><strong>업체 이름 표시 (제안)</strong><ul><li><b>초대</b>: 지금 앱도 초대 링크로 조직 이름·수강생 이름을 가져옴(student-invite.tsx). 화면만 조직 중심으로 바꾸면 되고 새 데이터·권한은 없음. 조직 로고가 없어 이름 첫 글자로 표시</li><li><b>재방문</b>: 초대 연결이나 로그인이 끝나면 이 기기에 마지막 조직 이름을 저장하고, 다음 /login에서 위에 보여줌. 로그인 방법·권한은 그대로이고 이름은 표시용</li><li>"다른 곳이에요?"를 누르면 저장한 조직을 지우고 기본 로그인(A안)으로 돌아감. 처음 보는 기기도 A안</li><li>결정 필요: 로그아웃해도 조직 이름을 남길지 · 여러 곳을 다니는 수강생에게 최근 조직 목록을 보여줄지</li></ul></div><div class="note" data-doan-id="m-login-note-code"><strong>앱 현황</strong><ul><li>지금 앱(login.tsx)은 A와 가까움: 카카오 버튼 + 초대 링크 안내 + 접힌 "관리자 · 기존 이메일 계정으로 로그인". 웹은 왼쪽에 소개 패널이 더 있음</li><li>네 화면의 모양은 코드에 없음(시안). 로고는 글자 로고로 대신함</li></ul></div></div>
+      </section>
+      <section class="frame" data-doan-frame="m-login-errors" data-doan-title="시안 6 모바일 · 로그인 오류 상태">
+        <header class="frame-head"><div><div class="eyebrow">Mobile · 로그인 오류</div><h2>로그인 오류 상태 — 웹 시안과 같은 흐름</h2><p>이메일 로그인 오류는 폼 안에서, 카카오에 다녀온 뒤 오류는 전체 화면으로 보여요. 이메일·비밀번호가 맞았는데 인증 전인 계정은 로그인 폼을 감추고 이메일 인증 화면만 보여 주고, 8자리 코드를 그 자리에서 입력해요.</p></div></header>
+        <h3 class="row-title">이메일 로그인 오류 — 이메일 칸을 펼친 상태</h3>
+        <div class="devices" style="gap: 28px" data-doan-id="m-le-row-email"><div>
+            <div class="device-label">1 · 입력 형식 오류</div>
+            <div class="case-label"><b>형식</b>칸마다 빨간 테두리 + 문구 · 지금 앱과 같은 문구</div>
+            <div class="phone" data-doan-id="m-le-1">
+              <div class="phone-status"><span class="tnum">16:20</span><span class="island"></span><span class="sys">5G <b></b></span></div>
+              <div class="phone-body">
+                <div class="m-body lg-body"><div class="lg-hero"><div class="lg-word"><img class="lg-favicon" src="../assets/lestly-fav-a.svg" alt="" />Lestly</div><h1>클래스를 위한<br>예약 · 출결 관리</h1><p>화실 · 공방 · 스튜디오의 수업 일정을 한 곳에서</p></div><div class="lg-sp"></div><div class="lg-stack"><span class="lg-kakao"><svg class="kk-ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3.5c-5.2 0-9.4 3.3-9.4 7.4 0 2.6 1.7 4.9 4.3 6.2l-1 3.6c-.1.3.3.6.6.4l4.3-2.8c.4 0 .8.1 1.2.1 5.2 0 9.4-3.3 9.4-7.4S17.2 3.5 12 3.5z" fill="currentColor"/></svg>카카오로 시작하기</span><p class="lg-note">처음이라면 관리자에게 받은 <b>초대 링크</b>로 접속해 주세요</p><div class="lg-or"><span>이메일 계정으로 로그인</span><span class="lg-fold">접기<svg class="ic sm"><use href="#i-chev" /></svg></span></div><div class="m-form"><div class="field"><label>이메일</label><span class="input full lg-in err">coachmorning.studio</span><span class="au-err">올바른 이메일 주소를 입력해주세요</span></div><div class="field"><div class="row-between"><label>비밀번호</label><span class="lg-link">비밀번호 찾기</span></div><span class="input full lg-in err">••••••</span><span class="au-err">비밀번호는 최소 8자 이상이어야 합니다</span></div><span class="btn primary lg-btn">로그인</span></div></div><div class="lg-sp"></div><div class="lg-foot">클래스를 운영하시나요? <b>관리자 회원가입</b></div></div>
+              </div>
+              <div class="home-indicator"></div>
+            </div>
+          </div><div>
+            <div class="device-label">2 · 이메일·비밀번호 틀림</div>
+            <div class="case-label"><b>틀림</b>지금 앱은 영어 원문 "Invalid login credentials" · 코드에 없음</div>
+            <div class="phone" data-doan-id="m-le-2">
+              <div class="phone-status"><span class="tnum">16:20</span><span class="island"></span><span class="sys">5G <b></b></span></div>
+              <div class="phone-body">
+                <div class="m-body lg-body"><div class="lg-hero"><div class="lg-word"><img class="lg-favicon" src="../assets/lestly-fav-a.svg" alt="" />Lestly</div><h1>클래스를 위한<br>예약 · 출결 관리</h1><p>화실 · 공방 · 스튜디오의 수업 일정을 한 곳에서</p></div><div class="lg-sp"></div><div class="lg-stack"><span class="lg-kakao"><svg class="kk-ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3.5c-5.2 0-9.4 3.3-9.4 7.4 0 2.6 1.7 4.9 4.3 6.2l-1 3.6c-.1.3.3.6.6.4l4.3-2.8c.4 0 .8.1 1.2.1 5.2 0 9.4-3.3 9.4-7.4S17.2 3.5 12 3.5z" fill="currentColor"/></svg>카카오로 시작하기</span><p class="lg-note">처음이라면 관리자에게 받은 <b>초대 링크</b>로 접속해 주세요</p><div class="lg-or"><span>이메일 계정으로 로그인</span><span class="lg-fold">접기<svg class="ic sm"><use href="#i-chev" /></svg></span></div><div class="m-form"><div class="field"><label>이메일</label><span class="input full lg-in ">coach@morning.studio</span></div><div class="field"><div class="row-between"><label>비밀번호</label><span class="lg-link">비밀번호 찾기</span></div><span class="input full lg-in err">••••••••••</span></div><span class="btn primary lg-btn">로그인</span><div class="mle-box bad"><svg class="ic"><use href="#i-alert" /></svg><div><b>이메일 또는 비밀번호가 맞지 않아요</b><span>다시 확인하거나 <u>비밀번호 찾기</u>로 재설정해 주세요</span></div></div></div></div><div class="lg-sp"></div><div class="lg-foot">클래스를 운영하시나요? <b>관리자 회원가입</b></div></div>
+              </div>
+              <div class="home-indicator"></div>
+            </div>
+          </div><div>
+            <div class="device-label">4 · 탈퇴 처리된 계정</div>
+            <div class="case-label"><b>탈퇴</b>문구는 지금 앱과 같음 · 제목 "로그인할 수 없어요" · 코드에 없음</div>
+            <div class="phone" data-doan-id="m-le-4">
+              <div class="phone-status"><span class="tnum">16:20</span><span class="island"></span><span class="sys">5G <b></b></span></div>
+              <div class="phone-body">
+                <div class="m-body lg-body"><div class="lg-hero"><div class="lg-word"><img class="lg-favicon" src="../assets/lestly-fav-a.svg" alt="" />Lestly</div><h1>클래스를 위한<br>예약 · 출결 관리</h1><p>화실 · 공방 · 스튜디오의 수업 일정을 한 곳에서</p></div><div class="lg-sp"></div><div class="lg-stack"><span class="lg-kakao"><svg class="kk-ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3.5c-5.2 0-9.4 3.3-9.4 7.4 0 2.6 1.7 4.9 4.3 6.2l-1 3.6c-.1.3.3.6.6.4l4.3-2.8c.4 0 .8.1 1.2.1 5.2 0 9.4-3.3 9.4-7.4S17.2 3.5 12 3.5z" fill="currentColor"/></svg>카카오로 시작하기</span><p class="lg-note">처음이라면 관리자에게 받은 <b>초대 링크</b>로 접속해 주세요</p><div class="lg-or"><span>이메일 계정으로 로그인</span><span class="lg-fold">접기<svg class="ic sm"><use href="#i-chev" /></svg></span></div><div class="m-form"><div class="field"><label>이메일</label><span class="input full lg-in ">coach@morning.studio</span></div><div class="field"><div class="row-between"><label>비밀번호</label><span class="lg-link">비밀번호 찾기</span></div><span class="input full lg-in ">••••••••••</span></div><span class="btn primary lg-btn">로그인</span><div class="mle-box bad"><svg class="ic"><use href="#i-alert" /></svg><div><b>로그인할 수 없어요</b><span>탈퇴 처리된 계정입니다. 수업 운영자에게 문의해 주세요.</span></div></div></div></div><div class="lg-sp"></div><div class="lg-foot">클래스를 운영하시나요? <b>관리자 회원가입</b></div></div>
+              </div>
+              <div class="home-indicator"></div>
+            </div>
+          </div></div>
+        <h3 class="row-title">카카오 로그인 뒤 오류 — 전체 화면 · 코드에 없음</h3>
+        <div class="devices" style="gap: 28px" data-doan-id="m-le-row-kakao"><div>
+            <div class="device-label">5 · 탈퇴 처리된 계정</div>
+            <div class="case-label"><b>카카오</b>지금 앱은 영어 "Login failed" 아래 원문만 · 코드에 없음</div>
+            <div class="phone" data-doan-id="m-le-5">
+              <div class="phone-status"><span class="tnum">16:20</span><span class="island"></span><span class="sys">5G <b></b></span></div>
+              <div class="phone-body">
+                <div class="m-body lg-body au-body"><div class="au-nav"><span class="lg-word mle-word"><img class="lg-favicon" src="../assets/lestly-fav-a.svg" alt="" />Lestly</span></div><div class="au-done"><span class="au-badge mle-bad"><svg class="ic"><use href="#i-alert" /></svg></span><h1>로그인할 수 없어요</h1><p>탈퇴 처리된 계정입니다.<br>수업 운영자에게 문의해 주세요.</p></div><div class="au-tip c">다시 수업을 들으려면 운영자에게 새 초대 링크를 받아 주세요</div><div class="lg-sp"></div><div class="au-cta"><span class="btn primary lg-btn">로그인 화면으로</span></div></div>
+              </div>
+              <div class="home-indicator"></div>
+            </div>
+          </div><div>
+            <div class="device-label">6 · 카카오 로그인을 마치지 못함</div>
+            <div class="case-label"><b>카카오</b>동의 취소·연결 끊김을 한 화면으로 · 코드에 없음</div>
+            <div class="phone" data-doan-id="m-le-6">
+              <div class="phone-status"><span class="tnum">16:20</span><span class="island"></span><span class="sys">5G <b></b></span></div>
+              <div class="phone-body">
+                <div class="m-body lg-body au-body"><div class="au-nav"><span class="lg-word mle-word"><img class="lg-favicon" src="../assets/lestly-fav-a.svg" alt="" />Lestly</span></div><div class="au-done"><span class="au-badge mle-bad"><svg class="ic"><use href="#i-alert" /></svg></span><h1>카카오 로그인을<br>마치지 못했어요</h1><p>동의를 취소했거나 연결이 끊겼어요.<br>다시 시도해 주세요.</p></div><div class="au-tip c">계속 안 되면 잠시 후 다시 시도해 주세요</div><div class="lg-sp"></div><div class="au-cta"><span class="lg-kakao"><svg class="kk-ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3.5c-5.2 0-9.4 3.3-9.4 7.4 0 2.6 1.7 4.9 4.3 6.2l-1 3.6c-.1.3.3.6.6.4l4.3-2.8c.4 0 .8.1 1.2.1 5.2 0 9.4-3.3 9.4-7.4S17.2 3.5 12 3.5z" fill="currentColor"/></svg>카카오로 다시 시도</span><div class="lg-foot"><b>로그인 화면으로</b></div></div></div>
+              </div>
+              <div class="home-indicator"></div>
+            </div>
+          </div></div>
+        <h3 class="row-title">이메일 인증 필요 — 로그인 폼을 감추고 인증만 · 8자리 코드 · 코드에 없음</h3>
+        <div class="devices" style="gap: 28px" data-doan-id="m-le-row-verify"><div>
+            <div class="device-label">3 · 이메일 인증 필요</div>
+            <div class="case-label"><b>인증</b>안내 문구는 지금 앱과 같음 · 폼 감춤 · 코드에 없음</div>
+            <div class="phone" data-doan-id="m-le-3">
+              <div class="phone-status"><span class="tnum">16:20</span><span class="island"></span><span class="sys">5G <b></b></span></div>
+              <div class="phone-body">
+                <div class="m-body lg-body au-body"><div class="au-nav"><span class="ab"><svg class="ic"><use href="#i-chevl" /></svg></span><span class="au-back">다른 계정으로 로그인</span></div><div class="lg-top au-top mle-top"><span class="au-badge"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="14" rx="2.5"/><path d="m3.5 7 8.5 6 8.5-6"/></svg></span><h1>이메일 인증 필요</h1><p><b class="au-mail">coach@morning.studio</b> 계정은 아직 이메일 인증 전이에요. 로그인하기 전에 이메일을 인증해주세요.</p></div><div class="au-tip">메일로 8자리 코드를 보내 드려요 · 코드는 10분 동안 쓸 수 있어요</div><div class="lg-sp"></div><div class="au-cta"><span class="btn primary lg-btn">인증 코드 받기</span></div></div>
+              </div>
+              <div class="home-indicator"></div>
+            </div>
+          </div><div>
+            <div class="device-label">7 · 코드 보냄</div>
+            <div class="case-label"><b>코드</b>8칸을 채우면 바로 확인 · 다시 받기는 0:42 뒤 · 코드에 없음</div>
+            <div class="phone" data-doan-id="m-le-7">
+              <div class="phone-status"><span class="tnum">16:20</span><span class="island"></span><span class="sys">5G <b></b></span></div>
+              <div class="phone-body">
+                <div class="m-body lg-body au-body"><div class="au-nav"><span class="ab"><svg class="ic"><use href="#i-chevl" /></svg></span><span class="au-back">다른 계정으로 로그인</span></div><div class="lg-top au-top"><h1>메일로 받은<br>코드를 입력해요</h1><p><b class="au-mail">coach@morning.studio</b>로 보냈어요</p></div><div class="au-otp"><span class="au-cell on">4</span><span class="au-cell on">7</span><span class="au-cell on">1</span><span class="au-cell on">9</span><span class="au-cell cur"></span><span class="au-cell"></span><span class="au-cell"></span><span class="au-cell"></span></div><div class="au-resend"><span>메일이 안 왔나요?</span><b class="mle-dim">코드 다시 받기</b><span class="tnum">0:42</span></div><div class="au-tip">8칸을 채우면 바로 확인해요 · 스팸 메일함도 확인해 주세요</div><div class="lg-sp"></div><div class="au-cta"></div></div>
+              </div>
+              <div class="home-indicator"></div>
+            </div>
+          </div><div>
+            <div class="device-label">8 · 보내기 실패</div>
+            <div class="case-label"><b>실패</b>너무 자주 요청했을 때 등 · 다시 누를 수 있음 · 코드에 없음</div>
+            <div class="phone" data-doan-id="m-le-8">
+              <div class="phone-status"><span class="tnum">16:20</span><span class="island"></span><span class="sys">5G <b></b></span></div>
+              <div class="phone-body">
+                <div class="m-body lg-body au-body"><div class="au-nav"><span class="ab"><svg class="ic"><use href="#i-chevl" /></svg></span><span class="au-back">다른 계정으로 로그인</span></div><div class="lg-top au-top mle-top"><span class="au-badge"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="14" rx="2.5"/><path d="m3.5 7 8.5 6 8.5-6"/></svg></span><h1>이메일 인증 필요</h1><p><b class="au-mail">coach@morning.studio</b> 계정은 아직 이메일 인증 전이에요. 로그인하기 전에 이메일을 인증해주세요.</p></div><div class="mle-box bad"><svg class="ic"><use href="#i-alert" /></svg><div><b>메일을 보내지 못했어요</b><span>잠시 후 다시 시도해 주세요. 짧은 시간에 여러 번 요청하면 잠깐 막힐 수 있어요.</span></div></div><div class="lg-sp"></div><div class="au-cta"><span class="btn primary lg-btn">인증 코드 받기</span></div></div>
+              </div>
+              <div class="home-indicator"></div>
+            </div>
+          </div><div>
+            <div class="device-label">9 · 확인됨 → 관리자 홈</div>
+            <div class="case-label"><b>확인</b>코드가 맞으면 로그인된 상태 · 다시 로그인하지 않음 · 코드에 없음</div>
+            <div class="phone" data-doan-id="m-le-9">
+              <div class="phone-status"><span class="tnum">16:20</span><span class="island"></span><span class="sys">5G <b></b></span></div>
+              <div class="phone-body">
+                <div class="m-body lg-body au-body"><div class="au-nav"><span class="ab"><svg class="ic"><use href="#i-chevl" /></svg></span><span class="au-back">다른 계정으로 로그인</span></div><div class="lg-top au-top"><h1>메일로 받은<br>코드를 입력해요</h1><p><b class="au-mail">coach@morning.studio</b>로 보냈어요</p></div><div class="au-pill ok"><span class="au-okt"><svg class="ic"><use href="#i-tick" /></svg>확인됐어요</span></div><div class="au-resend"><span>관리자 홈으로 이동하고 있어요…</span></div><div class="lg-sp"></div><div class="au-cta"></div></div>
+              </div>
+              <div class="home-indicator"></div>
+            </div>
+          </div><div>
+            <div class="device-label">10 · 틀림·만료</div>
+            <div class="case-label"><b>틀림</b>8칸을 비우고 첫 칸부터 다시 · 코드에 없음</div>
+            <div class="phone" data-doan-id="m-le-10">
+              <div class="phone-status"><span class="tnum">16:20</span><span class="island"></span><span class="sys">5G <b></b></span></div>
+              <div class="phone-body">
+                <div class="m-body lg-body au-body"><div class="au-nav"><span class="ab"><svg class="ic"><use href="#i-chevl" /></svg></span><span class="au-back">다른 계정으로 로그인</span></div><div class="lg-top au-top"><h1>메일로 받은<br>코드를 입력해요</h1><p><b class="au-mail">coach@morning.studio</b>로 보냈어요</p></div><div class="au-otp au-shake"><span class="au-cell bad cur"></span><span class="au-cell bad"></span><span class="au-cell bad"></span><span class="au-cell bad"></span><span class="au-cell bad"></span><span class="au-cell bad"></span><span class="au-cell bad"></span><span class="au-cell bad"></span></div><div class="au-resend"><span class="au-err">코드가 맞지 않거나 만료됐어요</span><b>코드 다시 받기</b></div><div class="au-tip">코드는 10분 동안 쓸 수 있어요 · 새 코드를 받으면 이전 코드는 쓸 수 없어요</div><div class="lg-sp"></div><div class="au-cta"></div></div>
+              </div>
+              <div class="home-indicator"></div>
+            </div>
+          </div></div>
+        <div class="notes"><div class="note" data-doan-id="m-le-note-same"><strong>지금 앱과 같은 것</strong><ul><li>입력 형식 문구: "올바른 이메일 주소를 입력해주세요", "비밀번호는 최소 8자 이상이어야 합니다"</li><li>탈퇴 문구: "탈퇴 처리된 계정입니다. 수업 운영자에게 문의해 주세요."</li><li>인증 안내 문구: "로그인하기 전에 이메일을 인증해주세요."</li><li>인증 메일(Confirm signup 템플릿)은 링크 없이 8자리 코드만 보냄</li></ul></div><div class="note" data-doan-id="m-le-note-diff"><strong>바뀌는 것 · 코드에 없음</strong><ul><li>틀린 이메일·비밀번호: 영어 원문 대신 한국어 문구 + 비밀번호 찾기 안내</li><li>카카오 뒤 오류: 영어 "Login failed" 대신 제목·아이콘·버튼이 있는 전체 화면</li><li>인증 전 계정: 지금은 로그인 폼 아래 상자 + "인증 이메일 재발송"이고 결과를 보여 주지 않음 → 인증만 보이는 화면 + 그 자리 코드 입력</li><li>로그인 화면에 코드 확인(verifyOtp) 기능이 새로 필요 · 재발송 때 넘기는 /auth/confirm 주소는 이 템플릿에서 쓰이지 않음</li></ul></div></div>
+      </section>
+      <section class="frame" data-doan-frame="m-auth" data-doan-title="시안 6 모바일 · 관리자 회원가입 · 비밀번호 찾기">
+        <header class="frame-head"><div><div class="eyebrow">Mobile · 계정</div><h2>관리자 회원가입 · 비밀번호 찾기</h2><p>지금 앱의 단계와 입력 항목은 그대로 두고, 로그인 시안과 같은 모양으로 다시 그렸어요. 위에 단계 표시, 큰 제목, 입력, 엄지 닿는 곳에 버튼 하나.</p></div></header>
+        <h3 class="row-title">관리자 회원가입 — 이메일 → 인증 코드 → 프로필 → 업체 정보</h3>
+        <div class="devices" style="gap: 28px" data-doan-id="m-au-signup-row"><div>
+            <div class="device-label">1 · 이메일</div>
+            <div class="case-label"><b>가입</b>버튼 없이 · 형식이 맞으면 칸 안 → 가 켜짐 · 코드에 없음</div>
+            <div class="phone" data-doan-id="m-au-s1">
+              <div class="phone-status"><span class="tnum">16:20</span><span class="island"></span><span class="sys">5G <b></b></span></div>
+              <div class="phone-body">
+                <div class="m-body lg-body au-body"><div class="au-nav"><span class="ab"><svg class="ic"><use href="#i-chevl" /></svg></span><span class="au-back">로그인</span><span class="au-step tnum">1/4</span></div><div class="au-bar"><i class="on"></i><i class=""></i><i class=""></i><i class=""></i></div><div class="lg-top au-top"><h1>클래스를 운영할<br>관리자 계정을 만들어요</h1><p>이메일로 8자리 인증 코드를 보내 드려요</p></div><div class="au-em ok"><span class="au-em-lab">이메일</span><span class="au-em-val">kim@ohu.studio<i class=au-caret></i></span><span class="au-em-go"><svg class="ic"><use href="#i-chev" /></svg></span></div><div class="au-em-help">형식이 맞아요 · → 를 누르거나 키보드의 "보내기"로 코드를 받아요</div><div class="lg-sp"></div><div class="au-cta"><div class="lg-foot">이미 계정이 있나요? <b>로그인</b></div></div></div>
+              </div>
+              <div class="home-indicator"></div>
+            </div>
+          </div><div>
+            <div class="device-label">2 · 인증 코드</div>
+            <div class="case-label"><b>가입</b>8칸 코드 · 붙여넣기 하면 한 번에 채워짐 · 확인 버튼 없이 다 채우면 자동 확인</div>
+            <div class="phone" data-doan-id="m-au-s2">
+              <div class="phone-status"><span class="tnum">16:20</span><span class="island"></span><span class="sys">5G <b></b></span></div>
+              <div class="phone-body">
+                <div class="m-body lg-body au-body"><div class="au-nav"><span class="ab"><svg class="ic"><use href="#i-chevl" /></svg></span><span class="au-back">로그인</span><span class="au-step tnum">2/4</span></div><div class="au-bar"><i class="on"></i><i class="on"></i><i class=""></i><i class=""></i></div><div class="lg-top au-top"><h1>메일로 받은<br>코드를 입력해요</h1><p><b class="au-mail">kim@ohu.studio</b>로 보냈어요</p></div><div class="au-otp"><span class="au-cell on">3</span><span class="au-cell on">8</span><span class="au-cell on">1</span><span class="au-cell on">0</span><span class="au-cell cur"></span><span class="au-cell"></span><span class="au-cell"></span><span class="au-cell"></span></div><div class="au-resend"><span>메일이 안 왔나요?</span><b>코드 다시 받기</b><span class="tnum">0:42</span></div><div class="au-tip">스팸 메일함도 확인해 주세요 · 코드는 10분 동안 쓸 수 있어요</div><div class="lg-sp"></div><div class="au-cta"></div></div>
+              </div>
+              <div class="home-indicator"></div>
+            </div>
+          </div><div>
+            <div class="device-label">3 · 프로필</div>
+            <div class="case-label"><b>가입</b>이름 · 비밀번호 · 약관 동의</div>
+            <div class="phone" data-doan-id="m-au-s3">
+              <div class="phone-status"><span class="tnum">16:20</span><span class="island"></span><span class="sys">5G <b></b></span></div>
+              <div class="phone-body">
+                <div class="m-body lg-body au-body"><div class="au-nav"><span class="ab"><svg class="ic"><use href="#i-chevl" /></svg></span><span class="au-back">로그인</span><span class="au-step tnum">3/4</span></div><div class="au-bar"><i class="on"></i><i class="on"></i><i class="on"></i><i class=""></i></div><div class="lg-top au-top"><h1>관리자 프로필을<br>설정해요</h1><p>수강생과 강사에게 이 이름으로 보여요</p></div><div class="m-form"><div class="field"><label>이름</label><span class="input full lg-in val ">김하린</span></div><div class="field"><label>비밀번호</label><span class="input full lg-in val ">••••••••••</span><span class="au-ok"><svg class="ic sm"><use href="#i-tick" /></svg>8자 이상</span></div><div class="field"><label>비밀번호 확인</label><span class="input full lg-in val ">••••••••••</span><span class="au-ok"><svg class="ic sm"><use href="#i-tick" /></svg>일치해요</span></div></div><div class="au-terms"><div class="au-chk on"><i><svg class="ic sm"><use href="#i-tick" /></svg></i><span><em>필수</em>서비스 이용약관 · 개인정보 처리방침 동의</span><u>보기</u></div><div class="au-chk"><i></i><span><em class="au-opt">선택</em>새 기능·이벤트 소식 받기</span></div></div><div class="lg-sp"></div><div class="au-cta"><span class="btn primary lg-btn">다음</span></div></div>
+              </div>
+              <div class="home-indicator"></div>
+            </div>
+          </div><div>
+            <div class="device-label">4 · 업체 정보</div>
+            <div class="case-label"><b>가입</b>마지막 단계 · 수강생에게 보일 모습을 바로 미리 봄</div>
+            <div class="phone" data-doan-id="m-au-s4">
+              <div class="phone-status"><span class="tnum">16:20</span><span class="island"></span><span class="sys">5G <b></b></span></div>
+              <div class="phone-body">
+                <div class="m-body lg-body au-body"><div class="au-nav"><span class="ab"><svg class="ic"><use href="#i-chevl" /></svg></span><span class="au-back">로그인</span><span class="au-step tnum">4/4</span></div><div class="au-bar"><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i></div><div class="lg-top au-top"><h1>마지막 단계예요<br>업체를 알려 주세요</h1><p>나중에 설정에서 바꿀 수 있어요</p></div><div class="m-form"><div class="field"><label>업체 이름</label><span class="input full lg-in val ">오후의 작업실</span></div><div class="field"><label>소개 <span class="optl">선택</span></label><span class="input full lg-in val area">마포 성미산로의 작은 화실</span></div></div><div class="au-prev"><div class="au-prev-l">수강생에게 이렇게 보여요</div><div class="iv2-head"><img class="iv2-favicon" src="../assets/lestly-fav-a.svg" alt="" /><div><b>오후의 작업실</b><small>마포 성미산로의 작은 화실</small></div></div></div><div class="lg-sp"></div><div class="au-cta"><span class="btn primary lg-btn">시작하기</span></div></div>
+              </div>
+              <div class="home-indicator"></div>
+            </div>
+          </div></div>
+        <h3 class="row-title">이메일 — 버튼 없이, 형식이 맞으면 칸 안 → 로 보냄</h3>
+        <div class="devices" style="gap: 28px" data-doan-id="m-au-em-row"><div>
+            <div class="device-label">1-1 · 비어 있음</div>
+            <div class="case-label"><b>이메일</b>라벨이 칸 안에 · → 흐림</div>
+            <div class="phone" data-doan-id="m-au-s1a">
+              <div class="phone-status"><span class="tnum">16:20</span><span class="island"></span><span class="sys">5G <b></b></span></div>
+              <div class="phone-body">
+                <div class="m-body lg-body au-body"><div class="au-nav"><span class="ab"><svg class="ic"><use href="#i-chevl" /></svg></span><span class="au-back">로그인</span><span class="au-step tnum">1/4</span></div><div class="au-bar"><i class="on"></i><i class=""></i><i class=""></i><i class=""></i></div><div class="lg-top au-top"><h1>클래스를 운영할<br>관리자 계정을 만들어요</h1><p>이메일로 8자리 인증 코드를 보내 드려요</p></div><div class="au-em idle"><span class="au-em-lab">이메일</span><span class="au-em-go"><svg class="ic"><use href="#i-chev" /></svg></span></div><div class="au-em-help"></div><div class="lg-sp"></div><div class="au-cta"><div class="lg-foot">이미 계정이 있나요? <b>로그인</b></div></div></div>
+              </div>
+              <div class="home-indicator"></div>
+            </div>
+          </div><div>
+            <div class="device-label">1-2 · 형식 틀림</div>
+            <div class="case-label"><b>이메일</b>→ 를 누르면 칸이 흔들리고 빨간 테두리 · 코드에 없음</div>
+            <div class="phone" data-doan-id="m-au-s1b">
+              <div class="phone-status"><span class="tnum">16:20</span><span class="island"></span><span class="sys">5G <b></b></span></div>
+              <div class="phone-body">
+                <div class="m-body lg-body au-body"><div class="au-nav"><span class="ab"><svg class="ic"><use href="#i-chevl" /></svg></span><span class="au-back">로그인</span><span class="au-step tnum">1/4</span></div><div class="au-bar"><i class="on"></i><i class=""></i><i class=""></i><i class=""></i></div><div class="lg-top au-top"><h1>클래스를 운영할<br>관리자 계정을 만들어요</h1><p>이메일로 8자리 인증 코드를 보내 드려요</p></div><div class="au-em bad"><span class="au-em-lab">이메일</span><span class="au-em-val">kim@ohu</span><span class="au-em-go"><svg class="ic"><use href="#i-chev" /></svg></span></div><div class="au-em-help">이메일 형식을 확인해 주세요</div><div class="lg-sp"></div><div class="au-cta"><div class="lg-foot">이미 계정이 있나요? <b>로그인</b></div></div></div>
+              </div>
+              <div class="home-indicator"></div>
+            </div>
+          </div><div>
+            <div class="device-label">1-3 · 보냄</div>
+            <div class="case-label"><b>이메일</b>글자가 위로 날아가고 연두로 채워짐 → 인증 코드 단계로 · 코드에 없음</div>
+            <div class="phone" data-doan-id="m-au-s1c">
+              <div class="phone-status"><span class="tnum">16:20</span><span class="island"></span><span class="sys">5G <b></b></span></div>
+              <div class="phone-body">
+                <div class="m-body lg-body au-body"><div class="au-nav"><span class="ab"><svg class="ic"><use href="#i-chevl" /></svg></span><span class="au-back">로그인</span><span class="au-step tnum">1/4</span></div><div class="au-bar"><i class="on"></i><i class=""></i><i class=""></i><i class=""></i></div><div class="lg-top au-top"><h1>클래스를 운영할<br>관리자 계정을 만들어요</h1><p>이메일로 8자리 인증 코드를 보내 드려요</p></div><div class="au-em sent"><span class="au-em-ok"><svg class="ic"><use href="#i-tick" /></svg>코드를 보냈어요</span></div><div class="au-em-help"><b>kim@ohu.studio</b>로 8자리 코드를 보냈어요</div><div class="lg-sp"></div><div class="au-cta"><div class="lg-foot">이미 계정이 있나요? <b>로그인</b></div></div></div>
+              </div>
+              <div class="home-indicator"></div>
+            </div>
+          </div><div><div class="tst-spec au-mspec" data-doan-id="m-au-em-spec"><h4>이메일 입력 모션</h4>
+<div class="tst-item"><span class="lbl">초점</span><span>"이메일" 라벨이 위로 떠오르며 작아짐 · 테두리가 1.5px로 진해짐</span><span class="why">라벨 스프링 420 · 감쇠 26 · 위로 13px · 70%</span></div>
+<div class="tst-item"><span class="lbl">입력</span><span>글자가 아래에서 살짝 돌며 떨어지듯 들어옴 · 지운 글자는 위로 사라짐 · 커서가 따라감</span><span class="why">글자 0.5초 · 14px · 18ms씩 차례 · 커서 스프링 700 · 감쇠 32</span></div>
+<div class="tst-item"><span class="lbl">형식이 맞으면</span><span>칸 안 오른쪽 → 원이 커지며 잉크색으로 켜짐 · 아래 도움말이 바뀜</span><span class="why">비어 있거나 형식이 틀리면 흐림(82% · 투명도 35%)</span></div>
+<div class="tst-item"><span class="lbl">→ 또는 키보드 "보내기"</span><span>글자가 위로 날아가고 칸이 연두 #e9e97e로 채워지며 "✓ 코드를 보냈어요" → 0.8초 뒤 인증 코드 단계</span><span class="why">채우기 스프링 300 · 감쇠 20 · 서버가 보냈다고 답한 뒤에만</span></div>
+<div class="tst-item"><span class="lbl">형식 틀림</span><span>칸이 좌우로 흔들리고 빨간 테두리 · "이메일 형식을 확인해 주세요" · 다시 입력하면 바로 사라짐</span><span class="why">흔들림 스프링 700 · 감쇠 10 · 도움말은 화면 읽기 프로그램에 안내</span></div>
+<div class="tst-item"><span class="lbl">왜 자동으로 보내지 않나</span><span>"kim@ohu.st"처럼 입력 중간에도 형식이 맞을 수 있어 → 를 눌러야 보냄</span></div>
+<div class="tst-item"><span class="lbl">움직임 줄이기</span><span>라벨·글자·흔들림 없이 색과 문구만 바뀜</span></div></div></div></div>
+        <h3 class="row-title">인증 코드 — 다 채우면 칸이 합쳐지며 확인으로 바뀜</h3>
+        <div class="devices" style="gap: 28px" data-doan-id="m-au-otp-row"><div>
+            <div class="device-label">2-1 · 확인 중</div>
+            <div class="case-label"><b>코드</b>8칸을 채우면 바로 확인 요청 · 칸이 하나로 합쳐짐 · 코드에 없음</div>
+            <div class="phone" data-doan-id="m-au-s2b">
+              <div class="phone-status"><span class="tnum">16:20</span><span class="island"></span><span class="sys">5G <b></b></span></div>
+              <div class="phone-body">
+                <div class="m-body lg-body au-body"><div class="au-nav"><span class="ab"><svg class="ic"><use href="#i-chevl" /></svg></span><span class="au-back">로그인</span><span class="au-step tnum">2/4</span></div><div class="au-bar"><i class="on"></i><i class="on"></i><i class=""></i><i class=""></i></div><div class="lg-top au-top"><h1>메일로 받은<br>코드를 입력해요</h1><p><b class="au-mail">kim@ohu.studio</b>로 보냈어요</p></div><div class="au-pill wait"><span class="au-dg"><i>3</i><i>8</i><i>1</i><i>0</i><i>2</i><i>7</i><i>5</i><i>9</i></span><span class="au-spin"></span></div><div class="au-resend"><span>확인하고 있어요…</span></div><div class="lg-sp"></div><div class="au-cta"></div></div>
+              </div>
+              <div class="home-indicator"></div>
+            </div>
+          </div><div>
+            <div class="device-label">2-2 · 확인됨</div>
+            <div class="case-label"><b>코드</b>서버가 맞다고 답한 뒤에만 · 연두 + "확인됐어요" · 코드에 없음</div>
+            <div class="phone" data-doan-id="m-au-s2c">
+              <div class="phone-status"><span class="tnum">16:20</span><span class="island"></span><span class="sys">5G <b></b></span></div>
+              <div class="phone-body">
+                <div class="m-body lg-body au-body"><div class="au-nav"><span class="ab"><svg class="ic"><use href="#i-chevl" /></svg></span><span class="au-back">로그인</span><span class="au-step tnum">2/4</span></div><div class="au-bar"><i class="on"></i><i class="on"></i><i class=""></i><i class=""></i></div><div class="lg-top au-top"><h1>메일로 받은<br>코드를 입력해요</h1><p><b class="au-mail">kim@ohu.studio</b>로 보냈어요</p></div><div class="au-pill ok"><span class="au-okt"><svg class="ic"><use href="#i-tick" /></svg>확인됐어요</span></div><div class="au-resend"><span>잠시 후 프로필 설정으로 넘어가요</span></div><div class="lg-sp"></div><div class="au-cta"></div></div>
+              </div>
+              <div class="home-indicator"></div>
+            </div>
+          </div><div>
+            <div class="device-label">2-3 · 틀림</div>
+            <div class="case-label"><b>코드</b>다시 나뉘며 좌우로 흔들림 · 칸은 비우고 첫 칸부터 · 코드에 없음</div>
+            <div class="phone" data-doan-id="m-au-s2d">
+              <div class="phone-status"><span class="tnum">16:20</span><span class="island"></span><span class="sys">5G <b></b></span></div>
+              <div class="phone-body">
+                <div class="m-body lg-body au-body"><div class="au-nav"><span class="ab"><svg class="ic"><use href="#i-chevl" /></svg></span><span class="au-back">로그인</span><span class="au-step tnum">2/4</span></div><div class="au-bar"><i class="on"></i><i class="on"></i><i class=""></i><i class=""></i></div><div class="lg-top au-top"><h1>메일로 받은<br>코드를 입력해요</h1><p><b class="au-mail">kim@ohu.studio</b>로 보냈어요</p></div><div class="au-otp au-shake"><span class="au-cell bad cur"></span><span class="au-cell bad"></span><span class="au-cell bad"></span><span class="au-cell bad"></span><span class="au-cell bad"></span><span class="au-cell bad"></span><span class="au-cell bad"></span><span class="au-cell bad"></span></div><div class="au-resend"><span class="au-err">코드가 맞지 않아요 · 다시 입력해 주세요</span><b>코드 다시 받기</b></div><div class="lg-sp"></div><div class="au-cta"></div></div>
+              </div>
+              <div class="home-indicator"></div>
+            </div>
+          </div><div><div class="tst-spec au-mspec" data-doan-id="m-au-otp-spec"><h4>인증 코드 모션</h4>
+<div class="tst-item"><span class="lbl">입력</span><span>숫자가 위 14px에서 떨어지며 살짝 튕김</span><span class="why">스프링 강도 520 · 감쇠 16 · 투명도 400/28 · 지울 때는 바로 사라짐</span></div>
+<div class="tst-item"><span class="lbl">8칸을 다 채우면 → 확인 중</span><span>0.25초 뒤 칸 사이 간격이 닫히며 하나의 알약 모양으로 합쳐짐 · 오른쪽에 작은 로딩</span><span class="why">스프링 260 · 감쇠 24 · 안쪽 모서리 14px → 0 · 이때 확인 요청을 보냄</span></div>
+<div class="tst-item"><span class="lbl">맞음 → 확인됨</span><span>숫자가 사라지고 연두 #e9e97e로 채워지며 "확인됐어요"가 떠오름 · 0.8초 뒤 다음 단계</span><span class="why">스프링 220 · 감쇠 28 · 서버가 맞다고 답한 뒤에만 · 화면 읽기 프로그램에 "확인됐어요" 안내</span></div>
+<div class="tst-item"><span class="lbl">틀림</span><span>알약이 다시 8칸으로 나뉘고 좌우 3번 흔들림(±8px · 0.4초) · 빨간 테두리 · 칸을 비우고 첫 칸에 커서</span><span class="why">오류 문구를 화면 읽기 프로그램에 안내</span></div>
+<div class="tst-item"><span class="lbl">움직임 줄이기</span><span>떨어짐·합쳐짐·흔들림 없이 색과 문구만 바뀜</span></div>
+<div class="tst-item"><span class="lbl">그대로 두는 것</span><span>지금 앱의 input-otp 부품(붙여넣기 · 문자 자동 채우기 · 지우기)</span></div><div class="tst-item"><span class="lbl">확인 버튼 없음</span><span>8칸을 채우면 자동으로 확인 · 틀리면 다시 입력하거나 "코드 다시 받기"</span></div></div></div></div>
+        <h3 class="row-title">비밀번호 찾기 — 이메일 → 메일 보냄 → 새 비밀번호 → 완료</h3>
+        <div class="devices" style="gap: 28px" data-doan-id="m-au-reset-row"><div>
+            <div class="device-label">1 · 이메일 입력</div>
+            <div class="case-label"><b>찾기</b>회원가입과 같은 이메일 칸 · 형식이 맞으면 → 로 링크 보냄 · 보내면 연두로 바뀐 뒤 2번 화면</div>
+            <div class="phone" data-doan-id="m-au-p1">
+              <div class="phone-status"><span class="tnum">16:20</span><span class="island"></span><span class="sys">5G <b></b></span></div>
+              <div class="phone-body">
+                <div class="m-body lg-body au-body"><div class="au-nav"><span class="ab"><svg class="ic"><use href="#i-chevl" /></svg></span><span class="au-back">로그인</span></div><div class="lg-top au-top"><h1>비밀번호를<br>잊으셨나요?</h1><p>가입한 이메일로 재설정 링크를 보내 드려요</p></div><div class="au-em ok"><span class="au-em-lab">이메일</span><span class="au-em-val">kim@ohu.studio<i class=au-caret></i></span><span class="au-em-go"><svg class="ic"><use href="#i-chev" /></svg></span></div><div class="au-em-help">형식이 맞아요 · → 를 누르면 재설정 링크를 보내요</div><div class="au-tip">카카오로 로그인했다면 비밀번호 없이 카카오로 들어오면 돼요</div><div class="lg-sp"></div><div class="au-cta"></div></div>
+              </div>
+              <div class="home-indicator"></div>
+            </div>
+          </div><div>
+            <div class="device-label">2 · 메일 보냄</div>
+            <div class="case-label"><b>찾기</b>보낸 주소를 보여 주고 이 화면은 닫아도 됨</div>
+            <div class="phone" data-doan-id="m-au-p2">
+              <div class="phone-status"><span class="tnum">16:20</span><span class="island"></span><span class="sys">5G <b></b></span></div>
+              <div class="phone-body">
+                <div class="m-body lg-body au-body"><div class="au-nav"><span class="ab"><svg class="ic"><use href="#i-chevl" /></svg></span><span class="au-back">로그인</span></div><div class="au-done"><span class="au-badge"><svg class="ic"><use href="#i-link" /></svg></span><h1>메일을 보냈어요</h1><p><b class="au-mail">kim@ohu.studio</b> 메일함에서<br>링크를 눌러 주세요. 이 화면은 닫아도 돼요.</p></div><div class="au-tip c">메일이 안 보이면 스팸 메일함을 확인해 주세요</div><div class="lg-sp"></div><div class="au-cta"><span class="btn au-ghost lg-btn">메일 다시 보내기</span><div class="lg-foot"><b>로그인으로 돌아가기</b></div></div></div>
+              </div>
+              <div class="home-indicator"></div>
+            </div>
+          </div><div>
+            <div class="device-label">3 · 새 비밀번호</div>
+            <div class="case-label"><b>찾기</b>메일 링크로 들어온 화면</div>
+            <div class="phone" data-doan-id="m-au-p3">
+              <div class="phone-status"><span class="tnum">16:20</span><span class="island"></span><span class="sys">5G <b></b></span></div>
+              <div class="phone-body">
+                <div class="m-body lg-body au-body"><div class="au-nav"><span class="ab"><svg class="ic"><use href="#i-chevl" /></svg></span><span class="au-back"></span></div><div class="lg-top au-top"><h1>새 비밀번호를<br>정해요</h1><p><b class="au-mail">kim@ohu.studio</b> 계정이에요</p></div><div class="m-form"><div class="field"><label>새 비밀번호</label><span class="input full lg-in val ">••••••••••</span><span class="au-ok"><svg class="ic sm"><use href="#i-tick" /></svg>8자 이상</span></div><div class="field"><label>새 비밀번호 확인</label><span class="input full lg-in val err">•••••••</span><span class="au-err">비밀번호가 일치하지 않아요</span></div></div><div class="lg-sp"></div><div class="au-cta"><span class="btn primary au-dim lg-btn">비밀번호 변경</span></div></div>
+              </div>
+              <div class="home-indicator"></div>
+            </div>
+          </div><div>
+            <div class="device-label">4 · 변경 완료</div>
+            <div class="case-label"><b>찾기</b>바로 로그인으로 이어짐</div>
+            <div class="phone" data-doan-id="m-au-p4">
+              <div class="phone-status"><span class="tnum">16:20</span><span class="island"></span><span class="sys">5G <b></b></span></div>
+              <div class="phone-body">
+                <div class="m-body lg-body au-body"><div class="au-done mid"><span class="au-badge ok"><svg class="ic"><use href="#i-check" /></svg></span><h1>비밀번호를 바꿨어요</h1><p>새 비밀번호로 로그인해 주세요</p></div><div class="lg-sp"></div><div class="au-cta"><span class="btn primary lg-btn">로그인하러 가기</span></div></div>
+              </div>
+              <div class="home-indicator"></div>
+            </div>
+          </div></div>
+        <div class="notes"><div class="note" data-doan-id="m-au-note-flow"><strong>지금 앱과 같은 것</strong><ul><li>회원가입: /admin/signup(이메일) → /verify(8자리 코드) → /profile(이름·비밀번호 8자 이상·약관 필수·마케팅 선택) → /organization(조직명 필수·소개 선택) → 관리자 홈</li><li>비밀번호 찾기: /auth/forgot-password/reset(이메일로 링크) → 메일 링크 → /forgot-password/create(새 비밀번호 두 번)</li><li>관리자 회원가입은 이메일로만 · 카카오 가입 없음</li></ul></div><div class="note" data-doan-id="m-au-note-new"><strong>바뀌는 것 (코드에 없음)</strong><ul><li>웹 왼쪽 주황 소개 패널·카드 모양을 빼고, 로그인 시안과 같은 큰 제목 + 아래 버튼 구조</li><li>위에 ‹ 뒤로와 1/4 단계 막대 · 인증 코드는 8칸 입력과 재발송 남은 시간</li><li>비밀번호는 입력하면서 바로 확인(8자 이상 · 일치) · 조건이 안 맞으면 버튼이 흐림</li><li>업체 정보 단계에서 수강생 초대 화면에 보일 모습을 미리 보여줌</li><li>메일 보낸 뒤 주소를 다시 보여 주고 "다시 보내기"와 "로그인으로 돌아가기"를 둠 · 비밀번호 변경 뒤 바로 로그인으로</li></ul></div><div class="note" data-doan-id="m-au-note-open"><strong>확인 필요</strong><ul><li>"조직명"을 화면에서 "업체 이름"으로 부를지(로그인·초대 시안과 맞춤)</li><li>인증 코드 유효 시간과 재발송 대기 시간은 예시 값(10분 · 0:42) · 실제 Supabase 설정 확인 필요</li></ul></div></div>
       </section>
 
     </main>

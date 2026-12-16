@@ -20,6 +20,8 @@ import makeServerClient, { getAuthUser } from "~/core/lib/supa-client.server";
 import { isAdmin } from "~/features/admin/guards.server";
 import { hashStudentInviteToken } from "~/features/admin/lib/student-invite.server";
 
+import { AuthFailure } from "../../components/auth-flow";
+
 /**
  * Meta function for the social authentication complete page
  *
@@ -99,7 +101,7 @@ export async function loader({ request }: Route.LoaderArgs) {
 
   // Return error if session exchange fails
   if (error) {
-    return data({ error: error.message }, { status: 400 });
+    return data({ error: error.message }, { status: 400, headers });
   }
 
   const invite = searchParams.get("invite");
@@ -152,13 +154,43 @@ export async function loader({ request }: Route.LoaderArgs) {
  *
  * @param loaderData - Data from the loader containing any error messages
  */
-export default function Confirm({ loaderData }: Route.ComponentProps) {
+export default function Confirm({ loaderData, params }: Route.ComponentProps) {
+  const provider =
+    params.provider === "kakao"
+      ? "카카오"
+      : params.provider === "github"
+        ? "GitHub"
+        : "소셜";
+  const message = loaderData.error;
+  const blocked =
+    message === "이 계정은 이용할 수 없습니다." ||
+    message === "탈퇴 처리된 계정입니다. 수업 운영자에게 문의해 주세요.";
+  const invite =
+    message === "초대 링크가 만료되었거나 이미 연결된 계정입니다." ||
+    message === "이 계정은 이용할 수 없습니다.";
   return (
-    <div className="flex flex-col items-center justify-center gap-2.5">
-      {/* Display error heading */}
-      <h1 className="text-2xl font-semibold">Login failed</h1>
-      {/* Display specific error message from the provider or Supabase */}
-      <p className="text-muted-foreground">{loaderData.error}</p>
-    </div>
+    <AuthFailure
+      invite={invite}
+      blocked={blocked}
+      retryKakao={!blocked && !invite && params.provider === "kakao"}
+      retry={!invite}
+      title={
+        blocked
+          ? "로그인할 수 없어요"
+          : invite
+            ? "연결하지 못했어요"
+            : `${provider} 로그인을 마치지 못했어요`
+      }
+      message={
+        blocked || invite ? message : `${provider} 로그인 중에 문제가 생겼어요.`
+      }
+      hint={
+        blocked
+          ? "수강이 끝났거나 탈퇴 처리된 계정일 수 있어요. 수업 운영자에게 문의해 주세요."
+          : invite
+            ? "관리자에게 새 링크를 요청해 주세요. 이미 연결했다면 아래 로그인으로 들어오면 돼요."
+            : "동의를 취소했거나 연결이 끊겼을 수 있어요. 다시 시도해 주세요."
+      }
+    />
   );
 }

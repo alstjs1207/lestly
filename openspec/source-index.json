@@ -668,6 +668,13 @@
       ]
     },
     {
+      "path": "app/features/admin/components/calendar-lanes.tsx",
+      "domains": [
+        "platform",
+        "student-management"
+      ]
+    },
+    {
       "path": "app/features/admin/components/cancellation-policy-fields.tsx",
       "domains": [
         "organization-settings"
@@ -876,7 +883,19 @@
       ]
     },
     {
+      "path": "app/features/admin/layouts/six-account.css",
+      "domains": [
+        "access-control"
+      ]
+    },
+    {
       "path": "app/features/admin/layouts/six-attendance.css",
+      "domains": [
+        "access-control"
+      ]
+    },
+    {
+      "path": "app/features/admin/layouts/six-calendar-canvas.css",
       "domains": [
         "access-control"
       ]
@@ -1145,6 +1164,13 @@
       ]
     },
     {
+      "path": "app/features/admin/utils/calendar-view.ts",
+      "domains": [
+        "platform",
+        "student-management"
+      ]
+    },
+    {
       "path": "app/features/admin/utils/classes-format.ts",
       "domains": [
         "platform",
@@ -1345,7 +1371,37 @@
       ]
     },
     {
+      "path": "app/features/auth/components/auth-email.tsx",
+      "domains": [
+        "identity"
+      ]
+    },
+    {
+      "path": "app/features/auth/components/auth-flow.css",
+      "domains": [
+        "identity"
+      ]
+    },
+    {
+      "path": "app/features/auth/components/auth-flow.tsx",
+      "domains": [
+        "identity"
+      ]
+    },
+    {
       "path": "app/features/auth/components/auth-login-buttons.tsx",
+      "domains": [
+        "identity"
+      ]
+    },
+    {
+      "path": "app/features/auth/components/concept-login.css",
+      "domains": [
+        "identity"
+      ]
+    },
+    {
+      "path": "app/features/auth/components/login-brand.tsx",
       "domains": [
         "identity"
       ]
@@ -1375,7 +1431,25 @@
       ]
     },
     {
+      "path": "app/features/auth/lib/auth-flow.ts",
+      "domains": [
+        "identity"
+      ]
+    },
+    {
+      "path": "app/features/auth/lib/auth-motion.ts",
+      "domains": [
+        "identity"
+      ]
+    },
+    {
       "path": "app/features/auth/lib/queries.server.ts",
+      "domains": [
+        "identity"
+      ]
+    },
+    {
+      "path": "app/features/auth/lib/remember-organization.ts",
       "domains": [
         "identity"
       ]
@@ -3475,6 +3549,18 @@
       ]
     },
     {
+      "path": "tests/admin-calendar-canvas-browser.mjs",
+      "domains": [
+        "booking"
+      ]
+    },
+    {
+      "path": "tests/admin-calendar-view.test.ts",
+      "domains": [
+        "booking"
+      ]
+    },
+    {
       "path": "tests/admin-schedule-dock-browser.mjs",
       "domains": [
         "booking"
@@ -3497,6 +3583,42 @@
       "path": "tests/attendance.test.ts",
       "domains": [
         "attendance"
+      ]
+    },
+    {
+      "path": "tests/auth-flow-actions.test.ts",
+      "domains": [
+        "identity"
+      ]
+    },
+    {
+      "path": "tests/auth-flow-browser.mjs",
+      "domains": [
+        "identity"
+      ]
+    },
+    {
+      "path": "tests/auth-login-background-browser.mjs",
+      "domains": [
+        "identity"
+      ]
+    },
+    {
+      "path": "tests/auth-login-browser.mjs",
+      "domains": [
+        "identity"
+      ]
+    },
+    {
+      "path": "tests/auth-motion-browser.mjs",
+      "domains": [
+        "identity"
+      ]
+    },
+    {
+      "path": "tests/auth-motion.test.ts",
+      "domains": [
+        "identity"
       ]
     },
     {
@@ -3693,6 +3815,12 @@
     },
     {
       "path": "tests/email-optional-auth.test.ts",
+      "domains": [
+        "identity"
+      ]
+    },
+    {
+      "path": "tests/helpers/auth-browser-fixture.mjs",
       "domains": [
         "identity"
       ]

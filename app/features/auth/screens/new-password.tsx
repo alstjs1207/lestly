@@ -1,3 +1,20 @@
+import type { Route } from "./+types/new-password";
+
+import { CheckCheck } from "lucide-react";
+import { useState } from "react";
+import { Form, data, redirect } from "react-router";
+import { z } from "zod";
+
+import { requireMethod } from "~/core/lib/guards.server";
+import makeServerClient from "~/core/lib/supa-client.server";
+
+import {
+  AuthError,
+  AuthShell,
+  AuthSubmit,
+  PasswordField,
+} from "../components/auth-flow";
+
 /**
  * New Password Screen Component
  *
@@ -10,27 +27,6 @@
  * - Success confirmation after updating password
  * - Error handling for validation issues or server errors
  */
-import type { Route } from "./+types/new-password";
-
-import { CheckCircle2Icon } from "lucide-react";
-import { useEffect, useRef } from "react";
-import { redirect } from "react-router";
-import { Form, data, useLoaderData } from "react-router";
-import { z } from "zod";
-
-import FormButton from "~/core/components/form-button";
-import FormErrors from "~/core/components/form-error";
-import {
-  Card,
-  CardContent,
-  CardDescription,
-  CardHeader,
-  CardTitle,
-} from "~/core/components/ui/card";
-import { Input } from "~/core/components/ui/input";
-import { Label } from "~/core/components/ui/label";
-import { requireMethod } from "~/core/lib/guards.server";
-import makeServerClient from "~/core/lib/supa-client.server";
 
 /**
  * Meta function for the new password page
@@ -89,7 +85,7 @@ export async function action({ request }: Route.ActionArgs) {
   // Redirect to forgot password page if user is not authenticated
   // This prevents direct access to this page without a valid reset link
   if (!user) {
-    return redirect("/auth/forgot-password");
+    return redirect("/auth/forgot-password/reset", { headers });
   }
 
   // Parse and validate form data
@@ -135,85 +131,86 @@ export async function action({ request }: Route.ActionArgs) {
  *
  * @param actionData - Data returned from the form action, including errors or success status
  */
-export default function ChangePassword({ actionData }: Route.ComponentProps) {
-  // Reference to the form element for resetting after successful submission
-  const formRef = useRef<HTMLFormElement>(null);
+export async function loader({ request }: Route.LoaderArgs) {
+  const [client, headers] = makeServerClient(request);
+  const {
+    data: { user },
+  } = await client.auth.getUser();
+  if (!user) return redirect("/auth/forgot-password/reset", { headers });
+  return data({ email: user.email }, { headers });
+}
 
-  // Reset and blur the form when the password is successfully updated
-  useEffect(() => {
-    if (actionData && "success" in actionData && actionData.success) {
-      formRef.current?.reset();
-      formRef.current?.blur();
-      // Blur all input fields for better UX and security
-      formRef.current?.querySelectorAll("input")?.forEach((input) => {
-        input.blur();
-      });
-    }
-  }, [actionData]);
+export default function ChangePassword({
+  loaderData,
+  actionData,
+}: Route.ComponentProps) {
+  const [password, setPassword] = useState("");
+  const [confirmation, setConfirmation] = useState("");
+  const errors =
+    actionData && "fieldErrors" in actionData
+      ? actionData.fieldErrors
+      : undefined;
+  if (actionData && "success" in actionData && actionData.success)
+    return (
+      <AuthShell
+        step={3}
+        reset
+        centered
+        title="비밀번호를 바꿨어요"
+        description="새 비밀번호로 로그인해 주세요."
+        aside={
+          <div className="auth-done-actions">
+            <Form method="post" action="/logout">
+              <AuthSubmit>로그인하러 가기</AuthSubmit>
+            </Form>
+          </div>
+        }
+      >
+        <span className="auth-badge">
+          <CheckCheck size={28} />
+        </span>
+      </AuthShell>
+    );
   return (
-    <div className="flex min-h-dvh items-center justify-center">
-      <Card className="w-full max-w-md">
-        <CardHeader className="flex flex-col items-center">
-          <CardTitle className="text-2xl font-semibold">
-            비밀번호 변경
-          </CardTitle>
-          <CardDescription className="text-center text-base">
-            새 비밀번호를 입력하고 확인해주세요.
-          </CardDescription>
-        </CardHeader>
-        <CardContent className="grid gap-4">
-          <Form
-            className="flex w-full flex-col gap-4"
-            method="post"
-            ref={formRef}
-          >
-            <div className="flex flex-col items-start space-y-2">
-              <Label htmlFor="name" className="flex flex-col items-start gap-1">
-                비밀번호
-              </Label>
-              <Input
-                id="password"
-                name="password"
-                required
-                type="password"
-                placeholder="새 비밀번호를 입력하세요"
-              />
-              {actionData &&
-              "fieldErrors" in actionData &&
-              actionData.fieldErrors.password ? (
-                <FormErrors errors={actionData.fieldErrors.password} />
-              ) : null}
-            </div>
-            <div className="flex flex-col items-start space-y-2">
-              <Label htmlFor="name" className="flex flex-col items-start gap-1">
-                비밀번호 확인
-              </Label>
-              <Input
-                id="confirmPassword"
-                name="confirmPassword"
-                required
-                type="password"
-                placeholder="비밀번호를 다시 입력하세요"
-              />
-              {actionData &&
-              "fieldErrors" in actionData &&
-              actionData.fieldErrors.confirmPassword ? (
-                <FormErrors errors={actionData.fieldErrors.confirmPassword} />
-              ) : null}
-            </div>
-            <FormButton label="비밀번호 변경" />
-            {actionData && "error" in actionData && actionData.error ? (
-              <FormErrors errors={[actionData.error]} />
-            ) : null}
-            {actionData && "success" in actionData && actionData.success ? (
-              <div className="flex items-center justify-center gap-2 text-sm text-green-500">
-                <CheckCircle2Icon className="size-4" />
-                <p>비밀번호가 성공적으로 변경되었습니다.</p>
-              </div>
-            ) : null}
-          </Form>
-        </CardContent>
-      </Card>
-    </div>
+    <AuthShell
+      step={3}
+      reset
+      title={
+        <>
+          새 비밀번호를
+          <br />
+          정해요
+        </>
+      }
+      description={
+        <>
+          <b className="auth-address">{loaderData.email}</b> 계정이에요.
+        </>
+      }
+    >
+      <Form method="post">
+        <PasswordField
+          name="password"
+          label="새 비밀번호"
+          value={password}
+          onChange={setPassword}
+          error={errors?.password?.[0]}
+        />
+        <PasswordField
+          name="confirmPassword"
+          label="새 비밀번호 확인"
+          value={confirmation}
+          onChange={setConfirmation}
+          compare={password}
+          error={errors?.confirmPassword?.[0]}
+        />
+        <AuthSubmit disabled={password.length < 8 || password !== confirmation}>
+          비밀번호 변경
+        </AuthSubmit>
+        <AuthError>
+          {actionData && "error" in actionData ? actionData.error : undefined}
+        </AuthError>
+      </Form>
+    </AuthShell>
   );
 }

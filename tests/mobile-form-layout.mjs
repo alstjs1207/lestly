@@ -264,7 +264,10 @@ const screens = [
     },
   ],
   ["/admin/signup/organization"],
-  ["/login"],
+  ["/login", async (page) => {
+    await page.getByRole("button", { name: /이메일.*로그인/ }).click();
+    await page.locator("#email").waitFor({ state: "visible" });
+  }],
   ["/auth/forgot-password/reset"],
   ["/auth/forgot-password/create"],
   ["/auth/set-password"],
@@ -342,7 +345,7 @@ export async function auditMobileForms(browser, origin) {
           const issues = [];
           // Measure the card's content edge, even if the form itself has expanded.
           if (location.pathname === "/admin/signup/profile") {
-            const card = document.querySelector('[data-slot="card-content"]');
+            const card = document.querySelector(".auth-card");
             const bounds = card.getBoundingClientRect();
             const css = getComputedStyle(card);
             for (const id of ["name", "password", "passwordConfirm"]) {

@@ -195,6 +195,7 @@ test("OAuth callback completes a session and claims the managed student without 
       "react/jsx-runtime": {},
       "react-router": router,
       zod: { z },
+      "../../components/auth-flow": {},
       "~/core/lib/supa-client.server": {
         getAuthUser: async () => ({ id: "auth-user" }),
         default: () => [client, new Headers()],

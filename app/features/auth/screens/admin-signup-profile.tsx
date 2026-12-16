@@ -1,3 +1,20 @@
+import type { Route } from "./+types/admin-signup-profile";
+
+import { useState } from "react";
+import { Form, Link, data, redirect } from "react-router";
+import { z } from "zod";
+
+import { getAuthenticatedProfile } from "~/core/lib/authenticated-profile.server";
+import { requireMethod } from "~/core/lib/guards.server";
+import makeServerClient from "~/core/lib/supa-client.server";
+
+import {
+  AuthError,
+  AuthShell,
+  AuthSubmit,
+  PasswordField,
+} from "../components/auth-flow";
+
 /**
  * Admin Registration Screen - Step 3: Profile Setup
  *
@@ -8,28 +25,6 @@
  * - Updates user auth data and profile table
  * - Redirects to organization setup after completion
  */
-import type { Route } from "./+types/admin-signup-profile";
-
-import { CalendarIcon, UserIcon, XCircleIcon } from "lucide-react";
-import { useState } from "react";
-import { Form, Link, data, redirect } from "react-router";
-import { z } from "zod";
-
-import FormButton from "~/core/components/form-button";
-import FormErrors from "~/core/components/form-error";
-import {
-  Card,
-  CardContent,
-  CardDescription,
-  CardHeader,
-  CardTitle,
-} from "~/core/components/ui/card";
-import { Checkbox } from "~/core/components/ui/checkbox";
-import { Input } from "~/core/components/ui/input";
-import { Label } from "~/core/components/ui/label";
-import { getAuthenticatedProfile } from "~/core/lib/authenticated-profile.server";
-import { requireMethod } from "~/core/lib/guards.server";
-import makeServerClient from "~/core/lib/supa-client.server";
 
 /**
  * Meta function for the profile setup page
@@ -163,198 +158,98 @@ export default function AdminSignupProfile({
   loaderData,
   actionData,
 }: Route.ComponentProps) {
+  const [name, setName] = useState("");
   const [password, setPassword] = useState("");
-  const [passwordConfirm, setPasswordConfirm] = useState("");
-
+  const [confirmation, setConfirmation] = useState("");
+  const [terms, setTerms] = useState(true);
+  const errors =
+    actionData && "fieldErrors" in actionData
+      ? actionData.fieldErrors
+      : undefined;
   return (
-    <div className="flex min-h-screen">
-      {/* 왼쪽 패널 - 서비스 소개 (데스크톱만 표시) */}
-      <div className="bg-primary text-primary-foreground hidden flex-col items-center justify-center p-12 lg:flex lg:w-1/2">
-        <div className="max-w-md space-y-8 text-center">
-          {/* 로고 */}
-          <div className="flex items-center justify-center">
-            <img
-              src="/logo/08_primary_transparent.png"
-              alt="Lestly"
-              className="h-28 object-contain"
+    <AuthShell
+      step={3}
+      title={
+        <>
+          관리자 프로필을
+          <br />
+          설정해요
+        </>
+      }
+      description="수강생과 강사에게 이 이름으로 보여요."
+    >
+      <Form method="post">
+        <div className="auth-field">
+          <label htmlFor="name">이름</label>
+          <input
+            id="name"
+            name="name"
+            autoComplete="name"
+            required
+            value={name}
+            onChange={(e) => setName(e.target.value)}
+          />
+          <AuthError>{errors?.name?.[0]}</AuthError>
+        </div>
+        <PasswordField
+          name="password"
+          label="비밀번호"
+          value={password}
+          onChange={setPassword}
+          error={errors?.password?.[0]}
+        />
+        <PasswordField
+          name="passwordConfirm"
+          label="비밀번호 확인"
+          value={confirmation}
+          onChange={setConfirmation}
+          compare={password}
+          error={errors?.passwordConfirm?.[0]}
+        />
+        <div className="auth-agreements">
+          <div className="auth-agreement">
+            <input
+              id="terms"
+              name="terms"
+              type="checkbox"
+              required
+              checked={terms}
+              onChange={(e) => setTerms(e.target.checked)}
             />
+            <label htmlFor="terms">
+              <b>필수</b>
+              <Link to="/legal/terms" target="_blank" rel="noreferrer">
+                서비스 이용약관
+              </Link>{" "}
+              및{" "}
+              <Link to="/legal/privacy" target="_blank" rel="noreferrer">
+                개인정보 처리방침
+              </Link>{" "}
+              동의
+            </label>
           </div>
-
-          {/* 안내 메시지 */}
-          <div className="space-y-4">
-            <UserIcon className="text-primary-foreground/80 mx-auto size-16" />
-            <h1 className="text-3xl font-bold">프로필을 설정해주세요</h1>
-            <p className="text-primary-foreground/80 text-lg">
-              관리자 계정의 기본 정보를 입력해주세요.
-              <br />
-              입력한 정보는 언제든 변경할 수 있습니다.
-            </p>
+          <div className="auth-agreement">
+            <input id="marketing" name="marketing" type="checkbox" />
+            <label htmlFor="marketing">
+              <b>선택</b>새 기능·이벤트 소식 받기
+            </label>
           </div>
         </div>
-      </div>
-
-      {/* 오른쪽 패널 - 프로필 폼 */}
-      <div className="flex w-full flex-col items-center justify-center overflow-y-auto p-6 lg:w-1/2">
-        <div className="w-full max-w-md space-y-6">
-          {/* 모바일용 로고 */}
-          <div className="mb-8 flex items-center justify-center lg:hidden">
-            <img
-              src="/logo/09_dark_transparent.png"
-              alt="Lestly"
-              className="h-28 object-contain"
-            />
-          </div>
-
-          <Card>
-            <CardHeader className="flex flex-col items-center">
-              <CardTitle className="text-2xl font-semibold" role="heading">
-                프로필 설정
-              </CardTitle>
-              <CardDescription className="text-center text-base">
-                관리자 계정 정보를 입력해주세요
-              </CardDescription>
-            </CardHeader>
-            <CardContent className="grid grid-cols-1 gap-4">
-              <Form className="flex w-full flex-col gap-4" method="post">
-                <div className="flex flex-col items-start space-y-2">
-                  <Label
-                    htmlFor="name"
-                    className="flex flex-col items-start gap-1"
-                  >
-                    이름
-                  </Label>
-                  <Input
-                    id="name"
-                    name="name"
-                    required
-                    type="text"
-                    placeholder="홍길동"
-                    autoComplete="name"
-                  />
-                  {actionData &&
-                  "fieldErrors" in actionData &&
-                  actionData.fieldErrors?.name ? (
-                    <FormErrors errors={actionData.fieldErrors.name} />
-                  ) : null}
-                </div>
-
-                <div className="flex flex-col items-start space-y-2">
-                  <Label
-                    htmlFor="password"
-                    className="flex flex-col items-start gap-1"
-                  >
-                    비밀번호
-                    <small className="text-muted-foreground">8자 이상</small>
-                  </Label>
-                  <Input
-                    id="password"
-                    name="password"
-                    required
-                    type="password"
-                    placeholder="비밀번호를 입력하세요"
-                    autoComplete="new-password"
-                    value={password}
-                    onChange={(e) => setPassword(e.target.value)}
-                  />
-                  {actionData &&
-                  "fieldErrors" in actionData &&
-                  actionData.fieldErrors?.password ? (
-                    <FormErrors errors={actionData.fieldErrors.password} />
-                  ) : null}
-                </div>
-
-                <div className="flex flex-col items-start space-y-2">
-                  <Label
-                    htmlFor="passwordConfirm"
-                    className="flex flex-col items-start gap-1"
-                  >
-                    비밀번호 확인
-                  </Label>
-                  <Input
-                    id="passwordConfirm"
-                    name="passwordConfirm"
-                    required
-                    type="password"
-                    placeholder="비밀번호를 다시 입력하세요"
-                    autoComplete="new-password"
-                    value={passwordConfirm}
-                    onChange={(e) => setPasswordConfirm(e.target.value)}
-                  />
-                  {passwordConfirm && password !== passwordConfirm && (
-                    <p className="flex items-center gap-2 text-sm text-red-500">
-                      <XCircleIcon className="size-4" />
-                      비밀번호가 일치하지 않습니다
-                    </p>
-                  )}
-                  {actionData &&
-                  "fieldErrors" in actionData &&
-                  actionData.fieldErrors?.passwordConfirm ? (
-                    <FormErrors
-                      errors={actionData.fieldErrors.passwordConfirm}
-                    />
-                  ) : null}
-                </div>
-
-                <div className="space-y-3 pt-2">
-                  <div className="flex items-start space-x-2">
-                    <Checkbox id="terms" name="terms" required defaultChecked />
-                    <Label
-                      htmlFor="terms"
-                      className="block min-w-0 cursor-pointer text-xs leading-relaxed sm:text-sm"
-                    >
-                      <Link
-                        to="/legal/terms"
-                        target="_blank"
-                        className="text-primary font-semibold whitespace-nowrap hover:underline"
-                      >
-                        서비스 이용약관
-                      </Link>
-                      {" 및 "}
-                      <Link
-                        to="/legal/privacy"
-                        target="_blank"
-                        className="text-primary font-semibold whitespace-nowrap hover:underline"
-                      >
-                        개인정보 처리방침
-                      </Link>
-                      에 동의합니다
-                    </Label>
-                  </div>
-                  {actionData &&
-                  "fieldErrors" in actionData &&
-                  actionData.fieldErrors?.terms ? (
-                    <FormErrors errors={actionData.fieldErrors.terms} />
-                  ) : null}
-
-                  <div className="flex items-start space-x-2">
-                    <Checkbox id="marketing" name="marketing" />
-                    <Label
-                      htmlFor="marketing"
-                      className="text-muted-foreground cursor-pointer text-sm leading-relaxed"
-                    >
-                      마케팅 정보 수신에 동의합니다 (선택)
-                    </Label>
-                  </div>
-                </div>
-
-                <FormButton label="다음" className="mt-2 w-full" />
-
-                {actionData && "error" in actionData && actionData.error ? (
-                  <FormErrors errors={[actionData.error]} />
-                ) : null}
-              </Form>
-            </CardContent>
-          </Card>
-
-          {/* 진행 상황 표시 */}
-          <div className="flex items-center justify-center gap-2">
-            <div className="bg-primary size-2 rounded-full" />
-            <div className="bg-primary size-2 rounded-full" />
-            <div className="bg-primary size-2 rounded-full" />
-            <div className="bg-muted size-2 rounded-full" />
-          </div>
-        </div>
-      </div>
-    </div>
+        <AuthError>{errors?.terms?.[0]}</AuthError>
+        <AuthSubmit
+          disabled={
+            !name.trim() ||
+            password.length < 8 ||
+            password !== confirmation ||
+            !terms
+          }
+        >
+          다음
+        </AuthSubmit>
+        <AuthError>
+          {actionData && "error" in actionData ? actionData.error : undefined}
+        </AuthError>
+      </Form>
+    </AuthShell>
   );
 }

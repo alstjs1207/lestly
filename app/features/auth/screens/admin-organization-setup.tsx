@@ -1,3 +1,17 @@
+import type { Route } from "./+types/admin-organization-setup";
+
+import { useState } from "react";
+import { Form, data, redirect } from "react-router";
+import { z } from "zod";
+
+import { getAuthenticatedProfile } from "~/core/lib/authenticated-profile.server";
+import { requireMethod } from "~/core/lib/guards.server";
+import adminClient from "~/core/lib/supa-admin-client.server";
+import makeServerClient from "~/core/lib/supa-client.server";
+
+import { AuthError, AuthShell, AuthSubmit } from "../components/auth-flow";
+import { KakaoLoginMark } from "../components/logos/kakao";
+
 /**
  * Admin Registration Screen - Step 4: Organization Setup
  *
@@ -7,28 +21,6 @@
  * - Creates organization_members entry with ADMIN role
  * - Redirects to admin dashboard upon completion
  */
-import type { Route } from "./+types/admin-organization-setup";
-
-import { BuildingIcon, CalendarIcon } from "lucide-react";
-import { Form, data, redirect } from "react-router";
-import { z } from "zod";
-
-import FormButton from "~/core/components/form-button";
-import FormErrors from "~/core/components/form-error";
-import {
-  Card,
-  CardContent,
-  CardDescription,
-  CardHeader,
-  CardTitle,
-} from "~/core/components/ui/card";
-import { Input } from "~/core/components/ui/input";
-import { Label } from "~/core/components/ui/label";
-import { Textarea } from "~/core/components/ui/textarea";
-import { getAuthenticatedProfile } from "~/core/lib/authenticated-profile.server";
-import { requireMethod } from "~/core/lib/guards.server";
-import adminClient from "~/core/lib/supa-admin-client.server";
-import makeServerClient from "~/core/lib/supa-client.server";
 
 /**
  * Meta function for the organization setup page
@@ -200,108 +192,71 @@ export async function action({ request }: Route.ActionArgs) {
 export default function AdminOrganizationSetup({
   actionData,
 }: Route.ComponentProps) {
-  return (
-    <div className="flex min-h-screen">
-      {/* 왼쪽 패널 - 서비스 소개 (데스크톱만 표시) */}
-      <div className="bg-primary text-primary-foreground hidden flex-col items-center justify-center p-12 lg:flex lg:w-1/2">
-        <div className="max-w-md space-y-8 text-center">
-          {/* 로고 */}
-          <div className="flex items-center justify-center">
-            <img
-              src="/logo/08_primary_transparent.png"
-              alt="Lestly"
-              className="h-28 object-contain"
-            />
-          </div>
-
-          {/* 안내 메시지 */}
-          <div className="space-y-4">
-            <BuildingIcon className="text-primary-foreground/80 mx-auto size-16" />
-            <h1 className="text-3xl font-bold">마지막 단계입니다!</h1>
-            <p className="text-primary-foreground/80 text-lg">
-              운영하시는 개인 레슨 정보를 입력하시면
-              <br />
-              모든 준비가 완료됩니다.
-            </p>
-          </div>
+  const [name, setName] = useState("");
+  const [description, setDescription] = useState("");
+  const errors =
+    actionData && "fieldErrors" in actionData
+      ? actionData.fieldErrors
+      : undefined;
+  const preview = (
+    <div className="auth-preview" aria-label="수강생 초대 화면 미리보기">
+      <p>수강생 초대 화면에 이렇게 보여요</p>
+      <div className="auth-preview-card">
+        <span>{name.trim().slice(0, 1) || "L"}</span>
+        <div>
+          <b>{name.trim() || "업체 이름"}</b>
+          <small>{description || "업체 소개"}</small>
         </div>
       </div>
-
-      {/* 오른쪽 패널 - 조직 설정 폼 */}
-      <div className="flex w-full flex-col items-center justify-center overflow-y-auto p-6 lg:w-1/2">
-        <div className="w-full max-w-md space-y-6">
-          {/* 모바일용 로고 */}
-          <div className="mb-8 flex items-center justify-center lg:hidden">
-            <img
-              src="/logo/09_dark_transparent.png"
-              alt="Lestly"
-              className="h-28 object-contain"
-            />
-          </div>
-
-          <Card>
-            <CardHeader className="flex flex-col items-center">
-              <CardTitle className="text-2xl font-semibold" role="heading">
-                레슨 설정
-              </CardTitle>
-              <CardDescription className="text-center text-base">
-                관리하실 레슨 정보를 입력해주세요
-              </CardDescription>
-            </CardHeader>
-            <CardContent className="grid gap-4">
-              <Form className="flex w-full flex-col gap-5" method="post">
-                <div className="flex flex-col items-start space-y-2">
-                  <Label
-                    htmlFor="name"
-                    className="flex flex-col items-start gap-1"
-                  >
-                    레슨명
-                  </Label>
-                  <Input
-                    id="name"
-                    name="name"
-                    required
-                    type="text"
-                    placeholder="예: OO 개인 레슨"
-                  />
-                  {actionData &&
-                  "fieldErrors" in actionData &&
-                  actionData.fieldErrors?.name ? (
-                    <FormErrors errors={actionData.fieldErrors.name} />
-                  ) : null}
-                </div>
-                <div className="flex flex-col items-start space-y-2">
-                  <Label
-                    htmlFor="description"
-                    className="flex flex-col items-start gap-1"
-                  >
-                    소개
-                    <small className="text-muted-foreground">선택사항</small>
-                  </Label>
-                  <Textarea
-                    id="description"
-                    name="description"
-                    placeholder="레슨에 대한 간단한 소개를 입력해주세요"
-                    rows={3}
-                  />
-                </div>
-                <FormButton label="시작하기" className="w-full" />
-                {actionData && "error" in actionData && actionData.error ? (
-                  <FormErrors errors={[actionData.error]} />
-                ) : null}
-              </Form>
-            </CardContent>
-          </Card>
-
-          {/* 진행 상황 표시 */}
-          <div className="flex items-center justify-center gap-2">
-            <div className="bg-primary size-2 rounded-full" />
-            <div className="bg-primary size-2 rounded-full" />
-            <div className="bg-primary size-2 rounded-full" />
-            <div className="bg-primary size-2 rounded-full" />
-          </div>
-        </div>
+      <div className="auth-preview-kakao">
+        <KakaoLoginMark />
+        카카오로 시작하기
       </div>
     </div>
+  );
+  return (
+    <AuthShell
+      step={4}
+      title={
+        <>
+          업체를
+          <br />
+          알려 주세요
+        </>
+      }
+      description="나중에 설정에서 바꿀 수 있어요."
+      aside={<div className="auth-preview-desktop">{preview}</div>}
+    >
+      <Form method="post">
+        <div className="auth-field">
+          <label htmlFor="name">업체 이름</label>
+          <input
+            id="name"
+            name="name"
+            required
+            value={name}
+            onChange={(e) => setName(e.target.value)}
+            autoComplete="organization"
+          />
+          <AuthError>{errors?.name?.[0]}</AuthError>
+        </div>
+        <div className="auth-field">
+          <label htmlFor="description">
+            소개<small>선택</small>
+          </label>
+          <input
+            id="description"
+            name="description"
+            value={description}
+            onChange={(e) => setDescription(e.target.value)}
+          />
+        </div>
+        <div className="auth-preview-mobile">{preview}</div>
+        <AuthSubmit disabled={!name.trim()}>시작하기</AuthSubmit>
+        <AuthError>
+          {actionData && "error" in actionData ? actionData.error : undefined}
+        </AuthError>
+      </Form>
+    </AuthShell>
   );
 }

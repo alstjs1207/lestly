@@ -95,12 +95,27 @@ export default [
     route("/auth/set-password", "features/auth/screens/set-password.tsx"),
   ]),
 
+  // Full-screen callback and recovery screens keep their existing route IDs.
+  route(
+    "/auth/social/complete/:provider",
+    "features/auth/screens/social/complete.tsx",
+  ),
+  layout(
+    "core/layouts/private.layout.tsx",
+    { id: "private-password-recovery" },
+    [
+      route(
+        "/auth/forgot-password/create",
+        "features/auth/screens/new-password.tsx",
+      ),
+    ],
+  ),
+
   layout("core/layouts/navigation.layout.tsx", [
     route("/auth/confirm", "features/auth/screens/confirm.tsx"),
     // OAuth must also complete for existing sessions (account linking and invites).
     ...prefix("/auth/social", [
       route("/start/:provider", "features/auth/screens/social/start.tsx"),
-      route("/complete/:provider", "features/auth/screens/social/complete.tsx"),
     ]),
     // index("features/home/screens/home.tsx"),
     route("/error", "core/screens/error.tsx"),
@@ -118,10 +133,6 @@ export default [
     ]),
     layout("core/layouts/private.layout.tsx", { id: "private-auth" }, [
       ...prefix("/auth", [
-        route(
-          "/forgot-password/create",
-          "features/auth/screens/new-password.tsx",
-        ),
         route("/email-verified", "features/auth/screens/email-verified.tsx"),
       ]),
       // Routes that should only be visible to authenticated users.
@@ -240,7 +251,10 @@ export default [
       route("/:studentId/invite", "features/admin/api/students/invite.tsx"),
     ]),
     ...prefix("/schedules", [
-      route("/registration-day", "features/admin/api/schedules/registration-day.ts"),
+      route(
+        "/registration-day",
+        "features/admin/api/schedules/registration-day.ts",
+      ),
       route("/create", "features/admin/api/schedules/create.tsx"),
       route("/:scheduleId/update", "features/admin/api/schedules/update.tsx"),
       route("/:scheduleId/delete", "features/admin/api/schedules/delete.tsx"),

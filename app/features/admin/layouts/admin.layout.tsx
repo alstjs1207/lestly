@@ -1,5 +1,7 @@
 import "./concept-six.css";
+import "./six-account.css";
 import "./six-attendance.css";
+import "./six-calendar-canvas.css";
 import "./six-classes.css";
 import "./six-home.css";
 import "./six-schedules.css";
@@ -10,24 +12,25 @@ import type { ShouldRevalidateFunctionArgs } from "react-router";
 
 import type { Route } from "./+types/admin.layout";
 
-import { data, Outlet, useLocation, useNavigation } from "react-router";
+import { Outlet, data, useLocation, useNavigation } from "react-router";
 
 import { useIsMobile } from "~/core/hooks/use-mobile";
 import { getAuthenticatedProfile } from "~/core/lib/authenticated-profile.server";
 import adminClient from "~/core/lib/supa-admin-client.server";
 import makeServerClient from "~/core/lib/supa-client.server";
 import { getNotificationsEnabled } from "~/features/app-settings/queries";
+import { useRememberOrganization } from "~/features/auth/lib/remember-organization";
 import { getOrganization } from "~/features/organizations/queries";
 import { toKSTDateString } from "~/features/schedules/utils/kst";
 
-import { readAdminNotice } from "../lib/admin-notice.server";
-import { AdminNoticeProvider } from "../components/schedule-toast";
 import { AdminNavigation } from "../components/admin-navigation";
 import {
   MobileScreenLoading,
   loadingScreen,
 } from "../components/mobile-screen-loading";
+import { AdminNoticeProvider } from "../components/schedule-toast";
 import { requireAdminRole } from "../guards.server";
+import { readAdminNotice } from "../lib/admin-notice.server";
 
 export async function loader({ request }: Route.LoaderArgs) {
   const [client] = makeServerClient(request);
@@ -64,24 +67,27 @@ export async function loader({ request }: Route.LoaderArgs) {
     ]);
 
   const { notice, headers } = await readAdminNotice(request);
-  return data({
-    notice,
-    user: {
-      name: profile?.name ?? adminUser.user.user_metadata?.name ?? "",
-      email: adminUser.user.email,
-      avatarUrl:
-        profile?.avatar_url ?? adminUser.user.user_metadata?.avatar_url ?? "",
+  return data(
+    {
+      notice,
+      user: {
+        name: profile?.name ?? adminUser.user.user_metadata?.name ?? "",
+        email: adminUser.user.email,
+        avatarUrl:
+          profile?.avatar_url ?? adminUser.user.user_metadata?.avatar_url ?? "",
+      },
+      pushIdentity: `${adminUser.organizationId}:${adminUser.profileId}`,
+      organizationId: adminUser.organizationId,
+      organizationName: organization?.name ?? "조직",
+      notificationsEnabled,
+      pending: pending.count ?? 0,
+      menuCounts: {
+        programs: classes.error ? null : classes.count,
+        instructors: staff.error ? null : staff.count,
+      },
     },
-    pushIdentity: `${adminUser.organizationId}:${adminUser.profileId}`,
-    organizationId: adminUser.organizationId,
-    organizationName: organization?.name ?? "조직",
-    notificationsEnabled,
-    pending: pending.count ?? 0,
-    menuCounts: {
-      programs: classes.error ? null : classes.count,
-      instructors: staff.error ? null : staff.count,
-    },
-  }, { headers });
+    { headers },
+  );
 }
 
 export function shouldRevalidate({
@@ -107,6 +113,7 @@ export function shouldRevalidate({
 
 export default function AdminLayout({ loaderData }: Route.ComponentProps) {
   const { pathname } = useLocation();
+  useRememberOrganization(loaderData.organizationName);
   const navigation = useNavigation();
   const mobile = useIsMobile();
   const target = navigation.location?.pathname;
@@ -124,6 +131,7 @@ export default function AdminLayout({ loaderData }: Route.ComponentProps) {
           organizationId={loaderData.organizationId}
           org={loaderData.organizationName}
           name={loaderData.user.name}
+          email={loaderData.user.email}
           notifications={loaderData.notificationsEnabled}
           pending={loaderData.pending}
           counts={loaderData.menuCounts}

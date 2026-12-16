@@ -3,6 +3,7 @@ import type { Route } from "./+types/dashboard.layout";
 import makeServerClient, {
   getSessionUser,
 } from "~/core/lib/supa-client.server";
+import { useRememberOrganization } from "~/features/auth/lib/remember-organization";
 import { getUserOrganizations } from "~/features/organizations/queries";
 import { getUserProfile } from "~/features/users/queries";
 
@@ -35,6 +36,7 @@ export async function loader({ request }: Route.LoaderArgs) {
 
 export default function DashboardLayout({ loaderData }: Route.ComponentProps) {
   const { user, organizationName, profileName } = loaderData;
+  useRememberOrganization(organizationName);
   return (
     <StudentDashboardShell
       organizationName={organizationName}
