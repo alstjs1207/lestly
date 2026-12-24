@@ -38,11 +38,14 @@ export async function loader({ request }: Route.LoaderArgs) {
   if (!organizationId) throw new Response(null, { status: 403, headers });
   const key = `${programId}:${date}:${hours}`;
   let bookingPolicy;
+  let passMode = false;
   try {
-    ({ policy: bookingPolicy } = await getProgramBookingPolicy(client, {
+    const booking = await getProgramBookingPolicy(client, {
       organizationId,
       programId,
-    }));
+    });
+    bookingPolicy = booking.policy;
+    passMode = booking.program?.booking_entitlement_mode === "lesson_pass";
   } catch (error) {
     if (
       !["schedule_program_required", "schedule_program_not_eligible"].includes(
@@ -67,20 +70,30 @@ export async function loader({ request }: Route.LoaderArgs) {
     bookingPolicy.bookingWindow,
     new Date(),
   );
-  const [disabledTimes, disabledDays, availability] = await Promise.all([
-    bookingPolicy.weeklyStarts
-      ? []
-      : getDisabledBookingTimes(client, { organizationId }),
-    getDisabledBookingDays(client, { organizationId }),
-    inWindow
-      ? client.rpc("get_student_program_booking_availability", {
-          p_organization_id: organizationId,
-          p_program_id: programId,
-          p_date: date,
-          p_minutes: minutes,
-        })
-      : { data: [], error: null },
-  ]);
+  const [disabledTimes, disabledDays, availability, passResult] =
+    await Promise.all([
+      bookingPolicy.weeklyStarts
+        ? []
+        : getDisabledBookingTimes(client, { organizationId }),
+      getDisabledBookingDays(client, { organizationId }),
+      inWindow
+        ? client.rpc("get_student_program_booking_availability", {
+            p_organization_id: organizationId,
+            p_program_id: programId,
+            p_date: date,
+            p_minutes: minutes,
+          })
+        : { data: [], error: null },
+      passMode && inWindow
+        ? client.rpc("get_lesson_passes", {
+            p_org: organizationId,
+            p_program: programId,
+            p_date: date,
+          })
+        : { data: [], error: null },
+    ]);
+  if (passResult.error) throw passResult.error;
+  const lessonPasses = passResult.data;
   const { data: slots, error: availabilityError } = availability;
   if (availabilityError)
     return data(
@@ -88,7 +101,7 @@ export async function loader({ request }: Route.LoaderArgs) {
       { status: 400, headers },
     );
   return data(
-    { key, slots, disabledTimes, disabledDays, bookingPolicy },
+    { key, slots, disabledTimes, disabledDays, bookingPolicy, lessonPasses },
     { headers },
   );
 }

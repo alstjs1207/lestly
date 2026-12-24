@@ -8,7 +8,6 @@ import {
 } from "react";
 import { Link, useFetcher } from "react-router";
 
-import { reserveMobileDockSpace } from "~/features/admin/components/mobile-dock-space";
 import {
   Dialog,
   DialogContent,
@@ -17,6 +16,7 @@ import {
   DialogTitle,
 } from "~/core/components/ui/dialog";
 import { useIsMobile } from "~/core/hooks/use-mobile";
+import { reserveMobileDockSpace } from "~/features/admin/components/mobile-dock-space";
 
 import {
   type AdminSession,
@@ -35,6 +35,14 @@ type Student = {
   phone: string;
   type: string;
   reason: string;
+  passRemaining?: number;
+  lessonPassId?: string;
+  passes?: {
+    id: string;
+    name: string;
+    remaining: number;
+    expires_on: string;
+  }[];
 };
 export type Scope = "single" | "future";
 
@@ -43,6 +51,7 @@ export function SessionRoster({
   students,
   now,
   full,
+  month = false,
   fields,
   onFull,
   onBack,
@@ -55,6 +64,7 @@ export function SessionRoster({
   students: Student[];
   now: string;
   full: boolean;
+  month?: boolean;
   fields: ReactNode;
   moving: boolean;
   onFull: () => void;
@@ -71,6 +81,9 @@ export function SessionRoster({
     [member, setMember] = useState<BoardMember | null>(null);
   const [repeat, setRepeat] = useState(false),
     [scope, setScope] = useState<Scope>("single");
+  const [repeatCount, setRepeatCount] = useState("4");
+  const [chosenPass, setChosenPass] = useState("");
+  const requestKey = useRef<{ signature: string; key: string } | null>(null);
   const [fresh, setFresh] = useState<string[]>([]);
   const sent = useRef<{ ids: string[]; repeat: boolean } | null>(null);
   const weekday = "일월화수목금토"[new Date(s.date + "T12:00:00Z").getUTCDay()];
@@ -115,6 +128,9 @@ export function SessionRoster({
   const locked = s.start <= now || moving || f.state !== "idle";
   const pendingCount = selected.length;
   const remainingSeats = Math.max(0, s.remaining - pendingCount);
+  const passMode = students.some(
+    (student) => student.passRemaining !== undefined,
+  );
   const seatsLeft = (n: number) => (n ? n + "자리 남음" : "정원 마감");
   const visibleBooked = booked.filter((m) => matches(m.name, m.studentId));
   const kind = (m: BoardMember) =>
@@ -178,9 +194,81 @@ export function SessionRoster({
         <input key={id} type="hidden" name="student_ids" value={id} />
       ))}
       <input type="hidden" name="is_recurring" value={String(repeat)} />
+      {passMode && repeat && (
+        <label className="field">
+          한 명당 총 예약 건수
+          <input
+            name="repeat_count"
+            type="number"
+            min={1}
+            max={999}
+            required
+            value={repeatCount}
+            onChange={(e) => setRepeatCount(e.target.value)}
+          />
+          <small>
+            모든 타임을 합친 실제 예약 건수예요. 전원 성공하거나 모두 저장하지
+            않아요.
+          </small>
+        </label>
+      )}
+      {passMode &&
+        selected.length === 1 &&
+        byId.get(selected[0])?.lessonPassId && (
+          <>
+            <label className="field">
+              사용할 수강권
+              <select
+                name="lesson_pass_id"
+                value={
+                  byId
+                    .get(selected[0])
+                    ?.passes?.some((p) => p.id === chosenPass)
+                    ? chosenPass
+                    : byId.get(selected[0])!.lessonPassId
+                }
+                onChange={(e) => setChosenPass(e.target.value)}
+              >
+                {byId.get(selected[0])?.passes?.map((p) => (
+                  <option key={p.id} value={p.id}>
+                    {p.name} · {p.remaining}회 · ~{p.expires_on}
+                  </option>
+                ))}
+              </select>
+            </label>
+            <p className="hint">
+              {repeat ? repeatCount : 1}회 사용 · 예약 가능{" "}
+              {byId.get(selected[0])!.passRemaining}회
+            </p>
+          </>
+        )}
+      {passMode && (
+        <input
+          type="hidden"
+          name="request_key"
+          value={requestKey.current?.key ?? ""}
+        />
+      )}
     </>
   );
-  const onAddSubmit = () => {
+  const onAddSubmit = (event: React.FormEvent<HTMLFormElement>) => {
+    if (passMode) {
+      const signature = JSON.stringify({
+        date: s.date,
+        start: s.start,
+        program: s.program,
+        selected,
+        repeat,
+        repeatCount,
+        chosenPass,
+      });
+      if (requestKey.current?.signature !== signature)
+        requestKey.current = { signature, key: crypto.randomUUID() };
+      const input = event.currentTarget.elements.namedItem(
+        "request_key",
+      ) as HTMLInputElement | null;
+      if (input) input.value = requestKey.current.key;
+    }
     sent.current = { ids: selected, repeat };
   };
   const repeatLabel = (value: boolean) =>
@@ -194,7 +282,8 @@ export function SessionRoster({
       <header className="rp-head">
         <h3>{s.title}</h3>
         <div className="meta tnum">
-          <span className="session-time">{timeRange}</span> · {teacherLabel(s.teacher)}
+          <span className="session-time">{timeRange}</span> ·{" "}
+          {teacherLabel(s.teacher)}
         </div>
       </header>
       <div className="cap tnum">
@@ -282,7 +371,14 @@ export function SessionRoster({
                     {on && <Check className="ic" />}
                   </span>
                   <b>{c.name}</b>
-                  <small>{on ? "추가 예정" : c.reason || c.type}</small>
+                  <small>
+                    {on
+                      ? "추가 예정"
+                      : c.reason ||
+                        (c.passRemaining !== undefined
+                          ? `${c.passRemaining}회 가능`
+                          : c.type)}
+                  </small>
                 </button>
               );
             })}
@@ -344,8 +440,7 @@ export function SessionRoster({
         <section className="actbox" aria-label={member.name + " 예약 변경"}>
           <div className="row-between">
             <span className="who">
-              <b>{member.name}</b>{" "}
-              <span className="mut">· {kind(member)}</span>
+              <b>{member.name}</b> <span className="mut">· {kind(member)}</span>
             </span>
             <button
               type="button"
@@ -415,9 +510,7 @@ export function SessionRoster({
             </p>
             <div className="meter tnum">
               <span
-                className={
-                  "bar" + (remainingSeats === 0 ? " full" : "")
-                }
+                className={"bar" + (remainingSeats === 0 ? " full" : "")}
                 style={
                   {
                     "--p": pct(s.capacity - remainingSeats),
@@ -449,7 +542,8 @@ export function SessionRoster({
           <i className={"dot " + classTone(s.program)} />
           <div className="mid">
             <b>
-              {s.title} <span className="session-time">{timeRange}</span>
+              {s.title} {month && <>{date} </>}
+              <span className="session-time">{timeRange}</span>
             </b>
             <small className="tnum">
               {teacherLabel(s.teacher)} · <b>{shown}</b>/{s.capacity} ·{" "}
@@ -461,39 +555,48 @@ export function SessionRoster({
           </button>
         </header>
       )}
-      <div className="stu-group">예약됨 {s.booked}명</div>
-      <div className="ngrid">{visibleBooked.map(nameTile)}</div>
-      <div className="stu-group">수강 중 · 예약 안 됨</div>
-      <div className="ngrid">
-        {remaining.map((c) => {
-          const on = selected.includes(c.id);
-          return (
-            <button
-              type="button"
-              key={c.id}
-              className={"free " + (c.reason ? "dis" : on ? "on" : "")}
-              aria-pressed={on}
-              disabled={
-                locked || !!c.reason || (!on && selected.length >= s.remaining)
-              }
-              onClick={() => toggle(c.id)}
-            >
-              {c.name}
-              <small>{c.reason || c.type}</small>
-            </button>
-          );
-        })}
+      <div className="m-roster-list">
+        <div className="stu-group">예약됨 {s.booked}명</div>
+        <div className="ngrid">{visibleBooked.map(nameTile)}</div>
+        <div className="stu-group">수강 중 · 예약 안 됨</div>
+        <div className="ngrid">
+          {remaining.map((c) => {
+            const on = selected.includes(c.id);
+            return (
+              <button
+                type="button"
+                key={c.id}
+                className={"free " + (c.reason ? "dis" : on ? "on" : "")}
+                aria-pressed={on}
+                disabled={
+                  locked ||
+                  !!c.reason ||
+                  (!on && selected.length >= s.remaining)
+                }
+                onClick={() => toggle(c.id)}
+              >
+                {c.name}
+                <small>
+                  {c.reason ||
+                    (c.passRemaining !== undefined
+                      ? `${c.passRemaining}회 가능`
+                      : c.type)}
+                </small>
+              </button>
+            );
+          })}
+        </div>
+        {!remaining.length && (
+          <p className="hint">
+            {search ? "검색 결과가 없어요" : "예약 안 된 수강생이 없어요"}
+          </p>
+        )}
+        {s.start <= now && (
+          <Link className="btn rs-att" to={attHref(s)}>
+            출결 처리
+          </Link>
+        )}
       </div>
-      {!remaining.length && (
-        <p className="hint">
-          {search ? "검색 결과가 없어요" : "예약 안 된 수강생이 없어요"}
-        </p>
-      )}
-      {s.start <= now && (
-        <Link className="btn rs-att" to={attHref(s)}>
-          출결 처리
-        </Link>
-      )}
       {selected.length > 0 && mobile && (
         <f.Form
           ref={reserveMobileDockSpace}
@@ -553,8 +656,7 @@ export function SessionRoster({
           <DialogHeader>
             <DialogTitle>{member?.name}</DialogTitle>
             <DialogDescription className="tnum">
-              {date} {timeRange} ·{" "}
-              {member && kind(member)}
+              {date} {timeRange} · {member && kind(member)}
             </DialogDescription>
           </DialogHeader>
           {scopeOptions("sheet")}

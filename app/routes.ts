@@ -26,6 +26,7 @@ export default [
     : []),
   // API Routes. Routes that export actions and loaders but no UI.
   ...prefix("/api", [
+    route("/lesson-passes", "features/lesson-passes/api/member.ts"),
     route("/consult-request", "features/class/api/consult-request.tsx"),
     ...prefix("/settings", [
       route("/theme", "features/settings/api/set-theme.tsx"),
@@ -152,6 +153,10 @@ export default [
     layout("features/users/layouts/dashboard.layout.tsx", [
       ...prefix("/dashboard", [
         index("features/users/screens/coaching-dashboard.tsx"),
+        route(
+          "/lesson-passes/:passId?",
+          "features/lesson-passes/member-screen.tsx",
+        ),
         // route("/coaching", "features/users/screens/coaching-dashboard.tsx"),
         route("/payments", "features/payments/screens/payments.tsx"),
       ]),
@@ -167,6 +172,10 @@ export default [
         index("features/admin/screens/dashboard.tsx"),
         route("/today", "features/admin/screens/today.tsx"),
         route("/attendance", "features/attendance/screens/attendance.tsx"),
+        route(
+          "/lesson-passes/:passView?",
+          "features/lesson-passes/admin-screen.tsx",
+        ),
         ...prefix("/students", [
           index("features/admin/screens/students/list.tsx"),
           route("/new", "features/admin/screens/students/create.tsx"),
@@ -237,6 +246,7 @@ export default [
 
   // Admin API Routes
   ...prefix("/api/admin", [
+    route("/lesson-passes", "features/lesson-passes/api/admin.ts"),
     route(
       "/attendance/:scheduleId/history",
       "features/attendance/api/history.tsx",

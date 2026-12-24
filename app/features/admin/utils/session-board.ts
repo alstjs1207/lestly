@@ -8,6 +8,7 @@ export type BoardMember = {
   version: number;
   recurring: boolean;
   cancelled?: boolean;
+  lessonPassId?: string | null;
 };
 export type AdminSession = {
   program: number;
@@ -49,13 +50,14 @@ export function validDay(value: string | null, fallback: string) {
 }
 export const sessionKey = (s: AdminSession) =>
   [s.program, s.start, s.end].join("|");
-export const sessionGroupKey = (s: AdminSession) => [s.program, s.date, clock(s.start)].join("|");
+export const sessionGroupKey = (s: AdminSession) =>
+  [s.program, s.date, clock(s.start)].join("|");
 
 export function groupOccupancy(sessions: AdminSession[]) {
   return {
     capacity: sessions[0].capacity,
     booked: sessions.reduce((n, s) => n + s.booked, 0),
-    remaining: Math.min(...sessions.map(s => s.remaining)),
+    remaining: Math.min(...sessions.map((s) => s.remaining)),
   };
 }
 
@@ -94,9 +96,9 @@ export function weekRows(
   for (const p of programs) {
     if (p.active) startsByProgram.set(p.id, new Set(p.weeklyStarts ?? []));
   }
-  const weekdays = new Map(dates.map(date => [
-    date, new Date(date + "T12:00:00Z").getUTCDay(),
-  ]));
+  const weekdays = new Map(
+    dates.map((date) => [date, new Date(date + "T12:00:00Z").getUTCDay()]),
+  );
   function row(program: number, title: string, start: string) {
     const key = [program, start].join("|");
     let result = rows.get(key);
@@ -129,11 +131,13 @@ export function weekRows(
     // A class using common booking hours has no fixed session time.
     if (!startsByProgram.get(p.id)?.size) row(p.id, p.title, "");
   }
-  return [...rows.entries()].sort(([, a], [, b]) =>
-    (startsByProgram.get(b.program)?.size ?? 0) - (startsByProgram.get(a.program)?.size ?? 0) ||
-    a.title.localeCompare(b.title, "ko") ||
-    a.program - b.program ||
-    a.label.localeCompare(b.label),
+  return [...rows.entries()].sort(
+    ([, a], [, b]) =>
+      (startsByProgram.get(b.program)?.size ?? 0) -
+        (startsByProgram.get(a.program)?.size ?? 0) ||
+      a.title.localeCompare(b.title, "ko") ||
+      a.program - b.program ||
+      a.label.localeCompare(b.label),
   );
 }
 

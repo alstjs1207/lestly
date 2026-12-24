@@ -1,6 +1,5 @@
 import type { Route } from "./+types/delete";
 
-import { adminNoticeHeaders } from "../../lib/admin-notice.server";
 import { data, redirect } from "react-router";
 
 import { requireMethod } from "~/core/lib/guards.server";
@@ -12,6 +11,7 @@ import {
 } from "~/features/schedules/queries";
 
 import { requireAdminRole } from "../../guards.server";
+import { adminNoticeHeaders } from "../../lib/admin-notice.server";
 
 export async function action({ request, params }: Route.ActionArgs) {
   requireMethod("POST")(request);
@@ -37,7 +37,38 @@ export async function action({ request, params }: Route.ActionArgs) {
       );
     }
 
-    if (deleteScope === "future") {
+    if (currentSchedule.lesson_pass_id) {
+      const reason = String(formData.get("cancellation_reason") ?? "member");
+      const restore = formData.get("restore_credit");
+      if (
+        !["member", "company"].includes(reason) ||
+        (restore !== null && !["true", "false"].includes(String(restore)))
+      )
+        return data(
+          {
+            success: false,
+            error: "취소 사유와 횟수 복원 여부를 확인해 주세요.",
+          },
+          { status: 400 },
+        );
+      const { error } = await client.rpc("cancel_lesson_schedule", {
+        p_org: organizationId,
+        p_schedule: currentSchedule.schedule_id,
+        p_scope: deleteScope === "future" ? "future" : "single",
+        p_reason: reason,
+        ...(restore !== null ? { p_restore: restore === "true" } : {}),
+        p_note: String(formData.get("cancellation_note") ?? ""),
+      });
+      if (error)
+        return data(
+          {
+            success: false,
+            error: "취소 사유와 횟수 복원 조건을 확인해 주세요.",
+            code: error.message,
+          },
+          { status: 400 },
+        );
+    } else if (deleteScope === "future") {
       // Delete all future schedules in the series
       await deleteFutureSchedules(client, {
         parentScheduleId:
@@ -63,5 +94,8 @@ export async function action({ request, params }: Route.ActionArgs) {
 
   if (formData.get("inline") === "1") return data({ success: true });
   const destination = "/admin/schedules";
-  return redirect(destination, await adminNoticeHeaders(destination, "일정을 삭제했어요"));
+  return redirect(
+    destination,
+    await adminNoticeHeaders(destination, "일정을 삭제했어요"),
+  );
 }

@@ -1,6 +1,7 @@
 import { fromKST, toKST, toKSTDateString } from "./kst.ts";
 
 export interface LearningSchedule {
+  lesson_pass_id?: string | null;
   schedule_id: number;
   start_time: string;
   end_time: string;

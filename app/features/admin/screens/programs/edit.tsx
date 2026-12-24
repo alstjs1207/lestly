@@ -36,6 +36,7 @@ export default function ProgramEditScreen({
       instructors={instructors}
       defaultValues={{
         program_id: program.program_id,
+        booking_entitlement_mode: program.booking_entitlement_mode,
         instructor_id: program.instructor_id || undefined,
         title: program.title,
         subtitle: program.subtitle || undefined,

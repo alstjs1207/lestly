@@ -7,6 +7,7 @@ import { formatLearningTime } from "./learning-records.ts";
 import { type CourseDates, bookingSlotReason } from "./student-booking.ts";
 
 export interface BookingAvailability {
+  lessonPasses?: import("../../lesson-passes/types.ts").LessonPassSummary[];
   key: string;
   disabledTimes?: string[];
   disabledDays?: number[];

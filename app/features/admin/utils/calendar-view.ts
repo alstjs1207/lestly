@@ -1,4 +1,20 @@
-import { type AdminSession, sessionGroupKey } from "./session-board.ts";
+import {
+  type AdminSession,
+  groupOccupancy,
+  sessionGroupKey,
+} from "./session-board.ts";
+
+/** Count shared seats once for durations with the same class and start. */
+export function calendarOccupancy(sessions: AdminSession[]) {
+  const groups = calendarGroups(sessions).map(groupOccupancy);
+  return {
+    booked: groups.reduce((total, group) => total + group.booked, 0),
+    capacity: groups.reduce((total, group) => total + group.capacity, 0),
+    full:
+      sessions.length > 0 &&
+      sessions.every((session) => session.remaining === 0),
+  };
+}
 
 /** Keep the existing shared-seat group when several durations start together. */
 export function calendarGroups(sessions: AdminSession[]): AdminSession[][] {

@@ -12,6 +12,10 @@ import {
   DialogHeader,
   DialogTitle,
 } from "~/core/components/ui/dialog";
+import {
+  BookingPassPreview,
+  useStudentPassBooking,
+} from "~/features/lesson-passes/booking-preview";
 
 import {
   DEFAULT_BOOKING_POLICY,
@@ -90,6 +94,13 @@ export function StudentBookingDialog({
   }, [JSON.stringify(policy)]);
   const busy = fetcher.state !== "idle";
   const key = `${program}:${date}:${hours}`;
+  const passBooking = useStudentPassBooking({
+    mode: selectedClass?.booking_entitlement_mode,
+    passes:
+      availability.data?.key === key ? availability.data.lessonPasses : [],
+    program: Number(program),
+    date,
+  });
   useEffect(() => {
     setDuration(String(classPolicy.defaultDurationMinutes));
     setTime("");
@@ -113,7 +124,15 @@ export function StudentBookingDialog({
     return () => clearInterval(timer);
   }, [date]);
   const requestDateReason = date
-    ? bookingDateReason(date, { ...course, bookingPolicy: policy }, now)
+    ? bookingDateReason(
+        date,
+        {
+          ...course,
+          bookingEntitlementMode: selectedClass?.booking_entitlement_mode,
+          bookingPolicy: policy,
+        },
+        now,
+      )
     : null;
   const dateReason = date
     ? requestDateReason ||
@@ -122,10 +141,15 @@ export function StudentBookingDialog({
         availability.data?.key === key && availability.data.disabledDays
           ? {
               ...course,
+              bookingEntitlementMode: selectedClass?.booking_entitlement_mode,
               bookingPolicy: policy,
               disabledBookingDays: availability.data.disabledDays,
             }
-          : { ...course, bookingPolicy: policy },
+          : {
+              ...course,
+              bookingEntitlementMode: selectedClass?.booking_entitlement_mode,
+              bookingPolicy: policy,
+            },
         now,
       )
     : null;
@@ -152,7 +176,12 @@ export function StudentBookingDialog({
     ? desktopBookingSlots(
         date,
         hours,
-        { ...course, programId: Number(program), bookingPolicy: policy },
+        {
+          ...course,
+          bookingEntitlementMode: selectedClass?.booking_entitlement_mode,
+          programId: Number(program),
+          bookingPolicy: policy,
+        },
         schedules,
         now,
         availability.data,
@@ -367,6 +396,7 @@ export function StudentBookingDialog({
             </span>
           </label>
         )}
+        <BookingPassPreview {...passBooking} />
         <DialogFooter>
           <Button variant="outline" disabled={busy} onClick={onClose}>
             닫기
@@ -374,6 +404,7 @@ export function StudentBookingDialog({
           <Button
             disabled={
               busy ||
+              (passBooking.needed && !passBooking.selected) ||
               !time ||
               !!dateReason ||
               !!selectedReason ||
@@ -386,6 +417,7 @@ export function StudentBookingDialog({
                 !date ||
                 !time ||
                 busy ||
+                (passBooking.needed && !passBooking.selected) ||
                 reasonFor(time) ||
                 availabilityPending ||
                 dateReason ||
@@ -395,7 +427,7 @@ export function StudentBookingDialog({
                 return;
               setError("");
               fetcher.submit(
-                {
+                passBooking.payload({
                   date,
                   start_time: time,
                   duration_minutes: String(Math.round(hours * 60)),
@@ -404,7 +436,7 @@ export function StudentBookingDialog({
                   ),
                   accept_no_cancellation: acceptNoCancellation ? "1" : "0",
                   ...(program ? { program_id: program } : {}),
-                },
+                }),
                 { method: "post", action: "/api/schedules/create" },
               );
             }}

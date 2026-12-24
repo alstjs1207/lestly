@@ -5,6 +5,7 @@ import {
   Monitor,
   Moon,
   Sun,
+  Ticket,
 } from "lucide-react";
 import { useLayoutEffect, useRef, useState } from "react";
 import { Link, NavLink, useLocation, useNavigation } from "react-router";
@@ -58,6 +59,7 @@ const entries = [
     short: "수강생",
     Icon: UsersIcon,
   },
+  { to: "/admin/lesson-passes", label: "수강권 관리", Icon: Ticket },
   { to: "/admin/programs", label: "클래스 관리", Icon: BookIcon },
   { to: "/admin/instructors", label: "강사 관리", Icon: InstructorIcon },
   { to: NOTIFICATIONS, label: "알림 관리", Icon: BellIcon },

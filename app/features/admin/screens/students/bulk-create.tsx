@@ -1,4 +1,3 @@
-import { useAdminNotice } from "../../components/schedule-toast";
 import type {
   BulkStudentActionData,
   BulkStudentRow,
@@ -25,6 +24,7 @@ import {
   studentTypeLabelMap,
 } from "../../../organizations/student-types";
 import { getStudentTypes } from "../../../organizations/student-types.server";
+import { useAdminNotice } from "../../components/schedule-toast";
 import StudentCourseDates from "../../components/student-course-dates";
 import StudentInviteDialog from "../../components/student-invite-dialog";
 import { requireAdminRole } from "../../guards.server";
@@ -76,6 +76,7 @@ export default function StudentBulkCreateScreen({
     [0, 1, 2].map((id) => emptyRow(String(id))),
   );
   const [clipboard, setClipboard] = useState("");
+  const [registrationMode, setRegistrationMode] = useState("course_period");
   const [message, setMessage] = useState("");
   // Row-level failures are already labelled in the 상태 column (design); announce them only.
   const [rowNotice, setRowNotice] = useState("");
@@ -235,6 +236,7 @@ export default function StudentBulkCreateScreen({
     void fetcher.submit(
       {
         students: JSON.stringify(parsed.data),
+        registration_mode: registrationMode,
         class_start_date: String(
           new FormData(event.currentTarget).get("class_start_date") ?? "",
         ),
@@ -322,11 +324,29 @@ export default function StudentBulkCreateScreen({
             <div className="hd">
               <h3>공통 수강 기간</h3>
             </div>
-            <StudentCourseDates
-              creating
-              variant="bulk"
-              startDate={loaderData.classStartDate}
-            />
+            <label className="field">
+              등록 방식
+              <select
+                className="input full"
+                value={registrationMode}
+                onChange={(e) => setRegistrationMode(e.target.value)}
+              >
+                <option value="course_period">기간제</option>
+                <option value="lesson_pass">수강권</option>
+              </select>
+            </label>
+            {registrationMode === "lesson_pass" ? (
+              <p className="help">
+                기간 없이 등록해요. 등록 후 수강권 관리에서 여러 명에게 함께
+                발급할 수 있어요. 수강권은 자동 발급되지 않아요.
+              </p>
+            ) : (
+              <StudentCourseDates
+                creating
+                variant="bulk"
+                startDate={loaderData.classStartDate}
+              />
+            )}
           </section>
 
           <section className="card2">
@@ -354,7 +374,9 @@ export default function StudentBulkCreateScreen({
           </section>
 
           <div
-            className="tbl stu-bulk-tbl"
+            className={
+              "tbl stu-bulk-tbl" + (savedCount > 0 ? " has-saved" : "")
+            }
             role="table"
             aria-label="등록할 명단"
           >
@@ -429,14 +451,16 @@ export default function StudentBulkCreateScreen({
                         {row.profileId && (
                           <span className="stu-saved-links">
                             <Link
-                              className="link"
+                              className="stu-saved-detail"
+                              aria-label={`${row.name} 상세`}
                               to={`/admin/students/${row.profileId}`}
                             >
                               상세
                             </Link>
                             <button
                               type="button"
-                              className="link"
+                              className="btn sm"
+                              aria-label={`${row.name} 초대 링크`}
                               onClick={() =>
                                 setInviteStudent({
                                   id: row.profileId!,

@@ -1,3 +1,4 @@
+import * as passContracts from "../app/features/lesson-passes/contracts.ts";
 import assert from "node:assert/strict";
 import test from "node:test";
 
@@ -25,7 +26,8 @@ function adminRoute(update = false) {
         redirect: (url: string) => ({ url }),
       },
       "~/core/lib/guards.server": { requireMethod: () => () => {} },
-      "~/core/lib/supa-client.server": {
+      "~/features/lesson-passes/contracts": passContracts,
+    "~/core/lib/supa-client.server": {
         default: () => [
           {
             rpc: async (name: string, args: any) => {

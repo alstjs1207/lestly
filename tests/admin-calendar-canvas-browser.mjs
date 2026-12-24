@@ -65,6 +65,7 @@ const sessions = [
   slot("2026-11-19", "15:00", "17:00", 1, 2, 8, 5),
   slot("2026-11-19", "15:00", "18:00", 1, 1, 8, 6),
   slot("2026-11-20", "10:00", "12:00", 2, 0, 6),
+  slot("2026-11-24", "10:00", "12:00", 2, 6, 6),
 ];
 function calendar(request) {
   const p = new URL(request.url).searchParams;
@@ -143,6 +144,9 @@ const routes = Object.fromEntries(
                     notificationsEnabled: false,
                     pending: 3,
                     menuCounts: {},
+                    notice: new URL(request.url).searchParams.has("notice")
+                      ? { id: "fixture", message: "수강생을 추가했어요" }
+                      : null,
                   };
                 if (id === "features/admin/screens/schedules/calendar")
                   return calendar(request);
@@ -413,8 +417,130 @@ try {
     await page.getByRole("button", { name: "월", exact: true }).click();
     await page.locator(".mcal").waitFor();
     await bounds();
+    const mobileDay = (day) =>
+      page.locator(`.mcal button[aria-label^="11월 ${day}일 "]`);
+    await expect(mobileDay(17).locator("small")).toHaveText("24/26");
+    await expect(mobileDay(19).locator("small")).toHaveText("3/8");
+    await expect(mobileDay(20).locator("small")).toHaveText("0/6");
+    await expect(mobileDay(24).locator(".mfull")).toHaveCount(1);
+    await expect(mobileDay(24).locator("small, .ob")).toHaveCount(0);
+    await expect(mobileDay(16).locator("small, .ob, .mfull")).toHaveCount(0);
+    await expect(mobileDay(23).locator("small, .ob, .mfull")).toHaveCount(0);
+    await mobileDay(20).click();
+    await page.locator(".m-roster .wr-head").waitFor();
+    assert.equal(new URL(page.url()).searchParams.has("roster"), false);
+    await expect(page.locator(".mcal")).toBeVisible();
+    assert.ok(
+      await page
+        .locator(".m-roster-list")
+        .evaluate((el) => el.scrollHeight > el.clientHeight),
+    );
+    const list = page.locator(".m-roster-list");
+    const last = list.getByRole("button", { name: "학생 50" });
+    const calendarTop = await page
+      .locator(".mcal")
+      .evaluate((el) => el.getBoundingClientRect().top);
+    await last.scrollIntoViewIfNeeded();
+    assert.equal(
+      await page
+        .locator(".mcal")
+        .evaluate((el) => el.getBoundingClientRect().top),
+      calendarTop,
+    );
+    await last.click();
+    await expect(page.locator(".roster-dock")).toBeVisible();
+    await expect(last).toHaveAttribute("aria-pressed", "true");
+    await last.scrollIntoViewIfNeeded();
+    assert.ok(
+      await last.evaluate((el) => {
+        const b = el.getBoundingClientRect();
+        return el.contains(
+          document.elementFromPoint(b.x + b.width / 2, b.y + b.height / 2),
+        );
+      }),
+      "last name remains reachable above the add dock",
+    );
+    await page.getByRole("button", { name: "1명 선택 · 선택 해제" }).click();
+    await page
+      .locator(".m-roster .wr-head")
+      .getByRole("button", { name: "전체 보기" })
+      .click();
+    await expect(page.locator(".mcal")).toBeHidden();
+    await page.getByRole("button", { name: "일정으로 돌아가기" }).click();
+    await expect(page.locator(".mcal")).toBeVisible();
+    await mobileDay(18).click();
+    await expect(page.locator(".dsm .day-session")).toHaveCount(2);
+    await page.locator(".dsm .day-session").first().click();
+    await expect(page.locator(".m-roster .wr-head")).toBeVisible();
+    await expect(page.locator(".mcal")).toBeVisible();
+    if (process.env.CAPTURE)
+      await page.screenshot({
+        path: `/tmp/lestly-mobile-month-${width}-${safari ? "webkit" : "chrome"}.png`,
+      });
   }
-  assert.equal(writes, 0, "no reservation or notification writes");
+  for (const reducedMotion of ["no-preference", "reduce"]) {
+    await page.emulateMedia({ reducedMotion });
+    await open("?date=2026-11-20&view=month&notice=1");
+    const toast = page.locator(".sch-toast");
+    await expect(toast).toHaveText("수강생을 추가했어요");
+    assert.equal(
+      await toast.evaluate((el) => getComputedStyle(el).animationName),
+      reducedMotion === "reduce" ? "none" : "sch-toast-in",
+    );
+    await page.clock.fastForward(3520);
+    await expect(toast).toHaveClass(/leaving/);
+    assert.equal(
+      await toast.evaluate((el) => getComputedStyle(el).animationName),
+      reducedMotion === "reduce" ? "none" : "sch-toast-out",
+    );
+    await page.clock.fastForward(300);
+    await expect(toast).toHaveCount(0);
+    await open("?date=2026-11-20&view=month&notice=1");
+    await page.clock.fastForward(400);
+    await toast.click();
+    await expect(toast).toHaveClass(/leaving/);
+    await page.clock.fastForward(300);
+    await expect(toast).toHaveCount(0);
+  }
+  // A new notice replaces an exiting notice; its old timer must not remove it.
+  await page.emulateMedia({
+    reducedMotion: "no-preference",
+    colorScheme: "dark",
+  });
+  const empty = sessions.find((s) => s.date === "2026-11-20");
+  await open(
+    "?date=2026-11-20&view=month&notice=1&session=" +
+      encodeURIComponent(sessionKey(empty)),
+  );
+  await page.clock.fastForward(3520);
+  await expect(page.locator(".sch-toast")).toHaveClass(/leaving/);
+  await page
+    .locator(".m-roster-list")
+    .getByRole("button", { name: "학생 1", exact: false })
+    .first()
+    .click();
+  await page
+    .locator(".roster-dock")
+    .getByRole("button", { name: "1명 추가", exact: true })
+    .click();
+  await expect(page.locator(".sch-toast")).toHaveText(/1명 추가했어요/);
+  await expect(page.locator(".sch-toast")).not.toHaveClass(/leaving/);
+  await page.clock.fastForward(300);
+  await expect(page.locator(".sch-toast")).toHaveText(/1명 추가했어요/);
+  if (process.env.CAPTURE)
+    await page.screenshot({
+      path: `/tmp/lestly-mobile-month-dark-${safari ? "webkit" : "chrome"}.png`,
+      animations: "disabled",
+    });
+  await page.clock.fastForward(3220);
+  await expect(page.locator(".sch-toast")).toHaveClass(/leaving/);
+  await page.clock.fastForward(300);
+  await expect(page.locator(".sch-toast")).toHaveCount(0);
+  assert.equal(
+    writes,
+    1,
+    "only the isolated fixture add action; no live DB or delivery",
+  );
   assert.deepEqual(errors, []);
   console.log(
     `PASS CAL-C/CAL-B views, phases, date/filter/group/roster, theme cookie+system+keyboard, responsive/long content and mobile (${safari ? "WebKit" : "Chrome"})`,

@@ -1,0 +1,17 @@
+{
+  "at": "2026-12-24T17:44:39.960Z",
+  "migrationHashes": [
+    {
+      "when": 1798070400000,
+      "hash": "85facb875b691ffba48727827cd52ae1b6b49e7046fa32a45ab412d960fb93c8"
+    },
+    {
+      "when": 1797984000000,
+      "hash": "232b69babbe69544b3b2c3ac0f626e5fcff71caeea3289df25901086c19f7abe"
+    }
+  ],
+  "existingAdminReadOnlyRpc": true,
+  "passCount": 0,
+  "templateCount": 0,
+  "anonymousPostgrestStatus": 401
+}

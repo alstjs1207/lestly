@@ -27,6 +27,7 @@ import {
 } from "./cancellation-policy.mjs";
 import { checkCatalogEntry } from "./catalog-entry.mjs";
 import { checkClassBookingPolicy } from "./class-booking-policy.mjs";
+import { checkLessonPasses } from "./lesson-passes.mjs";
 import { checkClassSessions } from "./class-session-foundation.mjs";
 import { checkConsultDeletion } from "./consult-delete.mjs";
 import {
@@ -2355,6 +2356,8 @@ try {
       );
     },
   );
+  await checkLessonPasses({db,check,asRole,blocked,orgA,orgB,adminA,adminB,studentA,studentB,managedStudent,
+    source:(await readFile(new URL("0049_manual_lesson_passes.sql",migrationRoot),"utf8"))+"\n"+(await readFile(new URL("0050_lesson_pass_display_history.sql",migrationRoot),"utf8"))});
   console.log(
     `SQL security regression: ${passed} checks passed; migrations from ${fileURLToPath(migrationRoot)}`,
   );

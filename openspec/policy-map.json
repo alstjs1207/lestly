@@ -209,11 +209,13 @@
           "sources": [
             "app/features/admin/guards.server.ts",
             "app/features/organizations/schema.ts",
-            "app/core/lib/privileged-auth.server.ts"
+            "app/core/lib/privileged-auth.server.ts",
+            "sql/migrations/0049_manual_lesson_passes.sql"
           ],
           "tests": [
             "tests/privileged-auth.test.ts",
-            "sql/checks/security-regression.mjs"
+            "sql/checks/security-regression.mjs",
+            "sql/checks/lesson-passes.mjs"
           ],
           "verification": "automated",
           "anchors": [
@@ -328,13 +330,15 @@
             "app/core/lib/phone-format.ts",
             "app/core/hooks/use-form-validation.ts",
             "app/features/admin/lib/student-display.ts",
-            "app/features/admin/screens/students/detail.tsx"
+            "app/features/admin/screens/students/detail.tsx",
+            "sql/migrations/0049_manual_lesson_passes.sql"
           ],
           "tests": [
             "tests/mobile-form-layout.mjs",
             "tests/student-form.test.ts",
             "tests/student-management.test.ts",
-            "tests/service-generalization-ssr.mjs"
+            "tests/service-generalization-ssr.mjs",
+            "sql/checks/lesson-passes.mjs"
           ],
           "verification": "automated",
           "anchors": [
@@ -350,10 +354,12 @@
             "app/features/admin/lib/student-bulk.ts",
             "app/features/admin/lib/student-bulk.server.ts",
             "app/features/admin/screens/students/bulk-create.tsx",
-            "app/features/admin/components/student-course-dates.tsx"
+            "app/features/admin/components/student-course-dates.tsx",
+            "sql/migrations/0049_manual_lesson_passes.sql"
           ],
           "tests": [
-            "tests/student-bulk.test.ts"
+            "tests/student-bulk.test.ts",
+            "sql/checks/lesson-passes.mjs"
           ],
           "verification": "automated",
           "anchors": [
@@ -390,14 +396,16 @@
             "app/features/admin/components/student-course-dates.tsx",
             "app/features/admin/lib/student-form.server.ts",
             "app/features/admin/lib/student-save.server.ts",
-            "sql/migrations/0040_student_course_dates.sql"
+            "sql/migrations/0040_student_course_dates.sql",
+            "sql/migrations/0049_manual_lesson_passes.sql"
           ],
           "tests": [
             "tests/student-form.test.ts",
             "tests/student-lifecycle.test.ts",
             "sql/checks/student-lifecycle.mjs",
             "sql/checks/student-course-dates.mjs",
-            "tests/service-generalization-ssr.mjs"
+            "tests/service-generalization-ssr.mjs",
+            "sql/checks/lesson-passes.mjs"
           ],
           "verification": "automated",
           "anchors": [
@@ -412,12 +420,14 @@
           "sources": [
             "app/features/admin/lib/student-lifecycle.server.ts",
             "sql/migrations/0024_student_lifecycle.sql",
-            "sql/migrations/0027_attendance.sql"
+            "sql/migrations/0027_attendance.sql",
+            "sql/migrations/0049_manual_lesson_passes.sql"
           ],
           "tests": [
             "tests/student-lifecycle.test.ts",
             "sql/checks/student-lifecycle.mjs",
-            "sql/checks/booking-lifecycle.mjs"
+            "sql/checks/booking-lifecycle.mjs",
+            "sql/checks/lesson-passes.mjs"
           ],
           "verification": "automated",
           "anchors": [
@@ -431,11 +441,13 @@
           "id": "STU-006",
           "sources": [
             "sql/migrations/0024_student_lifecycle.sql",
-            "app/features/admin/lib/student-lifecycle.server.ts"
+            "app/features/admin/lib/student-lifecycle.server.ts",
+            "sql/migrations/0049_manual_lesson_passes.sql"
           ],
           "tests": [
             "tests/student-lifecycle.test.ts",
-            "sql/checks/student-lifecycle.mjs"
+            "sql/checks/student-lifecycle.mjs",
+            "sql/checks/lesson-passes.mjs"
           ],
           "verification": "automated",
           "anchors": [
@@ -487,13 +499,15 @@
             "app/features/admin/components/class-time-groups.tsx",
             "sql/migrations/0047_class_session_foundation.sql",
             "app/features/programs/booking-policy.ts",
-            "sql/migrations/0036_class_booking_policy.sql"
+            "sql/migrations/0036_class_booking_policy.sql",
+            "sql/migrations/0049_manual_lesson_passes.sql"
           ],
           "tests": [
             "tests/admin-schedule-dock-browser.mjs",
             "sql/checks/class-session-foundation.mjs",
             "tests/class-booking-policy.test.ts",
-            "sql/checks/class-booking-policy.mjs"
+            "sql/checks/class-booking-policy.mjs",
+            "sql/checks/lesson-passes.mjs"
           ],
           "verification": "automated",
           "anchors": [
@@ -593,7 +607,8 @@
             "app/features/schedules/api/create-schedule.tsx",
             "app/features/schedules/utils/student-booking.ts",
             "app/features/schedules/utils/student-calendar.server.ts",
-            "sql/migrations/0040_student_course_dates.sql"
+            "sql/migrations/0040_student_course_dates.sql",
+            "sql/migrations/0049_manual_lesson_passes.sql"
           ],
           "tests": [
             "tests/booking-organization.test.ts",
@@ -601,7 +616,8 @@
             "tests/student-booking-push.test.ts",
             "tests/student-learning.test.ts",
             "tests/student-week-loader.test.ts",
-            "sql/checks/student-course-dates.mjs"
+            "sql/checks/student-course-dates.mjs",
+            "sql/checks/lesson-passes.mjs"
           ],
           "verification": "automated",
           "anchors": [
@@ -698,12 +714,14 @@
           "sources": [
             "app/features/app-settings/cancellation-policy.ts",
             "app/features/schedules/api/delete-schedule.tsx",
-            "sql/migrations/0035_cancellation_policy.sql"
+            "sql/migrations/0035_cancellation_policy.sql",
+            "sql/migrations/0049_manual_lesson_passes.sql"
           ],
           "tests": [
             "tests/cancellation-policy.test.ts",
             "tests/student-schedule-cancel.test.ts",
-            "sql/checks/cancellation-policy.mjs"
+            "sql/checks/cancellation-policy.mjs",
+            "sql/checks/lesson-passes.mjs"
           ],
           "verification": "automated",
           "anchors": [
@@ -750,12 +768,14 @@
             "sql/migrations/0047_class_session_foundation.sql",
             "app/features/admin/api/schedules/create.tsx",
             "app/features/admin/components/schedule-form.tsx",
-            "sql/migrations/0016_tenant_security_and_schedule_stats.sql"
+            "sql/migrations/0016_tenant_security_and_schedule_stats.sql",
+            "sql/migrations/0049_manual_lesson_passes.sql"
           ],
           "tests": [
             "sql/checks/class-session-foundation.mjs",
             "tests/booking-integrity.test.ts",
-            "sql/checks/booking-lifecycle.mjs"
+            "sql/checks/booking-lifecycle.mjs",
+            "sql/checks/lesson-passes.mjs"
           ],
           "verification": "automated",
           "anchors": [
@@ -770,11 +790,13 @@
           "sources": [
             "app/features/admin/api/schedules/update.tsx",
             "app/features/admin/components/schedule-form.tsx",
-            "app/features/schedules/utils/schedule-validation.ts"
+            "app/features/schedules/utils/schedule-validation.ts",
+            "sql/migrations/0049_manual_lesson_passes.sql"
           ],
           "tests": [
             "tests/booking-integrity.test.ts",
-            "sql/checks/booking-lifecycle.mjs"
+            "sql/checks/booking-lifecycle.mjs",
+            "sql/checks/lesson-passes.mjs"
           ],
           "verification": "automated",
           "anchors": [
@@ -789,11 +811,13 @@
           "sources": [
             "sql/migrations/0039_booking_lifecycle_integrity.sql",
             "app/features/admin/api/schedules/delete.tsx",
-            "app/features/schedules/queries.ts"
+            "app/features/schedules/queries.ts",
+            "sql/migrations/0049_manual_lesson_passes.sql"
           ],
           "tests": [
             "tests/booking-integrity.test.ts",
-            "sql/checks/booking-lifecycle.mjs"
+            "sql/checks/booking-lifecycle.mjs",
+            "sql/checks/lesson-passes.mjs"
           ],
           "verification": "automated",
           "anchors": [
@@ -824,7 +848,8 @@
             "app/features/admin/screens/schedules/sessions.tsx",
             "app/features/admin/components/calendar-lanes.tsx",
             "app/features/admin/utils/calendar-view.ts",
-            "app/features/admin/layouts/six-calendar-canvas.css"
+            "app/features/admin/layouts/six-calendar-canvas.css",
+            "sql/migrations/0049_manual_lesson_passes.sql"
           ],
           "tests": [
             "tests/admin-schedule-dock-browser.mjs",
@@ -833,7 +858,8 @@
             "tests/booking-policy-ssr.mjs",
             "sql/checks/class-session-foundation.mjs",
             "tests/admin-calendar-view.test.ts",
-            "tests/admin-calendar-canvas-browser.mjs"
+            "tests/admin-calendar-canvas-browser.mjs",
+            "sql/checks/lesson-passes.mjs"
           ],
           "verification": "automated",
           "anchors": [
@@ -849,12 +875,14 @@
             "app/features/admin/api/schedules/update.tsx",
             "app/features/admin/screens/schedules/edit.tsx",
             "sql/migrations/0039_booking_lifecycle_integrity.sql",
-            "sql/migrations/0040_student_course_dates.sql"
+            "sql/migrations/0040_student_course_dates.sql",
+            "sql/migrations/0049_manual_lesson_passes.sql"
           ],
           "tests": [
             "tests/booking-integrity.test.ts",
             "sql/checks/booking-lifecycle.mjs",
-            "sql/checks/student-course-dates.mjs"
+            "sql/checks/student-course-dates.mjs",
+            "sql/checks/lesson-passes.mjs"
           ],
           "verification": "automated",
           "anchors": [
@@ -881,12 +909,14 @@
             "app/features/admin/layouts/six-attendance.css",
             "app/features/attendance/lib/attendance.ts",
             "sql/migrations/0027_attendance.sql",
-            "sql/migrations/0036_class_booking_policy.sql"
+            "sql/migrations/0036_class_booking_policy.sql",
+            "sql/migrations/0049_manual_lesson_passes.sql"
           ],
           "tests": [
             "tests/attendance.test.ts",
             "tests/admin-schedule-dock-browser.mjs",
-            "sql/checks/attendance.mjs"
+            "sql/checks/attendance.mjs",
+            "sql/checks/lesson-passes.mjs"
           ],
           "verification": "automated",
           "anchors": [
@@ -920,12 +950,14 @@
           "sources": [
             "sql/migrations/0037_preserve_existing_class_attendance.sql",
             "sql/migrations/0036_class_booking_policy.sql",
-            "sql/checks/booking-lifecycle.mjs"
+            "sql/checks/booking-lifecycle.mjs",
+            "sql/migrations/0049_manual_lesson_passes.sql"
           ],
           "tests": [
             "tests/class-booking-policy.test.ts",
             "sql/checks/attendance.mjs",
-            "sql/checks/booking-lifecycle.mjs"
+            "sql/checks/booking-lifecycle.mjs",
+            "sql/checks/lesson-passes.mjs"
           ],
           "verification": "automated",
           "anchors": [
@@ -1432,7 +1464,8 @@
           ],
           "tests": [
             "tests/admin-schedule-dock-browser.mjs",
-            "tests/service-generalization-ssr.mjs"
+            "tests/service-generalization-ssr.mjs",
+            "tests/admin-calendar-canvas-browser.mjs"
           ],
           "verification": "automated",
           "anchors": [
@@ -1545,6 +1578,236 @@
             {
               "path": "scripts/spec-tools.mjs",
               "contains": "assertChangeEvidence"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "lesson-passes",
+      "title": "수동 발급 수강권·차감·복원",
+      "commands": [
+        "npm run test:unit",
+        "npm run test:db"
+      ],
+      "requirements": [
+        {
+          "id": "PASS-001",
+          "sources": [
+            "sql/migrations/0049_manual_lesson_passes.sql",
+            "app/features/lesson-passes/api/admin.ts",
+            "app/features/lesson-passes/api/member.ts"
+          ],
+          "tests": [
+            "sql/checks/lesson-passes.mjs",
+            "tests/lesson-passes.test.ts"
+          ],
+          "verification": "automated",
+          "anchors": [
+            {
+              "path": "sql/migrations/0049_manual_lesson_passes.sql",
+              "contains": "issue_lesson_passes"
+            }
+          ]
+        },
+        {
+          "id": "PASS-002",
+          "sources": [
+            "sql/migrations/0049_manual_lesson_passes.sql",
+            "app/features/lesson-passes/api/admin.ts",
+            "app/features/lesson-passes/api/member.ts"
+          ],
+          "tests": [
+            "sql/checks/lesson-passes.mjs",
+            "tests/lesson-passes.test.ts"
+          ],
+          "verification": "automated",
+          "anchors": [
+            {
+              "path": "sql/migrations/0049_manual_lesson_passes.sql",
+              "contains": "booking_entitlement_mode"
+            }
+          ]
+        },
+        {
+          "id": "PASS-003",
+          "sources": [
+            "sql/migrations/0049_manual_lesson_passes.sql",
+            "app/features/lesson-passes/api/admin.ts",
+            "app/features/lesson-passes/api/member.ts"
+          ],
+          "tests": [
+            "sql/checks/lesson-passes.mjs",
+            "tests/lesson-passes.test.ts"
+          ],
+          "verification": "automated",
+          "anchors": [
+            {
+              "path": "sql/migrations/0049_manual_lesson_passes.sql",
+              "contains": "pick_lesson_pass"
+            }
+          ]
+        },
+        {
+          "id": "PASS-004",
+          "sources": [
+            "sql/migrations/0049_manual_lesson_passes.sql",
+            "app/features/lesson-passes/api/admin.ts",
+            "app/features/lesson-passes/api/member.ts"
+          ],
+          "tests": [
+            "sql/checks/lesson-passes.mjs",
+            "tests/lesson-passes.test.ts"
+          ],
+          "verification": "automated",
+          "anchors": [
+            {
+              "path": "sql/migrations/0049_manual_lesson_passes.sql",
+              "contains": "apply_schedule_lesson_pass"
+            }
+          ]
+        },
+        {
+          "id": "PASS-005",
+          "sources": [
+            "sql/migrations/0049_manual_lesson_passes.sql",
+            "app/features/lesson-passes/api/admin.ts",
+            "app/features/lesson-passes/api/member.ts"
+          ],
+          "tests": [
+            "sql/checks/lesson-passes.mjs",
+            "tests/lesson-passes.test.ts"
+          ],
+          "verification": "automated",
+          "anchors": [
+            {
+              "path": "sql/migrations/0049_manual_lesson_passes.sql",
+              "contains": "cancel_lesson_schedule"
+            }
+          ]
+        },
+        {
+          "id": "PASS-006",
+          "sources": [
+            "sql/migrations/0049_manual_lesson_passes.sql",
+            "app/features/lesson-passes/api/admin.ts",
+            "app/features/lesson-passes/api/member.ts"
+          ],
+          "tests": [
+            "sql/checks/lesson-passes.mjs",
+            "tests/lesson-passes.test.ts"
+          ],
+          "verification": "automated",
+          "anchors": [
+            {
+              "path": "sql/migrations/0049_manual_lesson_passes.sql",
+              "contains": "save_attendance_with_passes"
+            }
+          ]
+        },
+        {
+          "id": "PASS-007",
+          "sources": [
+            "sql/migrations/0049_manual_lesson_passes.sql",
+            "app/features/lesson-passes/api/admin.ts",
+            "app/features/lesson-passes/api/member.ts"
+          ],
+          "tests": [
+            "sql/checks/lesson-passes.mjs",
+            "tests/lesson-passes.test.ts"
+          ],
+          "verification": "automated",
+          "anchors": [
+            {
+              "path": "sql/migrations/0049_manual_lesson_passes.sql",
+              "contains": "create_admin_pass_booking_batch"
+            }
+          ]
+        },
+        {
+          "id": "PASS-008",
+          "sources": [
+            "sql/migrations/0049_manual_lesson_passes.sql",
+            "app/features/lesson-passes/api/admin.ts",
+            "app/features/lesson-passes/api/member.ts"
+          ],
+          "tests": [
+            "sql/checks/lesson-passes.mjs",
+            "tests/lesson-passes.test.ts"
+          ],
+          "verification": "automated",
+          "anchors": [
+            {
+              "path": "sql/migrations/0049_manual_lesson_passes.sql",
+              "contains": "manage_lesson_pass"
+            }
+          ]
+        },
+        {
+          "id": "PASS-009",
+          "sources": [
+            "sql/migrations/0049_manual_lesson_passes.sql",
+            "app/features/lesson-passes/api/admin.ts",
+            "app/features/lesson-passes/api/member.ts"
+          ],
+          "tests": [
+            "sql/checks/lesson-passes.mjs",
+            "tests/lesson-passes.test.ts"
+          ],
+          "verification": "automated",
+          "anchors": [
+            {
+              "path": "sql/migrations/0049_manual_lesson_passes.sql",
+              "contains": "cancel_student_future_schedules"
+            }
+          ]
+        },
+        {
+          "id": "PASS-010",
+          "sources": [
+            "sql/migrations/0049_manual_lesson_passes.sql",
+            "app/features/lesson-passes/api/admin.ts",
+            "app/features/lesson-passes/api/member.ts",
+            "sql/migrations/0050_lesson_pass_display_history.sql",
+            "app/features/lesson-passes/components.tsx"
+          ],
+          "tests": [
+            "sql/checks/lesson-passes.mjs",
+            "tests/lesson-passes.test.ts"
+          ],
+          "verification": "automated",
+          "anchors": [
+            {
+              "path": "sql/migrations/0049_manual_lesson_passes.sql",
+              "contains": "get_lesson_pass_history"
+            }
+          ]
+        },
+        {
+          "id": "PASS-011",
+          "sources": [
+            "app/features/lesson-passes/admin-screen.tsx",
+            "app/features/lesson-passes/member-screen.tsx",
+            "app/features/lesson-passes/issue-form.tsx",
+            "app/features/lesson-passes/manage-dialog.tsx",
+            "app/features/lesson-passes/presentation.ts",
+            "sql/migrations/0050_lesson_pass_display_history.sql"
+          ],
+          "tests": [
+            "tests/lesson-passes-presentation.test.ts",
+            "sql/checks/lesson-passes.mjs",
+            "tests/lesson-passes-browser.mjs",
+            "tests/lesson-passes.test.ts"
+          ],
+          "verification": "automated",
+          "anchors": [
+            {
+              "path": "app/features/lesson-passes/admin-screen.tsx",
+              "contains": "AdminLessonPasses"
+            },
+            {
+              "path": "sql/migrations/0050_lesson_pass_display_history.sql",
+              "contains": "'CANCEL',0"
             }
           ]
         }

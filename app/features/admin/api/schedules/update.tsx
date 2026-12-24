@@ -1,10 +1,10 @@
 import type { Route } from "./+types/update";
 
-import { adminNoticeHeaders } from "../../lib/admin-notice.server";
 import { data, redirect } from "react-router";
 
 import { requireMethod } from "~/core/lib/guards.server";
 import makeServerClient from "~/core/lib/supa-client.server";
+import { lessonPassFailure } from "~/features/lesson-passes/contracts";
 import {
   getScheduleById,
   validateScheduleBatch,
@@ -20,6 +20,7 @@ import {
 import { submittedDuration } from "../../../app-settings/booking-policy";
 import { getProgramBookingPolicy } from "../../../programs/booking-policy.server";
 import { requireAdminRole } from "../../guards.server";
+import { adminNoticeHeaders } from "../../lib/admin-notice.server";
 import { getStudentById } from "../../queries";
 
 export async function action({ request, params }: Route.ActionArgs) {
@@ -56,6 +57,17 @@ export async function action({ request, params }: Route.ActionArgs) {
     );
   }
   const updateScope = formData.get("update_scope") as "single" | "future";
+  const selectedPass = String(formData.get("lesson_pass_id") ?? "");
+  if (
+    selectedPass &&
+    !/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(
+      selectedPass,
+    )
+  )
+    return data(
+      { success: false, error: "수강권을 확인해 주세요." },
+      { status: 400 },
+    );
 
   // Get current schedule
   const currentSchedule = await getScheduleById(client, {
@@ -190,11 +202,14 @@ export async function action({ request, params }: Route.ActionArgs) {
     }
 
     const { error: updateError } = await client.rpc(
-      "update_admin_schedule_batch",
+      selectedPass
+        ? "update_admin_lesson_schedule_batch"
+        : "update_admin_schedule_batch",
       {
         p_org: organizationId,
         p_student: studentId,
         p_program: programId,
+        ...(selectedPass ? { p_pass: selectedPass } : {}),
         p_rows: shiftedSchedules.map((schedule) => ({
           schedule_id: schedule.scheduleId,
           start_time: schedule.startTime.toISOString(),
@@ -202,6 +217,10 @@ export async function action({ request, params }: Route.ActionArgs) {
         })),
       },
     );
+    if (updateError?.message.startsWith("lesson_pass_")) {
+      const { status, ...failure } = lessonPassFailure(updateError);
+      return data({ success: false, ...failure }, { status });
+    }
     if (updateError)
       return data(
         {
@@ -232,11 +251,14 @@ export async function action({ request, params }: Route.ActionArgs) {
     }
 
     const { error: updateError } = await client.rpc(
-      "update_admin_schedule_batch",
+      selectedPass
+        ? "update_admin_lesson_schedule_batch"
+        : "update_admin_schedule_batch",
       {
         p_org: organizationId,
         p_student: studentId,
         p_program: programId,
+        ...(selectedPass ? { p_pass: selectedPass } : {}),
         p_rows: [
           {
             schedule_id: parseInt(scheduleId),
@@ -247,6 +269,10 @@ export async function action({ request, params }: Route.ActionArgs) {
         ],
       },
     );
+    if (updateError?.message.startsWith("lesson_pass_")) {
+      const { status, ...failure } = lessonPassFailure(updateError);
+      return data({ success: false, ...failure }, { status });
+    }
     if (updateError)
       return data(
         {
@@ -264,5 +290,8 @@ export async function action({ request, params }: Route.ActionArgs) {
 
   if (formData.get("inline") === "1") return data({ success: true });
   const destination = "/admin/schedules";
-  return redirect(destination, await adminNoticeHeaders(destination, "일정을 수정했어요"));
+  return redirect(
+    destination,
+    await adminNoticeHeaders(destination, "일정을 수정했어요"),
+  );
 }

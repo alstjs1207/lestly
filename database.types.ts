@@ -642,6 +642,7 @@ export type Database = {
       }
       programs: {
         Row: {
+          booking_entitlement_mode: string
           weekly_starts: string[] | null
           booking_duration_minutes: number[]
           cover_image_url: string | null
@@ -667,6 +668,7 @@ export type Database = {
           updated_at: string
         }
         Insert: {
+          booking_entitlement_mode?: string
           weekly_starts?: string[] | null
           booking_duration_minutes?: number[]
           cover_image_url?: string | null
@@ -692,6 +694,7 @@ export type Database = {
           updated_at?: string
         }
         Update: {
+          booking_entitlement_mode?: string
           weekly_starts?: string[] | null
           booking_duration_minutes?: number[]
           cover_image_url?: string | null
@@ -897,6 +900,8 @@ export type Database = {
       }
       schedules: {
         Row: {
+          booking_entitlement_mode: string
+          lesson_pass_id: string | null
           attendance_status: string
           attendance_version: number
           attendance_updated_at: string | null
@@ -916,6 +921,8 @@ export type Database = {
           updated_at: string
         }
         Insert: {
+          booking_entitlement_mode?: string
+          lesson_pass_id?: string | null
           attendance_status?: string
           attendance_version?: number
           attendance_updated_at?: string | null
@@ -935,6 +942,8 @@ export type Database = {
           updated_at?: string
         }
         Update: {
+          booking_entitlement_mode?: string
+          lesson_pass_id?: string | null
           attendance_status?: string
           attendance_version?: number
           attendance_updated_at?: string | null
@@ -1118,6 +1127,20 @@ export type Database = {
       [_ in never]: never
     }
     Functions: {
+      get_lesson_passes: { Args: { p_org: string; p_student?: string; p_program?: number; p_date?: string }; Returns: Json }
+      get_lesson_pass_history: { Args: { p_org: string; p_id: string }; Returns: Json }
+      get_lesson_pass_templates: { Args: { p_org: string }; Returns: Json }
+      save_lesson_pass_template: { Args: { p_org: string; p_values: Json; p_id?: string; p_version?: number }; Returns: string }
+      issue_lesson_passes: { Args: { p_org: string; p_request_key: string; p_values: Json }; Returns: Json }
+      set_program_entitlement_mode: { Args: { p_org: string; p_program: number; p_mode: string }; Returns: undefined }
+      lesson_pass_impact: { Args: { p_org: string; p_id: string; p_end?: string }; Returns: Json }
+      manage_lesson_pass: { Args: { p_org: string; p_id: string; p_version: number; p_request_key: string; p_values: Json }; Returns: Json }
+      refund_lesson_attendance: { Args: { p_org: string; p_schedule: number; p_reason: string; p_version: number }; Returns: undefined }
+      save_attendance_with_passes: { Args: { p_org: string; p_changes: Json; p_confirm_recharge?: boolean }; Returns: number }
+      cancel_lesson_schedule: { Args: { p_org: string; p_schedule: number; p_scope?: string; p_reason?: string; p_restore?: boolean; p_note?: string }; Returns: Json }
+      book_student_lesson_schedule: { Args: { p_org: string; p_program: number; p_start: string; p_end: string; p_expected_policy: Json; p_accept_no_cancellation: boolean; p_pass?: string; p_request_key?: string }; Returns: number }
+      create_admin_pass_booking_batch: { Args: { p_org: string; p_program: number; p_students: string[]; p_date: string; p_times: string[]; p_minutes: number; p_weekly: boolean; p_regular: boolean; p_end_date?: string; p_count?: number; p_request_key?: string; p_pass?: string }; Returns: undefined }
+      update_admin_lesson_schedule_batch: { Args: { p_org: string; p_student: string; p_program: number; p_rows: Json; p_pass?: string }; Returns: undefined }
       get_public_program_by_slug: { Args: { p_slug: string }; Returns: Json }
       save_booking_settings_section: {
         Args: { p_org: string; p_section: string; p_values: Json }

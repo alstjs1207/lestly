@@ -16,7 +16,7 @@ export async function saveManagedStudent(
   studentId?: string,
 ) {
   const payload = { ...values };
-  if (!studentId) {
+  if (!studentId && values.registration_mode !== "lesson_pass") {
     payload.class_start_date ||= getDefaultStudentClassDates().classStartDate;
   }
   if (payload.class_start_date && !payload.class_end_date) {

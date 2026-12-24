@@ -382,6 +382,7 @@ test("student detail exposes graduate/withdraw only where eligible and restore o
       "lucide-react": names("CheckIcon CopyIcon LinkIcon PencilIcon"),
       "react-router": { Link: box },
       "~/core/lib/supa-client.server": {},
+      "~/features/lesson-passes/student-section": {StudentPassSection: box},
       "../../components/mobile-nav": { MobileNav: box },
       "../../utils/students-format": studentsFormat,
       "../../../organizations/student-types": { studentTypeLabelMap },

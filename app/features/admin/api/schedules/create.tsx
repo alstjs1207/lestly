@@ -1,7 +1,5 @@
 import type { Route } from "./+types/create";
 
-import { adminNoticeHeaders } from "../../lib/admin-notice.server";
-import { md, weekdayOf } from "../../components/schedule-move-format";
 import { data, redirect } from "react-router";
 
 import { requireMethod } from "~/core/lib/guards.server";
@@ -11,7 +9,9 @@ import { parseDateString } from "~/features/schedules/utils/student-schedule-rul
 
 import { submittedDuration } from "../../../app-settings/booking-policy";
 import { getProgramBookingPolicy } from "../../../programs/booking-policy.server";
+import { md, weekdayOf } from "../../components/schedule-move-format";
 import { requireAdminRole } from "../../guards.server";
+import { adminNoticeHeaders } from "../../lib/admin-notice.server";
 
 export async function action({ request }: Route.ActionArgs) {
   requireMethod("POST")(request);
@@ -43,11 +43,15 @@ export async function action({ request }: Route.ActionArgs) {
   const dateStr = formData.get("date") as string;
   const times = formData.getAll("start_time").map(String);
   let bookingPolicy;
+  let entitlementMode = "course_period";
   try {
-    ({ policy: bookingPolicy } = await getProgramBookingPolicy(client, {
+    const booking = await getProgramBookingPolicy(client, {
       organizationId,
       programId,
-    }));
+    });
+    bookingPolicy = booking.policy;
+    entitlementMode =
+      booking.program?.booking_entitlement_mode ?? "course_period";
   } catch (error) {
     if (
       !["schedule_program_required", "schedule_program_not_eligible"].includes(
@@ -90,7 +94,7 @@ export async function action({ request }: Route.ActionArgs) {
       { success: false, error: "날짜와 시작 시각을 확인해 주세요." },
       { status: 400 },
     );
-  const { error } = await client.rpc("create_admin_booking_batch", {
+  const batch = {
     p_org: organizationId,
     p_program: programId,
     p_students: studentIds,
@@ -99,15 +103,49 @@ export async function action({ request }: Route.ActionArgs) {
     p_minutes: durationMinutes,
     p_weekly: isRecurring,
     p_regular: formData.get("time_mode") === "regular",
-  });
+  };
+  const count = formData.get("repeat_count"),
+    until = formData.get("repeat_until");
+  const pass = String(formData.get("lesson_pass_id") ?? ""),
+    key = String(formData.get("request_key") ?? "");
+  const uuid =
+    /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+  if (
+    (count && (!/^[1-9]\d*$/.test(String(count)) || Number(count) > 999)) ||
+    (until && !/^\d{4}-\d{2}-\d{2}$/.test(String(until))) ||
+    (pass && !uuid.test(pass)) ||
+    (key && !uuid.test(key))
+  )
+    return data(
+      {
+        success: false,
+        error: "반복 종료 조건과 수강권 정보를 확인해 주세요.",
+      },
+      { status: 400 },
+    );
+  const { error } =
+    entitlementMode === "lesson_pass"
+      ? await client.rpc("create_admin_pass_booking_batch", {
+          ...batch,
+          ...(count ? { p_count: Number(count) } : {}),
+          ...(until ? { p_end_date: String(until) } : {}),
+          ...(pass ? { p_pass: pass } : {}),
+          ...(key ? { p_request_key: key } : {}),
+        })
+      : await client.rpc("create_admin_booking_batch", batch);
   if (error) {
     const reasons: Record<string, string> = {
+      lesson_pass_unavailable: "사용 가능한 수강권이나 잔여 횟수가 부족합니다.",
+      lesson_pass_repeat_end_required:
+        "반복 종료일 또는 총 예약 건수를 지정해 주세요.",
       schedule_outside_course: "수강 기간을 벗어났습니다.",
       schedule_course_dates_required:
         "수강 시작일과 종료일을 먼저 등록해 주세요.",
       schedule_student_not_eligible: "수강 중인 수강생을 선택해 주세요.",
-      schedule_student_conflict: "겹치는 예약이 있어요. 수강생의 예약 시간을 확인해 주세요.",
-      schedule_capacity_exceeded: "선택한 시간의 정원이 찼어요. 다른 타임을 선택해 주세요.",
+      schedule_student_conflict:
+        "겹치는 예약이 있어요. 수강생의 예약 시간을 확인해 주세요.",
+      schedule_capacity_exceeded:
+        "선택한 시간의 정원이 찼어요. 다른 타임을 선택해 주세요.",
       schedule_time_not_allowed:
         "클래스 시간표와 수업 길이를 다시 확인해 주세요.",
       schedule_program_not_eligible: "예약 가능한 클래스를 선택해 주세요.",
@@ -128,7 +166,9 @@ export async function action({ request }: Route.ActionArgs) {
   }
   if (formData.get("inline") === "1") return data({ success: true });
   const destination = `/admin/schedules?date=${dateStr}&view=week`;
-  const range = isRecurring ? md(dateStr) + "부터 매주 " + weekdayOf(dateStr) : md(dateStr) + " 한 번만";
+  const range = isRecurring
+    ? md(dateStr) + "부터 매주 " + weekdayOf(dateStr)
+    : md(dateStr) + " 한 번만";
   const message = studentIds.length + "명 추가했어요 · " + range;
   return redirect(destination, await adminNoticeHeaders(destination, message));
 }

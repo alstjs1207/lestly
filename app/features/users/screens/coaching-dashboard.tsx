@@ -5,7 +5,9 @@ import { data } from "react-router";
 import makeServerClient, {
   getSessionUser,
 } from "~/core/lib/supa-client.server";
+import type { LessonPassSummary } from "~/features/lesson-passes/types";
 import { getUserOrganizations } from "~/features/organizations/queries";
+import { getActivePrograms } from "~/features/programs/queries";
 import { getStudentLearningHome } from "~/features/schedules/utils/student-learning.server";
 import { LearningHome } from "~/features/users/components/coaching/learning-home";
 import { getUserProfile } from "~/features/users/queries";
@@ -25,6 +27,17 @@ export async function loader({ request }: Route.LoaderArgs) {
     profileId: profile.profile_id,
   });
   const membership = memberships.find((member) => member.role === "STUDENT");
+  const [passResult, programs] = membership
+    ? await Promise.all([
+        client.rpc("get_lesson_passes", { p_org: membership.organization_id }),
+        getActivePrograms(client, {
+          organizationId: membership.organization_id,
+        }),
+      ])
+    : [null, []];
+  if (passResult?.error) throw passResult.error;
+  const lessonPasses = (passResult?.data ??
+    []) as unknown as LessonPassSummary[];
   const learning = await getStudentLearningHome(
     client,
     profile.profile_id,
@@ -33,6 +46,11 @@ export async function loader({ request }: Route.LoaderArgs) {
   return data(
     {
       ...learning,
+      lessonPasses,
+      passOrganizationId: membership?.organization_id,
+      hasPassClasses:
+        programs.some((p) => p.booking_entitlement_mode === "lesson_pass") ||
+        lessonPasses.length > 0,
       graduated: membership?.state === "GRADUATE",
       profileId: profile.profile_id,
       name: profile.name,

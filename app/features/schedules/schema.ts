@@ -49,6 +49,10 @@ export const schedules = pgTable(
     student_id: uuid("student_id")
       .notNull()
       .references(() => profiles.profile_id, { onDelete: "cascade" }),
+    booking_entitlement_mode: text("booking_entitlement_mode")
+      .notNull()
+      .default("course_period"),
+    lesson_pass_id: uuid("lesson_pass_id"),
     cancellation_policy: jsonb("cancellation_policy")
       .notNull()
       .default(sql`'{"mode":"previous_day"}'::jsonb`),

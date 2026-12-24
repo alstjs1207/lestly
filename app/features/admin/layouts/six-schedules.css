@@ -38,7 +38,10 @@
   align-items: center;
   gap: 8px;
   box-shadow: 0 12px 28px -12px rgb(0 0 0 / 0.45);
-  animation: sch-toast-in 0.2s ease-out;
+  animation: sch-toast-in 0.32s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+.concept-admin .sch-toast.leaving {
+  animation: sch-toast-out 0.3s cubic-bezier(0.5, 0, 0.9, 0.4) both;
 }
 .concept-admin .sch-toast svg {
   width: 14px;
@@ -48,11 +51,31 @@
 @keyframes sch-toast-in {
   from {
     opacity: 0;
-    transform: translateY(-6px);
+    transform: translateY(-24px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+@keyframes sch-toast-out {
+  from {
+    opacity: 1;
+    transform: translateY(0);
+  }
+  to {
+    opacity: 0;
+    transform: translateY(-72px);
   }
 }
 @media (prefers-reduced-motion: reduce) {
-  .concept-admin .sch-toast {
+  .concept-admin .sch-toast.leaving {
+    opacity: 0;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .concept-admin .sch-toast,
+  .concept-admin .sch-toast.leaving {
     animation: none;
   }
 }
@@ -826,7 +849,10 @@
   .concept-admin .six-calendar .rp-edit .diffbar {
     margin-top: auto;
   }
-  .concept-admin .six-calendar :is(.clsbtn, .dpills, .ttiles) button:focus-visible {
+  .concept-admin
+    .six-calendar
+    :is(.clsbtn, .dpills, .ttiles)
+    button:focus-visible {
     outline: 2px solid var(--foreground);
     outline-offset: 1px;
   }
@@ -1107,6 +1133,14 @@
     display: flex;
     flex-direction: column;
     gap: 6px;
+  }
+  .concept-admin .m-roster-list {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+  }
+  .concept-admin .full-roster .m-roster-list {
+    gap: 9px;
   }
   .concept-admin .six-calendar .m-roster .stu-group {
     font-size: 11.5px;
@@ -1932,6 +1966,103 @@ body:has(.concept-admin) .sch-confirm .errm {
     width: 16px;
     margin-right: 0;
   }
+  .concept-admin .six-calendar .mc.occ {
+    padding-top: 3px;
+    gap: 0;
+  }
+  .concept-admin .six-calendar .mc.occ > b {
+    line-height: 17px;
+  }
+  .concept-admin .six-calendar .mc.occ small {
+    font-size: 10px;
+    line-height: 12px;
+    letter-spacing: -0.02em;
+  }
+  .concept-admin .six-calendar .mc.occ small u {
+    text-decoration: none;
+    font-weight: 700;
+    color: var(--foreground);
+  }
+  .concept-admin .six-calendar .ob {
+    position: absolute;
+    left: 7px;
+    right: 7px;
+    bottom: 4px;
+    height: 3px;
+    border-radius: 2px;
+    background: linear-gradient(var(--pine-edge) 0 0) 0 / var(--p) 100%
+      no-repeat var(--track);
+  }
+  .concept-admin .six-calendar .mc.occ .mfull {
+    left: 7px;
+    right: 7px;
+    bottom: 4px;
+  }
+  .concept-admin .six-calendar .ob.lg {
+    position: static;
+    display: inline-block;
+    width: 18px;
+    margin-right: 4px;
+  }
+
+  /* Keep the calendar and roster heading visible; scroll only the names. */
+  .concept-admin .six-calendar.month-view:not(.full-roster):not(.moving) {
+    height: calc(100dvh - var(--above-mobile-tabs) - 6px);
+    min-height: 540px;
+  }
+  .concept-admin
+    .six-calendar.month-view:not(.full-roster):not(.moving):has(.roster-dock) {
+    height: calc(100dvh - var(--mobile-dock-clearance, 140px) - 6px);
+    min-height: 500px;
+  }
+  .concept-admin
+    .six-calendar.month-view:not(.full-roster):not(.moving)
+    .sc-wrap {
+    flex: 1;
+    min-height: 0;
+    display: flex;
+    flex-direction: column;
+  }
+  .concept-admin
+    .six-calendar.month-view:not(.full-roster):not(.moving)
+    .six-board {
+    flex: none;
+  }
+  .concept-admin
+    .six-calendar.month-view:not(.full-roster):not(.moving)
+    .schedule-panel {
+    flex: 1;
+    min-height: 0;
+    display: flex;
+    flex-direction: column;
+    overflow-y: auto;
+  }
+  .concept-admin
+    .six-calendar.month-view:not(.full-roster):not(.moving)
+    .schedule-roster,
+  .concept-admin
+    .six-calendar.month-view:not(.full-roster):not(.moving)
+    .m-roster {
+    flex: 1;
+    min-height: 0;
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+  }
+  .concept-admin
+    .six-calendar.month-view:not(.full-roster):not(.moving)
+    .wr-head {
+    flex: none;
+  }
+  .concept-admin
+    .six-calendar.month-view:not(.full-roster):not(.moving)
+    .m-roster-list {
+    flex: 1;
+    min-height: 0;
+    overflow-y: auto;
+    overscroll-behavior-y: contain;
+    padding-bottom: 10px;
+  }
 }
 
 /* =====================================================================
@@ -2205,7 +2336,9 @@ html.dark .concept-admin .dpill.on :is(.w, .s, .n) {
   color: var(--accent-foreground);
 }
 
-.concept-admin .six-week .multi { position: relative; }
+.concept-admin .six-week .multi {
+  position: relative;
+}
 .concept-admin .six-week .mx {
   position: absolute;
   inset: 2px 2px auto auto;
@@ -2241,9 +2374,16 @@ html.dark .concept-admin .dpill.on :is(.w, .s, .n) {
   border: 1px solid var(--border);
   border-radius: 10px;
 }
-.concept-admin .session-choices button span:first-child { flex: 1; }
-.concept-admin .session-choices small { display: block; color: var(--muted-foreground); }
-.concept-admin .session-choices button:disabled { opacity: .5; }
+.concept-admin .session-choices button span:first-child {
+  flex: 1;
+}
+.concept-admin .session-choices small {
+  display: block;
+  color: var(--muted-foreground);
+}
+.concept-admin .session-choices button:disabled {
+  opacity: 0.5;
+}
 
 .concept-admin .six-calendar :is(.m-roster, .session-choices) .wr-head .mid > b,
 .concept-admin .six-calendar .rp-head h3 {
