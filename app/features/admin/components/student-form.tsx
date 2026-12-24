@@ -153,7 +153,10 @@ export default function StudentForm({
   const [startValue, setStartValue] = useState(
     defaultValues?.class_start_date || "",
   );
-  const endRequired = mode === "create" || Boolean(startValue);
+  const [registrationMode, setRegistrationMode] = useState("course_period");
+  const endRequired =
+    registrationMode !== "lesson_pass" &&
+    (mode === "create" || Boolean(startValue));
   const requiredCount = endRequired ? 4 : 3;
 
   // Mobile dock summary: 필수 4개 (이름·전화번호·유형·종료일).
@@ -371,18 +374,45 @@ export default function StudentForm({
             <FieldError errors={fieldErrors?.type} />
           </div>
 
-          <StudentCourseDates
-            creating={mode === "create"}
-            startDate={defaultValues?.class_start_date}
-            endDate={defaultValues?.class_end_date}
-            errors={fieldErrors}
-            onStartChange={setStartValue}
-            onEndChange={(value) => {
-              setEndValue(value);
-              setFilled((current) => ({ ...current, end: Boolean(value) }));
-              setEditedSinceResult((current) => [...current, "class_end_date"]);
-            }}
-          />
+          {mode === "create" && (
+            <div className="field">
+              <label htmlFor="registration-mode">등록 방식</label>
+              <select
+                className="input full"
+                id="registration-mode"
+                name="registration_mode"
+                value={registrationMode}
+                onChange={(e) => setRegistrationMode(e.target.value)}
+              >
+                <option value="course_period">
+                  기간제 · 수강 기간으로 예약
+                </option>
+                <option value="lesson_pass">수강권 · 횟수로 예약</option>
+              </select>
+              {registrationMode === "lesson_pass" && (
+                <p className="help">
+                  수강 기간 없이 등록해요. 등록 후 수강권을 따로 발급해 주세요.
+                </p>
+              )}
+            </div>
+          )}
+          {registrationMode !== "lesson_pass" && (
+            <StudentCourseDates
+              creating={mode === "create"}
+              startDate={defaultValues?.class_start_date}
+              endDate={defaultValues?.class_end_date}
+              errors={fieldErrors}
+              onStartChange={setStartValue}
+              onEndChange={(value) => {
+                setEndValue(value);
+                setFilled((current) => ({ ...current, end: Boolean(value) }));
+                setEditedSinceResult((current) => [
+                  ...current,
+                  "class_end_date",
+                ]);
+              }}
+            />
+          )}
 
           <div className="field stu-o-email">
             <label htmlFor="email">

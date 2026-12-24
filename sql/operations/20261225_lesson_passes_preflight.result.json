@@ -1,0 +1,13 @@
+{
+  "at": "2026-12-24T17:42:21.881Z",
+  "project": "smbpzlzbvplhtpqggrjf",
+  "mode": "preflight",
+  "pending": [
+    "0049_manual_lesson_passes",
+    "0050_lesson_pass_display_history"
+  ],
+  "latestMigration": "1797120000000",
+  "validatedReplacementFunctions": 9,
+  "tables": 22,
+  "committed": false
+}

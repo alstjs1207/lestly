@@ -87,6 +87,9 @@ export const programs = pgTable(
       .array()
       .notNull(),
     total_sessions: integer("total_sessions").default(4),
+    booking_entitlement_mode: text("booking_entitlement_mode")
+      .notNull()
+      .default("course_period"),
     curriculum: jsonb().default([]),
     max_capacity: integer("max_capacity").notNull(),
     is_public: boolean("is_public").default(false),

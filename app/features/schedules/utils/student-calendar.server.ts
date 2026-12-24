@@ -126,9 +126,10 @@ export async function loadStudentCalendar(
       canBook:
         programs.length > 0 &&
         !!membership &&
-        !!profile.class_start_date &&
-        !!profile.class_end_date &&
-        profile.class_end_date >= toKSTDateString(now),
+        (programs.some((p) => p.booking_entitlement_mode === "lesson_pass") ||
+          (!!profile.class_start_date &&
+            !!profile.class_end_date &&
+            profile.class_end_date >= toKSTDateString(now))),
     },
     { headers },
   );

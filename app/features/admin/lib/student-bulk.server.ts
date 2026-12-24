@@ -54,7 +54,10 @@ export async function createBulkStudents(
   client: SupabaseClient<Database>,
   organizationId: string,
   rows: BulkStudentRow[],
-  period: Pick<StudentFormValues, "class_start_date" | "class_end_date">,
+  period: Pick<
+    StudentFormValues,
+    "class_start_date" | "class_end_date" | "registration_mode"
+  >,
 ): Promise<BulkStudentResult[]> {
   const results: BulkStudentResult[] = [];
   const create = async (row: BulkStudentRow): Promise<BulkStudentResult> => {
@@ -62,6 +65,9 @@ export async function createBulkStudents(
       const profileId = await saveManagedStudent(client, organizationId, {
         class_start_date: period.class_start_date,
         class_end_date: period.class_end_date,
+        ...(period.registration_mode
+          ? { registration_mode: period.registration_mode }
+          : {}),
         name: row.name,
         phone: row.phone,
         region: row.region,

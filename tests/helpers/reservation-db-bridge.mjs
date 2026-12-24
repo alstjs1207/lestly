@@ -1,3 +1,4 @@
+import * as passContracts from "../../app/features/lesson-passes/contracts.ts";
 // Exercise real route actions and schedule query helpers against isolated SQL.
 // Authentication identity and browser/network delivery are supplied by the fixture.
 import * as queryUtils from "../../app/core/lib/query-utils.ts";
@@ -188,6 +189,7 @@ export function bridge(db, org, user) {
       redirect: (url) => ({ url }),
     },
     "~/core/lib/guards.server": { requireMethod: () => () => {} },
+    "~/features/lesson-passes/contracts": passContracts,
     "~/core/lib/supa-client.server": {
       default: () => [client, new Headers()],
       getSessionUser: async () => ({ id: user }),

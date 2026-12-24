@@ -6,6 +6,7 @@ import { requireMethod } from "~/core/lib/guards.server";
 import { RequestBodyError, readBoundedJson } from "~/core/lib/request-body";
 import makeServerClient from "~/core/lib/supa-client.server";
 import { requireAdminRole } from "~/features/admin/guards.server";
+import { lessonPassFailure } from "~/features/lesson-passes/contracts";
 
 import AttendanceManager from "../components/attendance-manager";
 import {
@@ -79,6 +80,7 @@ export async function loader({ request }: Route.LoaderArgs) {
       pendingOnly,
       page,
       now: now.toISOString(),
+      organizationId,
       pendingCount: marks?.pendingCount ?? null,
       pendingDays: marks?.pendingDays ?? [],
       daysOff: marks?.daysOff ?? [],
@@ -92,8 +94,14 @@ export async function action({ request }: Route.ActionArgs) {
   const [client, headers] = makeServerClient(request);
   const { organizationId } = await requireAdminRole(client);
   let changes;
+  let confirmRecharge = false;
   try {
-    changes = parseAttendanceChanges(await readBoundedJson(request, 32768));
+    const body = await readBoundedJson(request, 32768);
+    const input = body as { changes?: unknown; confirmRecharge?: unknown };
+    confirmRecharge = !Array.isArray(body) && input?.confirmRecharge === true;
+    changes = parseAttendanceChanges(
+      Array.isArray(body) ? body : input?.changes,
+    );
   } catch (error) {
     return data(
       {
@@ -108,9 +116,25 @@ export async function action({ request }: Route.ActionArgs) {
     );
   }
   try {
-    const changed = await saveAttendance(client, organizationId, changes);
+    const changed = await saveAttendance(
+      client,
+      organizationId,
+      changes,
+      confirmRecharge,
+    );
     return data({ success: true, changed, error: null }, { headers });
   } catch (error) {
+    if (
+      error &&
+      typeof error === "object" &&
+      "message" in error &&
+      String(error.message).startsWith("lesson_pass_")
+    ) {
+      const { status, ...failure } = lessonPassFailure(
+        error as { message: string },
+      );
+      return data({ success: false, ...failure }, { status, headers });
+    }
     const failure = attendanceFailure(error);
     if (failure.status === 500)
       console.error("Failed to save attendance", error);

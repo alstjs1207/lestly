@@ -10,6 +10,8 @@ import {
 import { Link } from "react-router";
 
 import { Button } from "~/core/components/ui/button";
+import { PassHomeCard } from "~/features/lesson-passes/home-card";
+import type { LessonPassSummary } from "~/features/lesson-passes/types";
 import { toKST, toKSTDateString } from "~/features/schedules/utils/kst";
 import {
   type LearningSchedule,
@@ -22,6 +24,9 @@ import { CoursePeriodCard } from "./course-period-card";
 import { ReflectionJournal } from "./reflection-journal";
 
 export interface LearningHomeProps {
+  lessonPasses?: LessonPassSummary[];
+  passOrganizationId?: string;
+  hasPassClasses?: boolean;
   graduated?: boolean;
   profileId: string;
   name: string;
@@ -87,7 +92,14 @@ export function LearningHome(props: LearningHomeProps) {
           있으며 새 수업은 예약할 수 없습니다.
         </p>
       )}
-      {!props.graduated && (
+      {props.hasPassClasses && props.passOrganizationId && (
+        <PassHomeCard
+          passes={props.lessonPasses ?? []}
+          organizationId={props.passOrganizationId}
+          today={toKSTDateString(now)}
+        />
+      )}
+      {!props.graduated && !props.hasPassClasses && (
         <CoursePeriodCard
           startDate={props.classStartDate}
           endDate={props.classEndDate}

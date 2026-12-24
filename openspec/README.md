@@ -23,6 +23,7 @@
 | 학습 기록·통계·로컬 회고    | [learning](specs/learning/spec.md)                           |
 | 상담 중단·문의·법적 페이지  | [public-service](specs/public-service/spec.md)               |
 | 결제 데모·결제 내역         | [payments](specs/payments/spec.md)                           |
+| 수동 발급 수강권·횟수 차감·복원 | [lesson-passes](specs/lesson-passes/spec.md)               |
 | 런타임·라우트·SSR·운영 경계 | [platform](specs/platform/spec.md)                           |
 | 명세·근거·변경 관리         | [spec-governance](specs/spec-governance/spec.md)             |
 

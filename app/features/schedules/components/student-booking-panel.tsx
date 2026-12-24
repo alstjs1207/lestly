@@ -3,6 +3,10 @@ import { useEffect, useRef, useState } from "react";
 import { useFetcher } from "react-router";
 
 import { Button } from "~/core/components/ui/button";
+import {
+  BookingPassPreview,
+  useStudentPassBooking,
+} from "~/features/lesson-passes/booking-preview";
 
 import {
   DEFAULT_BOOKING_POLICY,
@@ -35,6 +39,7 @@ export interface BookingProgram extends ProgramBookingFields {
   title: string;
   location_address?: string | null;
   location_type?: string | null;
+  booking_entitlement_mode?: string;
 }
 
 export function StudentBookingPanel({
@@ -105,9 +110,24 @@ export function StudentBookingPanel({
   const submitting = fetcher.state !== "idle";
   const busy = submitting || disabled;
   const requestDateReason = canBook
-    ? bookingDateReason(date, { ...course, bookingPolicy: policy }, now)
+    ? bookingDateReason(
+        date,
+        {
+          ...course,
+          bookingEntitlementMode: selectedClass?.booking_entitlement_mode,
+          bookingPolicy: policy,
+        },
+        now,
+      )
     : "예약 가능한 수강생 계정인지 수업 운영자에게 확인해주세요.";
   const key = `${program}:${date}:${hours}`;
+  const passBooking = useStudentPassBooking({
+    mode: selectedClass?.booking_entitlement_mode,
+    passes:
+      availability.data?.key === key ? availability.data.lessonPasses : [],
+    program: Number(program),
+    date,
+  });
   useEffect(() => {
     setDuration(String(classPolicy.defaultDurationMinutes));
     setTime("");
@@ -122,10 +142,15 @@ export function StudentBookingPanel({
       availability.data?.key === key && availability.data.disabledDays
         ? {
             ...course,
+            bookingEntitlementMode: selectedClass?.booking_entitlement_mode,
             bookingPolicy: policy,
             disabledBookingDays: availability.data.disabledDays,
           }
-        : { ...course, bookingPolicy: policy },
+        : {
+            ...course,
+            bookingEntitlementMode: selectedClass?.booking_entitlement_mode,
+            bookingPolicy: policy,
+          },
       now,
     );
   const pending =
@@ -136,7 +161,12 @@ export function StudentBookingPanel({
   const slots = desktopBookingSlots(
     date,
     hours,
-    { ...course, programId: Number(program), bookingPolicy: policy },
+    {
+      ...course,
+      bookingEntitlementMode: selectedClass?.booking_entitlement_mode,
+      programId: Number(program),
+      bookingPolicy: policy,
+    },
     schedules,
     now,
     availability.data,
@@ -250,6 +280,7 @@ export function StudentBookingPanel({
             </p>
           )}
         </div>
+        {!confirmed && <BookingPassPreview {...passBooking} />}
         {confirmed ? (
           <div role="status" className="py-6 text-center">
             <div className="mx-auto mb-3 flex size-11 items-center justify-center rounded-full bg-emerald-50 text-emerald-700 dark:bg-emerald-950/40 dark:text-emerald-300">
@@ -453,6 +484,7 @@ export function StudentBookingPanel({
             className="w-full bg-violet-600 text-white hover:bg-violet-700 dark:bg-violet-500 dark:hover:bg-violet-600"
             disabled={
               busy ||
+              (passBooking.needed && !passBooking.selected) ||
               pending ||
               !!dateReason ||
               !time ||
@@ -465,6 +497,7 @@ export function StudentBookingPanel({
                 !start ||
                 !end ||
                 busy ||
+                (passBooking.needed && !passBooking.selected) ||
                 pending ||
                 dateReason ||
                 selectedReason ||
@@ -480,7 +513,7 @@ export function StudentBookingPanel({
               };
               setError("");
               fetcher.submit(
-                {
+                passBooking.payload({
                   date,
                   start_time: time,
                   duration_minutes: String(Math.round(hours * 60)),
@@ -489,7 +522,7 @@ export function StudentBookingPanel({
                   ),
                   accept_no_cancellation: acceptNoCancellation ? "1" : "0",
                   ...(selectedProgram ? { program_id: program } : {}),
-                },
+                }),
                 { method: "post", action: "/api/schedules/create" },
               );
             }}

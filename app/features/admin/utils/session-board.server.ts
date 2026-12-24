@@ -3,6 +3,8 @@ import type { Database } from "database.types";
 
 import { fetchAllRows } from "~/core/lib/query-utils";
 import { getDisabledBookingDays } from "~/features/app-settings/queries";
+import { eligiblePasses } from "~/features/lesson-passes/presentation";
+import type { LessonPassSummary } from "~/features/lesson-passes/types";
 import { toKSTDateString } from "~/features/schedules/utils/kst";
 import { buildPeakOccupancy } from "~/features/schedules/utils/schedule-validation";
 
@@ -41,7 +43,7 @@ export async function readSessionBoard(
       client
         .from("schedules")
         .select(
-          "schedule_id,program_id,student_id,start_time,end_time,cancelled_at,attendance_status,attendance_version,rrule,parent_schedule_id,student:profiles!schedules_student_id_profiles_profile_id_fk(name)",
+          "schedule_id,program_id,student_id,start_time,end_time,lesson_pass_id,cancelled_at,attendance_status,attendance_version,rrule,parent_schedule_id,student:profiles!schedules_student_id_profiles_profile_id_fk(name)",
         )
         .eq("organization_id", org)
         .gt("end_time", first + "T00:00:00+09:00")
@@ -122,16 +124,21 @@ export async function readSessionBoard(
       version: b.attendance_version,
       cancelled: Boolean(b.cancelled_at),
       recurring: !!(b.rrule || b.parent_schedule_id),
+      lessonPassId: b.lesson_pass_id,
     });
   }
   const occupancy = new Map(
-    [...intervals].map(([program, rows]) => [program, buildPeakOccupancy(rows)]),
+    [...intervals].map(([program, rows]) => [
+      program,
+      buildPeakOccupancy(rows),
+    ]),
   );
   for (const session of sessions.values()) {
-    const used = occupancy.get(session.program)?.(
-      Date.parse(session.start),
-      Date.parse(session.end),
-    ) ?? 0;
+    const used =
+      occupancy.get(session.program)?.(
+        Date.parse(session.start),
+        Date.parse(session.end),
+      ) ?? 0;
     session.remaining = Math.max(0, session.capacity - used);
   }
   return {
@@ -162,7 +169,7 @@ export async function readSessionStudents(
   now: string,
   active: boolean,
 ) {
-  const [members, eligibility] = await Promise.all([
+  const [members, eligibility, program, passResult] = await Promise.all([
     fetchAllRows((a, b) =>
       client
         .from("organization_members")
@@ -182,8 +189,41 @@ export async function readSessionStudents(
       p_start: session.start,
       p_end: session.end,
     }),
+    client
+      .from("programs")
+      .select("booking_entitlement_mode")
+      .eq("organization_id", org)
+      .eq("program_id", session.program)
+      .single(),
+    client.rpc("get_lesson_passes", { p_org: org }),
   ]);
   if (eligibility.error) throw eligibility.error;
+  if (program.error) throw program.error;
+  if (passResult.error) throw passResult.error;
+  const passMode = program.data.booking_entitlement_mode === "lesson_pass";
+  const passes = passResult.data as unknown as LessonPassSummary[];
+  const available = (id: string) =>
+    eligiblePasses(
+      passes.filter((p) => p.student_id === id),
+      session.program,
+      session.date,
+    );
+  const passReason = (id: string) => {
+    const owned = passes.filter(
+      (p) =>
+        p.student_id === id &&
+        p.program_ids.includes(session.program) &&
+        !p.cancelled_at,
+    );
+    if (!owned.length) return "수강권 없음";
+    if (
+      !owned.some(
+        (p) => p.starts_on <= session.date && p.expires_on >= session.date,
+      )
+    )
+      return "수강권 기간 밖";
+    return available(id).length ? "시간 겹침" : "수강권 횟수 부족";
+  };
   const eligible = new Set(
     ((eligibility.data?.[0]?.candidates ?? []) as { id: string }[]).map(
       (s) => s.id,
@@ -195,7 +235,9 @@ export async function readSessionStudents(
   return members
     .filter(
       ({ profile_id, profiles: p }) =>
+        passMode ||
         booked.has(profile_id) ||
+        eligible.has(profile_id) ||
         (p.class_start_date &&
           p.class_end_date &&
           p.class_start_date <= session.date &&
@@ -206,6 +248,18 @@ export async function readSessionStudents(
       name: m.profiles.name,
       phone: m.student_phone ?? m.profiles.phone ?? "",
       type: m.category?.label ?? "수강생",
+      passRemaining: passMode
+        ? available(m.profile_id).reduce((sum, p) => sum + p.remaining, 0)
+        : undefined,
+      lessonPassId: passMode ? available(m.profile_id)[0]?.pass_id : undefined,
+      passes: passMode
+        ? available(m.profile_id).map((p) => ({
+            id: p.pass_id,
+            name: p.name,
+            remaining: p.remaining,
+            expires_on: p.expires_on,
+          }))
+        : [],
       reason: eligible.has(m.profile_id)
         ? ""
         : !active
@@ -214,7 +268,9 @@ export async function readSessionStudents(
             ? "접수 종료"
             : !session.remaining
               ? "정원 마감"
-              : "시간 겹침",
+              : passMode
+                ? passReason(m.profile_id)
+                : "시간 겹침",
     }))
     .sort(
       (a, b) => a.name.localeCompare(b.name, "ko") || a.id.localeCompare(b.id),

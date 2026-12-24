@@ -35,6 +35,14 @@ type Student = {
   phone: string;
   type: string;
   reason: string;
+  passRemaining?: number;
+  lessonPassId?: string;
+  passes?: {
+    id: string;
+    name: string;
+    remaining: number;
+    expires_on: string;
+  }[];
 };
 export type Scope = "single" | "future";
 
@@ -73,6 +81,9 @@ export function SessionRoster({
     [member, setMember] = useState<BoardMember | null>(null);
   const [repeat, setRepeat] = useState(false),
     [scope, setScope] = useState<Scope>("single");
+  const [repeatCount, setRepeatCount] = useState("4");
+  const [chosenPass, setChosenPass] = useState("");
+  const requestKey = useRef<{ signature: string; key: string } | null>(null);
   const [fresh, setFresh] = useState<string[]>([]);
   const sent = useRef<{ ids: string[]; repeat: boolean } | null>(null);
   const weekday = "일월화수목금토"[new Date(s.date + "T12:00:00Z").getUTCDay()];
@@ -117,6 +128,9 @@ export function SessionRoster({
   const locked = s.start <= now || moving || f.state !== "idle";
   const pendingCount = selected.length;
   const remainingSeats = Math.max(0, s.remaining - pendingCount);
+  const passMode = students.some(
+    (student) => student.passRemaining !== undefined,
+  );
   const seatsLeft = (n: number) => (n ? n + "자리 남음" : "정원 마감");
   const visibleBooked = booked.filter((m) => matches(m.name, m.studentId));
   const kind = (m: BoardMember) =>
@@ -180,9 +194,81 @@ export function SessionRoster({
         <input key={id} type="hidden" name="student_ids" value={id} />
       ))}
       <input type="hidden" name="is_recurring" value={String(repeat)} />
+      {passMode && repeat && (
+        <label className="field">
+          한 명당 총 예약 건수
+          <input
+            name="repeat_count"
+            type="number"
+            min={1}
+            max={999}
+            required
+            value={repeatCount}
+            onChange={(e) => setRepeatCount(e.target.value)}
+          />
+          <small>
+            모든 타임을 합친 실제 예약 건수예요. 전원 성공하거나 모두 저장하지
+            않아요.
+          </small>
+        </label>
+      )}
+      {passMode &&
+        selected.length === 1 &&
+        byId.get(selected[0])?.lessonPassId && (
+          <>
+            <label className="field">
+              사용할 수강권
+              <select
+                name="lesson_pass_id"
+                value={
+                  byId
+                    .get(selected[0])
+                    ?.passes?.some((p) => p.id === chosenPass)
+                    ? chosenPass
+                    : byId.get(selected[0])!.lessonPassId
+                }
+                onChange={(e) => setChosenPass(e.target.value)}
+              >
+                {byId.get(selected[0])?.passes?.map((p) => (
+                  <option key={p.id} value={p.id}>
+                    {p.name} · {p.remaining}회 · ~{p.expires_on}
+                  </option>
+                ))}
+              </select>
+            </label>
+            <p className="hint">
+              {repeat ? repeatCount : 1}회 사용 · 예약 가능{" "}
+              {byId.get(selected[0])!.passRemaining}회
+            </p>
+          </>
+        )}
+      {passMode && (
+        <input
+          type="hidden"
+          name="request_key"
+          value={requestKey.current?.key ?? ""}
+        />
+      )}
     </>
   );
-  const onAddSubmit = () => {
+  const onAddSubmit = (event: React.FormEvent<HTMLFormElement>) => {
+    if (passMode) {
+      const signature = JSON.stringify({
+        date: s.date,
+        start: s.start,
+        program: s.program,
+        selected,
+        repeat,
+        repeatCount,
+        chosenPass,
+      });
+      if (requestKey.current?.signature !== signature)
+        requestKey.current = { signature, key: crypto.randomUUID() };
+      const input = event.currentTarget.elements.namedItem(
+        "request_key",
+      ) as HTMLInputElement | null;
+      if (input) input.value = requestKey.current.key;
+    }
     sent.current = { ids: selected, repeat };
   };
   const repeatLabel = (value: boolean) =>
@@ -285,7 +371,14 @@ export function SessionRoster({
                     {on && <Check className="ic" />}
                   </span>
                   <b>{c.name}</b>
-                  <small>{on ? "추가 예정" : c.reason || c.type}</small>
+                  <small>
+                    {on
+                      ? "추가 예정"
+                      : c.reason ||
+                        (c.passRemaining !== undefined
+                          ? `${c.passRemaining}회 가능`
+                          : c.type)}
+                  </small>
                 </button>
               );
             })}
@@ -483,7 +576,12 @@ export function SessionRoster({
                 onClick={() => toggle(c.id)}
               >
                 {c.name}
-                <small>{c.reason || c.type}</small>
+                <small>
+                  {c.reason ||
+                    (c.passRemaining !== undefined
+                      ? `${c.passRemaining}회 가능`
+                      : c.type)}
+                </small>
               </button>
             );
           })}

@@ -1,3 +1,4 @@
+import * as passContracts from "../app/features/lesson-passes/contracts.ts";
 import assert from "node:assert/strict";
 import { createRequire } from "node:module";
 import test from "node:test";
@@ -60,6 +61,7 @@ const create = loadMockedModule<any>(
   new URL("app/features/admin/api/schedules/create.tsx", base),
   {
     ...common,
+    "~/features/lesson-passes/contracts": passContracts,
     "~/core/lib/supa-client.server": { default: () => [client, new Headers()] },
     "~/features/schedules/queries": {
       validateScheduleBatch: async () => ({ allowed: true }),
@@ -93,6 +95,7 @@ const del = loadMockedModule<any>(
   new URL("app/features/admin/api/schedules/delete.tsx", base),
   {
     ...common,
+    "~/features/lesson-passes/contracts": passContracts,
     "~/core/lib/supa-client.server": { default: () => [{}, new Headers()] },
     "~/features/schedules/queries": {
       getScheduleById: async () => ({
@@ -125,6 +128,7 @@ const update = loadMockedModule<any>(
   new URL("app/features/admin/api/schedules/update.tsx", base),
   {
     ...common,
+    "~/features/lesson-passes/contracts": passContracts,
     "~/core/lib/supa-client.server": {
       default: () => [
         {

@@ -9,6 +9,9 @@ import {
 import { Link, useFetcher } from "react-router";
 
 import { reserveMobileDockSpace } from "~/features/admin/components/mobile-dock-space";
+import { eligiblePasses } from "~/features/lesson-passes/presentation";
+import type { LessonPassSummary } from "~/features/lesson-passes/types";
+
 import {
   type BookingPolicy,
   DEFAULT_BOOKING_POLICY,
@@ -43,6 +46,7 @@ interface Student {
   phone: string | null;
 }
 interface Program extends ProgramBookingFields {
+  booking_entitlement_mode?: string;
   program_id: number;
   title: string;
   subtitle: string | null;
@@ -102,9 +106,12 @@ export function ScheduleCreateForm({
   );
   const [query, setQuery] = useState("");
   const [repeat, setRepeat] = useState(false);
+  const [passChoice, setPassChoice] = useState("");
+  const requestKey = useRef<{ signature: string; key: string } | null>(null);
   const { load, data: seats } = useFetcher<{
     date: string;
     bookings: RegistrationBooking[];
+    passes?: LessonPassSummary[];
   }>();
   useEffect(() => {
     if (date) load("/api/admin/schedules/registration-day?date=" + date);
@@ -190,17 +197,35 @@ export function ScheduleCreateForm({
   const matches = (name: string, phone?: string | null) =>
     name.includes(q) ||
     (!!digits && !!phone?.replace(/\D/g, "").includes(digits));
+  const passMode = program?.booking_entitlement_mode === "lesson_pass";
+  const studentPasses = (id: string) =>
+    eligiblePasses(
+      (seats?.date === date ? (seats.passes ?? []) : []).filter(
+        (p) => p.student_id === id,
+      ),
+      Number(programId),
+      date,
+    );
+  const passReason = (id: string) =>
+    studentPasses(id).reduce((n, p) => n + p.remaining, 0) >= chosen.length
+      ? ""
+      : "수강권 없음 · 기간 밖 또는 횟수 부족";
   const enrolled = students.filter(
     (s) =>
-      s.class_start_date &&
-      s.class_end_date &&
-      s.class_start_date <= date &&
-      date <= s.class_end_date &&
+      (passMode ||
+        (s.class_start_date &&
+          s.class_end_date &&
+          s.class_start_date <= date &&
+          date <= s.class_end_date)) &&
       !members.has(s.profile_id),
   );
   const eligible = new Set(
     enrolled
-      .filter((s) => !conflicts.has(s.profile_id))
+      .filter(
+        (s) =>
+          !conflicts.has(s.profile_id) &&
+          (!passMode || !passReason(s.profile_id)),
+      )
       .map((s) => s.profile_id),
   );
   const picked = requestedIds
@@ -223,7 +248,10 @@ export function ScheduleCreateForm({
     (picked.length ? picked.length + "명" : "수강생 미선택") +
     " · " +
     (date ? mdw(date) : "날짜 미선택") +
-    (chosen.length ? " " + chosen.map(t => validDuration ? t + "–" + end(t) : t).join(", ") : "");
+    (chosen.length
+      ? " " +
+        chosen.map((t) => (validDuration ? t + "–" + end(t) : t)).join(", ")
+      : "");
 
   return (
     <>
@@ -231,6 +259,18 @@ export function ScheduleCreateForm({
         method="post"
         action="/api/admin/schedules/create"
         className="sf-new"
+        onSubmit={(event) => {
+          if (!passMode) return;
+          const form = new FormData(event.currentTarget);
+          form.delete("request_key");
+          const signature = JSON.stringify([...form.entries()]);
+          if (requestKey.current?.signature !== signature)
+            requestKey.current = { signature, key: crypto.randomUUID() };
+          const input = event.currentTarget.elements.namedItem(
+            "request_key",
+          ) as HTMLInputElement | null;
+          if (input) input.value = requestKey.current.key;
+        }}
       >
         {fetcher.data?.error && (
           <div className="badbox" role="alert" tabIndex={-1} ref={errorBox}>
@@ -259,6 +299,40 @@ export function ScheduleCreateForm({
           <input key={id} type="hidden" name="student_ids" value={id} />
         ))}
         <input type="hidden" name="is_recurring" value={String(repeat)} />
+        {passMode && (
+          <input
+            type="hidden"
+            name="request_key"
+            value={requestKey.current?.key ?? ""}
+          />
+        )}
+        {passMode &&
+          picked.length === 1 &&
+          studentPasses(picked[0]).length > 0 && (
+            <label className="field">
+              사용할 수강권
+              <select
+                className="input full"
+                name="lesson_pass_id"
+                value={
+                  studentPasses(picked[0]).some((p) => p.pass_id === passChoice)
+                    ? passChoice
+                    : studentPasses(picked[0])[0].pass_id
+                }
+                onChange={(e) => setPassChoice(e.target.value)}
+              >
+                {studentPasses(picked[0]).map((p) => (
+                  <option key={p.pass_id} value={p.pass_id}>
+                    {p.name} · {p.remaining}회 · ~{p.expires_on}
+                  </option>
+                ))}
+              </select>
+              <small>
+                예약 1건에 1회 사용해요. 여러 명을 함께 추가하면 종료일이 빠른
+                수강권부터 자동으로 정해요.
+              </small>
+            </label>
+          )}
 
         <div>
           <div className="step-lbl" id="sf-class">
@@ -535,7 +609,25 @@ export function ScheduleCreateForm({
             ))}
           </span>
         </div>
-        {repeat && (
+        {repeat && program?.booking_entitlement_mode === "lesson_pass" && (
+          <label className="field">
+            한 명당 총 예약 건수
+            <input
+              className="input"
+              type="number"
+              name="repeat_count"
+              required
+              min={1}
+              max={999}
+              defaultValue={4}
+            />
+            <small>
+              여러 타임을 합친 실제 예약 건수예요. 횟수가 부족하면 전원 저장하지
+              않아요.
+            </small>
+          </label>
+        )}
+        {repeat && program?.booking_entitlement_mode !== "lesson_pass" && (
           <p className="help">
             {date ? md(date) + "부터 " : ""}수강생의 수강 종료일까지 매주 같은
             요일에 등록돼요.
@@ -590,11 +682,14 @@ export function ScheduleCreateForm({
               <div className="ngrid">
                 {visible.map((s) => {
                   const on = picked.includes(s.profile_id);
-                  const reason = conflicts.has(s.profile_id)
-                    ? "시간 겹침"
-                    : !on && picked.length >= available
-                      ? "정원 참"
-                      : "";
+                  const reason =
+                    passMode && passReason(s.profile_id)
+                      ? passReason(s.profile_id)
+                      : conflicts.has(s.profile_id)
+                        ? "시간 겹침"
+                        : !on && picked.length >= available
+                          ? "정원 참"
+                          : "";
                   return (
                     <button
                       type="button"
@@ -605,7 +700,12 @@ export function ScheduleCreateForm({
                       onClick={() => toggle(s.profile_id)}
                     >
                       {s.name}
-                      <small>{reason || s.type}</small>
+                      <small>
+                        {reason ||
+                          (passMode
+                            ? `${studentPasses(s.profile_id).reduce((n, p) => n + p.remaining, 0)}회 가능`
+                            : s.type)}
+                      </small>
                     </button>
                   );
                 })}

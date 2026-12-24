@@ -39,6 +39,15 @@ export async function action({ request, params }: Route.ActionArgs) {
     );
   }
   const formData = await request.formData();
+  const entitlementMode = formData.get("booking_entitlement_mode");
+  if (
+    entitlementMode !== null &&
+    !["course_period", "lesson_pass"].includes(String(entitlementMode))
+  )
+    return data(
+      { error: "예약 방식을 확인해 주세요." },
+      { status: 400, headers },
+    );
 
   const parsed = parseProgramForm(formData);
   if (!parsed.success) {
@@ -170,6 +179,25 @@ export async function action({ request, params }: Route.ActionArgs) {
       },
       { status: 500, headers },
     );
+  }
+
+  if (entitlementMode !== null) {
+    const modeResult = await client.rpc("set_program_entitlement_mode", {
+      p_org: organizationId,
+      p_program: programId,
+      p_mode: String(entitlementMode),
+    });
+    if (modeResult.error) {
+      const destination = `/admin/programs/${programId}/edit`;
+      return redirect(
+        destination,
+        await adminNoticeHeaders(
+          destination,
+          "클래스는 저장했지만 예약 방식은 바꾸지 못했어요. 예약 방식을 다시 확인해 주세요.",
+          headers,
+        ),
+      );
+    }
   }
 
   const destination = `/admin/programs/${programId}`;

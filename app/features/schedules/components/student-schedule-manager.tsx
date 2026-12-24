@@ -86,6 +86,13 @@ export function StudentScheduleManager({
           </DialogDescription>
         </DialogHeader>
         {schedule && <ScheduleInformation schedule={schedule} />}
+        {schedule?.lesson_pass_id && (
+          <p className="rounded-xl bg-violet-50 p-3 text-sm dark:bg-violet-950/30">
+            {canCancel
+              ? "취소하면 원래 수강권으로 1회가 돌아와요. 이미 만료된 수강권의 기간은 늘어나지 않아요."
+              : "예약할 때 수강권에서 1회를 사용했어요. 취소 기한이 지나면 오지 못해도 1회가 사용된 것으로 남아요."}
+          </p>
+        )}
         <p className="text-muted-foreground text-sm">
           {ended
             ? "지난 수업은 취소할 수 없어요."

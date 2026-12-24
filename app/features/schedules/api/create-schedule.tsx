@@ -51,17 +51,6 @@ export async function action({ request }: Route.ActionArgs) {
     );
   }
 
-  if (!profile.class_start_date || !profile.class_end_date) {
-    return data(
-      {
-        success: false,
-        error:
-          "수강 기간이 등록되지 않았어요. 운영자에게 시작일과 종료일 등록을 요청해 주세요.",
-      },
-      { status: 400, headers },
-    );
-  }
-
   const formData = await request.formData();
 
   const dateStr = formData.get("date") as string;
@@ -79,11 +68,15 @@ export async function action({ request }: Route.ActionArgs) {
       { status: 400, headers },
     );
   let policy;
+  let entitlementMode = "course_period";
   try {
-    ({ policy } = await getProgramBookingPolicy(client, {
+    const booking = await getProgramBookingPolicy(client, {
       organizationId,
       programId,
-    }));
+    });
+    policy = booking.policy;
+    entitlementMode =
+      booking.program?.booking_entitlement_mode ?? "course_period";
   } catch (error) {
     if (
       !["schedule_program_required", "schedule_program_not_eligible"].includes(
@@ -96,6 +89,31 @@ export async function action({ request }: Route.ActionArgs) {
       { status: 400, headers },
     );
   }
+  if (
+    entitlementMode === "course_period" &&
+    (!profile.class_start_date || !profile.class_end_date)
+  ) {
+    return data(
+      {
+        success: false,
+        error:
+          "수강 기간이 등록되지 않았어요. 운영자에게 시작일과 종료일 등록을 요청해 주세요.",
+      },
+      { status: 400, headers },
+    );
+  }
+  const selectedPass = String(formData.get("lesson_pass_id") ?? "");
+  const requestKey = String(formData.get("request_key") ?? "");
+  const uuid =
+    /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+  if (
+    (selectedPass && !uuid.test(selectedPass)) ||
+    (requestKey && !uuid.test(requestKey))
+  )
+    return data(
+      { success: false, error: "수강권과 요청 정보를 확인해 주세요." },
+      { status: 400, headers },
+    );
   let minutes: number;
   try {
     minutes = submittedDuration(formData, policy);
@@ -181,19 +199,34 @@ export async function action({ request }: Route.ActionArgs) {
       { status: 400, headers },
     );
 
-  const { data: scheduleId, error } = await client.rpc(
-    "book_student_schedule_with_policy",
-    {
-      p_organization_id: organizationId,
-      p_program_id: programId,
-      p_start_time: startTime.toISOString(),
-      p_end_time: endTime.toISOString(),
-      p_expected_cancellation_policy: expectedPolicy,
-      p_accept_no_cancellation: acceptNoCancellation,
-    },
-  );
+  const { data: scheduleId, error } =
+    entitlementMode === "lesson_pass"
+      ? await client.rpc("book_student_lesson_schedule", {
+          p_org: organizationId,
+          p_program: programId,
+          p_start: startTime.toISOString(),
+          p_end: endTime.toISOString(),
+          p_expected_policy: expectedPolicy,
+          p_accept_no_cancellation: acceptNoCancellation,
+          ...(selectedPass ? { p_pass: selectedPass } : {}),
+          ...(requestKey ? { p_request_key: requestKey } : {}),
+        })
+      : await client.rpc("book_student_schedule_with_policy", {
+          p_organization_id: organizationId,
+          p_program_id: programId,
+          p_start_time: startTime.toISOString(),
+          p_end_time: endTime.toISOString(),
+          p_expected_cancellation_policy: expectedPolicy,
+          p_accept_no_cancellation: acceptNoCancellation,
+        });
   if (error) {
     const errors: Record<string, string> = {
+      lesson_pass_unavailable:
+        "이 수업에 사용할 수강권이 없거나 횟수가 부족합니다.",
+      lesson_pass_request_conflict:
+        "요청 정보가 변경되었습니다. 예약 내용을 다시 확인해 주세요.",
+      lesson_pass_conflict:
+        "클래스 예약 방식이 변경되었습니다. 예약 내용을 다시 확인해 주세요.",
       schedule_cancellation_policy_changed:
         "취소 정책이 변경됐어요. 시간을 다시 선택하고 취소 안내를 확인해주세요.",
       schedule_cancellation_ack_required:

@@ -344,6 +344,20 @@
       "when": 1797120000000,
       "tag": "0048_student_invite_server_privileges",
       "breakpoints": true
+    },
+    {
+      "idx": 49,
+      "version": "7",
+      "when": 1797984000000,
+      "tag": "0049_manual_lesson_passes",
+      "breakpoints": true
+    },
+    {
+      "idx": 50,
+      "version": "7",
+      "when": 1798070400000,
+      "tag": "0050_lesson_pass_display_history",
+      "breakpoints": true
     }
   ]
 }

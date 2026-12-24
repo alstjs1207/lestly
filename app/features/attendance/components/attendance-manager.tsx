@@ -19,8 +19,6 @@ import {
   useRevalidator,
   useSearchParams,
 } from "react-router";
-import { reserveMobileDockSpace } from "~/features/admin/components/mobile-dock-space";
-import { useAdminNotice } from "~/features/admin/components/schedule-toast";
 
 import {
   Dialog,
@@ -30,15 +28,18 @@ import {
   DialogHeader,
   DialogTitle,
 } from "~/core/components/ui/dialog";
+import { reserveMobileDockSpace } from "~/features/admin/components/mobile-dock-space";
+import { useAdminNotice } from "~/features/admin/components/schedule-toast";
+import { AttendancePass } from "~/features/lesson-passes/attendance-pass";
 import { toKSTDateString } from "~/features/schedules/utils/kst";
 
 import { type AttendanceStatus, attendanceLabels } from "../lib/attendance";
 import {
   attendanceShortLabels,
+  attendanceStripDays,
   civilAddDays,
   civilDateLabel,
   civilLongLabel,
-  attendanceStripDays,
   civilWeekday,
   kstMonthDay,
   kstMonthDayWeekday,
@@ -66,6 +67,7 @@ export default function AttendanceManager({
 }
 
 function AttendanceEditor({
+  organizationId,
   schedules,
   date,
   pendingOnly,
@@ -106,6 +108,12 @@ function AttendanceEditor({
       draft[s.schedule_id] !== undefined &&
       draft[s.schedule_id]?.status !== s.attendance_status,
   );
+  const recharge = changes.filter(
+    (s) =>
+      s.pass_refunded &&
+      s.attendance_status === "ABSENT" &&
+      status(s) !== "ABSENT",
+  );
   const blocker = useBlocker(
     ({ currentLocation, nextLocation }) =>
       changes.length > 0 &&
@@ -123,10 +131,17 @@ function AttendanceEditor({
     return () => window.removeEventListener("beforeunload", prevent);
   }, [changes.length]);
   useEffect(() => {
-    if (fetcher.state === "idle" && fetcher.data?.success && "changed" in fetcher.data && pendingNotice.current !== null) {
+    if (
+      fetcher.state === "idle" &&
+      fetcher.data?.success &&
+      "changed" in fetcher.data &&
+      pendingNotice.current !== null
+    ) {
       setDraft({});
       setConfirm(false);
-      showNotice(`출결 ${fetcher.data.changed}건을 저장했어요` + pendingNotice.current);
+      showNotice(
+        `출결 ${fetcher.data.changed}건을 저장했어요` + pendingNotice.current,
+      );
       pendingNotice.current = null;
     }
   }, [fetcher.state, fetcher.data, showNotice]);
@@ -173,10 +188,13 @@ function AttendanceEditor({
   const dateStrip = useRef<HTMLDivElement>(null);
   useEffect(() => {
     const row = dateStrip.current;
-    const selected = row?.querySelector<HTMLButtonElement>('[aria-pressed="true"]');
+    const selected = row?.querySelector<HTMLButtonElement>(
+      '[aria-pressed="true"]',
+    );
     if (!row || !selected) return;
     const centerSelected = () => {
-      row.scrollLeft = selected.offsetLeft - (row.clientWidth - selected.offsetWidth) / 2;
+      row.scrollLeft =
+        selected.offsetLeft - (row.clientWidth - selected.offsetWidth) / 2;
     };
     centerSelected();
     const observer = new ResizeObserver(centerSelected);
@@ -364,8 +382,13 @@ function AttendanceEditor({
               </PickDate>
             </div>
           </div>
-          <div ref={dateStrip} className="att-week" role="group" aria-label="출결 날짜 선택">
-            {attendanceStripDays(date).map(d => {
+          <div
+            ref={dateStrip}
+            className="att-week"
+            role="group"
+            aria-label="출결 날짜 선택"
+          >
+            {attendanceStripDays(date).map((d) => {
               const off = daysOff.includes(civilWeekday(d));
               const pend = pendingDays.includes(d);
               const cls = [
@@ -592,6 +615,16 @@ function AttendanceEditor({
                           </button>
                         ))}
                       </div>
+                      {s.lesson_pass_id && (
+                        <AttendancePass
+                          organizationId={organizationId}
+                          scheduleId={s.schedule_id}
+                          version={s.attendance_version}
+                          refunded={s.pass_refunded}
+                          started={editable}
+                          disabled={busy || changed}
+                        />
+                      )}
                     </div>
                   );
                 })}
@@ -741,6 +774,12 @@ function AttendanceEditor({
               {fetcher.data.error}
             </p>
           )}
+          {recharge.length > 0 && (
+            <div className="infobox">
+              돌려준 {recharge.length}회를 다시 차감해요. 출결과 횟수가 함께
+              저장되거나 함께 실패해요.
+            </div>
+          )}
           <DialogFooter>
             <button
               type="button"
@@ -755,15 +794,21 @@ function AttendanceEditor({
               className="btn primary"
               disabled={busy}
               onClick={() => {
-                const absent = changes.filter(s => status(s) === "ABSENT");
-                const who = absent.length === 1 ? (absent[0].student?.name ?? "") : "";
-                pendingNotice.current = absent.length ? ` · ${who ? who + " " : ""}예약 ${absent.length}건 취소` : "";
+                const absent = changes.filter((s) => status(s) === "ABSENT");
+                const who =
+                  absent.length === 1 ? (absent[0].student?.name ?? "") : "";
+                pendingNotice.current = absent.length
+                  ? ` · ${who ? who + " " : ""}예약 ${absent.length}건 취소`
+                  : "";
                 fetcher.submit(
-                  changes.map((s) => ({
-                    schedule_id: s.schedule_id,
-                    version: draft[s.schedule_id].version,
-                    status: status(s),
-                  })),
+                  {
+                    changes: changes.map((s) => ({
+                      schedule_id: s.schedule_id,
+                      version: draft[s.schedule_id].version,
+                      status: status(s),
+                    })),
+                    confirmRecharge: recharge.length > 0,
+                  },
                   { method: "post", encType: "application/json" },
                 );
               }}
@@ -783,7 +828,9 @@ function AttendanceEditor({
           <div className="att-dialog-head">
             <DialogHeader>
               <DialogTitle>출결 변경 이력</DialogTitle>
-              <DialogDescription className="tnum">{historyTitle}</DialogDescription>
+              <DialogDescription className="tnum">
+                {historyTitle}
+              </DialogDescription>
             </DialogHeader>
             <button
               type="button"
@@ -806,9 +853,7 @@ function AttendanceEditor({
             <>
               <div
                 className="tbl att-w"
-                style={
-                  { "--cols": "1fr 1fr 0.8fr 1fr" } as React.CSSProperties
-                }
+                style={{ "--cols": "1fr 1fr 0.8fr 1fr" } as React.CSSProperties}
               >
                 <div className="tr th">
                   <span>이전</span>
@@ -830,9 +875,8 @@ function AttendanceEditor({
                   <div key={event.event_id} className="rec-info tnum">
                     <HistoryIcon />
                     {shortStatus(event.previous_status)} →{" "}
-                    {shortStatus(event.status)} ·{" "}
-                    {event.actor_name || "관리자"} ·{" "}
-                    {kstStamp(event.recorded_at)}
+                    {shortStatus(event.status)} · {event.actor_name || "관리자"}{" "}
+                    · {kstStamp(event.recorded_at)}
                   </div>
                 ))}
               </div>

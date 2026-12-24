@@ -1,3 +1,4 @@
+import * as passContracts from "../app/features/lesson-passes/contracts.ts";
 import { createClient } from "@supabase/supabase-js";
 import assert from "node:assert/strict";
 import test from "node:test";
@@ -154,7 +155,8 @@ test("save endpoint uses the authenticated organization, bounds JSON and forward
       },
       "~/core/lib/guards.server": { requireMethod: () => () => {} },
       "~/core/lib/request-body": { RequestBodyError, readBoundedJson },
-      "~/core/lib/supa-client.server": {
+      "~/features/lesson-passes/contracts": passContracts,
+    "~/core/lib/supa-client.server": {
         default: () => [client, new Headers()],
       },
       "~/features/admin/guards.server": {
@@ -209,7 +211,8 @@ test("attendance history uses the authenticated tenant and keeps lookup failures
       "react-router": {
         data: (body: unknown, init: unknown) => ({ body, init }),
       },
-      "~/core/lib/supa-client.server": { default: () => [{}, new Headers()] },
+      "~/features/lesson-passes/contracts": passContracts,
+    "~/core/lib/supa-client.server": { default: () => [{}, new Headers()] },
       "~/features/admin/guards.server": {
         requireAdminRole: async () => ({ organizationId: "trusted" }),
       },

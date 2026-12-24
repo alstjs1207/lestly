@@ -5,6 +5,8 @@ import { Fragment, useState } from "react";
 import { Link, data } from "react-router";
 
 import makeServerClient from "~/core/lib/supa-client.server";
+import { StudentPassSection } from "~/features/lesson-passes/student-section";
+import type { LessonPassSummary } from "~/features/lesson-passes/types";
 
 import { studentTypeLabelMap } from "../../../organizations/student-types";
 import { getStudentTypes } from "../../../organizations/student-types.server";
@@ -38,19 +40,25 @@ export async function loader({ request, params }: Route.LoaderArgs) {
   // Keep early rejection handled until React Router attaches its stream reader.
   void totalHours.catch(() => {});
 
-  const [student, overview, studentTypes] = await Promise.all([
+  const [student, overview, studentTypes, passResult] = await Promise.all([
     getStudentById(client, { organizationId, studentId: params.studentId }),
     getStudentScheduleOverview(client, {
       studentId: params.studentId,
       organizationId,
     }),
     getStudentTypes(client, organizationId),
+    client.rpc("get_lesson_passes", {
+      p_org: organizationId,
+      p_student: params.studentId,
+    }),
   ]);
+  if (passResult.error) throw passResult.error;
 
   return data(
     {
       student,
       studentTypes,
+      passes: passResult.data as unknown as LessonPassSummary[],
       ...overview,
       totalHours,
     },
@@ -458,6 +466,12 @@ export default function StudentDetailScreen({
         )}
       </section>
 
+      <StudentPassSection
+        passes={loaderData.passes ?? []}
+        studentId={student.profile_id}
+        today={today}
+        canIssue={student.state === "NORMAL"}
+      />
       {inviteOpen && (
         <StudentInviteDialog
           student={{ id: student.profile_id, name: student.name }}

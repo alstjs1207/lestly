@@ -21,6 +21,7 @@ import {
 } from "~/core/components/ui/dialog";
 import makeServerClient from "~/core/lib/supa-client.server";
 import { reserveMobileDockSpace } from "~/features/admin/components/mobile-dock-space";
+import { PassCancellationFields } from "~/features/lesson-passes/cancellation-fields";
 import { toKSTDateString } from "~/features/schedules/utils/kst";
 
 import { CalendarLanes } from "../../components/calendar-lanes";
@@ -919,6 +920,38 @@ export default function Calendar({ loaderData: d }: Route.ComponentProps) {
                 value={mode.member.studentId}
               />
               {mode.kind === "move" && target && fields(target)}
+              {mode.kind === "cancel" && mode.member.lessonPassId && (
+                <PassCancellationFields />
+              )}
+              {mode.kind === "move" &&
+                target &&
+                (mode.member.lessonPassId ||
+                  d.candidates.find((s) => s.id === mode.member.studentId)
+                    ?.passes?.length) && (
+                  <label className="field">
+                    사용할 수강권
+                    <select
+                      className="input full"
+                      name="lesson_pass_id"
+                      defaultValue=""
+                    >
+                      <option value="">
+                        현재 수강권 유지 · 같은 회원과 클래스인 경우
+                      </option>
+                      {d.candidates
+                        .find((s) => s.id === mode.member.studentId)
+                        ?.passes?.map((p) => (
+                          <option key={p.id} value={p.id}>
+                            {p.name} · {p.remaining}회 · ~{p.expires_on}
+                          </option>
+                        ))}
+                    </select>
+                    <p className="hint">
+                      다른 수강권으로 옮기면 원래 권에 1회를 돌려주고 선택한
+                      권에서 1회를 사용해요.
+                    </p>
+                  </label>
+                )}
               <input
                 type="hidden"
                 name={mode.kind === "move" ? "update_scope" : "delete_scope"}

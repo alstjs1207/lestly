@@ -3,6 +3,7 @@ import {
   CalendarIcon,
   SettingsIcon,
   SproutIcon,
+  Ticket,
 } from "lucide-react";
 import { Link, useLocation } from "react-router";
 
@@ -65,8 +66,10 @@ const settingsItems = [
 
 export default function DashboardSidebar({
   user,
+  hasLessonPasses = false,
   ...props
 }: React.ComponentProps<typeof Sidebar> & {
+  hasLessonPasses?: boolean;
   user: {
     name: string;
     email?: string;
@@ -112,7 +115,18 @@ export default function DashboardSidebar({
           <SidebarGroupLabel>메뉴</SidebarGroupLabel>
           <SidebarGroupContent>
             <SidebarMenu>
-              {menuItems.map((item) => (
+              {[
+                ...menuItems,
+                ...(hasLessonPasses
+                  ? [
+                      {
+                        title: "내 수강권",
+                        url: "/dashboard/lesson-passes",
+                        icon: Ticket,
+                      },
+                    ]
+                  : []),
+              ].map((item) => (
                 <SidebarMenuItem key={item.title}>
                   <SidebarMenuButton
                     asChild

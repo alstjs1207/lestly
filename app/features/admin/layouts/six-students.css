@@ -354,6 +354,15 @@ body:has(.concept-admin) :is(.stu-invite, .stu-state) :is(.infobox, .badbox) {
   .concept-admin .stu-bulk .stu-bulk-tbl {
     --cols: 30px 1fr 1.2fr 1fr 0.9fr 110px;
   }
+  /* Room for the badge and both row actions on one line. */
+  .concept-admin .stu-bulk .stu-bulk-tbl.has-saved {
+    --cols: 30px minmax(90px, 1fr) minmax(124px, 1.2fr) minmax(80px, 1fr)
+      minmax(90px, 0.9fr) 204px;
+    overflow-x: auto;
+  }
+  .concept-admin .stu-bulk .stu-bulk-tbl.has-saved .tr {
+    min-width: 700px;
+  }
   .concept-admin .stu-form [data-slot="select-trigger"]::after {
     content: "▾";
     margin-left: auto;
@@ -462,20 +471,33 @@ body:has(.concept-admin) :is(.stu-invite, .stu-state) :is(.infobox, .badbox) {
 }
 .concept-admin .stu-bulk .stu-saved {
   display: flex;
-  flex-direction: column;
-  gap: 2px;
+  flex: 1;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
 }
 .concept-admin .stu-bulk .stu-saved-links {
   display: flex;
-  gap: 8px;
+  align-items: center;
+  gap: 2px;
 }
-.concept-admin .stu-bulk .stu-saved-links .link {
-  background: none;
-  border: 0;
-  padding: 0;
+.concept-admin .stu-bulk .stu-saved-links .btn {
   cursor: pointer;
-  font-size: 11.5px;
-  text-decoration: underline;
+}
+.concept-admin .stu-bulk .stu-saved-detail {
+  display: inline-flex;
+  align-items: center;
+  height: 28px;
+  padding: 0 8px;
+  border-radius: 8px;
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--muted-foreground);
+}
+.concept-admin .stu-bulk .stu-saved-detail:hover,
+.concept-admin .stu-bulk .stu-saved-links .btn:hover {
+  background: var(--muted);
+  color: var(--foreground);
 }
 .concept-admin .stu-bulk .stu-row-del {
   position: absolute;
@@ -764,6 +786,9 @@ body:has(.concept-admin) :is(.stu-invite, .stu-state) :is(.infobox, .badbox) {
   .concept-admin .stu-bulk .stu-bulk-tbl {
     --cols: 24px 110px 140px 100px 90px 110px;
     overflow-x: auto;
+  }
+  .concept-admin .stu-bulk .stu-bulk-tbl.has-saved {
+    --cols: 24px 110px 140px 100px 90px 204px;
   }
   .concept-admin .stu-bulk .stu-bulk-tbl .tr {
     width: max-content;

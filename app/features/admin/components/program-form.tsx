@@ -82,6 +82,7 @@ interface ProgramFormProps {
     curriculum?: CurriculumItem[];
     max_capacity?: number;
     is_public?: boolean;
+    booking_entitlement_mode?: string;
   };
 }
 
@@ -531,6 +532,26 @@ export default function ProgramForm({
               </div>
 
               <div className="field six-dur" data-o="4">
+                <label htmlFor="booking-entitlement-mode">예약 방식</label>
+                <select
+                  className="input full"
+                  id="booking-entitlement-mode"
+                  name="booking_entitlement_mode"
+                  defaultValue={
+                    defaultValues?.booking_entitlement_mode ?? "course_period"
+                  }
+                >
+                  <option value="course_period">
+                    기간제 · 수강 기간으로 예약
+                  </option>
+                  <option value="lesson_pass">
+                    수강권 · 예약할 때 1회 사용
+                  </option>
+                </select>
+                <p className="help">
+                  새 예약부터 적용해요. 이미 잡힌 예약에서 횟수를 빼지 않아요.
+                  수강권은 따로 발급해 주세요.
+                </p>
                 <Label htmlFor="duration_minutes">
                   <span>
                     수업 시간<span className="six-w"> </span>(분){" "}

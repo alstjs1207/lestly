@@ -37,7 +37,9 @@ export async function action({ request, params }: Route.ActionArgs) {
     );
   const { data: schedule, error: readError } = await client
     .from("schedules")
-    .select("schedule_id,start_time,cancellation_policy")
+    .select(
+      "schedule_id,start_time,cancellation_policy,lesson_pass_id,organization_id",
+    )
     .is("cancelled_at", null)
     .eq("schedule_id", id)
     .eq("student_id", profile.profile_id)
@@ -75,14 +77,31 @@ export async function action({ request, params }: Route.ActionArgs) {
       { status: 400, headers },
     );
   // RLS checks the KST cancellation deadline again at the actual DELETE.
-  const { data: deleted, error: deleteError } = await client
-    .from("schedules")
-    .delete()
-    .is("cancelled_at", null)
-    .eq("schedule_id", id)
-    .eq("student_id", profile.profile_id)
-    .select("schedule_id")
-    .maybeSingle();
+  const { data: deleted, error: deleteError } = schedule.lesson_pass_id
+    ? await (async () => {
+        const result = await client.rpc("cancel_lesson_schedule", {
+          p_org: schedule.organization_id,
+          p_schedule: id,
+        });
+        const count =
+          result.data &&
+          typeof result.data === "object" &&
+          !Array.isArray(result.data)
+            ? result.data.cancelled
+            : 0;
+        return {
+          data: count === 1 ? { schedule_id: id } : null,
+          error: result.error,
+        };
+      })()
+    : await client
+        .from("schedules")
+        .delete()
+        .is("cancelled_at", null)
+        .eq("schedule_id", id)
+        .eq("student_id", profile.profile_id)
+        .select("schedule_id")
+        .maybeSingle();
   if (deleteError || !deleted)
     return data(
       {

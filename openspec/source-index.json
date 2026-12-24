@@ -1689,6 +1689,126 @@
       ]
     },
     {
+      "path": "app/features/lesson-passes/admin-screen.tsx",
+      "domains": [
+        "lesson-passes"
+      ]
+    },
+    {
+      "path": "app/features/lesson-passes/api/admin.ts",
+      "domains": [
+        "lesson-passes"
+      ]
+    },
+    {
+      "path": "app/features/lesson-passes/api/member.ts",
+      "domains": [
+        "lesson-passes"
+      ]
+    },
+    {
+      "path": "app/features/lesson-passes/attendance-pass.tsx",
+      "domains": [
+        "lesson-passes"
+      ]
+    },
+    {
+      "path": "app/features/lesson-passes/booking-preview.tsx",
+      "domains": [
+        "lesson-passes"
+      ]
+    },
+    {
+      "path": "app/features/lesson-passes/cancellation-fields.tsx",
+      "domains": [
+        "lesson-passes"
+      ]
+    },
+    {
+      "path": "app/features/lesson-passes/components.tsx",
+      "domains": [
+        "lesson-passes"
+      ]
+    },
+    {
+      "path": "app/features/lesson-passes/contracts.ts",
+      "domains": [
+        "lesson-passes"
+      ]
+    },
+    {
+      "path": "app/features/lesson-passes/home-card.tsx",
+      "domains": [
+        "lesson-passes"
+      ]
+    },
+    {
+      "path": "app/features/lesson-passes/issue-form.tsx",
+      "domains": [
+        "lesson-passes"
+      ]
+    },
+    {
+      "path": "app/features/lesson-passes/lesson-passes.css",
+      "domains": [
+        "lesson-passes"
+      ]
+    },
+    {
+      "path": "app/features/lesson-passes/manage-dialog.tsx",
+      "domains": [
+        "lesson-passes"
+      ]
+    },
+    {
+      "path": "app/features/lesson-passes/member-screen.tsx",
+      "domains": [
+        "lesson-passes"
+      ]
+    },
+    {
+      "path": "app/features/lesson-passes/presentation.ts",
+      "domains": [
+        "lesson-passes"
+      ]
+    },
+    {
+      "path": "app/features/lesson-passes/queries.server.ts",
+      "domains": [
+        "lesson-passes"
+      ]
+    },
+    {
+      "path": "app/features/lesson-passes/schema.ts",
+      "domains": [
+        "lesson-passes"
+      ]
+    },
+    {
+      "path": "app/features/lesson-passes/student-section.tsx",
+      "domains": [
+        "lesson-passes"
+      ]
+    },
+    {
+      "path": "app/features/lesson-passes/template-form.tsx",
+      "domains": [
+        "lesson-passes"
+      ]
+    },
+    {
+      "path": "app/features/lesson-passes/types.ts",
+      "domains": [
+        "lesson-passes"
+      ]
+    },
+    {
+      "path": "app/features/lesson-passes/use-pass-command.ts",
+      "domains": [
+        "lesson-passes"
+      ]
+    },
+    {
       "path": "app/features/notifications/api/alimtalk-cron.tsx",
       "domains": [
         "notifications"
@@ -2733,6 +2853,18 @@
       ]
     },
     {
+      "path": "sql/checks/lesson-passes.mjs",
+      "domains": [
+        "access-control",
+        "attendance",
+        "booking",
+        "catalog",
+        "lesson-passes",
+        "recurring-schedules",
+        "student-management"
+      ]
+    },
+    {
       "path": "sql/checks/public-catalog-security.mjs",
       "domains": [
         "access-control",
@@ -3272,6 +3404,27 @@
       ]
     },
     {
+      "path": "sql/migrations/0049_manual_lesson_passes.sql",
+      "domains": [
+        "access-control",
+        "attendance",
+        "booking",
+        "catalog",
+        "lesson-passes",
+        "recurring-schedules",
+        "student-management"
+      ]
+    },
+    {
+      "path": "sql/migrations/0050_lesson_pass_display_history.sql",
+      "domains": [
+        "access-control",
+        "attendance",
+        "booking",
+        "lesson-passes"
+      ]
+    },
+    {
       "path": "sql/operations/20261018_schedule_performance.sql",
       "domains": [
         "booking",
@@ -3532,6 +3685,19 @@
       "path": "sql/operations/20261213_student_invite_privileges.mjs",
       "domains": [
         "platform"
+      ]
+    },
+    {
+      "path": "sql/operations/20261225_apply_lesson_passes.mjs",
+      "domains": [
+        "access-control",
+        "attendance",
+        "booking",
+        "catalog",
+        "lesson-passes",
+        "platform",
+        "recurring-schedules",
+        "student-management"
       ]
     },
     {
@@ -3837,6 +4003,42 @@
         "attendance",
         "booking",
         "notifications",
+        "recurring-schedules",
+        "student-management"
+      ]
+    },
+    {
+      "path": "tests/lesson-passes-browser.mjs",
+      "domains": [
+        "access-control",
+        "attendance",
+        "booking",
+        "catalog",
+        "lesson-passes",
+        "recurring-schedules",
+        "student-management"
+      ]
+    },
+    {
+      "path": "tests/lesson-passes-presentation.test.ts",
+      "domains": [
+        "access-control",
+        "attendance",
+        "booking",
+        "catalog",
+        "lesson-passes",
+        "recurring-schedules",
+        "student-management"
+      ]
+    },
+    {
+      "path": "tests/lesson-passes.test.ts",
+      "domains": [
+        "access-control",
+        "attendance",
+        "booking",
+        "catalog",
+        "lesson-passes",
         "recurring-schedules",
         "student-management"
       ]

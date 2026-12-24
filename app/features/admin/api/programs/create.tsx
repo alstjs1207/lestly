@@ -5,8 +5,6 @@
  */
 import type { Route } from "./+types/create";
 
-import { adminNoticeHeaders } from "../../lib/admin-notice.server";
-import { objectLabel } from "../../components/schedule-move-format";
 import { data, redirect } from "react-router";
 
 import { requireMethod } from "~/core/lib/guards.server";
@@ -20,7 +18,9 @@ import {
 } from "~/features/programs/booking-policy";
 import { createProgram } from "~/features/programs/queries";
 
+import { objectLabel } from "../../components/schedule-move-format";
 import { requireAdminRole } from "../../guards.server";
+import { adminNoticeHeaders } from "../../lib/admin-notice.server";
 import {
   getCatalogFormError,
   parseProgramForm,
@@ -36,6 +36,15 @@ export async function action({ request }: Route.ActionArgs) {
   const { organizationId } = await requireAdminRole(client);
 
   const formData = await request.formData();
+  const entitlementMode = formData.get("booking_entitlement_mode");
+  if (
+    entitlementMode !== null &&
+    !["course_period", "lesson_pass"].includes(String(entitlementMode))
+  )
+    return data(
+      { error: "예약 방식을 확인해 주세요." },
+      { status: 400, headers },
+    );
 
   const parsed = parseProgramForm(formData);
   if (!parsed.success) {
@@ -158,6 +167,32 @@ export async function action({ request }: Route.ActionArgs) {
     }
   }
 
+  if (entitlementMode !== null) {
+    const modeResult = await client.rpc("set_program_entitlement_mode", {
+      p_org: organizationId,
+      p_program: program.program_id,
+      p_mode: String(entitlementMode),
+    });
+    if (modeResult.error) {
+      const destination = `/admin/programs/${program.program_id}/edit`;
+      return redirect(
+        destination,
+        await adminNoticeHeaders(
+          destination,
+          "클래스는 저장했지만 예약 방식은 바꾸지 못했어요. 예약 방식을 다시 확인해 주세요.",
+          headers,
+        ),
+      );
+    }
+  }
+
   const destination = `/admin/programs/${program.program_id}`;
-  return redirect(destination, await adminNoticeHeaders(destination, objectLabel(title) + " 등록했어요", headers));
+  return redirect(
+    destination,
+    await adminNoticeHeaders(
+      destination,
+      objectLabel(title) + " 등록했어요",
+      headers,
+    ),
+  );
 }

@@ -123,7 +123,8 @@ export default function AdminLayout({ loaderData }: Route.ComponentProps) {
       : null;
   const showMenu =
     screen ||
-    /^\/admin\/(students|programs|instructors|settings)(\/|$)/.test(pathname);
+    /^\/admin\/(students|programs|instructors|settings)(\/|$)/.test(pathname) ||
+    /^\/admin\/lesson-passes(?:\/templates)?\/?$/.test(pathname);
   return (
     <div className="concept-admin" data-keep-menu={showMenu ? "" : undefined}>
       <AdminNoticeProvider notice={loaderData.notice}>

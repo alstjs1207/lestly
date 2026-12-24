@@ -2,7 +2,6 @@ import { CalendarDaysIcon, Clock3Icon, UsersIcon } from "lucide-react";
 import { useEffect, useMemo, useState } from "react";
 import { useFetcher } from "react-router";
 
-import { reserveMobileDockSpace } from "~/features/admin/components/mobile-dock-space";
 import { Button } from "~/core/components/ui/button";
 import {
   Dialog,
@@ -21,6 +20,8 @@ import {
   SelectTrigger,
   SelectValue,
 } from "~/core/components/ui/select";
+import { reserveMobileDockSpace } from "~/features/admin/components/mobile-dock-space";
+import type { LessonPassSummary } from "~/features/lesson-passes/types";
 
 import {
   type BookingPolicy,
@@ -45,6 +46,7 @@ interface Student {
 }
 
 interface Program extends ProgramBookingFields {
+  booking_entitlement_mode?: string;
   program_id: number;
   title: string;
   subtitle: string | null;
@@ -52,12 +54,14 @@ interface Program extends ProgramBookingFields {
 }
 
 interface ScheduleFormProps {
+  passes?: LessonPassSummary[];
   mode: "create" | "edit";
   students: Student[];
   bookingPolicy?: BookingPolicy;
   programs?: Program[];
   defaultValues?: {
     schedule_id?: number;
+    lesson_pass_id?: string | null;
     student_id?: string;
     program_id?: number;
     date?: string;
@@ -73,6 +77,7 @@ export default function ScheduleForm({
   programs = [],
   bookingPolicy: organizationPolicy = DEFAULT_BOOKING_POLICY,
   defaultValues,
+  passes = [],
 }: ScheduleFormProps) {
   const fetcher = useFetcher<{
     success: boolean;
@@ -92,6 +97,12 @@ export default function ScheduleForm({
   const [extraTimes, setExtraTimes] = useState<string[]>([]);
   const [manualTime, setManualTime] = useState(false);
   const [selectedDate, setSelectedDate] = useState(defaultValues?.date || "");
+  const [editingStudent, setEditingStudent] = useState(
+    defaultValues?.student_id ?? "",
+  );
+  const [selectedPass, setSelectedPass] = useState(
+    defaultValues?.lesson_pass_id ?? "",
+  );
   const { load: loadSeats, data: seatData } = useFetcher<{
     date: string;
     rows: {
@@ -240,11 +251,7 @@ export default function ScheduleForm({
 
   return (
     <>
-      <fetcher.Form
-        method="post"
-        action={actionUrl}
-        className="space-y-6"
-      >
+      <fetcher.Form method="post" action={actionUrl} className="space-y-6">
         {existingProgramInactive && (
           <p role="status" className="text-muted-foreground text-sm">
             기존 클래스는 초안 또는 보관 상태입니다. 이동할 활성 클래스를 선택해
@@ -259,6 +266,44 @@ export default function ScheduleForm({
             {selectedProgram.max_capacity}명
           </p>
         )}
+        {mode === "edit" &&
+          (selectedProgram?.booking_entitlement_mode === "lesson_pass" ||
+            !!defaultValues?.lesson_pass_id) && (
+            <label className="field">
+              사용할 수강권
+              <select
+                className="input full"
+                name="lesson_pass_id"
+                value={selectedPass}
+                onChange={(e) => setSelectedPass(e.target.value)}
+              >
+                <option value="">
+                  현재 수강권 유지 · 새 수강권은 직접 선택해 주세요
+                </option>
+                {passes
+                  .filter(
+                    (p) =>
+                      p.student_id === editingStudent &&
+                      p.program_ids.includes(Number(selectedProgramId)) &&
+                      !p.cancelled_at &&
+                      p.starts_on <= selectedDate &&
+                      p.expires_on >= selectedDate &&
+                      (p.remaining > 0 ||
+                        (p.pass_id === defaultValues?.lesson_pass_id &&
+                          editingStudent === defaultValues?.student_id)),
+                  )
+                  .map((p) => (
+                    <option key={p.pass_id} value={p.pass_id}>
+                      {p.name} · {p.remaining}회 · ~{p.expires_on}
+                    </option>
+                  ))}
+              </select>
+              <p className="help">
+                현재 수강권의 기간 밖으로 옮기거나 재배정하면 새 수강권을 선택해
+                주세요. 기존 1회 복원과 새 차감은 함께 저장돼요.
+              </p>
+            </label>
+          )}
         <div className="grid gap-6 md:grid-cols-2">
           {mode === "create" ? (
             <div className="six-class-select md:col-span-2">
@@ -672,6 +717,10 @@ export default function ScheduleForm({
               <Select
                 name="student_id"
                 defaultValue={defaultValues?.student_id}
+                onValueChange={(value) => {
+                  setEditingStudent(value);
+                  setSelectedPass("");
+                }}
                 required
               >
                 <SelectTrigger id="duration" className="h-11 w-full md:h-9">
@@ -735,6 +784,26 @@ export default function ScheduleForm({
                   총 회차로 제한하지 않습니다.
                 </p>
               )}
+              {isRecurring &&
+                programs.find(
+                  (p) => String(p.program_id) === String(selectedProgramId),
+                )?.booking_entitlement_mode === "lesson_pass" && (
+                  <label className="field">
+                    총 예약 건수
+                    <input
+                      type="number"
+                      name="repeat_count"
+                      min={1}
+                      max={999}
+                      required
+                      defaultValue={4}
+                    />
+                    <small>
+                      한 명당 전체 타임을 합친 건수예요. 횟수가 부족하면 모두
+                      저장하지 않아요.
+                    </small>
+                  </label>
+                )}
               <input
                 type="hidden"
                 name="is_recurring"
@@ -781,7 +850,10 @@ export default function ScheduleForm({
           </div>
         )}
 
-        <div ref={reserveMobileDockSpace} className="registration-dock bg-card/95 fixed inset-x-0 z-30 border-t px-4 py-3 backdrop-blur md:static md:flex md:justify-end md:gap-3 md:border-0 md:bg-transparent md:p-0">
+        <div
+          ref={reserveMobileDockSpace}
+          className="registration-dock bg-card/95 fixed inset-x-0 z-30 border-t px-4 py-3 backdrop-blur md:static md:flex md:justify-end md:gap-3 md:border-0 md:bg-transparent md:p-0"
+        >
           <div className="mb-3 min-w-0 md:hidden">
             <div className="text-muted-foreground flex items-center gap-3 text-xs">
               <span className="flex min-w-0 items-center gap-1">

@@ -34,6 +34,7 @@ const studentFormObject = z.object({
   ),
   class_start_date: optionalDate,
   class_end_date: optionalDate,
+  registration_mode: z.enum(["course_period", "lesson_pass"]).optional(),
   parent_name: z.preprocess(
     (value) => String(value || "").trim() || null,
     z.string().nullable(),
@@ -54,7 +55,11 @@ const studentFormObject = z.object({
 });
 
 const studentCourseDatesSchema = studentFormObject
-  .pick({ class_start_date: true, class_end_date: true })
+  .pick({
+    class_start_date: true,
+    class_end_date: true,
+    registration_mode: true,
+  })
   .refine(
     (values) => !values.class_start_date || Boolean(values.class_end_date),
     {
@@ -88,7 +93,11 @@ function studentFormSchema(
 
 function studentFormEntries(formData: FormData, creating: boolean) {
   const values = Object.fromEntries(formData);
-  if (creating && !String(values.class_start_date || "").trim()) {
+  if (
+    creating &&
+    values.registration_mode !== "lesson_pass" &&
+    !String(values.class_start_date || "").trim()
+  ) {
     values.class_start_date = getDefaultStudentClassDates().classStartDate;
   }
   return values;

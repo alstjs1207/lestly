@@ -21,6 +21,8 @@ import {
   DialogTrigger,
 } from "~/core/components/ui/dialog";
 import makeServerClient from "~/core/lib/supa-client.server";
+import { PassCancellationFields } from "~/features/lesson-passes/cancellation-fields";
+import type { LessonPassSummary } from "~/features/lesson-passes/types";
 import { getActivePrograms } from "~/features/programs/queries";
 import { getScheduleById } from "~/features/schedules/queries";
 import { toKSTDateString } from "~/features/schedules/utils/kst";
@@ -35,19 +37,28 @@ export async function loader({ request, params }: Route.LoaderArgs) {
   const { organizationId } = await requireAdminRole(client);
   const bookingPolicy = await getBookingPolicy(client, { organizationId });
 
-  const [schedule, students, programs] = await Promise.all([
+  const [schedule, students, programs, passResult] = await Promise.all([
     getScheduleById(client, {
       scheduleId: parseInt(params.scheduleId),
     }),
     getActiveStudents(client, { organizationId }),
     getActivePrograms(client, { organizationId }),
+    client.rpc("get_lesson_passes", { p_org: organizationId }),
   ]);
+  if (passResult.error) throw passResult.error;
 
   const isPast =
     toKSTDateString(new Date(schedule.start_time)) <
     toKSTDateString(new Date());
 
-  return { schedule, students, programs, isPast, bookingPolicy };
+  return {
+    schedule,
+    students,
+    programs,
+    isPast,
+    bookingPolicy,
+    passes: passResult.data as unknown as LessonPassSummary[],
+  };
 }
 
 export default function ScheduleEditScreen({
@@ -114,6 +125,7 @@ export default function ScheduleEditScreen({
                   method="post"
                   action={`/api/admin/schedules/${schedule.schedule_id}/delete`}
                 >
+                  {schedule.lesson_pass_id && <PassCancellationFields />}
                   <div className="flex flex-col gap-3 sm:flex-row sm:gap-4">
                     <div className="flex items-center space-x-2">
                       <input
@@ -177,8 +189,10 @@ export default function ScheduleEditScreen({
               mode="edit"
               students={students}
               programs={programs}
+              passes={loaderData.passes ?? []}
               defaultValues={{
                 schedule_id: schedule.schedule_id,
+                lesson_pass_id: schedule.lesson_pass_id,
                 student_id: schedule.student_id,
                 program_id: schedule.program_id ?? undefined,
                 date: dateStr,

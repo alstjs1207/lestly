@@ -35,15 +35,16 @@
 ## GAP-003 — 수강생별 클래스 배정 없음
 
 - 상태: **현재 미지원 유지 / 검토 완료**. 관련: BOOK-001.
-- 현재: 같은 조직의 NORMAL STUDENT는 ACTIVE 클래스를 선택한다. 별도 학생-클래스 수강 배정/계약 테이블이 없다.
+- 현재: 기간제는 같은 조직의 NORMAL STUDENT가 ACTIVE 클래스를 선택한다. 별도 학생-클래스 배정 테이블은 없으며 수강권제에서만 발급권의 허용 클래스로 자격을 제한한다.
 - 근거: `getStudentBookingOrganization`, 최종 `guard_schedule_write`, `docs/booking-state-audit-2026-10-30.md`.
 - 특정 반 학생만 해당 클래스를 예약해야 한다면 별도 요구사항·모델·권한 검증이 필요하다.
 
 ## GAP-004 — 총 회차와 회차 소진
 
-- 상태: **현재 미지원 유지 / 검토 완료**. 관련: CAT-004, SER-001, PAY-001.
-- 현재: `total_sessions`는 소개 정보다. 관리자 반복 생성은 학생 수강 종료일까지이며 회차권 잔여·차감·환급·유료 수강 계약은 구현된 기능으로 보지 않는다.
-- 근거: `app/features/admin/api/schedules/create.tsx`, `docs/class-booking-policy.md`.
+- 상태: **2026-12-23 서버·DB 코드 구현 / 실제 DB 적용·배포·수강권 화면은 미실행**. 관련: PASS-001~010, CAT-004, SER-001, PAY-001.
+- 현재 코드: `total_sessions`는 계속 소개 정보다. 기존 기간제·예약을 유지하며 별도의 수동 발급권, 예약 시 1회 차감, 취소 사유별 복원과 본인 조회 API를 구현했다. 수강권제 반복은 명시적 종료일 또는 실제 예약 건수를 사용한다. 결제·금전 환불은 연결하지 않는다.
+- 보존: 2026-10-31의 미지원 유지 결정 이후 사용자의 명시적 구현 요청으로 진행했다. 현재 고객 DB·배포에 기능이 적용됐다고 해석하지 않는다. 화면은 사용자 요청에 따라 도안 후속 작업 범위로 남겼다.
+- 근거: `openspec/changes/archive/2026-12-23-add-manual-lesson-passes/`, `sql/migrations/0049_manual_lesson_passes.sql`, `sql/checks/lesson-passes.mjs`.
 
 ## GAP-005 — 상담 재개 구현과 활성화 조건
 

@@ -1,6 +1,8 @@
 import type { SupabaseClient } from "@supabase/supabase-js";
 import type { Database } from "database.types";
 
+import type { LessonPassEvent } from "../lesson-passes/types.ts";
+
 import { fetchAllRows } from "../../core/lib/query-utils.ts";
 import {
   DISABLED_BOOKING_DAYS_KEY,
@@ -34,7 +36,7 @@ export async function getAttendanceSchedules(
     .from("schedules")
     .select(
       `schedule_id, student_id, program_id, start_time, end_time,
-    attendance_status, attendance_version, attendance_updated_at, cancelled_at,
+    attendance_status, attendance_version, attendance_updated_at, cancelled_at, lesson_pass_id,
     student:profiles!schedules_student_id_profiles_profile_id_fk${pendingOnly ? "!inner" : ""}(name${pendingOnly ? ",membership:organization_members!inner(organization_id)" : ""}),
     program:programs!schedules_program_id_programs_program_id_fk(title,instructor:instructors!programs_instructor_id_instructors_instructor_id_fk(name))`,
       { count: "exact" },
@@ -65,7 +67,36 @@ export async function getAttendanceSchedules(
     page * 50 - 1,
   );
   if (error) throw error;
-  return { schedules: data ?? [], totalCount: count ?? 0 };
+  const passIds = [
+    ...new Set(
+      (data ?? [])
+        .map((s) => s.lesson_pass_id)
+        .filter((id): id is string => !!id),
+    ),
+  ];
+  const histories = await Promise.all(
+    passIds.map(async (id) => {
+      const result = await client.rpc("get_lesson_pass_history", {
+        p_org: organizationId,
+        p_id: id,
+      });
+      if (result.error) throw result.error;
+      return result.data as unknown as LessonPassEvent[];
+    }),
+  );
+  return {
+    schedules: (data ?? []).map((s) => ({
+      ...s,
+      pass_refunded:
+        histories
+          .flat()
+          .find(
+            (e) =>
+              e.schedule?.schedule_id === s.schedule_id && !e.allocation_closed,
+          )?.allocation_refunded ?? false,
+    })),
+    totalCount: count ?? 0,
+  };
 }
 
 /**
@@ -138,11 +169,19 @@ export async function saveAttendance(
   client: SupabaseClient<Database>,
   organizationId: string,
   changes: AttendanceChange[],
+  confirmRecharge = false,
 ) {
-  const { data, error } = await client.rpc("save_attendance", {
-    p_organization_id: organizationId,
-    p_changes: changes.map((change) => ({ ...change })),
-  });
+  const result = confirmRecharge
+    ? await client.rpc("save_attendance_with_passes", {
+        p_org: organizationId,
+        p_changes: changes.map((change) => ({ ...change })),
+        p_confirm_recharge: true,
+      })
+    : await client.rpc("save_attendance", {
+        p_organization_id: organizationId,
+        p_changes: changes.map((change) => ({ ...change })),
+      });
+  const { data, error } = result;
   if (error) throw error;
   return data;
 }

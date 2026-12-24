@@ -61,6 +61,7 @@ export function sourceFiles(root) {
 }
 
 function topicDomains(name) {
+  if (/lesson[-_]passes/.test(name)) return ["lesson-passes", "booking", "recurring-schedules", "attendance", "student-management", "catalog", "access-control"];
   if (name === "mobile-form-layout.mjs") return ["platform", "student-management", "identity", "public-service"];
   const found = new Set();
   if (
@@ -129,6 +130,7 @@ function topicDomains(name) {
 export function classify(file) {
   if (file.startsWith("app/features/")) {
     const rest = file.slice("app/features/".length);
+    if (rest.startsWith("lesson-passes/")) return ["lesson-passes"];
     if (rest.startsWith("auth/")) return ["identity"];
     if (rest.startsWith("app-settings/"))
       return ["organization-settings", "booking"];
@@ -232,6 +234,8 @@ export function classify(file) {
       46: ["public-service", "notifications", "access-control"],
       47: ["booking", "recurring-schedules", "catalog", "access-control"],
       48: ["identity", "access-control"],
+      50: ["lesson-passes", "booking", "attendance", "access-control"],
+      49: ["lesson-passes", "booking", "recurring-schedules", "student-management", "attendance", "catalog", "access-control"],
     };
     if (mapping[n]) return mapping[n];
     if (n <= 14)
