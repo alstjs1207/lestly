@@ -37,6 +37,7 @@ import {
   resolveProgramBookingPolicy,
 } from "../../programs/booking-policy";
 import { addDays, clock, monday } from "../utils/session-board";
+import { BookingBlockWarning } from "./booking-block-manager";
 
 interface Student {
   profile_id: string;
@@ -259,6 +260,13 @@ export default function ScheduleForm({
             {programs.length === 0 &&
               " 활성 클래스를 준비한 뒤 다시 수정할 수 있습니다."}
           </p>
+        )}
+        {selectedDate && selectedProgramId && (
+          <BookingBlockWarning
+            date={selectedDate}
+            programId={Number(selectedProgramId)}
+            times={[selectedTime, ...extraTimes]}
+          />
         )}
         {selectedProgram && mode === "edit" && (
           <p className="text-muted-foreground text-sm">

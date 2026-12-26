@@ -262,6 +262,10 @@ export default [
     ]),
     ...prefix("/schedules", [
       route(
+        "/booking-blocks",
+        "features/admin/api/schedules/booking-blocks.ts",
+      ),
+      route(
         "/registration-day",
         "features/admin/api/schedules/registration-day.ts",
       ),

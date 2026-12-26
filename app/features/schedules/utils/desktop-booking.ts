@@ -91,6 +91,10 @@ export function desktopBookingSlots(
         label = "확인 불가";
       } else if (!reason && slot && !slot.available) {
         const reasons: Record<string, [string, string]> = {
+          booking_blocked: [
+            "운영자가 이 날짜·회차의 신규 예약을 차단했어요.",
+            "예약 차단",
+          ],
           day_disabled: [
             "이 요일은 휴무일로 신규 예약을 받지 않아요.",
             "휴무일",

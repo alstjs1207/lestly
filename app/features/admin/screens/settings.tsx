@@ -1,6 +1,7 @@
 import type { Route } from "./+types/settings";
 
 import makeServerClient from "~/core/lib/supa-client.server";
+import { validBookingBlockDate } from "~/features/app-settings/booking-blocks";
 import {
   DISABLED_BOOKING_DAYS_KEY,
   parseDisabledBookingDays,
@@ -12,6 +13,7 @@ import {
 import { getAllSettings } from "~/features/app-settings/queries";
 import { DEFAULT_SETTINGS, SETTING_KEYS } from "~/features/app-settings/schema";
 import { getOrganization } from "~/features/organizations/queries";
+import { getActivePrograms } from "~/features/programs/queries";
 
 import {
   BOOKING_POLICY_KEY,
@@ -36,10 +38,11 @@ export async function loader({ request }: Route.LoaderArgs) {
   const [client] = makeServerClient(request);
   const { organizationId } = await requireAdminRole(client);
 
-  const [settings, studentTypes, organization] = await Promise.all([
+  const [settings, studentTypes, organization, programs] = await Promise.all([
     getAllSettings(client, { organizationId }),
     getStudentTypes(client, organizationId),
     getOrganization(client, { organizationId }),
+    getActivePrograms(client, { organizationId }),
   ]);
 
   // Convert to a map for easy access
@@ -67,7 +70,16 @@ export async function loader({ request }: Route.LoaderArgs) {
         (daySetting.setting_value as { value: unknown }).value,
       )
     : [];
+  const requestedDate =
+    new URL(request.url).searchParams.get("blocks_date") ?? "";
   return {
+    bookingBlockPrograms: programs.map((p) => ({
+      id: p.program_id,
+      title: p.title,
+    })),
+    bookingBlockDate: validBookingBlockDate(requestedDate)
+      ? requestedDate
+      : undefined,
     organization: organization
       ? { name: organization.name, description: organization.description }
       : null,

@@ -193,6 +193,7 @@ const dom = (tag: string) => (props: any) =>
     props.children,
   );
 const deps: Record<string, any> = {
+  "./booking-block-manager": { BookingBlockWarning: () => null },
   react: React,
   "react/jsx-runtime": require("react/jsx-runtime"),
   "react-router": {

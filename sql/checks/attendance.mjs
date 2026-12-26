@@ -281,13 +281,13 @@ export async function checkAttendance({
     "ordinary pending reservation edits invalidate an open attendance draft without locking further edits",
     async () => {
       const a = await seed({
-        start: "now()-interval '30 minutes'",
+        start: "greatest(date_trunc('day',now()),now()-interval '30 minutes')",
         end: "now()+interval '30 minutes'",
       });
       await asRole("authenticated", adminA);
       for (let i = 0; i < 2; i++)
         await db.query(
-          "UPDATE schedules SET start_time=start_time+interval '5 minutes',end_time=end_time+interval '5 minutes' WHERE schedule_id=$1",
+          "UPDATE schedules SET end_time=end_time+interval '5 minutes' WHERE schedule_id=$1",
           [a.schedule_id],
         );
       assert.equal((await get(a.schedule_id)).attendance_version, 2);

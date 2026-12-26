@@ -293,13 +293,15 @@ export function StudentBookingDialog({
                         <span>{slot.time}</span>
                         {reason && (
                           <span className="mt-1 text-xs leading-tight">
-                            {reason.includes("정원")
-                              ? "정원 마감"
-                              : reason.includes("마감")
-                                ? "접수 마감"
-                                : reason.includes("겹")
-                                  ? "시간 겹침"
-                                  : "예약 불가"}
+                            {reason.includes("차단")
+                              ? "예약 차단"
+                              : reason.includes("정원")
+                                ? "정원 마감"
+                                : reason.includes("마감")
+                                  ? "접수 마감"
+                                  : reason.includes("겹")
+                                    ? "시간 겹침"
+                                    : "예약 불가"}
                           </span>
                         )}
                       </Button>

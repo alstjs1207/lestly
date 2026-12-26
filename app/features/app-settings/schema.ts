@@ -7,17 +7,26 @@
  */
 import { sql } from "drizzle-orm";
 import {
+  bigint,
+  check,
+  date,
+  foreignKey,
   jsonb,
   pgPolicy,
   pgTable,
   primaryKey,
   text,
+  time,
+  timestamp,
+  uniqueIndex,
   uuid,
 } from "drizzle-orm/pg-core";
 import { authenticatedRole } from "drizzle-orm/supabase";
 
 import { timestamps } from "~/core/db/helpers";
 import { organizations } from "~/features/organizations/schema";
+import { programs } from "~/features/programs/schema";
+import { profiles } from "~/features/users/schema";
 
 /**
  * Settings Table
@@ -94,3 +103,52 @@ export const DEFAULT_SETTINGS = {
   [SETTING_KEYS.TIME_SLOT_INTERVAL_MINUTES]: { value: 30 },
   [SETTING_KEYS.NOTIFICATIONS_ENABLED]: { value: false },
 } as const;
+
+// RPC-only permissions and serialized writes live in 0051_booking_blocks.sql.
+export const bookingBlocks = pgTable(
+  "booking_blocks",
+  {
+    block_id: uuid("block_id").primaryKey().defaultRandom(),
+    organization_id: uuid("organization_id")
+      .notNull()
+      .references(() => organizations.organization_id, { onDelete: "cascade" }),
+    blocked_date: date("blocked_date").notNull(),
+    program_id: bigint("program_id", { mode: "number" }),
+    start_time: time("start_time"),
+    internal_note: text("internal_note").notNull().default(""),
+    created_at: timestamp("created_at", { withTimezone: true })
+      .notNull()
+      .defaultNow(),
+    created_by: uuid("created_by").references(() => profiles.profile_id, {
+      onDelete: "set null",
+    }),
+    released_at: timestamp("released_at", { withTimezone: true }),
+    released_by: uuid("released_by").references(() => profiles.profile_id, {
+      onDelete: "set null",
+    }),
+  },
+  (t) => [
+    foreignKey({
+      name: "booking_blocks_program_tenant_fk",
+      columns: [t.program_id, t.organization_id],
+      foreignColumns: [programs.program_id, programs.organization_id],
+    }).onDelete("cascade"),
+    check(
+      "booking_blocks_date_check",
+      sql`${t.blocked_date} BETWEEN date '2000-01-01' AND date '2100-12-31'`,
+    ),
+    check(
+      "booking_blocks_time_check",
+      sql`${t.start_time} IS NULL OR (${t.program_id} IS NOT NULL AND ${t.start_time}<time '24:00' AND extract(second FROM ${t.start_time})=0)`,
+    ),
+    check("booking_blocks_note_check", sql`length(${t.internal_note})<=1000`),
+    uniqueIndex("booking_blocks_active_unique")
+      .on(
+        t.organization_id,
+        t.blocked_date,
+        sql`coalesce(${t.program_id},0)`,
+        sql`coalesce(${t.start_time},time '24:00')`,
+      )
+      .where(sql`${t.released_at} IS NULL`),
+  ],
+).enableRLS();

@@ -21,6 +21,17 @@ export type Database = {
   }
   public: {
     Tables: {
+      booking_blocks: {
+        Row: { block_id: string; organization_id: string; blocked_date: string; program_id: number | null; start_time: string | null; internal_note: string; created_at: string; created_by: string | null; released_at: string | null; released_by: string | null }
+        Insert: { block_id?: string; organization_id: string; blocked_date: string; program_id?: number | null; start_time?: string | null; internal_note?: string; created_at?: string; created_by?: string | null; released_at?: string | null; released_by?: string | null }
+        Update: { block_id?: string; organization_id?: string; blocked_date?: string; program_id?: number | null; start_time?: string | null; internal_note?: string; created_at?: string; created_by?: string | null; released_at?: string | null; released_by?: string | null }
+        Relationships: [
+          { foreignKeyName: "booking_blocks_organization_id_fkey"; columns: ["organization_id"]; isOneToOne: false; referencedRelation: "organizations"; referencedColumns: ["organization_id"] },
+          { foreignKeyName: "booking_blocks_program_tenant_fk"; columns: ["program_id", "organization_id"]; isOneToOne: false; referencedRelation: "programs"; referencedColumns: ["program_id", "organization_id"] },
+          { foreignKeyName: "booking_blocks_created_by_fkey"; columns: ["created_by"]; isOneToOne: false; referencedRelation: "profiles"; referencedColumns: ["profile_id"] },
+          { foreignKeyName: "booking_blocks_released_by_fkey"; columns: ["released_by"]; isOneToOne: false; referencedRelation: "profiles"; referencedColumns: ["profile_id"] }
+        ]
+      }
       attendance_events: {
         Row: { event_id: number; organization_id: string; schedule_id: number; version: number; previous_status: string; status: string; actor_profile_id: string; actor_name: string; recorded_at: string; snapshot: Json }
         Insert: { event_id?: never; organization_id: string; schedule_id: number; version: number; previous_status: string; status: string; actor_profile_id: string; actor_name: string; recorded_at?: string; snapshot: Json }
@@ -1127,6 +1138,10 @@ export type Database = {
       [_ in never]: never
     }
     Functions: {
+      get_admin_booking_blocks: { Args: { p_org: string; p_from: string; p_to: string }; Returns: Json }
+      preview_booking_block: { Args: { p_org: string; p_date: string; p_program?: number; p_time?: string }; Returns: Json }
+      create_booking_block: { Args: { p_org: string; p_date: string; p_program?: number; p_time?: string; p_note?: string }; Returns: Json }
+      release_booking_block: { Args: { p_org: string; p_block: string }; Returns: Json }
       get_lesson_passes: { Args: { p_org: string; p_student?: string; p_program?: number; p_date?: string }; Returns: Json }
       get_lesson_pass_history: { Args: { p_org: string; p_id: string }; Returns: Json }
       get_lesson_pass_templates: { Args: { p_org: string }; Returns: Json }

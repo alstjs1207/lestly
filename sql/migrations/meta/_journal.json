@@ -358,6 +358,13 @@
       "when": 1798070400000,
       "tag": "0050_lesson_pass_display_history",
       "breakpoints": true
+    },
+    {
+      "idx": 51,
+      "version": "7",
+      "when": 1798243200000,
+      "tag": "0051_booking_blocks",
+      "breakpoints": true
     }
   ]
 }
