@@ -2469,3 +2469,140 @@ html.dark .concept-admin .dpill.on :is(.w, .s, .n) {
 }
 .concept-admin .six-calendar .ppl-h .session-tools { width:100%; }
 .concept-admin .six-calendar .closed-session { display:grid; gap:10px; padding:10px; font-size:14px; }
+
+/* Mobile calendar controls. Date selection and block details are separate targets. */
+.concept-admin .six-calendar .schedule-more {
+  height: 32px;
+  width: 36px;
+  padding: 0;
+  border-radius: 9px;
+}
+.concept-admin .schedule-more[data-state="open"] {
+  background: var(--accent);
+  border-color: var(--pine-edge);
+}
+.schedule-more-menu[data-slot="dropdown-menu-content"] {
+  padding: 0 12px;
+  border-radius: 14px;
+  box-shadow: 0 8px 24px #0002, 0 0 0 110vmax #0002;
+}
+.schedule-more-menu [role="menuitem"] {
+  min-height: 50px;
+  padding: 8px 6px;
+  gap: 12px;
+  font-weight: 650;
+}
+.schedule-more-menu [role="menuitem"] + [role="menuitem"] {
+  border-top: 1px solid var(--border);
+}
+.schedule-more-menu [role="menuitem"] svg {
+  width: 19px;
+  height: 19px;
+}
+.concept-admin .month-date { position: relative; min-width: 0; }
+.concept-admin .month-date .mc { width: 100%; min-height: 42px; height: 100%; }
+.concept-admin .month-date:has(.calendar-block-badge) .mc { min-height: 48px; padding-top: 2px; }
+.concept-admin .month-date:has(.calendar-block-badge) .mc:is(.occ, .off) { min-height: 64px; }
+.concept-admin .month-date:has(.calendar-block-badge) .mc :is(.ob, .mfull) { bottom: 26px; }
+.concept-admin .week-date .tb-dh { width: 100%; }
+.concept-admin .calendar-block-badge {
+  display: grid;
+  place-items: center;
+  width: 100%;
+  height: 24px;
+  font-size: clamp(9px, 2.45vw, 10px);
+  font-weight: 700;
+  letter-spacing: -0.045em;
+  white-space: nowrap;
+}
+.concept-admin .month-date .calendar-block-badge { position: absolute; inset: auto 0 0; }
+.concept-admin .calendar-block-badge span {
+  display: block;
+  padding: 1px;
+  border-radius: 5px;
+  line-height: 14px;
+  background: #ffead5;
+  color: #a23c08;
+}
+html.dark .concept-admin .calendar-block-badge span { background: #56311d; color: #ffd3a4; }
+@media (max-width: 374px) {
+  .concept-admin .six-calendar .pg-head .actions { gap: 4px; }
+  .concept-admin .six-calendar .schedule-register { padding: 0 6px; }
+  .concept-admin .calendar-block-badge span { padding: 0; letter-spacing: -0.08em; }
+}
+
+@media (max-width: 389px) {
+  .concept-admin .week-date .calendar-block-badge { height: 32px; }
+  .concept-admin .week-date .calendar-block-badge span {
+    white-space: normal;
+    word-break: keep-all;
+    line-height: 12px;
+    padding: 2px;
+  }
+}
+.session-action-sheet .session-menu button:disabled { opacity: 0.5; }
+
+/* The first management step opens at the bottom. Confirmation forms stay centered. */
+.session-manager.session-action-sheet[data-slot="dialog-content"] {
+  inset: auto 0 0;
+  width: 100%;
+  max-width: none;
+  translate: none;
+  border-radius: 22px 22px 0 0;
+  padding: 30px 20px calc(20px + env(safe-area-inset-bottom, 0px));
+  overflow-y: auto;
+  animation: none;
+}
+.session-action-sheet::before {
+  content: "";
+  position: absolute;
+  top: 10px;
+  left: calc(50% - 20px);
+  width: 40px;
+  height: 5px;
+  border-radius: 5px;
+  background: var(--muted-foreground);
+  opacity: 0.35;
+}
+.session-action-sheet [data-slot="dialog-close-x"] {
+  top: 19px;
+  right: 9px;
+  padding: 11px;
+}
+.session-action-sheet [data-slot="dialog-close-x"] svg { width: 22px; height: 22px; }
+.session-action-sheet [data-slot="dialog-title"] { font-size: 21px; font-weight: 800; }
+.session-action-sheet [data-slot="dialog-description"] {
+  margin: 10px 0 0 21px;
+  font-size: 14px;
+  line-height: 1.5;
+}
+.session-action-sheet strong {
+  display: block;
+  position: relative;
+  color: var(--foreground);
+  font-size: 16px;
+}
+.session-action-sheet strong::before {
+  content: "";
+  position: absolute;
+  top: 6px;
+  left: -21px;
+  width: 12px;
+  height: 12px;
+  border-radius: 50%;
+  background: var(--pine-edge, #c7cf16);
+}
+.session-action-sheet .session-menu { gap: 0; }
+.session-action-sheet .session-menu button {
+  display: flex;
+  align-items: center;
+  gap: 18px;
+  padding: 12px 5px;
+  border-top: 1px solid var(--border);
+  font-size: 16px;
+  font-weight: 700;
+  text-align: left;
+}
+.session-action-sheet .session-menu button:active { background: var(--muted); }
+.session-action-sheet .session-menu small { display: block; font-weight: 500; }
+.session-action-sheet .session-menu svg:last-child { margin-left: auto; width: 19px; color: var(--muted-foreground); }

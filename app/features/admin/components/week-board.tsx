@@ -1,4 +1,10 @@
-import { type CSSProperties, Fragment, useEffect, useState } from "react";
+import {
+  type CSSProperties,
+  Fragment,
+  type ReactNode,
+  useEffect,
+  useState,
+} from "react";
 import { Link } from "react-router";
 
 import {
@@ -98,6 +104,7 @@ export function WeekBoard({
   today,
   now,
   daysOff,
+  blockBadge,
   compact = false,
   selected,
   onSelect,
@@ -112,6 +119,7 @@ export function WeekBoard({
   today: string;
   now: string;
   daysOff: number[];
+  blockBadge?: (date: string) => ReactNode;
   compact?: boolean;
   selected?: string;
   onSelect?: (s: AdminSession) => void;
@@ -284,26 +292,36 @@ export function WeekBoard({
             <b>{Number(d.slice(-2))}</b>
           </>
         );
-        return single && onSelect && !from ? (
-          <button
-            type="button"
-            key={d}
-            className={className}
-            aria-current={d === today ? "date" : undefined}
-            aria-label={d + " " + single.title + " 명단"}
-            disabled={canSelect && !canSelect(single)}
-            onClick={() => onSelect(single)}
-          >
-            {label}
-          </button>
-        ) : (
-          <div
-            key={d}
-            className={className}
-            aria-current={d === today ? "date" : undefined}
-          >
-            {label}
+        const header =
+          single && onSelect && !from ? (
+            <button
+              type="button"
+              key={d}
+              className={className}
+              aria-current={d === today ? "date" : undefined}
+              aria-label={d + " " + single.title + " 명단"}
+              disabled={canSelect && !canSelect(single)}
+              onClick={() => onSelect(single)}
+            >
+              {label}
+            </button>
+          ) : (
+            <div
+              key={d}
+              className={className}
+              aria-current={d === today ? "date" : undefined}
+            >
+              {label}
+            </div>
+          );
+        const badge = blockBadge?.(d);
+        return badge ? (
+          <div key={d} className="week-date">
+            {header}
+            {badge}
           </div>
+        ) : (
+          header
         );
       })}
       {sorted.map(([k, r]) => (

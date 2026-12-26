@@ -120,33 +120,44 @@ const routes = Object.fromEntries(
                   };
                 }
                 if (id === "features/admin/screens/schedules/calendar") {
+                  const monthly = url.searchParams.get("view") === "month";
                   const moved = url.searchParams
                     .get("session")
                     ?.includes("T07:00:00.000Z|");
-                  const current = moved
+                  const empty = url.searchParams.has("empty");
+                  const current = empty
                     ? {
                         ...session,
-                        start: session.end,
-                        end: day + "T08:00:00.000Z",
+                        booked: 0,
+                        remaining: session.capacity,
+                        members: [],
                       }
-                    : suspended
+                    : moved
                       ? {
                           ...session,
-                          booked: 0,
-                          remaining: 0,
-                          members: [],
-                          closure: { action: "suspend", destination: null },
+                          start: session.end,
+                          end: day + "T08:00:00.000Z",
                         }
-                      : session;
+                      : suspended
+                        ? {
+                            ...session,
+                            booked: 0,
+                            remaining: 0,
+                            members: [],
+                            closure: { action: "suspend", destination: null },
+                          }
+                        : session;
                   return {
                     day,
                     today,
                     now: today + "T03:00:00Z",
-                    first: "2027-01-04",
-                    last: "2027-01-10",
-                    monthly: false,
+                    first: monthly ? "2026-12-28" : "2027-01-04",
+                    last: monthly ? "2027-01-31" : "2027-01-10",
+                    monthly,
                     daysOff: [0],
-                    programs,
+                    programs: url.searchParams.has("inactive")
+                      ? programs.map((p) => ({ ...p, active: false }))
+                      : programs,
                     sessions: [current],
                     bookingBlocks: blocks,
                     selected: url.searchParams.has("session")
@@ -413,17 +424,66 @@ try {
         .click();
       await expect(page.getByRole("dialog")).toHaveCount(0);
       await expect(page.locator(".booking-block-list > li")).toHaveCount(0);
-      await page.goto(
+      const button = (name) => page.getByRole("button", { name, exact: true });
+      const schedule =
         origin +
-          "/admin/schedules?date=" +
-          day +
-          "&session=" +
-          encodeURIComponent([1, session.start, session.end].join("|")),
+        "/admin/schedules?date=" +
+        day +
+        "&session=" +
+        encodeURIComponent([1, session.start, session.end].join("|"));
+      const month = schedule + "&view=month";
+      const more = button("일정 더보기");
+      const snapshot = async (screen) =>
+        page.screenshot({
+          path: output + "/" + name + "-" + screen + ".png",
+          animations: "disabled",
+        });
+      await page.emulateMedia({ colorScheme: "light" });
+      await page.goto(month);
+      await expect(page.locator(".booking-block-toolbar")).toBeHidden();
+      await more.click();
+      const history = page.getByRole("menuitem", { name: "차단 내역 관리" });
+      await expect(history).toHaveAttribute(
+        "href",
+        "/admin/settings?blocks_date=" + day + "#booking-blocks",
       );
-      await page
-        .getByRole("button", { name: "이 회차 예약 차단", exact: true })
-        .click();
+      await history.click();
+      await page.waitForURL(
+        "**/admin/settings?blocks_date=" + day + "#booking-blocks",
+      );
+      await expect(page.locator("#booking-blocks")).toBeVisible();
+      await expect(
+        page.getByText("이 달에 설정한 날짜별 차단이 없어요."),
+      ).toBeVisible();
+      await page.goBack();
+      await expect(page).toHaveURL(month);
+      await more.click();
+      await page.getByRole("menuitem", { name: "특정 날짜 예약 차단" }).click();
       dialog = page.getByRole("dialog");
+      await expect(dialog.getByLabel("날짜", { exact: true })).toHaveValue(day);
+      await expect(dialog.getByLabel("대상 클래스")).toHaveValue("");
+      await dialog.getByLabel("날짜", { exact: true }).fill("2027-01-07");
+      await button("차단 내용 확인").click();
+      await button("신규 예약 차단").click();
+      await expect(dialog).toHaveCount(0);
+      const dayBadge = button("2027-01-07 예약 차단 1건 확인");
+      await expect(dayBadge).toBeVisible();
+      await page.goto(month);
+      await expect(button("회차 관리")).toBeVisible();
+      await snapshot("calendar");
+      await more.click();
+      await expect(history).toBeVisible();
+      await snapshot("more");
+      await page.keyboard.press("Escape");
+      await button("회차 관리").click();
+      await expect(dialog).toHaveClass(/session-action-sheet/);
+      await expect(dialog).toContainText("예약 2건 취소");
+      await expect(dialog).toContainText("예약자 2명 함께 이동");
+      await expect(dialog).toContainText("15:00–16:00");
+      await snapshot("sheet");
+      const bounds = await dialog.boundingBox();
+      assert.ok(Math.abs(bounds.y + bounds.height - 844) < 2);
+      await dialog.getByRole("button", { name: /신규 예약 차단/ }).click();
       await expect(dialog.getByLabel("대상 클래스")).toHaveValue("1");
       await expect(dialog.getByLabel("날짜", { exact: true })).toHaveValue(day);
       await expect(dialog.getByLabel("차단할 회차 시작 시간")).toHaveValue(
@@ -443,14 +503,64 @@ try {
         page.getByRole("button", { name: /기존 예약 수강생/ }).first(),
       ).toBeVisible();
       await fits();
-      const button = (name) => page.getByRole("button", { name, exact: true });
+
+      const partial = button(day + " 일부 차단 1건 확인");
+      await expect(partial).toBeVisible();
+      const sessionBlock = blocks.find((b) => b.start_time === "15:00");
+      const allDay = {
+        ...blocks[0],
+        blocked_date: day,
+        block_id: "00000000-0000-4000-8000-999999999999",
+      };
+      blocks.push(allDay);
+      await page.setViewportSize({ width: 320, height: 844 });
+      await page.goto(month);
+      const multiple = button(day + " 예약 차단 2건 확인");
+      await expect(multiple).toBeVisible();
+      await fits();
+      await snapshot("month-narrow");
+      await multiple.click();
+      await expect(button("차단 해제")).toBeDisabled();
+      await dialog.getByRole("radio", { name: /전체 클래스/ }).check();
+      await button("차단 해제").click();
+      await expect(dialog).toHaveCount(0);
+      assert.equal(requests.at(-1).block_id, allDay.block_id);
+      await expect(partial).toBeVisible();
+      await page.goto(schedule);
+      await fits();
+      await snapshot("week-narrow");
+      for (const badge of [partial, dayBadge]) {
+        assert.ok(
+          await badge.evaluate((el) => el.scrollWidth <= el.clientWidth + 1),
+          "weekly badge stays within the day column",
+        );
+      }
+      await partial.click();
+      await expect(dialog).toContainText("15:00");
+      await button("돌아가기").click();
+      await expect(partial).toBeVisible();
+      await partial.click();
+      await button("차단 해제").click();
+      await expect(dialog).toHaveCount(0);
+      assert.equal(requests.at(-1).block_id, sessionBlock.block_id);
+      await expect(partial).toHaveCount(0);
+      await expect(dayBadge).toBeVisible();
+      await expect(page.locator(".booking-block-notice")).toHaveCount(0);
+      await expect(button("회차 관리")).toBeVisible();
+      console.log(
+        "PASS " + name + " mobile menu, sheet, month/week scoped release",
+      );
       for (const [width, close] of [
         [320, false],
         [1440, true],
       ]) {
         await page.setViewportSize({ width, height: 844 });
+        if (width === 1440) {
+          await expect(more).toBeHidden();
+          await expect(button("이 회차 예약 차단")).toBeVisible();
+        }
         await button("회차 관리").click();
-        await button("회차 전체 이동 · 2명").click();
+        await dialog.getByRole("button", { name: /회차 전체 이동/ }).click();
         const checkbox = page.getByLabel("기존 회차 신규 예약 차단");
         await expect(checkbox).toBeChecked();
         await page.getByRole("button", { name: /16:00.*모두 가능/ }).click();
@@ -498,8 +608,10 @@ try {
       await expect(page.getByRole("dialog")).toHaveCount(0);
       assert.deepEqual(actions.at(-1).ids, [1, 2]);
       assert.equal(actions.at(-1).action, "cancel");
+      await page.setViewportSize({ width: 390, height: 844 });
       await button("회차 관리").click();
-      await button("회차 휴강 · 전원 취소").click();
+      await dialog.getByRole("button", { name: /회차 휴강/ }).click();
+      assert.equal(actions.at(-1).action, "cancel");
       await button("2명 취소하고 휴강").click();
       await expect(page.getByRole("dialog")).toHaveCount(0);
       assert.equal(actions.at(-1).action, "suspend");
@@ -512,6 +624,20 @@ try {
       await expect(page.getByRole("dialog")).toHaveCount(0);
       await expect(button("회차 관리")).toBeVisible();
       assert.equal(actions.at(-1).action, "reopen");
+      await page.goto(month + "&empty&inactive");
+      await button("회차 관리").click();
+      await expect(dialog).toContainText("예약 0명");
+      await expect(
+        dialog.getByRole("button", { name: /신규 예약 차단/ }),
+      ).toBeDisabled();
+      await expect(
+        dialog.getByRole("button", { name: /회차 전체 이동/ }),
+      ).toHaveCount(0);
+      await expect(
+        dialog.getByRole("button", { name: /회차 휴강/ }),
+      ).toBeEnabled();
+      await page.keyboard.press("Escape");
+      await expect(dialog).toHaveCount(0);
       console.log(
         "PASS " +
           name +

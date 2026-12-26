@@ -1,4 +1,4 @@
-import type { CSSProperties } from "react";
+import type { CSSProperties, ReactNode } from "react";
 
 import { ChevronRight, Plus } from "lucide-react";
 import { Link } from "react-router";
@@ -39,6 +39,7 @@ export function MonthBoard({
   now,
   sessions,
   daysOff,
+  blockBadge,
   onDay,
 }: {
   dates: string[];
@@ -49,6 +50,7 @@ export function MonthBoard({
   /** Kept for API symmetry with DaySessions; not needed for the grid. */
   programs?: { id: number; title: string; active: boolean }[];
   daysOff: number[];
+  blockBadge?: (date: string) => ReactNode;
   onDay: (date: string, sessions: AdminSession[], mobile: boolean) => void;
 }) {
   const time = useBoardTime(now, sessions);
@@ -78,60 +80,62 @@ export function MonthBoard({
         </div>
         <div className="mcal-g">
           {cells.map(({ date, rows, off, outside, occupancy }) => (
-            <button
-              key={date}
-              aria-label={
-                dayLabel(date) +
-                " 회차 " +
-                rows.length +
-                "개" +
-                (groupClosure(rows) ||
-                  (date >= today && rows.length
-                    ? occupancy.full
-                      ? " · 모두 정원 마감"
-                      : ` · 예약 ${occupancy.booked}명 / 정원 ${occupancy.capacity}명`
-                    : ""))
-              }
-              aria-pressed={date === day}
-              className={[
-                "mc",
-                outside && "out",
-                date < today && "past",
-                off && "off",
-                date === today && "today",
-                date === day && "sel",
-                date >= today && rows.length > 0 && "occ",
-              ]
-                .filter(Boolean)
-                .join(" ")}
-              onClick={() => onDay(date, rows, true)}
-            >
-              <b>{Number(date.slice(-2))}</b>
-              {date >= today && rows.length > 0 ? (
-                groupClosure(rows) ? (
-                  <small>{groupClosure(rows)}</small>
-                ) : occupancy.full ? (
-                  <i className="mfull" aria-hidden="true" />
+            <div key={date} className="month-date">
+              <button
+                aria-label={
+                  dayLabel(date) +
+                  " 회차 " +
+                  rows.length +
+                  "개" +
+                  (groupClosure(rows) ||
+                    (date >= today && rows.length
+                      ? occupancy.full
+                        ? " · 모두 정원 마감"
+                        : ` · 예약 ${occupancy.booked}명 / 정원 ${occupancy.capacity}명`
+                      : ""))
+                }
+                aria-pressed={date === day}
+                className={[
+                  "mc",
+                  outside && "out",
+                  date < today && "past",
+                  off && "off",
+                  date === today && "today",
+                  date === day && "sel",
+                  date >= today && rows.length > 0 && "occ",
+                ]
+                  .filter(Boolean)
+                  .join(" ")}
+                onClick={() => onDay(date, rows, true)}
+              >
+                <b>{Number(date.slice(-2))}</b>
+                {date >= today && rows.length > 0 ? (
+                  groupClosure(rows) ? (
+                    <small>{groupClosure(rows)}</small>
+                  ) : occupancy.full ? (
+                    <i className="mfull" aria-hidden="true" />
+                  ) : (
+                    <>
+                      <small>
+                        <u>{occupancy.booked}</u>/{occupancy.capacity}
+                      </small>
+                      <i
+                        className="ob"
+                        aria-hidden="true"
+                        style={
+                          {
+                            "--p": `${Math.min(100, (100 * occupancy.booked) / Math.max(1, occupancy.capacity))}%`,
+                          } as CSSProperties
+                        }
+                      />
+                    </>
+                  )
                 ) : (
-                  <>
-                    <small>
-                      <u>{occupancy.booked}</u>/{occupancy.capacity}
-                    </small>
-                    <i
-                      className="ob"
-                      aria-hidden="true"
-                      style={
-                        {
-                          "--p": `${Math.min(100, (100 * occupancy.booked) / Math.max(1, occupancy.capacity))}%`,
-                        } as CSSProperties
-                      }
-                    />
-                  </>
-                )
-              ) : (
-                off && <small>휴무</small>
-              )}
-            </button>
+                  off && <small>휴무</small>
+                )}
+              </button>
+              {blockBadge?.(date)}
+            </div>
           ))}
         </div>
         <p className="hint">

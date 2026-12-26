@@ -1,6 +1,15 @@
 import type { Route } from "./+types/calendar";
 
-import { ChevronLeft, ChevronRight, Info, Plus, Repeat } from "lucide-react";
+import {
+  CalendarMinus,
+  ChevronLeft,
+  ChevronRight,
+  Ellipsis,
+  Info,
+  ListChecks,
+  Plus,
+  Repeat,
+} from "lucide-react";
 import {
   type ReactNode,
   useEffect,
@@ -19,9 +28,18 @@ import {
   DialogHeader,
   DialogTitle,
 } from "~/core/components/ui/dialog";
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuTrigger,
+} from "~/core/components/ui/dropdown-menu";
 import makeServerClient from "~/core/lib/supa-client.server";
 import { reserveMobileDockSpace } from "~/features/admin/components/mobile-dock-space";
-import { matchesBookingBlock } from "~/features/app-settings/booking-blocks";
+import {
+  type BookingBlock,
+  matchesBookingBlock,
+} from "~/features/app-settings/booking-blocks";
 import { getAdminBookingBlocks } from "~/features/app-settings/booking-blocks.server";
 import { PassCancellationFields } from "~/features/lesson-passes/cancellation-fields";
 import { toKSTDateString } from "~/features/schedules/utils/kst";
@@ -29,6 +47,7 @@ import { toKSTDateString } from "~/features/schedules/utils/kst";
 import {
   type BlockDraft,
   BookingBlockDialog,
+  BookingBlockReleaseDialog,
 } from "../../components/booking-block-manager";
 import { CalendarLanes } from "../../components/calendar-lanes";
 import { DaySessions, MonthBoard } from "../../components/month-board";
@@ -312,6 +331,9 @@ export default function Calendar({ loaderData: d }: Route.ComponentProps) {
     source: string;
     day: string;
   }>();
+  const [releaseBlocks, setReleaseBlocks] = useState<BookingBlock[] | null>(
+    null,
+  );
   const [blockDraft, setBlockDraft] = useState<BlockDraft | null>(null);
   const f = useFetcher<{ success: boolean; error?: string }>(),
     busy = f.state !== "idle";
@@ -367,11 +389,45 @@ export default function Calendar({ loaderData: d }: Route.ComponentProps) {
     rows = d.sessions.filter(
       (s) => moving || !program || s.program === Number(program),
     );
+  const blockHistory =
+    "/admin/settings?blocks_date=" + d.day + "#booking-blocks";
+  const visibleBlocks = d.bookingBlocks.filter(
+    (b) =>
+      !program || b.program_id === null || b.program_id === Number(program),
+  );
+  function blockBadge(date: string) {
+    if (moving) return null;
+    const blocks = visibleBlocks.filter((b) => b.blocked_date === date);
+    if (!blocks.length) return null;
+    const all = blocks.some((b) => b.program_id === null);
+    const label = all ? "예약 차단" : "일부 차단";
+    return (
+      <button
+        type="button"
+        className="calendar-block-badge"
+        aria-label={date + " " + label + " " + blocks.length + "건 확인"}
+        onClick={() => setReleaseBlocks(blocks)}
+      >
+        <span>{label}</span>
+      </button>
+    );
+  }
   const sel = d.selected,
     selected =
       sel && rows.some((s) => sessionKey(s) === sessionKey(sel))
         ? sel
         : undefined;
+  const blockSession =
+    selected &&
+    selected.date >= d.today &&
+    d.programs.some((c) => c.id === selected.program && c.active)
+      ? () =>
+          setBlockDraft({
+            date: selected.date,
+            programId: selected.program,
+            startTime: clock(selected.start),
+          })
+      : undefined;
   const groupKey = moving
     ? moveGroup
     : selected
@@ -564,10 +620,46 @@ export default function Calendar({ loaderData: d }: Route.ComponentProps) {
             <Plus className="ic sm" />
             일정 등록
           </Link>
+          {!moving && (
+            <DropdownMenu>
+              <DropdownMenuTrigger asChild>
+                <button
+                  type="button"
+                  className="sch-m btn schedule-more"
+                  aria-label="일정 더보기"
+                >
+                  <Ellipsis size={19} />
+                </button>
+              </DropdownMenuTrigger>
+              <DropdownMenuContent
+                align="end"
+                sideOffset={8}
+                className="schedule-more-menu"
+              >
+                <DropdownMenuItem
+                  onSelect={() =>
+                    setBlockDraft({
+                      date: d.day < d.today ? d.today : d.day,
+                      programId: d.programs.find(
+                        (c) => c.id === Number(program) && c.active,
+                      )?.id,
+                    })
+                  }
+                >
+                  <CalendarMinus /> 특정 날짜 예약 차단
+                </DropdownMenuItem>
+                <DropdownMenuItem asChild>
+                  <Link to={blockHistory}>
+                    <ListChecks /> 차단 내역 관리
+                  </Link>
+                </DropdownMenuItem>
+              </DropdownMenuContent>
+            </DropdownMenu>
+          )}
         </div>
       </header>
       {!moving && (
-        <div className="booking-block-toolbar">
+        <div className="booking-block-toolbar sch-web">
           <button
             type="button"
             className="btn sm"
@@ -585,35 +677,17 @@ export default function Calendar({ loaderData: d }: Route.ComponentProps) {
             <button
               type="button"
               className="btn sm"
-              disabled={
-                selected.date < d.today ||
-                !d.programs.some((c) => c.id === selected.program && c.active)
-              }
-              onClick={() =>
-                setBlockDraft({
-                  date: selected.date,
-                  programId: selected.program,
-                  startTime: clock(selected.start),
-                })
-              }
+              disabled={!blockSession}
+              onClick={blockSession}
             >
               이 회차 예약 차단
             </button>
           )}
-          <Link
-            className="btn sm"
-            to={"/admin/settings?blocks_date=" + d.day + "#booking-blocks"}
-          >
+          <Link className="btn sm" to={blockHistory}>
             차단 관리
           </Link>
-          {d.bookingBlocks
-            .filter(
-              (b) =>
-                b.blocked_date === d.day &&
-                (!program ||
-                  b.program_id === null ||
-                  b.program_id === Number(program)),
-            )
+          {visibleBlocks
+            .filter((b) => b.blocked_date === d.day)
             .map((b) => (
               <span key={b.block_id} className="booking-block-tag">
                 예약 차단 · {b.program_title ?? "전체 클래스"} ·{" "}
@@ -730,6 +804,7 @@ export default function Calendar({ loaderData: d }: Route.ComponentProps) {
         >
           {d.monthly ? (
             <MonthBoard
+              blockBadge={blockBadge}
               dates={dates}
               sessions={rows}
               programs={d.programs}
@@ -764,6 +839,7 @@ export default function Calendar({ loaderData: d }: Route.ComponentProps) {
               />
               <div className="sch-m">
                 <WeekBoard
+                  blockBadge={blockBadge}
                   programs={
                     moving
                       ? undefined
@@ -934,13 +1010,7 @@ export default function Calendar({ loaderData: d }: Route.ComponentProps) {
                         today={d.today}
                         siblings={rows}
                         onVisit={choose}
-                        onBlock={() =>
-                          setBlockDraft({
-                            date: selected.date,
-                            programId: selected.program,
-                            startTime: clock(selected.start),
-                          })
-                        }
+                        onBlock={blockSession}
                         onDone={(message, target, closed) => {
                           setPreviousSlot(
                             target && (closed || selected.regular)
@@ -1154,6 +1224,13 @@ export default function Calendar({ loaderData: d }: Route.ComponentProps) {
           )}
         </DialogContent>
       </Dialog>
+      {releaseBlocks && (
+        <BookingBlockReleaseDialog
+          blocks={releaseBlocks}
+          onClose={() => setReleaseBlocks(null)}
+          onSaved={showNotice}
+        />
+      )}
       {blockDraft && (
         <BookingBlockDialog
           draft={blockDraft}

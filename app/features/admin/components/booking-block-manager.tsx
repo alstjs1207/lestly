@@ -231,23 +231,11 @@ export function BookingBlockManager({
     blocks?: BookingBlock[];
     error?: string;
   }>();
-  const command = useFetcher<Result>();
-  const busy = command.state !== "idle";
-  const seen = useRef(command.data);
   const { load } = list;
   const reload = () => load(`${endpoint}?month=${month}`);
   useEffect(() => {
     void load(`${endpoint}?month=${month}`);
   }, [month, load]);
-  useEffect(() => {
-    if (busy || !command.data || command.data === seen.current) return;
-    seen.current = command.data;
-    if (command.data.success) {
-      setRelease(null);
-      setMessage("선택한 차단을 해제했어요. 다른 예약 제한은 계속 적용돼요.");
-      void reload();
-    }
-  }, [busy, command.data]);
   const current = list.data?.month === month;
   return (
     <section
@@ -316,7 +304,6 @@ export function BookingBlockManager({
                     className="btn sm"
                     type="button"
                     onClick={() => {
-                      command.reset();
                       setRelease(block);
                     }}
                   >
@@ -357,51 +344,116 @@ export function BookingBlockManager({
           }}
         />
       )}
-      <Dialog
-        open={!!release}
-        onOpenChange={(open) => {
-          if (!open && !busy) setRelease(null);
-        }}
-      >
-        <DialogContent>
-          <DialogHeader>
-            <DialogTitle>이 차단을 해제할까요?</DialogTitle>
-            <DialogDescription>
-              {release?.blocked_date} ·{" "}
-              {release?.program_title ?? "전체 클래스"} ·{" "}
-              {release?.start_time || "하루 전체"}. 기존 예약은 유지하며 다른
-              예약 제한은 계속 적용돼요.
-            </DialogDescription>
-          </DialogHeader>
-          {command.data?.error && (
-            <p role="alert" className="text-destructive">
-              {command.data.error}
-            </p>
-          )}
-          <div className="flex justify-end gap-2">
-            <Button
-              variant="outline"
-              disabled={busy}
-              onClick={() => setRelease(null)}
-            >
-              돌아가기
-            </Button>
-            <Button
-              disabled={busy}
-              onClick={() => {
-                if (release)
-                  void command.submit(
-                    { intent: "release", block_id: release.block_id },
-                    { method: "post", action: endpoint },
-                  );
-              }}
-            >
-              {busy ? "해제 중…" : "차단 해제"}
-            </Button>
-          </div>
-        </DialogContent>
-      </Dialog>
+      {release && (
+        <BookingBlockReleaseDialog
+          blocks={[release]}
+          onClose={() => setRelease(null)}
+          onSaved={(text) => {
+            setMessage(text);
+            void reload();
+          }}
+        />
+      )}
     </section>
+  );
+}
+
+export function BookingBlockReleaseDialog({
+  blocks,
+  onClose,
+  onSaved,
+}: {
+  blocks: BookingBlock[];
+  onClose: () => void;
+  onSaved: (message: string) => void;
+}) {
+  const [id, setId] = useState(blocks.length === 1 ? blocks[0].block_id : "");
+  const release = blocks.find((b) => b.block_id === id);
+  const command = useFetcher<Result>();
+  const busy = command.state !== "idle";
+  const seen = useRef(command.data);
+  useEffect(() => {
+    if (busy || !command.data || command.data === seen.current) return;
+    seen.current = command.data;
+    if (command.data.success) {
+      onSaved("선택한 차단을 해제했어요. 다른 예약 제한은 계속 적용돼요.");
+      onClose();
+    }
+  }, [busy, command.data, onSaved, onClose]);
+  const scope = (b: BookingBlock) =>
+    (b.program_title ?? "전체 클래스") + " · " + (b.start_time || "하루 전체");
+  return (
+    <Dialog
+      open
+      onOpenChange={(open) => {
+        if (!open && !busy) onClose();
+      }}
+    >
+      <DialogContent>
+        <DialogHeader>
+          <DialogTitle>
+            {blocks.length > 1
+              ? "해제할 차단을 선택해 주세요"
+              : "이 차단을 해제할까요?"}
+          </DialogTitle>
+          <DialogDescription>
+            {blocks[0].blocked_date}
+            {blocks.length === 1 && " · " + scope(blocks[0])}
+            <br />
+            기존 예약은 유지하며 다른 예약 제한은 계속 적용돼요.
+          </DialogDescription>
+        </DialogHeader>
+        {blocks.length > 1 && (
+          <fieldset className="max-h-[45dvh] overflow-y-auto" disabled={busy}>
+            <legend className="sr-only">해제할 차단</legend>
+            {blocks.map((b) => (
+              <label
+                key={b.block_id}
+                className="flex items-center gap-3 border-b py-3 text-sm"
+              >
+                <input
+                  type="radio"
+                  name="block"
+                  checked={b.block_id === id}
+                  onChange={() => {
+                    command.reset();
+                    setId(b.block_id);
+                  }}
+                />
+                <span className="break-all">{scope(b)}</span>
+              </label>
+            ))}
+          </fieldset>
+        )}
+        {release?.internal_note && (
+          <p className="text-muted-foreground max-h-24 overflow-y-auto text-sm break-all whitespace-pre-wrap">
+            {release.internal_note}
+          </p>
+        )}
+        {command.data?.error && (
+          <p role="alert" className="text-destructive">
+            {command.data.error}
+          </p>
+        )}
+        <div className="flex justify-end gap-2">
+          <Button variant="outline" disabled={busy} onClick={onClose}>
+            돌아가기
+          </Button>
+          <Button
+            disabled={busy || !release}
+            onClick={() => {
+              if (release)
+                void command.submit(
+                  { intent: "release", block_id: release.block_id },
+                  { method: "post", action: endpoint },
+                );
+            }}
+          >
+            {busy ? "해제 중…" : "차단 해제"}
+          </Button>
+        </div>
+      </DialogContent>
+    </Dialog>
   );
 }
 

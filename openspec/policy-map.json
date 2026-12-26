@@ -800,6 +800,31 @@
               "contains": "guard_session_closure"
             }
           ]
+        },
+        {
+          "id": "BOOK-010",
+          "sources": [
+            "app/features/admin/screens/schedules/calendar.tsx",
+            "app/features/admin/components/month-board.tsx",
+            "app/features/admin/components/week-board.tsx",
+            "app/features/admin/components/booking-block-manager.tsx",
+            "app/features/admin/components/session-actions.tsx",
+            "app/features/admin/layouts/six-schedules.css"
+          ],
+          "tests": [
+            "tests/booking-blocks-browser.mjs"
+          ],
+          "verification": "automated",
+          "anchors": [
+            {
+              "path": "app/features/admin/screens/schedules/calendar.tsx",
+              "contains": "일정 더보기"
+            },
+            {
+              "path": "app/features/admin/components/session-actions.tsx",
+              "contains": "session-action-sheet"
+            }
+          ]
         }
       ]
     },

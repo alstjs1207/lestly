@@ -1,3 +1,10 @@
+import {
+  ArrowRightLeft,
+  Ban,
+  CalendarX,
+  ChevronDown,
+  ChevronRight,
+} from "lucide-react";
 import { useEffect, useState } from "react";
 
 import { Button } from "~/core/components/ui/button";
@@ -8,6 +15,7 @@ import {
   DialogHeader,
   DialogTitle,
 } from "~/core/components/ui/dialog";
+import { useIsMobile } from "~/core/hooks/use-mobile";
 import { toKSTDateString } from "~/features/schedules/utils/kst";
 
 import { type AdminSession, clock, closureLabel } from "../utils/session-board";
@@ -121,7 +129,7 @@ type Props = {
   session: AdminSession;
   today: string;
   siblings: AdminSession[];
-  onBlock: () => void;
+  onBlock?: () => void;
   onDone: (
     message: string,
     target: AdminSession | undefined,
@@ -130,6 +138,7 @@ type Props = {
   onVisit: (target: AdminSession) => void;
 };
 export function SessionActions(props: Props) {
+  const mobile = useIsMobile();
   const s = props.session;
   const destination = s.closure?.destination;
   const [step, setStep] = useState<Step | null>(null);
@@ -176,25 +185,34 @@ export function SessionActions(props: Props) {
               className="btn sm soft"
               onClick={() => setStep("menu")}
             >
-              회차 관리
+              회차 관리{" "}
+              <ChevronDown className="sch-m" size={14} aria-hidden="true" />
             </button>
           </>
         )}
       </div>
-      {step && <Manager {...props} step={step} setStep={setStep} />}
+      {step && (
+        <Manager {...props} mobile={mobile} step={step} setStep={setStep} />
+      )}
     </>
   );
 }
 
 function Manager({
   session: s,
+  mobile,
   today,
   siblings,
   step,
   setStep,
   onBlock,
   onDone,
-}: Props & { step: Step; setStep: (value: Step | null) => void }) {
+}: Props & {
+  mobile: boolean;
+  step: Step;
+  setStep: (value: Step | null) => void;
+}) {
+  const sheet = mobile && step === "menu";
   const booked = s.members.filter((m) => !m.cancelled);
   const [search, setSearch] = useState("");
   const [ids, setIds] = useState<number[]>([]);
@@ -296,6 +314,10 @@ function Manager({
       setSaving(false);
     }
   }
+  const block = () => {
+    setStep(null);
+    onBlock?.();
+  };
   const back = () =>
     changeStep(
       selected
@@ -311,27 +333,62 @@ function Manager({
         if (!v && !saving) setStep(null);
       }}
     >
-      <DialogContent className="session-manager">
+      <DialogContent
+        className={
+          sheet ? "session-manager session-action-sheet" : "session-manager"
+        }
+      >
         <DialogHeader>
           <DialogTitle>{titles[step]}</DialogTitle>
           <DialogDescription>
-            {s.title} · {mdw(s.date)} {clock(s.start)}–{clock(s.end)}
+            {sheet ? <strong>{s.title}</strong> : s.title + " · "}
+            {mdw(s.date)} {clock(s.start)}–{clock(s.end)}
+            {sheet && " · 예약 " + s.booked + "명"}
           </DialogDescription>
         </DialogHeader>
-        {step === "menu" ? (
+        {sheet ? (
+          <div className="session-menu">
+            <button type="button" disabled={!onBlock} onClick={block}>
+              <Ban aria-hidden="true" />
+              <span>
+                신규 예약 차단<small>기존 예약 유지</small>
+              </span>
+              <ChevronRight aria-hidden="true" />
+            </button>
+            {s.booked > 0 && (
+              <button type="button" onClick={() => changeStep("move_all")}>
+                <ArrowRightLeft aria-hidden="true" />
+                <span>
+                  회차 전체 이동<small>예약자 {s.booked}명 함께 이동</small>
+                </span>
+                <ChevronRight aria-hidden="true" />
+              </button>
+            )}
+            <button
+              type="button"
+              className="session-warn"
+              onClick={() => changeStep("suspend")}
+            >
+              <CalendarX aria-hidden="true" />
+              <span>
+                회차 휴강
+                <small>
+                  {s.booked
+                    ? "예약 " + s.booked + "건 취소"
+                    : "예약자 없이 회차 닫기"}
+                </small>
+              </span>
+              <ChevronRight aria-hidden="true" />
+            </button>
+          </div>
+        ) : step === "menu" ? (
           <div className="session-menu">
             {s.booked > 0 && (
               <Button variant="outline" onClick={() => changeStep("move_all")}>
                 회차 전체 이동 · {s.booked}명
               </Button>
             )}
-            <Button
-              variant="outline"
-              onClick={() => {
-                setStep(null);
-                onBlock();
-              }}
-            >
+            <Button variant="outline" disabled={!onBlock} onClick={block}>
               신규 예약 차단 · 기존 예약 유지
             </Button>
             <Button variant="destructive" onClick={() => changeStep("suspend")}>
