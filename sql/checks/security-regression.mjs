@@ -11,6 +11,7 @@ import { readFile } from "node:fs/promises";
 import { fileURLToPath } from "node:url";
 
 import { loadMockedModule } from "../../tests/helpers/mocked-module.ts";
+import { checkSessionActions } from "./session-actions.mjs";
 import { checkBookingBlocks } from "./booking-blocks.mjs";
 import { checkAttendance } from "./attendance.mjs";
 import { checkBookingLifecycle } from "./booking-lifecycle.mjs";
@@ -2361,6 +2362,8 @@ try {
     source:(await readFile(new URL("0049_manual_lesson_passes.sql",migrationRoot),"utf8"))+"\n"+(await readFile(new URL("0050_lesson_pass_display_history.sql",migrationRoot),"utf8"))});
   await checkBookingBlocks({db,check,asRole,blocked,orgA,orgB,adminA,adminB,studentA,studentB,managedStudent,
     source:await readFile(new URL("0051_booking_blocks.sql",migrationRoot),"utf8")});
+  await checkSessionActions({db,check,asRole,blocked,orgA,orgB,adminA,adminB,studentA,studentB,managedStudent,
+    source:await readFile(new URL("0052_session_actions.sql",migrationRoot),"utf8")});
   console.log(
     `SQL security regression: ${passed} checks passed; migrations from ${fileURLToPath(migrationRoot)}`,
   );

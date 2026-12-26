@@ -37,7 +37,7 @@ export async function readSessionBoard(
   today: string,
   catalog = readBoardCatalog(client, org),
 ) {
-  const [[programs, daysOff], bookings] = await Promise.all([
+  const [[programs, daysOff], bookings, closures] = await Promise.all([
     catalog,
     fetchAllRows((a, b) =>
       client
@@ -52,7 +52,13 @@ export async function readSessionBoard(
         .order("schedule_id")
         .range(a, b),
     ),
+    client.rpc("get_session_closures", {
+      p_org: org,
+      p_from: first,
+      p_to: last,
+    }),
   ]);
+  if (closures.error) throw closures.error;
   const sessions = new Map<string, AdminSession>();
   const byId = new Map(programs.map((p) => [p.program_id, p]));
   const intervals = new Map<number, { startTime: Date; endTime: Date }[]>();
@@ -127,6 +133,25 @@ export async function readSessionBoard(
       lessonPassId: b.lesson_pass_id,
     });
   }
+  for (const row of (closures.data ?? []) as unknown as (Pick<
+    AdminSession,
+    "program" | "start" | "end"
+  > &
+    NonNullable<AdminSession["closure"]>)[]) {
+    const p = byId.get(row.program);
+    if (!p) continue;
+    session(
+      p,
+      new Date(row.start).toISOString(),
+      new Date(row.end).toISOString(),
+      false,
+    ).closure = {
+      action: row.action,
+      destination: row.destination
+        ? new Date(row.destination).toISOString()
+        : null,
+    };
+  }
   const occupancy = new Map(
     [...intervals].map(([program, rows]) => [
       program,
@@ -139,7 +164,9 @@ export async function readSessionBoard(
         Date.parse(session.start),
         Date.parse(session.end),
       ) ?? 0;
-    session.remaining = Math.max(0, session.capacity - used);
+    session.remaining = session.closure
+      ? 0
+      : Math.max(0, session.capacity - used);
   }
   return {
     sessions: [...sessions.values()].sort(

@@ -6,6 +6,7 @@ import {
   type BoardProgram,
   addDays,
   classTone,
+  groupClosure,
   groupOccupancy,
   sessionGroupKey,
   sessionHref,
@@ -127,7 +128,8 @@ export function WeekBoard({
   const time = useBoardTime(now, sessions);
   const liveSessions = new Set(
     sessions.filter(
-      (s) => Date.parse(s.start) <= time && time < Date.parse(s.end),
+      (s) =>
+        !s.closure && Date.parse(s.start) <= time && time < Date.parse(s.end),
     ),
   );
   const liveRows = new Set(
@@ -161,6 +163,7 @@ export function WeekBoard({
     }
     const firstSlot = slots[0];
     const multi = slots.length > 1;
+    const closed = groupClosure(slots);
     const { booked, capacity, remaining } = groupOccupancy(slots);
     const live = slots.some((s) => liveSessions.has(s));
     const past = slots.every((s) => Date.parse(s.end) <= time);
@@ -193,20 +196,21 @@ export function WeekBoard({
       "명, 남은 " +
       remaining +
       "자리" +
+      (closed ? ", " + closed : "") +
       (live ? ", 진행 중" : "") +
       (multi ? ", 회차 " + slots.length + "개" : "");
     const body = (
       <>
         <span className="n">
-          {booked}
-          {!compact && <small>/{capacity}</small>}
+          {closed || booked}
+          {!compact && !closed && <small>/{capacity}</small>}
         </span>
         {multi && (
           <i className="mx" aria-hidden="true">
             {slots.length}
           </i>
         )}
-        {!compact && (
+        {!compact && !closed && (
           <span className="lab">
             {live ? "진행 중" : remaining ? remaining + "자리" : "마감"}
           </span>

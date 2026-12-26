@@ -6,7 +6,7 @@ export function defaultHomeWeek(first: string, now: Date, sessions: AdminSession
   const next = addDays(first, 7);
   const hasRemaining = sessions.some(s =>
     s.date >= first && s.date < next &&
-    (s.regular || s.booked > 0) && Date.parse(s.end) > now.getTime()
+    !s.closure && (s.regular || s.booked > 0) && Date.parse(s.end) > now.getTime()
   );
   return hasRemaining ? first : next;
 }

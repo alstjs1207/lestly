@@ -40,6 +40,7 @@ import {
   ordinalWeek,
 } from "../../components/schedule-move-format";
 import { useAdminNotice } from "../../components/schedule-toast";
+import { SessionActions } from "../../components/session-actions";
 import { type Scope, SessionRoster } from "../../components/session-roster";
 import { WeekBoard } from "../../components/week-board";
 import { requireAdminRole } from "../../guards.server";
@@ -51,6 +52,7 @@ import {
   addDays,
   classTone,
   clock,
+  closureLabel,
   groupOccupancy,
   monday,
   sessionGroupKey,
@@ -104,7 +106,7 @@ export async function loader({ request }: Route.LoaderArgs) {
       ? grouped[0]
       : undefined;
   const [candidates, series, bookingBlocks] = await Promise.all([
-    selected
+    selected && !selected.closure
       ? readSessionStudents(
           client,
           organizationId,
@@ -284,7 +286,7 @@ function SessionChoices({
             </small>
           </span>
           <span>
-            {s.booked}명 예약
+            {closureLabel(s) || s.booked + "명 예약"}
             {!sameRemaining && " · " + s.remaining + "자리 남음"}
           </span>
           <ChevronRight className="ic sm" aria-hidden="true" />
@@ -305,6 +307,11 @@ export default function Calendar({ loaderData: d }: Route.ComponentProps) {
     [confirm, setConfirm] = useState(false),
     [moved, setMoved] = useState<string>();
   const showNotice = useAdminNotice();
+  const [previousSlot, setPreviousSlot] = useState<{
+    target: string;
+    source: string;
+    day: string;
+  }>();
   const [blockDraft, setBlockDraft] = useState<BlockDraft | null>(null);
   const f = useFetcher<{ success: boolean; error?: string }>(),
     busy = f.state !== "idle";
@@ -394,7 +401,8 @@ export default function Calendar({ loaderData: d }: Route.ComponentProps) {
   }
   const possible = (s: AdminSession) =>
     !moving ||
-    (s.start > d.now &&
+    (!s.closure &&
+      s.start > d.now &&
       s.remaining > 0 &&
       d.programs.some((p) => p.id === s.program && p.active) &&
       sessionKey(mode.source) !== sessionKey(s));
@@ -615,6 +623,7 @@ export default function Calendar({ loaderData: d }: Route.ComponentProps) {
         </div>
       )}
       {selected &&
+        !selected.closure &&
         d.bookingBlocks.some((b) =>
           matchesBookingBlock(
             b,
@@ -795,6 +804,21 @@ export default function Calendar({ loaderData: d }: Route.ComponentProps) {
             (moving ? " editing" : "")
           }
         >
+          {selected &&
+            !moving &&
+            previousSlot?.target === sessionKey(selected) && (
+              <button
+                type="button"
+                className="session-list-back"
+                onClick={() => {
+                  go({ date: previousSlot.day, session: previousSlot.source });
+                  setPreviousSlot(undefined);
+                }}
+              >
+                <ChevronLeft className="ic sm" aria-hidden="true" /> 원래 회차
+                보기 · {md(previousSlot.day)}
+              </button>
+            )}
           {showChoices && (
             <SessionChoices
               slots={siblings}
@@ -903,6 +927,36 @@ export default function Calendar({ loaderData: d }: Route.ComponentProps) {
                 <SessionRoster
                   key={sessionKey(selected)}
                   session={selected}
+                  actions={
+                    !mode && selected.start > d.now ? (
+                      <SessionActions
+                        session={selected}
+                        today={d.today}
+                        siblings={rows}
+                        onVisit={choose}
+                        onBlock={() =>
+                          setBlockDraft({
+                            date: selected.date,
+                            programId: selected.program,
+                            startTime: clock(selected.start),
+                          })
+                        }
+                        onDone={(message, target, closed) => {
+                          setPreviousSlot(
+                            target && (closed || selected.regular)
+                              ? {
+                                  target: sessionKey(target),
+                                  source: sessionKey(selected),
+                                  day: selected.date,
+                                }
+                              : undefined,
+                          );
+                          showNotice(message);
+                          choose(target ?? selected);
+                        }}
+                      />
+                    ) : null
+                  }
                   students={
                     siblingConflicts.size
                       ? d.candidates.map((c) => ({

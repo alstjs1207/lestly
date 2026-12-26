@@ -91,6 +91,7 @@ export function desktopBookingSlots(
         label = "확인 불가";
       } else if (!reason && slot && !slot.available) {
         const reasons: Record<string, [string, string]> = {
+          session_closed: ["휴강 또는 이동한 회차예요.", "휴강·이동"],
           booking_blocked: [
             "운영자가 이 날짜·회차의 신규 예약을 차단했어요.",
             "예약 차단",

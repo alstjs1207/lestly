@@ -21,6 +21,14 @@ export type Database = {
   }
   public: {
     Tables: {
+      session_actions: {
+        Row: { organization_id: string; actor_id: string; request_id: string; program_id: number; starts_at: string; ends_at: string; destination: string | null; action: string; request: Json; result: Json; created_at: string; closed: boolean; reopened_at: string | null }
+        Insert: { organization_id: string; actor_id: string; request_id: string; program_id: number; starts_at: string; ends_at: string; destination?: string | null; action: string; request: Json; result: Json; created_at?: string; closed: boolean; reopened_at?: string | null }
+        Update: Partial<Database["public"]["Tables"]["session_actions"]["Insert"]>
+        Relationships: [
+          { foreignKeyName: "session_actions_organization_id_fkey"; columns: ["organization_id"]; isOneToOne: false; referencedRelation: "organizations"; referencedColumns: ["organization_id"] }
+        ]
+      }
       booking_blocks: {
         Row: { block_id: string; organization_id: string; blocked_date: string; program_id: number | null; start_time: string | null; internal_note: string; created_at: string; created_by: string | null; released_at: string | null; released_by: string | null }
         Insert: { block_id?: string; organization_id: string; blocked_date: string; program_id?: number | null; start_time?: string | null; internal_note?: string; created_at?: string; created_by?: string | null; released_at?: string | null; released_by?: string | null }
@@ -1138,6 +1146,9 @@ export type Database = {
       [_ in never]: never
     }
     Functions: {
+      get_session_closures: { Args: { p_org: string; p_from: string; p_to: string }; Returns: Json }
+      session_move_options: { Args: { p_org: string; p_input: Json; p_day: string }; Returns: Json }
+      manage_session: { Args: { p_org: string; p_input: Json; p_confirm?: string; p_request?: string }; Returns: Json }
       get_admin_booking_blocks: { Args: { p_org: string; p_from: string; p_to: string }; Returns: Json }
       preview_booking_block: { Args: { p_org: string; p_date: string; p_program?: number; p_time?: string }; Returns: Json }
       create_booking_block: { Args: { p_org: string; p_date: string; p_program?: number; p_time?: string; p_note?: string }; Returns: Json }

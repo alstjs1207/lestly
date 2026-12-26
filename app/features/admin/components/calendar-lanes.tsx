@@ -8,6 +8,7 @@ import {
   addDays,
   classToneVar,
   clock,
+  groupClosure,
   groupOccupancy,
   sessionGroupKey,
   sessionKey,
@@ -88,6 +89,7 @@ export function CalendarLanes({
                 const firstSlot = group[0];
                 const key = sessionGroupKey(firstSlot);
                 const { booked, capacity, remaining } = groupOccupancy(group);
+                const closed = groupClosure(group);
                 const state = calendarState(group, time);
                 const matches = (value?: string) =>
                   !!value &&
@@ -95,6 +97,7 @@ export function CalendarLanes({
                 const multi = group.length > 1;
                 const label =
                   `${date} ${firstSlot.title} ${clock(firstSlot.start)} 예약 ${booked}명, 남은 ${remaining}자리` +
+                  (closed ? ", " + closed : "") +
                   (state === "live"
                     ? ", 진행 중"
                     : state === "past"
@@ -146,19 +149,23 @@ export function CalendarLanes({
                         <b>{booked}</b>
                         <small>/{capacity}</small>
                         <span>
-                          {state === "past"
-                            ? "끝남"
-                            : state === "live"
-                              ? "진행 중"
-                              : remaining
-                                ? `${remaining}자리`
-                                : "마감"}
+                          {closed
+                            ? closed
+                            : state === "past"
+                              ? "끝남"
+                              : state === "live"
+                                ? "진행 중"
+                                : remaining
+                                  ? `${remaining}자리`
+                                  : "마감"}
                         </span>
                       </span>
                       <span className="cal-seat-meter">
                         <i
                           style={{
-                            width: `${Math.min(100, (100 * (capacity - remaining)) / Math.max(1, capacity))}%`,
+                            width: closed
+                              ? "0%"
+                              : `${Math.min(100, (100 * (capacity - remaining)) / Math.max(1, capacity))}%`,
                           }}
                         />
                       </span>

@@ -102,7 +102,7 @@ export async function loader({ request }: Route.LoaderArgs) {
   if (count.error || ending.error || later.error)
     throw count.error ?? ending.error ?? later.error;
   if (
-    board.sessions.filter((s) => s.start > now.toISOString()).length < 3 &&
+    board.sessions.filter((s) => !s.closure && s.start > now.toISOString()).length < 3 &&
     later.data?.[0]
   ) {
     const d = toKSTDateString(new Date(later.data[0].start_time));
@@ -607,7 +607,7 @@ export default function Dashboard({ loaderData: d }: Route.ComponentProps) {
     }, 60000);
     return () => clearInterval(id);
   }, [revalidator]);
-  const { sessions } = d.board,
+  const sessions = d.board.sessions.filter(s=>!s.closure),
     first = monday(d.today),
     today = sessions.filter((s) => s.date === d.today),
     week = sessions.filter(

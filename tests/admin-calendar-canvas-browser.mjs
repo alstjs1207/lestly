@@ -513,6 +513,7 @@ try {
     "?date=2026-11-20&view=month&notice=1&session=" +
       encodeURIComponent(sessionKey(empty)),
   );
+  await expect(page.locator(".sch-toast")).toHaveText("수강생을 추가했어요");
   await page.clock.fastForward(3520);
   await expect(page.locator(".sch-toast")).toHaveClass(/leaving/);
   await page

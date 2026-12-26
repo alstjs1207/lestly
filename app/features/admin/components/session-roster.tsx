@@ -48,6 +48,7 @@ export type Scope = "single" | "future";
 
 export function SessionRoster({
   session: s,
+  actions,
   students,
   now,
   full,
@@ -61,6 +62,7 @@ export function SessionRoster({
   onToast,
 }: {
   session: AdminSession;
+  actions: ReactNode;
   students: Student[];
   now: string;
   full: boolean;
@@ -324,7 +326,12 @@ export function SessionRoster({
       </label>
       <div className="ppl-sec">
         <div className="ppl-h">
-          예약됨<span>{s.booked}명</span>
+          {!mobile &&
+            (actions ?? (
+              <>
+                예약됨<span>{s.booked}명</span>
+              </>
+            ))}
         </div>
         <div className="ppl">
           {visibleBooked.map((m) => (
@@ -556,7 +563,8 @@ export function SessionRoster({
         </header>
       )}
       <div className="m-roster-list">
-        <div className="stu-group">예약됨 {s.booked}명</div>
+        {mobile &&
+          (actions ?? <div className="stu-group">예약됨 {s.booked}명</div>)}
         <div className="ngrid">{visibleBooked.map(nameTile)}</div>
         <div className="stu-group">수강 중 · 예약 안 됨</div>
         <div className="ngrid">
@@ -642,6 +650,23 @@ export function SessionRoster({
     </div>
   );
 
+  if (s.closure)
+    return (
+      <section className="wk-roster schedule-roster" aria-label="회차 명단">
+        <div className="closed-session">
+          <strong>{s.title}</strong>
+          <p>
+            {date} · {timeRange}
+          </p>
+          {actions ?? (
+            <p>
+              {s.closure.action === "suspend" ? "휴강" : "이동"}한 회차예요.
+            </p>
+          )}
+          <p className="hint">이 시간에는 새 예약을 받지 않아요.</p>
+        </div>
+      </section>
+    );
   return (
     <section className="wk-roster schedule-roster" aria-label="회차 명단">
       {web}

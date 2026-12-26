@@ -61,6 +61,7 @@ export function sourceFiles(root) {
 }
 
 function topicDomains(name) {
+  if (/session[-_]actions/.test(name)) return ["recurring-schedules","booking","access-control"];
   if (/lesson[-_]passes/.test(name)) return ["lesson-passes", "booking", "recurring-schedules", "attendance", "student-management", "catalog", "access-control"];
   if (name === "mobile-form-layout.mjs") return ["platform", "student-management", "identity", "public-service"];
   const found = new Set();
@@ -161,6 +162,7 @@ export function classify(file) {
           : "learning",
       ];
     if (rest.startsWith("admin/")) {
+      if (/session-actions|session-roster|calendar-lanes|month-board|home-week|calendar-view/.test(rest)) return ["recurring-schedules", "booking"];
       if (/registration-roster|schedule-create-form/.test(rest)) return ["recurring-schedules", "booking"];
       if (/session-board|week-board|home-roster/.test(rest))
         return ["recurring-schedules", "attendance"];
@@ -234,6 +236,7 @@ export function classify(file) {
       46: ["public-service", "notifications", "access-control"],
       47: ["booking", "recurring-schedules", "catalog", "access-control"],
       48: ["identity", "access-control"],
+      52: ["booking", "recurring-schedules", "access-control", "lesson-passes", "notifications", "attendance"],
       51: ["booking", "organization-settings", "recurring-schedules", "access-control"],
       50: ["lesson-passes", "booking", "attendance", "access-control"],
       49: ["lesson-passes", "booking", "recurring-schedules", "student-management", "attendance", "catalog", "access-control"],

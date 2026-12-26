@@ -47,8 +47,8 @@ const session = {
   start: day + "T06:00:00.000Z",
   end: day + "T07:00:00.000Z",
   capacity: 8,
-  booked: 1,
-  remaining: 7,
+  booked: 2,
+  remaining: 6,
   regular: true,
   members: [
     {
@@ -59,6 +59,14 @@ const session = {
       version: 0,
       recurring: false,
     },
+    {
+      id: 2,
+      studentId: "second",
+      name: "다른 수강생",
+      status: "PENDING",
+      version: 0,
+      recurring: true,
+    },
   ],
 };
 let blocks = [],
@@ -66,6 +74,9 @@ let blocks = [],
   failCreate = true,
   failRelease = true;
 const requests = [];
+const actions = [];
+let suspended = false;
+let staleCancel = true;
 const routes = Object.fromEntries(
   Object.entries(build.routes).map(([id, r]) => [
     id,
@@ -108,7 +119,25 @@ const routes = Object.fromEntries(
                     ),
                   };
                 }
-                if (id === "features/admin/screens/schedules/calendar")
+                if (id === "features/admin/screens/schedules/calendar") {
+                  const moved = url.searchParams
+                    .get("session")
+                    ?.includes("T07:00:00.000Z|");
+                  const current = moved
+                    ? {
+                        ...session,
+                        start: session.end,
+                        end: day + "T08:00:00.000Z",
+                      }
+                    : suspended
+                      ? {
+                          ...session,
+                          booked: 0,
+                          remaining: 0,
+                          members: [],
+                          closure: { action: "suspend", destination: null },
+                        }
+                      : session;
                   return {
                     day,
                     today,
@@ -118,14 +147,15 @@ const routes = Object.fromEntries(
                     monthly: false,
                     daysOff: [0],
                     programs,
-                    sessions: [session],
+                    sessions: [current],
                     bookingBlocks: blocks,
                     selected: url.searchParams.has("session")
-                      ? session
+                      ? current
                       : undefined,
                     candidates: [],
                     series: {},
                   };
+                }
                 return {};
               },
             }
@@ -133,6 +163,42 @@ const routes = Object.fromEntries(
         ...(r.module.action
           ? {
               action: async ({ request }) => {
+                if (id === "features/admin/api/schedules/session-actions") {
+                  const { input, confirmation, optionsFor } =
+                    await request.json();
+                  if (optionsFor)
+                    return Response.json({
+                      result: [
+                        { time: "16:00", seats: 3, conflicts: 0, count: 2 },
+                      ],
+                    });
+                  if (confirmation) {
+                    if (input.action === "cancel" && staleCancel) {
+                      staleCancel = false;
+                      return Response.json(
+                        { error: "명단이나 처리 조건이 바뀌었어요." },
+                        { status: 409 },
+                      );
+                    }
+                    actions.push(input);
+                    if (input.action === "suspend") suspended = true;
+                    if (input.action === "reopen") suspended = false;
+                  }
+                  return Response.json({
+                    result: {
+                      token: "a".repeat(64),
+                      people: input.action === "reopen" ? [] : session.members,
+                      count: input.action === "reopen" ? 0 : 2,
+                      closed: input.close,
+                      restored: 0,
+                      retained: 0,
+                      capacity: 8,
+                      seats: 3,
+                      conflicts: 0,
+                      allowed: true,
+                    },
+                  });
+                }
                 if (id !== "features/admin/api/schedules/booking-blocks")
                   return new Response(null, { status: 204 });
                 const input = Object.fromEntries(await request.formData());
@@ -212,6 +278,7 @@ try {
     [chromium, "chromium"],
     [webkit, "webkit"],
   ]) {
+    staleCancel = true;
     blocks = [];
     failCreate = true;
     failRelease = true;
@@ -300,12 +367,10 @@ try {
       await expect(dialog).toHaveCount(0);
       await expect(page.locator(".booking-block-list > li")).toHaveCount(1);
       await fits();
-      await page
-        .locator("#booking-blocks")
-        .screenshot({
-          path: `${output}/${name}-desktop-settings.png`,
-          animations: "disabled",
-        });
+      await page.locator("#booking-blocks").screenshot({
+        path: `${output}/${name}-desktop-settings.png`,
+        animations: "disabled",
+      });
       for (const width of [320, 390, 768, 1024]) {
         await page.setViewportSize({ width, height: 844 });
         await page.goto(
@@ -378,6 +443,80 @@ try {
         page.getByRole("button", { name: /기존 예약 수강생/ }).first(),
       ).toBeVisible();
       await fits();
+      const button = (name) => page.getByRole("button", { name, exact: true });
+      for (const [width, close] of [
+        [320, false],
+        [1440, true],
+      ]) {
+        await page.setViewportSize({ width, height: 844 });
+        await button("회차 관리").click();
+        await button("회차 전체 이동 · 2명").click();
+        const checkbox = page.getByLabel("기존 회차 신규 예약 차단");
+        await expect(checkbox).toBeChecked();
+        await page.getByRole("button", { name: /16:00.*모두 가능/ }).click();
+        const confirm = button("2명 이동 확정");
+        await expect(confirm).toBeEnabled();
+        if (!close) {
+          await checkbox.uncheck();
+          await expect(page.getByText(/원래 시간은 유지/)).toBeVisible();
+          await expect(confirm).toBeEnabled();
+        }
+        await fits();
+        await page.screenshot({
+          path: output + "/" + name + "-move-" + width + ".png",
+          animations: "disabled",
+        });
+        await confirm.click();
+        await expect(page.getByRole("dialog")).toHaveCount(0);
+        assert.equal(actions.at(-1).action, "move_all");
+        assert.equal(actions.at(-1).close, close);
+        await page.getByRole("button", { name: /원래 회차 보기/ }).click();
+        await expect(
+          page
+            .locator(".schedule-roster")
+            .getByText("15:00–16:00", { exact: false })
+            .filter({ visible: true })
+            .first(),
+        ).toBeVisible();
+      }
+      await button("선택").click();
+      const names = page.getByLabel("예약자 이름 검색");
+      await names.fill("기존");
+      await button("검색 결과 1명 선택").click();
+      await names.fill("다른");
+      await expect(page.getByText(/검색 밖 1명 포함/)).toBeVisible();
+      await button("검색 결과 1명 선택").click();
+      await button("선택 이동").click();
+      await expect(page.getByLabel("기존 회차 신규 예약 차단")).toHaveCount(0);
+      await button("돌아가기").click();
+      await button("선택 취소").click();
+      await button("2명 예약 취소").click();
+      await expect(page.getByRole("dialog").getByRole("alert")).toContainText(
+        "처리 조건이 바뀌었어요",
+      );
+      await button("2명 예약 취소").click();
+      await expect(page.getByRole("dialog")).toHaveCount(0);
+      assert.deepEqual(actions.at(-1).ids, [1, 2]);
+      assert.equal(actions.at(-1).action, "cancel");
+      await button("회차 관리").click();
+      await button("회차 휴강 · 전원 취소").click();
+      await button("2명 취소하고 휴강").click();
+      await expect(page.getByRole("dialog")).toHaveCount(0);
+      assert.equal(actions.at(-1).action, "suspend");
+      await expect(page.locator(".closed-session")).toContainText("휴강");
+      await button("다시 열기").click();
+      await page
+        .getByRole("dialog")
+        .getByRole("button", { name: "다시 열기", exact: true })
+        .click();
+      await expect(page.getByRole("dialog")).toHaveCount(0);
+      await expect(button("회차 관리")).toBeVisible();
+      assert.equal(actions.at(-1).action, "reopen");
+      console.log(
+        "PASS " +
+          name +
+          " session selection, cancellation, suspension, move checked and unchecked",
+      );
       assert.deepEqual(errors, []);
       assert.equal(
         requests.filter((r) => r.intent === "create").at(-1).start_time,

@@ -21,6 +21,7 @@ export type AdminSession = {
   booked: number;
   remaining: number;
   regular: boolean;
+  closure?: { action: "suspend" | "move_all"; destination: string | null };
   members: BoardMember[];
 };
 const clockFormatter = new Intl.DateTimeFormat("en-GB", {
@@ -53,11 +54,20 @@ export const sessionKey = (s: AdminSession) =>
 export const sessionGroupKey = (s: AdminSession) =>
   [s.program, s.date, clock(s.start)].join("|");
 
+export function groupClosure(slots: AdminSession[]) {
+  if (!slots.length || !slots.every((s) => s.closure)) return "";
+  return slots.every((s) => s.closure?.action === slots[0].closure?.action)
+    ? closureLabel(slots[0])
+    : "닫힘";
+}
+
 export function groupOccupancy(sessions: AdminSession[]) {
   return {
     capacity: sessions[0].capacity,
     booked: sessions.reduce((n, s) => n + s.booked, 0),
-    remaining: Math.min(...sessions.map((s) => s.remaining)),
+    remaining: sessions.every((s) => s.closure)
+      ? 0
+      : Math.min(...sessions.filter((s) => !s.closure).map((s) => s.remaining)),
   };
 }
 
@@ -67,7 +77,11 @@ export const sessionHref = (s: AdminSession, view = "week") =>
 export const attHref = (s: AdminSession) =>
   "/admin/attendance?" +
   new URLSearchParams({ date: s.date, session: sessionKey(s) });
+export function closureLabel(s: AdminSession) {
+  return s.closure ? (s.closure.action === "suspend" ? "휴강" : "이동") : "";
+}
 export function phase(s: AdminSession, now: string) {
+  if (s.closure) return closureLabel(s);
   return s.end <= now ? "종료" : s.start <= now ? "진행 중" : "예정";
 }
 export type BoardProgram = {

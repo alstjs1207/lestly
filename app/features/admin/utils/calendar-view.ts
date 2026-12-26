@@ -34,6 +34,7 @@ export function calendarGroups(sessions: AdminSession[]): AdminSession[][] {
 }
 
 export function calendarState(sessions: AdminSession[], time: number) {
+  sessions=sessions.filter(s=>!s.closure);
   if (sessions.every((s) => Date.parse(s.end) <= time)) return "past";
   if (
     sessions.some(

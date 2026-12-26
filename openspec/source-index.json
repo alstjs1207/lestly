@@ -540,6 +540,13 @@
       ]
     },
     {
+      "path": "app/features/admin/api/schedules/session-actions.ts",
+      "domains": [
+        "booking",
+        "recurring-schedules"
+      ]
+    },
+    {
       "path": "app/features/admin/api/schedules/update.tsx",
       "domains": [
         "booking",
@@ -683,8 +690,8 @@
     {
       "path": "app/features/admin/components/calendar-lanes.tsx",
       "domains": [
-        "platform",
-        "student-management"
+        "booking",
+        "recurring-schedules"
       ]
     },
     {
@@ -750,8 +757,8 @@
     {
       "path": "app/features/admin/components/month-board.tsx",
       "domains": [
-        "platform",
-        "student-management"
+        "booking",
+        "recurring-schedules"
       ]
     },
     {
@@ -803,10 +810,17 @@
       ]
     },
     {
+      "path": "app/features/admin/components/session-actions.tsx",
+      "domains": [
+        "booking",
+        "recurring-schedules"
+      ]
+    },
+    {
       "path": "app/features/admin/components/session-roster.tsx",
       "domains": [
-        "platform",
-        "student-management"
+        "booking",
+        "recurring-schedules"
       ]
     },
     {
@@ -1179,8 +1193,8 @@
     {
       "path": "app/features/admin/utils/calendar-view.ts",
       "domains": [
-        "platform",
-        "student-management"
+        "booking",
+        "recurring-schedules"
       ]
     },
     {
@@ -1200,8 +1214,8 @@
     {
       "path": "app/features/admin/utils/home-week.ts",
       "domains": [
-        "platform",
-        "student-management"
+        "booking",
+        "recurring-schedules"
       ]
     },
     {
@@ -2923,6 +2937,14 @@
       ]
     },
     {
+      "path": "sql/checks/session-actions.mjs",
+      "domains": [
+        "access-control",
+        "booking",
+        "recurring-schedules"
+      ]
+    },
+    {
       "path": "sql/checks/settings-sections.mjs",
       "domains": [
         "organization-settings"
@@ -3467,6 +3489,17 @@
       ]
     },
     {
+      "path": "sql/migrations/0052_session_actions.sql",
+      "domains": [
+        "access-control",
+        "attendance",
+        "booking",
+        "lesson-passes",
+        "notifications",
+        "recurring-schedules"
+      ]
+    },
+    {
       "path": "sql/operations/20261018_schedule_performance.sql",
       "domains": [
         "booking",
@@ -3750,10 +3783,28 @@
       ]
     },
     {
+      "path": "sql/operations/20261226_apply_session_actions.mjs",
+      "domains": [
+        "access-control",
+        "booking",
+        "platform",
+        "recurring-schedules"
+      ]
+    },
+    {
       "path": "sql/operations/20261226_verify_booking_blocks.mjs",
       "domains": [
         "booking",
         "platform"
+      ]
+    },
+    {
+      "path": "sql/operations/20261226_verify_session_actions.mjs",
+      "domains": [
+        "access-control",
+        "booking",
+        "platform",
+        "recurring-schedules"
       ]
     },
     {
@@ -4197,6 +4248,14 @@
       "path": "tests/service-generalization-ssr.mjs",
       "domains": [
         "platform"
+      ]
+    },
+    {
+      "path": "tests/session-actions.test.ts",
+      "domains": [
+        "access-control",
+        "booking",
+        "recurring-schedules"
       ]
     },
     {

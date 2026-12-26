@@ -2423,3 +2423,49 @@ html.dark .concept-admin .dpill.on :is(.w, .s, .n) {
     font-size: 16px;
   }
 }
+
+/* One action sheet for the desktop and mobile rosters. */
+.concept-admin .session-tools {
+  display:flex; align-items:center; gap:6px; flex-wrap:wrap;
+  font-size:13px; font-weight:650; padding:3px 0;
+}
+.concept-admin .session-tools > :first-child { margin-right:auto; }
+.session-manager[data-slot="dialog-content"] {
+  width:min(470px,calc(100% - 24px)); max-height:calc(100dvh - 32px);
+  display:flex; flex-direction:column; gap:16px; padding:20px;
+  font-size:14px; line-height:1.55; color:var(--foreground); overflow-wrap:anywhere;
+}
+.session-manager [data-slot="dialog-header"] { padding-right:22px; text-align:left; }
+.session-manager :is(footer,.session-menu,.session-body) { display:flex; flex-direction:column; gap:10px; min-width:0; }
+.session-manager .session-body { overflow-y:auto; overscroll-behavior:contain; min-height:0; padding:2px 4px; margin:0 -4px; }
+.session-manager footer { border-top:1px solid var(--border); padding-top:14px; }
+.session-manager :is(button,summary) { cursor:pointer; }
+.session-manager button:disabled { cursor:default; }
+.session-manager :is(.session-buttons,.session-fields) { display:grid; gap:8px; grid-template-columns:minmax(0,1.18fr) minmax(0,1fr); }
+.session-manager .session-buttons { grid-template-columns:auto 1fr; }
+.session-manager .session-buttons button { padding:0 10px; }
+.session-manager :is(.session-buttons,.session-menu) button { min-height:42px; white-space:normal; }
+.session-manager label { min-width:0; font-weight:550; }
+.session-manager :is(input:not([type="checkbox"]),select) {
+  display:block; width:100%; min-width:0; max-width:100%; margin-top:4px; padding:8px;
+  min-height:42px; font-size:14px; border:1px solid var(--border); border-radius:8px;
+  background:var(--background); color:inherit; box-sizing:border-box;
+}
+.session-manager :is(.session-option,.session-row,.session-check) {
+  display:flex; gap:10px; align-items:center; min-height:38px; justify-content:space-between;
+}
+.session-manager .session-check { justify-content:flex-start; cursor:pointer; }
+.session-manager .session-check small { margin-left:auto; }
+.session-manager input[type="checkbox"] { flex:none; width:18px; height:18px; accent-color:var(--primary); }
+.session-manager :is(.session-option,.session-original,.session-impact) { border-radius:9px; padding:10px 12px; background:var(--muted); }
+.session-manager .session-option { border:1px solid var(--border); }
+.session-manager .session-option[aria-pressed="true"] { border-color:var(--primary); box-shadow:inset 0 0 0 1px var(--primary); }
+.session-manager :is(.session-impact,small,.session-row) { color:var(--muted-foreground); font-size:13px; }
+.session-manager :is(.session-warn,[role="alert"]) { color:var(--destructive); font-weight:600; }
+@media (max-width:380px) {
+  .session-manager .session-fields { grid-template-columns:minmax(0,1fr); }
+  .session-manager[data-slot="dialog-content"] { padding:15px; font-size:13px; gap:12px; }
+  .session-manager .session-buttons button { font-size:13px; }
+}
+.concept-admin .six-calendar .ppl-h .session-tools { width:100%; }
+.concept-admin .six-calendar .closed-session { display:grid; gap:10px; padding:10px; font-size:14px; }

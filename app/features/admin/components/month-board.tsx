@@ -13,6 +13,8 @@ import {
   classTone,
   classToneVar,
   clock,
+  closureLabel,
+  groupClosure,
   groupOccupancy,
   sessionGroupKey,
   sessionKey,
@@ -62,7 +64,7 @@ export function MonthBoard({
       calendarOff,
       groups: calendarGroups(rows),
       outside,
-      occupancy: calendarOccupancy(rows),
+      occupancy: calendarOccupancy(rows.filter((s) => !s.closure)),
     };
   });
   const weekdays = Array.from("월화수목금토일");
@@ -83,11 +85,12 @@ export function MonthBoard({
                 " 회차 " +
                 rows.length +
                 "개" +
-                (date >= today && rows.length
-                  ? occupancy.full
-                    ? " · 모두 정원 마감"
-                    : ` · 예약 ${occupancy.booked}명 / 정원 ${occupancy.capacity}명`
-                  : "")
+                (groupClosure(rows) ||
+                  (date >= today && rows.length
+                    ? occupancy.full
+                      ? " · 모두 정원 마감"
+                      : ` · 예약 ${occupancy.booked}명 / 정원 ${occupancy.capacity}명`
+                    : ""))
               }
               aria-pressed={date === day}
               className={[
@@ -105,7 +108,9 @@ export function MonthBoard({
             >
               <b>{Number(date.slice(-2))}</b>
               {date >= today && rows.length > 0 ? (
-                occupancy.full ? (
+                groupClosure(rows) ? (
+                  <small>{groupClosure(rows)}</small>
+                ) : occupancy.full ? (
                   <i className="mfull" aria-hidden="true" />
                 ) : (
                   <>
@@ -190,7 +195,8 @@ export function MonthBoard({
                   <i />
                   <em>{clock(first.start)}</em>
                   <b>
-                    {occupancy.booked}/{occupancy.capacity}
+                    {groupClosure(group) ||
+                      occupancy.booked + "/" + occupancy.capacity}
                   </b>
                   <span className="sr-only">
                     {first.title}
@@ -287,13 +293,15 @@ export function DaySessions({
                 <b>{s.booked}</b>
                 <small>/{s.capacity}</small>
                 <small>
-                  {calendarState([s], time) === "past"
-                    ? "끝남"
-                    : calendarState([s], time) === "live"
-                      ? "진행 중"
-                      : s.remaining
-                        ? `${s.remaining}자리`
-                        : "마감"}
+                  {s.closure
+                    ? closureLabel(s)
+                    : calendarState([s], time) === "past"
+                      ? "끝남"
+                      : calendarState([s], time) === "live"
+                        ? "진행 중"
+                        : s.remaining
+                          ? `${s.remaining}자리`
+                          : "마감"}
                 </small>
               </span>
             </button>
@@ -334,7 +342,13 @@ export function DaySessions({
               <small>{teacherLabel(s.teacher)}</small>
             </span>
             <span className="tnum k">
-              <b>{s.booked}</b>/{s.capacity}
+              {s.closure ? (
+                closureLabel(s)
+              ) : (
+                <>
+                  <b>{s.booked}</b>/{s.capacity}
+                </>
+              )}
             </span>
             <ChevronRight className="ic sm" aria-hidden="true" />
           </button>

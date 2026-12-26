@@ -777,6 +777,29 @@
               "contains": "a0_guard_student_booking_block"
             }
           ]
+        },
+        {
+          "id": "BOOK-009",
+          "sources": [
+            "sql/migrations/0052_session_actions.sql",
+            "app/features/admin/api/schedules/session-actions.ts",
+            "app/features/admin/components/session-actions.tsx",
+            "app/features/schedules/utils/desktop-booking.ts",
+            "app/features/schedules/api/create-schedule.tsx",
+            "app/features/admin/utils/session-board.server.ts"
+          ],
+          "tests": [
+            "tests/session-actions.test.ts",
+            "sql/checks/session-actions.mjs",
+            "tests/booking-blocks-browser.mjs"
+          ],
+          "verification": "automated",
+          "anchors": [
+            {
+              "path": "sql/migrations/0052_session_actions.sql",
+              "contains": "guard_session_closure"
+            }
+          ]
         }
       ]
     },
@@ -915,6 +938,49 @@
             {
               "path": "app/features/admin/api/schedules/update.tsx",
               "contains": "nextScheduleValue"
+            }
+          ]
+        },
+        {
+          "id": "SER-006",
+          "sources": [
+            "sql/migrations/0052_session_actions.sql",
+            "app/features/admin/api/schedules/session-actions.ts",
+            "app/features/admin/components/session-actions.tsx",
+            "app/features/admin/components/session-roster.tsx",
+            "app/features/admin/screens/schedules/calendar.tsx"
+          ],
+          "tests": [
+            "tests/session-actions.test.ts",
+            "sql/checks/session-actions.mjs",
+            "tests/booking-blocks-browser.mjs"
+          ],
+          "verification": "automated",
+          "anchors": [
+            {
+              "path": "sql/migrations/0052_session_actions.sql",
+              "contains": "manage_session"
+            }
+          ]
+        },
+        {
+          "id": "SER-007",
+          "sources": [
+            "sql/migrations/0052_session_actions.sql",
+            "app/features/admin/api/schedules/session-actions.ts",
+            "app/features/admin/components/session-actions.tsx",
+            "app/features/admin/utils/session-board.ts"
+          ],
+          "tests": [
+            "tests/session-actions.test.ts",
+            "sql/checks/session-actions.mjs",
+            "tests/booking-blocks-browser.mjs"
+          ],
+          "verification": "automated",
+          "anchors": [
+            {
+              "path": "sql/migrations/0052_session_actions.sql",
+              "contains": "session_move_options"
             }
           ]
         }

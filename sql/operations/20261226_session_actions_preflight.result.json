@@ -1,0 +1,12 @@
+{
+  "at": "2026-12-26T03:29:11.070Z",
+  "project": "smbpzlzbvplhtpqggrjf",
+  "mode": "preflight",
+  "pending": [
+    "0052_session_actions"
+  ],
+  "latestMigration": "1798243200000",
+  "tables": 28,
+  "functionDefinitionsVerified": true,
+  "committed": false
+}

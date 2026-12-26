@@ -14,9 +14,11 @@ import {
   jsonb,
   pgPolicy,
   pgTable,
+  primaryKey,
   text,
   timestamp,
   unique,
+  uniqueIndex,
   uuid,
 } from "drizzle-orm/pg-core";
 import { authenticatedRole } from "drizzle-orm/supabase";
@@ -168,5 +170,35 @@ export const schedules = pgTable(
       as: "permissive",
       using: sql`is_org_admin(${table.organization_id}) AND ${table.start_time}::date >= CURRENT_DATE`,
     }),
+  ],
+).enableRLS();
+
+// RPC-only. Keep action history when schedules or an empty class are removed.
+export const sessionActions = pgTable(
+  "session_actions",
+  {
+    organization_id: uuid("organization_id")
+      .notNull()
+      .references(() => organizations.organization_id, { onDelete: "cascade" }),
+    actor_id: uuid("actor_id").notNull(),
+    request_id: uuid("request_id").notNull(),
+    program_id: bigint("program_id", { mode: "number" }).notNull(),
+    starts_at: timestamp("starts_at", { withTimezone: true }).notNull(),
+    ends_at: timestamp("ends_at", { withTimezone: true }).notNull(),
+    destination: timestamp("destination", { withTimezone: true }),
+    action: text("action").notNull(),
+    request: jsonb("request").notNull(),
+    result: jsonb("result").notNull(),
+    created_at: timestamp("created_at", { withTimezone: true })
+      .notNull()
+      .default(sql`clock_timestamp()`),
+    closed: boolean("closed").notNull(),
+    reopened_at: timestamp("reopened_at", { withTimezone: true }),
+  },
+  (t) => [
+    primaryKey({ columns: [t.organization_id, t.actor_id, t.request_id] }),
+    uniqueIndex("session_actions_closed")
+      .on(t.organization_id, t.program_id, t.starts_at, t.ends_at)
+      .where(sql`${t.closed} and ${t.reopened_at} is null`),
   ],
 ).enableRLS();

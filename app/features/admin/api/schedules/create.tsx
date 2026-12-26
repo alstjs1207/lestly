@@ -146,6 +146,8 @@ export async function action({ request }: Route.ActionArgs) {
         "겹치는 예약이 있어요. 수강생의 예약 시간을 확인해 주세요.",
       schedule_capacity_exceeded:
         "선택한 시간의 정원이 찼어요. 다른 타임을 선택해 주세요.",
+      schedule_session_closed:
+        "휴강 또는 이동한 회차가 포함돼 있어요. 먼저 회차를 다시 열어 주세요.",
       schedule_time_not_allowed:
         "클래스 시간표와 수업 길이를 다시 확인해 주세요.",
       schedule_program_not_eligible: "예약 가능한 클래스를 선택해 주세요.",

@@ -217,6 +217,14 @@ export async function action({ request, params }: Route.ActionArgs) {
         })),
       },
     );
+    if (updateError?.message === "schedule_session_closed")
+      return data(
+        {
+          success: false,
+          error: "휴강 또는 이동한 회차예요. 먼저 회차를 다시 열어 주세요.",
+        },
+        { status: 409 },
+      );
     if (updateError?.message.startsWith("lesson_pass_")) {
       const { status, ...failure } = lessonPassFailure(updateError);
       return data({ success: false, ...failure }, { status });
@@ -269,6 +277,14 @@ export async function action({ request, params }: Route.ActionArgs) {
         ],
       },
     );
+    if (updateError?.message === "schedule_session_closed")
+      return data(
+        {
+          success: false,
+          error: "휴강 또는 이동한 회차예요. 먼저 회차를 다시 열어 주세요.",
+        },
+        { status: 409 },
+      );
     if (updateError?.message.startsWith("lesson_pass_")) {
       const { status, ...failure } = lessonPassFailure(updateError);
       return data({ success: false, ...failure }, { status });
