@@ -234,6 +234,7 @@ export function classify(file) {
       46: ["public-service", "notifications", "access-control"],
       47: ["booking", "recurring-schedules", "catalog", "access-control"],
       48: ["identity", "access-control"],
+      51: ["booking", "organization-settings", "recurring-schedules", "access-control"],
       50: ["lesson-passes", "booking", "attendance", "access-control"],
       49: ["lesson-passes", "booking", "recurring-schedules", "student-management", "attendance", "catalog", "access-control"],
     };

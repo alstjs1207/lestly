@@ -98,6 +98,7 @@ function calendar(request) {
     today,
     now,
     monthly,
+    bookingBlocks: [],
     daysOff: [0],
     programs: [
       {

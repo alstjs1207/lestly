@@ -5,7 +5,9 @@ import ThemeSwitcher from "~/core/components/theme-switcher";
 import { useIsMobile } from "~/core/hooks/use-mobile";
 import type { BookingPolicy } from "~/features/app-settings/booking-policy";
 import type { StudentTypeOption } from "~/features/organizations/student-types";
+import { toKSTDateString } from "~/features/schedules/utils/kst";
 
+import { BookingBlockManager } from "./booking-block-manager";
 import { BookingDaySettings } from "./booking-day-settings";
 import {
   BookingRulesFields,
@@ -28,6 +30,8 @@ export interface SettingsValues {
   disabledBookingTimes: string[];
   disabledBookingDays: number[];
   studentTypes: StudentTypeOption[];
+  bookingBlockPrograms?: { id: number; title: string }[];
+  bookingBlockDate?: string;
 }
 
 const NAVIGATION = [
@@ -36,6 +40,7 @@ const NAVIGATION = [
   { id: "booking-window", label: "예약 기간" },
   { id: "booking-rules", label: "예약 규칙" },
   { id: "booking-days", label: "휴무 요일" },
+  { id: "booking-blocks", label: "날짜별 차단" },
   { id: "student-types", label: "수강생 유형" },
 ] as const;
 type SectionAnchor = (typeof NAVIGATION)[number]["id"];
@@ -117,6 +122,11 @@ export function SettingsView({ loaderData }: { loaderData: SettingsValues }) {
   // mounted, like forceMount tabs, so inputs and pending saves are kept) and
   // switching never scrolls or touches the URL hash. Web keeps the anchors.
   const [mobileTab, setMobileTab] = useState<SectionAnchor>("organization");
+  useEffect(() => {
+    const id = window.location.hash.slice(1);
+    if (NAVIGATION.some((item) => item.id === id))
+      setMobileTab(id as SectionAnchor);
+  }, []);
   // Client-only (needs the theme provider); the m-nav is mobile-only anyway.
   const isMobile = useIsMobile();
   const orgSave = useFetcher<{ success?: boolean; error?: string }>();
@@ -289,6 +299,11 @@ export function SettingsView({ loaderData }: { loaderData: SettingsValues }) {
             disabledDays={disabledBookingDays}
           />
         </SettingsSection>
+        <BookingBlockManager
+          today={toKSTDateString(new Date(loaderData.now))}
+          programs={loaderData.bookingBlockPrograms ?? []}
+          defaultDate={loaderData.bookingBlockDate}
+        />
         {/* Room below the last card so every chip can bring its card up. */}
         <div className="set-last">
           <StudentTypeSettings types={loaderData.studentTypes} />

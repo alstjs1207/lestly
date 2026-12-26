@@ -1,0 +1,43 @@
+{
+  "at": "2026-12-26T00:43:41.845Z",
+  "project": "smbpzlzbvplhtpqggrjf",
+  "mode": "apply",
+  "applied": [
+    "0051_booking_blocks"
+  ],
+  "migrationHash": "7f80b159ce56082791527fdfd8e2222a77e9431aa5ee11adb4644793f75285ec",
+  "backup": "/Users/msyu/study/lestly/.vercel/backups/20261226-booking-blocks-before-1798245818010.json",
+  "businessDataPreserved": true,
+  "counts": {
+    "attendance_events": 4,
+    "consult_rate_limits": 3,
+    "consult_submission_keys": 1,
+    "in_app_notifications": 11,
+    "instructors": 3,
+    "lesson_pass_allocations": 0,
+    "lesson_pass_events": 0,
+    "lesson_pass_requests": 0,
+    "lesson_pass_templates": 0,
+    "lesson_passes": 0,
+    "notifications": 576,
+    "organization_members": 48,
+    "organization_student_types": 14,
+    "organization_templates": 11,
+    "organizations": 7,
+    "payments": 0,
+    "profiles": 50,
+    "programs": 7,
+    "push_deliveries": 0,
+    "push_events": 0,
+    "push_subscriptions": 1,
+    "schedules": 2547,
+    "settings": 15,
+    "student_account_access": 0,
+    "student_invites": 1,
+    "super_templates": 6,
+    "test_send_logs": 4
+  },
+  "existingPoliciesPreserved": true,
+  "rpcOnlyManagement": true,
+  "committed": true
+}

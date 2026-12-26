@@ -512,6 +512,13 @@
       ]
     },
     {
+      "path": "app/features/admin/api/schedules/booking-blocks.ts",
+      "domains": [
+        "booking",
+        "recurring-schedules"
+      ]
+    },
+    {
       "path": "app/features/admin/api/schedules/create.tsx",
       "domains": [
         "booking",
@@ -647,6 +654,12 @@
       "domains": [
         "platform",
         "student-management"
+      ]
+    },
+    {
+      "path": "app/features/admin/components/booking-block-manager.tsx",
+      "domains": [
+        "organization-settings"
       ]
     },
     {
@@ -1250,6 +1263,20 @@
       "domains": [
         "platform",
         "student-management"
+      ]
+    },
+    {
+      "path": "app/features/app-settings/booking-blocks.server.ts",
+      "domains": [
+        "booking",
+        "organization-settings"
+      ]
+    },
+    {
+      "path": "app/features/app-settings/booking-blocks.ts",
+      "domains": [
+        "booking",
+        "organization-settings"
       ]
     },
     {
@@ -2788,6 +2815,12 @@
       ]
     },
     {
+      "path": "sql/checks/booking-blocks.mjs",
+      "domains": [
+        "booking"
+      ]
+    },
+    {
       "path": "sql/checks/booking-lifecycle.mjs",
       "domains": [
         "attendance",
@@ -3425,6 +3458,15 @@
       ]
     },
     {
+      "path": "sql/migrations/0051_booking_blocks.sql",
+      "domains": [
+        "access-control",
+        "booking",
+        "organization-settings",
+        "recurring-schedules"
+      ]
+    },
+    {
       "path": "sql/operations/20261018_schedule_performance.sql",
       "domains": [
         "booking",
@@ -3701,6 +3743,20 @@
       ]
     },
     {
+      "path": "sql/operations/20261226_apply_booking_blocks.mjs",
+      "domains": [
+        "booking",
+        "platform"
+      ]
+    },
+    {
+      "path": "sql/operations/20261226_verify_booking_blocks.mjs",
+      "domains": [
+        "booking",
+        "platform"
+      ]
+    },
+    {
       "path": "supabase/functions/_shared/worker-auth.ts",
       "domains": [
         "access-control",
@@ -3803,6 +3859,18 @@
       "path": "tests/avatar-validation.test.ts",
       "domains": [
         "identity"
+      ]
+    },
+    {
+      "path": "tests/booking-blocks-browser.mjs",
+      "domains": [
+        "booking"
+      ]
+    },
+    {
+      "path": "tests/booking-blocks.test.ts",
+      "domains": [
+        "booking"
       ]
     },
     {

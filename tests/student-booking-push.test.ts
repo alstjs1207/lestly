@@ -9,7 +9,7 @@ import { parseDateString } from "../app/features/schedules/utils/student-schedul
 import { loadMockedModule } from "./helpers/mocked-module.ts";
 
 function setup(
-  rejectBooking = false,
+  rejectBooking: boolean | string = false,
   dates: Record<string, string | null> = {
     class_start_date: "2020-01-01",
     class_end_date: "2099-12-31",
@@ -37,7 +37,14 @@ function setup(
       order.push("booking-committed");
       return {
         data: rejectBooking ? null : 42,
-        error: rejectBooking ? { message: "schedule_capacity_exceeded" } : null,
+        error: rejectBooking
+          ? {
+              message:
+                typeof rejectBooking === "string"
+                  ? rejectBooking
+                  : "schedule_capacity_exceeded",
+            }
+          : null,
       };
     },
   };
@@ -127,4 +134,13 @@ test("missing course dates reject booking before its RPC or push dispatch", asyn
     assert.deepEqual(state.order, []);
     assert.equal(state.pushes.length, 0);
   }
+});
+
+test("a newly blocked date rejects a stale student form without dispatching booking notifications", async () => {
+  const state = setup("schedule_booking_blocked");
+  const result = await state.run();
+  assert.equal(result.data.success, false);
+  assert.equal(result.init.status, 400);
+  assert.match(result.data.error, /신규 예약이 차단/);
+  assert.equal(state.pushes.length, 0);
 });

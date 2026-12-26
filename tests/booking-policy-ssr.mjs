@@ -261,6 +261,7 @@ const calendarData = {
   sessions: [session],
   selected: session,
   monthly: false,
+  bookingBlocks: [],
   daysOff: [0],
   programs: [{ id: 1, title: session.title, active: true }],
   candidates: [

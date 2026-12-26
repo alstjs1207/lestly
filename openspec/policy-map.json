@@ -751,6 +751,32 @@
               "contains": "book_student_schedule_with_policy"
             }
           ]
+        },
+        {
+          "id": "BOOK-008",
+          "sources": [
+            "app/features/app-settings/booking-blocks.ts",
+            "app/features/app-settings/booking-blocks.server.ts",
+            "app/features/admin/api/schedules/booking-blocks.ts",
+            "app/features/admin/components/booking-block-manager.tsx",
+            "app/features/admin/screens/schedules/calendar.tsx",
+            "app/features/admin/components/settings-view.tsx",
+            "app/features/schedules/utils/desktop-booking.ts",
+            "sql/migrations/0051_booking_blocks.sql"
+          ],
+          "tests": [
+            "tests/booking-blocks.test.ts",
+            "sql/checks/booking-blocks.mjs",
+            "tests/booking-blocks-browser.mjs",
+            "tests/student-booking-push.test.ts"
+          ],
+          "verification": "automated",
+          "anchors": [
+            {
+              "path": "sql/migrations/0051_booking_blocks.sql",
+              "contains": "a0_guard_student_booking_block"
+            }
+          ]
         }
       ]
     },

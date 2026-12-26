@@ -56,7 +56,7 @@ function calendarFixture(request) {
   return {
     sessions: sessions.filter(s => s.date >= first && s.date <= last), selected: sessions.find(s => [s.program, s.start, s.end].join("|") === key),
     day, first, last, today: date, now: date + "T00:00:00.000Z",
-    programs: [{ id: 1, title: classTitle, active: true }], daysOff: [], monthly,
+    programs: [{ id: 1, title: classTitle, active: true }], daysOff: [], bookingBlocks: [], monthly,
     candidates: students.map(s => ({ id: s.profile_id, name: s.name, type: s.type, phone: "" })), series: {},
   };
 }
@@ -131,6 +131,9 @@ const routes = Object.fromEntries(
                 const hours = Number(params.get("minutes")) / 60;
                 return { key: [params.get("program_id"), params.get("date"), hours].join(":"), slots: [] };
               }
+              if (id === "features/admin/api/schedules/booking-blocks") {
+                return { month: new URL(request.url).searchParams.get("month"), blocks: [] };
+              }
               if (id === "features/admin/api/schedules/registration-day") {
                 return { date: new URL(request.url).searchParams.get("date"), bookings: [] };
               }
@@ -145,7 +148,10 @@ const routes = Object.fromEntries(
                 return redirect(destination, await adminNoticeHeaders(destination, form.get("title") + " 수정했어요 · 새 예약부터 적용"));
               }
               if (id === "features/attendance/screens/attendance") {
-                return data({ success: true, changed: (await request.json()).length, error: null });
+                const body = await request.json();
+                const changes = Array.isArray(body) ? body : body.changes;
+                assert.ok(Array.isArray(changes));
+                return data({ success: true, changed: changes.length, error: null });
               }
               if (id === "features/admin/api/schedules/update") {
                 return data({ success: false, error: "겹치는 예약이 있습니다." }, { status: 400 });

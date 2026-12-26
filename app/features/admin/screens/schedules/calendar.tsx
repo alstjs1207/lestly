@@ -21,9 +21,15 @@ import {
 } from "~/core/components/ui/dialog";
 import makeServerClient from "~/core/lib/supa-client.server";
 import { reserveMobileDockSpace } from "~/features/admin/components/mobile-dock-space";
+import { matchesBookingBlock } from "~/features/app-settings/booking-blocks";
+import { getAdminBookingBlocks } from "~/features/app-settings/booking-blocks.server";
 import { PassCancellationFields } from "~/features/lesson-passes/cancellation-fields";
 import { toKSTDateString } from "~/features/schedules/utils/kst";
 
+import {
+  type BlockDraft,
+  BookingBlockDialog,
+} from "../../components/booking-block-manager";
 import { CalendarLanes } from "../../components/calendar-lanes";
 import { DaySessions, MonthBoard } from "../../components/month-board";
 import { MoveEditor } from "../../components/schedule-move-editor";
@@ -97,7 +103,7 @@ export async function loader({ request }: Route.LoaderArgs) {
     : grouped.length === 1
       ? grouped[0]
       : undefined;
-  const [candidates, series] = await Promise.all([
+  const [candidates, series, bookingBlocks] = await Promise.all([
     selected
       ? readSessionStudents(
           client,
@@ -110,11 +116,13 @@ export async function loader({ request }: Route.LoaderArgs) {
     selected
       ? readSeriesCounts(client, organizationId, selected)
       : ({} as Record<number, number>),
+    getAdminBookingBlocks(client, organizationId, first, last),
   ]);
   headers.set("Cache-Control", "private, no-store");
   return data(
     {
       ...board,
+      bookingBlocks,
       selected,
       candidates,
       series,
@@ -297,6 +305,7 @@ export default function Calendar({ loaderData: d }: Route.ComponentProps) {
     [confirm, setConfirm] = useState(false),
     [moved, setMoved] = useState<string>();
   const showNotice = useAdminNotice();
+  const [blockDraft, setBlockDraft] = useState<BlockDraft | null>(null);
   const f = useFetcher<{ success: boolean; error?: string }>(),
     busy = f.state !== "idle";
   const [done, setDone] = useState(f.data);
@@ -549,6 +558,76 @@ export default function Calendar({ loaderData: d }: Route.ComponentProps) {
           </Link>
         </div>
       </header>
+      {!moving && (
+        <div className="booking-block-toolbar">
+          <button
+            type="button"
+            className="btn sm"
+            disabled={d.day < d.today}
+            onClick={() =>
+              setBlockDraft({
+                date: d.day,
+                programId: program ? Number(program) : undefined,
+              })
+            }
+          >
+            {d.day} 예약 차단
+          </button>
+          {selected && (
+            <button
+              type="button"
+              className="btn sm"
+              disabled={
+                selected.date < d.today ||
+                !d.programs.some((c) => c.id === selected.program && c.active)
+              }
+              onClick={() =>
+                setBlockDraft({
+                  date: selected.date,
+                  programId: selected.program,
+                  startTime: clock(selected.start),
+                })
+              }
+            >
+              이 회차 예약 차단
+            </button>
+          )}
+          <Link
+            className="btn sm"
+            to={"/admin/settings?blocks_date=" + d.day + "#booking-blocks"}
+          >
+            차단 관리
+          </Link>
+          {d.bookingBlocks
+            .filter(
+              (b) =>
+                b.blocked_date === d.day &&
+                (!program ||
+                  b.program_id === null ||
+                  b.program_id === Number(program)),
+            )
+            .map((b) => (
+              <span key={b.block_id} className="booking-block-tag">
+                예약 차단 · {b.program_title ?? "전체 클래스"} ·{" "}
+                {b.start_time ?? "하루 전체"}
+              </span>
+            ))}
+        </div>
+      )}
+      {selected &&
+        d.bookingBlocks.some((b) =>
+          matchesBookingBlock(
+            b,
+            selected.date,
+            selected.program,
+            clock(selected.start),
+          ),
+        ) && (
+          <p role="status" className="booking-block-notice">
+            이 회차는 학생 신규 예약이 차단되어 있어요. 기존 예약{" "}
+            {selected.booked}건은 유지하며 관리자 추가·이동은 가능해요.
+          </p>
+        )}
       <div className="sc-bar sch-m">
         <button
           type="button"
@@ -920,6 +999,21 @@ export default function Calendar({ loaderData: d }: Route.ComponentProps) {
                 value={mode.member.studentId}
               />
               {mode.kind === "move" && target && fields(target)}
+              {mode.kind === "move" &&
+                target &&
+                d.bookingBlocks.some((b) =>
+                  matchesBookingBlock(
+                    b,
+                    target.date,
+                    target.program,
+                    clock(target.start),
+                  ),
+                ) && (
+                  <p className="booking-block-notice">
+                    옮길 회차는 학생 신규 예약이 차단되어 있어요. 관리자 이동은
+                    가능해요.
+                  </p>
+                )}
               {mode.kind === "cancel" && mode.member.lessonPassId && (
                 <PassCancellationFields />
               )}
@@ -1006,6 +1100,15 @@ export default function Calendar({ loaderData: d }: Route.ComponentProps) {
           )}
         </DialogContent>
       </Dialog>
+      {blockDraft && (
+        <BookingBlockDialog
+          draft={blockDraft}
+          today={d.today}
+          programs={d.programs}
+          onClose={() => setBlockDraft(null)}
+          onSaved={showNotice}
+        />
+      )}
     </div>
   );
 }

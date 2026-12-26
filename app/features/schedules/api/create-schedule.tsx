@@ -237,6 +237,8 @@ export async function action({ request }: Route.ActionArgs) {
         "예약 가능한 날짜와 시작 시각을 다시 확인해주세요.",
       schedule_time_disabled:
         "이 시작 시간은 현재 신청할 수 없습니다. 다른 시간을 선택해주세요.",
+      schedule_booking_blocked:
+        "이 날짜·회차는 신규 예약이 차단됐어요. 다른 날짜나 시간을 선택해 주세요.",
       schedule_day_disabled:
         "이 요일은 휴무일로 신규 예약을 받지 않습니다. 다른 날짜를 선택해주세요.",
       schedule_time_not_allowed:

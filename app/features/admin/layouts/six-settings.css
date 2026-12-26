@@ -472,6 +472,9 @@
   .concept-admin .six-settings[data-mobile-tab="booking-days"] .set-cards > :not(#booking-days) {
     display: none;
   }
+  .concept-admin .six-settings[data-mobile-tab="booking-blocks"] .set-cards > :not(#booking-blocks) {
+    display: none;
+  }
   .concept-admin .six-settings[data-mobile-tab="student-types"] .set-cards > :not(.set-last) {
     display: none;
   }
@@ -763,3 +766,19 @@
     text-align: center;
   }
 }
+
+/* Dated booking blocks share the settings card and the calendar quick action. */
+.booking-block-toolbar { display:flex; flex-wrap:wrap; align-items:center; gap:8px; margin:12px 0; }
+.booking-block-tag { padding:4px 8px; border-radius:8px; background:var(--muted); font-size:12px; overflow-wrap:anywhere; }
+.booking-block-notice { border:1px solid var(--border); background:var(--muted); padding:12px; border-radius:12px; font-size:13px; line-height:1.6; overflow-wrap:anywhere; }
+.booking-block-list { list-style:none; padding:0; margin:0; }
+.booking-block-list > li { display:flex; align-items:flex-start; justify-content:space-between; gap:12px; padding:12px 0; border-bottom:1px solid var(--border); }
+.booking-block-list > li > div { min-width:0; overflow-wrap:anywhere; }
+.booking-block-list .btn { flex-shrink:0; }
+.booking-block-dialog { max-height:90dvh; overflow-y:auto; }
+.booking-block-dialog .field { display:flex; flex-direction:column; gap:6px; }
+.booking-block-dialog input, .booking-block-dialog select, .booking-block-dialog textarea { width:100%; min-width:0; }
+
+.booking-block-dialog .input { min-height:44px; border:1px solid var(--border); border-radius:8px; padding:10px 12px; background:var(--background); color:var(--foreground); font-size:14px; }
+.booking-block-dialog .field { font-size:14px; }
+.booking-block-dialog .hint { font-size:12px; color:var(--muted-foreground); }

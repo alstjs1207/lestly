@@ -1,0 +1,12 @@
+{
+  "at": "2026-12-26T00:33:09.626Z",
+  "project": "smbpzlzbvplhtpqggrjf",
+  "mode": "preflight",
+  "pending": [
+    "0051_booking_blocks"
+  ],
+  "latestMigration": "1798070400000",
+  "tables": 27,
+  "functionDefinitionsVerified": true,
+  "committed": false
+}

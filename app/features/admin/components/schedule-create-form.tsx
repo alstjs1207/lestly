@@ -34,6 +34,7 @@ import {
   monday,
   teacherLabel,
 } from "../utils/session-board";
+import { BookingBlockWarning } from "./booking-block-manager";
 import { md, mdw, weekdayOf } from "./schedule-move-format";
 
 interface Student {
@@ -446,6 +447,11 @@ export function ScheduleCreateForm({
         </div>
 
         <div>
+          <BookingBlockWarning
+            date={date}
+            programId={Number(programId)}
+            times={manual ? [manualTime] : times}
+          />
           <div className="step-lbl">
             타임<span className="tnum">여러 개 선택 가능</span>
           </div>
